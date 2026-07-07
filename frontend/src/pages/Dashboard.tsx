@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react"
-import { Sidebar } from "@/components/dashboard/Sidebar"
+import { Sidebar } from "@/components/shell/Sidebar"
+import { Toast } from "@/components/shell/Toast"
 import { TopBar } from "@/components/dashboard/TopBar"
 import { AlertStrip } from "@/components/dashboard/AlertStrip"
 import { SummaryCard } from "@/components/dashboard/SummaryCard"
@@ -7,7 +7,9 @@ import { RequestsFooter } from "@/components/dashboard/RequestsFooter"
 import { TimelineCard } from "@/components/dashboard/TimelineCard"
 import { NeedsAttentionCard } from "@/components/dashboard/NeedsAttentionCard"
 import { KpiStrip } from "@/components/dashboard/KpiStrip"
-import { Toast } from "@/components/dashboard/Toast"
+import { useMobileNav } from "@/hooks/useMobileNav"
+import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
+import { useToast } from "@/hooks/useToast"
 import {
   driverSummary,
   requestSummary,
@@ -15,41 +17,28 @@ import {
 } from "@/lib/mock-data/dashboard"
 
 export function Dashboard() {
-  const [navOpen, setNavOpen] = useState(false)
-  const [toast, setToast] = useState("")
-  const toastTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-
-  const showToast = useCallback((message: string) => {
-    if (toastTimeout.current) clearTimeout(toastTimeout.current)
-    setToast(message)
-    toastTimeout.current = setTimeout(() => setToast(""), 2600)
-  }, [])
-
-  useEffect(() => {
-    return () => {
-      if (toastTimeout.current) clearTimeout(toastTimeout.current)
-    }
-  }, [])
+  const { navOpen, toggleNav, closeNav } = useMobileNav()
+  const { collapsed, toggleCollapsed } = useSidebarCollapse()
+  const { toast, showToast } = useToast()
 
   return (
     <div className="relative flex min-h-screen bg-[#f4f6f8]">
       <Sidebar
         navOpen={navOpen}
-        onNavItemClick={() => {
-          showToast("▸ Navigating…")
-          setNavOpen(false)
-        }}
-        onClose={() => setNavOpen(false)}
+        onClose={closeNav}
+        onPlaceholderClick={() => showToast("▸ Navigating…")}
+        collapsed={collapsed}
+        onToggleCollapsed={toggleCollapsed}
       />
 
       <main className="flex min-w-0 flex-1 flex-col">
         <TopBar
-          onToggleNav={() => setNavOpen((v) => !v)}
+          onToggleNav={toggleNav}
           onBell={() => showToast("🔔 7 new notifications")}
           onNewRequest={() => showToast("＋ Opening New Request form…")}
         />
 
-        <div className="flex w-full max-w-[1500px] flex-col gap-4.5 p-4 sm:gap-[18px] sm:p-[22px] sm:px-[26px]">
+        <div className="flex w-full flex-col gap-4.5 p-4 sm:gap-[18px] sm:p-[22px] sm:px-[26px]">
           <AlertStrip onAlertClick={(text) => showToast(`⚠ ${text}`)} />
 
           <div className="grid grid-cols-1 gap-4.5 min-[900px]:grid-cols-3">

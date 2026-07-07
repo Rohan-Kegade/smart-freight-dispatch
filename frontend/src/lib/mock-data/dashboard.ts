@@ -1,4 +1,4 @@
-import { LayoutGrid, List, Truck, User, Calendar, MapPin, Users } from "lucide-react"
+import { Truck, List, Users } from "lucide-react"
 import type {
   AlertItem,
   FeedItem,
@@ -6,22 +6,6 @@ import type {
   KpiItem,
   SummaryCardData,
 } from "@/types/dashboard"
-
-export interface NavItem {
-  label: string
-  icon: typeof LayoutGrid
-  active?: boolean
-}
-
-export const navItems: NavItem[] = [
-  { label: "Dashboard", icon: LayoutGrid, active: true },
-  { label: "Requests", icon: List },
-  { label: "Fleet", icon: Truck },
-  { label: "Drivers", icon: User },
-  { label: "Scheduled Routes", icon: Calendar },
-  { label: "Trip Tracking", icon: MapPin },
-  { label: "Clients", icon: Users },
-]
 
 export const vehicleSummary: SummaryCardData = {
   title: "Vehicles",

@@ -1,0 +1,98 @@
+import { Sidebar } from "@/components/shell/Sidebar"
+import { Toast } from "@/components/shell/Toast"
+import { VehicleTopBar } from "@/components/vehicle-master/VehicleTopBar"
+import { FilterRow } from "@/components/vehicle-master/FilterRow"
+import { BulkActionBar } from "@/components/vehicle-master/BulkActionBar"
+import { VehicleTable } from "@/components/vehicle-master/VehicleTable"
+import { VehicleGrid } from "@/components/vehicle-master/VehicleGrid"
+import { Pagination } from "@/components/vehicle-master/Pagination"
+import { VehicleDrawer } from "@/components/vehicle-master/VehicleDrawer"
+import { useMobileNav } from "@/hooks/useMobileNav"
+import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
+import { useVehicleMaster } from "@/hooks/useVehicleMaster"
+
+export function VehicleMaster() {
+  const { navOpen, toggleNav, closeNav } = useMobileNav()
+  const { collapsed, toggleCollapsed } = useSidebarCollapse()
+  const vm = useVehicleMaster()
+
+  return (
+    <div className="relative flex min-h-screen bg-[#f4f6f8]">
+      <Sidebar
+        navOpen={navOpen}
+        onClose={closeNav}
+        onPlaceholderClick={() => vm.showToast("▸ Navigating…")}
+        collapsed={collapsed}
+        onToggleCollapsed={toggleCollapsed}
+      />
+
+      <main className="flex min-w-0 flex-1 flex-col">
+        <VehicleTopBar
+          totalCount={vm.totalCount}
+          complianceRiskCount={vm.complianceRiskCount}
+          search={vm.search}
+          onSearchChange={vm.onSearchChange}
+          onToggleNav={toggleNav}
+          onExport={vm.exportAll}
+          onAdd={vm.openAdd}
+        />
+
+        <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-[26px]">
+          <FilterRow
+            search={vm.search}
+            onSearchChange={vm.onSearchChange}
+            fType={vm.fType}
+            onTypeFilterChange={vm.onTypeFilterChange}
+            fStatus={vm.fStatus}
+            onStatusFilterChange={vm.onStatusFilterChange}
+            fCompliance={vm.fCompliance}
+            onComplianceFilterChange={vm.onComplianceFilterChange}
+            hasActiveFilters={vm.hasActiveFilters}
+            onClearFilters={vm.clearFilters}
+            view={vm.view}
+            onViewChange={vm.setView}
+          />
+
+          {vm.selCount > 0 && (
+            <BulkActionBar
+              selCount={vm.selCount}
+              onSetIdle={() => vm.bulkSetStatus("idle", "Idle")}
+              onSetMaintenance={() => vm.bulkSetStatus("maintenance", "Maintenance")}
+              onSetInactive={() => vm.bulkSetStatus("inactive", "Inactive")}
+              onExport={vm.bulkExport}
+              onClear={vm.clearSelection}
+            />
+          )}
+
+          {vm.view === "table" ? (
+            <VehicleTable
+              vehicles={vm.pageItems}
+              sel={vm.sel}
+              allSelected={vm.allSelected}
+              onToggleSelectAll={vm.toggleSelectAll}
+              onToggleSelect={vm.toggleSelect}
+              onRowClick={vm.openVehicle}
+              onDeactivate={vm.deactivateVehicle}
+              onDriverClick={vm.viewDriverProfile}
+            />
+          ) : (
+            <VehicleGrid vehicles={vm.pageItems} onCardClick={vm.openVehicle} />
+          )}
+
+          <Pagination
+            currentPage={vm.currentPage}
+            totalPages={vm.totalPages}
+            filteredCount={vm.filteredCount}
+            pageSize={vm.pageSize}
+            onPrev={vm.prevPage}
+            onNext={vm.nextPage}
+            onGoTo={vm.goToPage}
+          />
+        </div>
+      </main>
+
+      <VehicleDrawer vm={vm} />
+      <Toast message={vm.toast} />
+    </div>
+  )
+}

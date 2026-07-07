@@ -1,0 +1,195 @@
+import { Eye, Pencil, Power } from "lucide-react"
+import { CargoPill } from "@/components/vehicle-master/CargoPill"
+import { StatusBadge } from "@/components/vehicle-master/StatusBadge"
+import { VehicleTypeIcon } from "@/components/vehicle-master/VehicleTypeIcon"
+import { dateCellMeta, formatDate, typeLabels } from "@/lib/vehicle-utils"
+import type { Vehicle } from "@/types/vehicle"
+
+interface VehicleTableProps {
+  vehicles: Vehicle[]
+  sel: Record<string, boolean>
+  allSelected: boolean
+  onToggleSelectAll: () => void
+  onToggleSelect: (id: string) => void
+  onRowClick: (v: Vehicle) => void
+  onDeactivate: (v: Vehicle) => void
+  onDriverClick: (driverName: string) => void
+}
+
+const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] whitespace-nowrap text-[#8b96a5] uppercase"
+const td = "px-3.5 py-[11px] align-middle"
+
+export function VehicleTable({
+  vehicles,
+  sel,
+  allSelected,
+  onToggleSelectAll,
+  onToggleSelect,
+  onRowClick,
+  onDeactivate,
+  onDriverClick,
+}: VehicleTableProps) {
+  if (vehicles.length === 0) {
+    return (
+      <div className="rounded-[14px] border border-[#e8ebef] bg-white p-12 text-center text-[#98a2b3]">
+        <div className="text-sm font-bold text-[#667085]">No vehicles match your filters</div>
+        <div className="mt-1 text-[12.5px]">Try clearing search or filters.</div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="overflow-hidden rounded-[14px] border border-[#e8ebef] bg-white">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[1240px] border-collapse">
+          <thead>
+            <tr className="border-b border-[#e8ebef] bg-[#f8fafc]">
+              <th className="w-5 py-[11px] pr-2 pl-4">
+                <input
+                  type="checkbox"
+                  checked={allSelected}
+                  onChange={onToggleSelectAll}
+                  className="size-[15px] cursor-pointer accent-[#2563eb]"
+                />
+              </th>
+              <th className={th}>Vehicle No.</th>
+              <th className={th}>Type</th>
+              <th className={th}>Status</th>
+              <th className={th}>Capacity</th>
+              <th className={th}>Compatibility</th>
+              <th className={th}>Location</th>
+              <th className={th}>Insurance</th>
+              <th className={th}>Fitness / Permit</th>
+              <th className={th}>Next Maint.</th>
+              <th className={th}>Driver</th>
+              <th className={`${th} text-right`}>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {vehicles.map((v) => {
+              const ins = dateCellMeta(v.insExpiry)
+              const fit = dateCellMeta(v.fitnessExpiry)
+              const prm = dateCellMeta(v.permitExpiry)
+              const pills = v.cargo.slice(0, 2)
+              const more = v.cargo.length - 2
+              const selected = !!sel[v.id]
+
+              return (
+                <tr
+                  key={v.id}
+                  onClick={() => onRowClick(v)}
+                  className="cursor-pointer border-b border-[#f0f2f5] hover:bg-[#f8fafc]"
+                  style={{ background: selected ? "#f5f9ff" : "#fff" }}
+                >
+                  <td className={`${td} pr-2 pl-4`} onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      checked={selected}
+                      onChange={() => onToggleSelect(v.id)}
+                      className="size-[15px] cursor-pointer accent-[#2563eb]"
+                    />
+                  </td>
+                  <td className={td}>
+                    <div className="font-mono text-[13px] font-semibold text-[#14171c]">{v.regNo}</div>
+                    <div className="mt-px text-[11px] text-[#98a2b3]">
+                      {v.make} {v.model}
+                    </div>
+                  </td>
+                  <td className={td}>
+                    <div className="flex items-center gap-2">
+                      <span className="flex size-7 flex-shrink-0 items-center justify-center rounded-lg bg-[#f1f4f8] text-[#475467]">
+                        <VehicleTypeIcon type={v.type} />
+                      </span>
+                      <span className="text-[12.5px] whitespace-nowrap text-[#344054]">{typeLabels[v.type]}</span>
+                    </div>
+                  </td>
+                  <td className={td}>
+                    <StatusBadge status={v.status} />
+                  </td>
+                  <td className={td}>
+                    <div className="text-[12.5px] whitespace-nowrap text-[#344054]">{v.maxWeight} t</div>
+                    <div className="text-[11px] text-[#98a2b3]">{v.maxVolume} cbm</div>
+                  </td>
+                  <td className={td}>
+                    <div className="flex max-w-[170px] flex-wrap gap-1">
+                      {pills.map((p) => (
+                        <CargoPill key={p} label={p} />
+                      ))}
+                      {more > 0 && <span className="self-center text-[11px] font-semibold text-[#98a2b3]">+{more}</span>}
+                    </div>
+                  </td>
+                  <td className={td}>
+                    <span className="text-[12.5px] whitespace-nowrap text-[#475467]">{v.location}</span>
+                  </td>
+                  <td className={td}>
+                    <div
+                      className="text-xs font-medium whitespace-nowrap"
+                      style={{ color: ins.color, fontWeight: ins.fontWeight }}
+                    >
+                      {ins.text}
+                    </div>
+                    <div className="text-[10.5px] text-[#98a2b3]">{v.insPolicy}</div>
+                  </td>
+                  <td className={td}>
+                    <div className="mb-0.5 text-xs font-medium whitespace-nowrap" style={{ color: fit.color, fontWeight: fit.fontWeight }}>
+                      Fit · {fit.text}
+                    </div>
+                    <div className="text-xs font-medium whitespace-nowrap" style={{ color: prm.color, fontWeight: prm.fontWeight }}>
+                      Prm · {prm.text}
+                    </div>
+                  </td>
+                  <td className={td}>
+                    <div className="text-xs whitespace-nowrap text-[#475467]">{formatDate(v.nextServiceDate)}</div>
+                    <div className="text-[10.5px] text-[#98a2b3]">{v.nextKm ? `${v.nextKm.toLocaleString()} km` : ""}</div>
+                  </td>
+                  <td className={td}>
+                    {v.driver ? (
+                      <a
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault()
+                          e.stopPropagation()
+                          onDriverClick(v.driver!)
+                        }}
+                        className="text-[12.5px] font-semibold whitespace-nowrap text-[#2563eb]"
+                      >
+                        {v.driver}
+                      </a>
+                    ) : (
+                      <span className="text-[12.5px] text-[#c3cad4]">—</span>
+                    )}
+                  </td>
+                  <td className={`${td} text-right`} onClick={(e) => e.stopPropagation()}>
+                    <div className="inline-flex gap-[3px]">
+                      <button
+                        onClick={() => onRowClick(v)}
+                        title="View / Edit"
+                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[#98a2b3] hover:bg-[#eef1f4] hover:text-[#344054]"
+                      >
+                        <Eye className="size-4" strokeWidth={1.8} />
+                      </button>
+                      <button
+                        onClick={() => onRowClick(v)}
+                        title="Edit"
+                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[#98a2b3] hover:bg-[#eef1f4] hover:text-[#344054]"
+                      >
+                        <Pencil className="size-4" strokeWidth={1.8} />
+                      </button>
+                      <button
+                        onClick={() => onDeactivate(v)}
+                        title="Deactivate"
+                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[#98a2b3] hover:bg-[#fbe9e9] hover:text-[#c0261c]"
+                      >
+                        <Power className="size-4" strokeWidth={1.8} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}

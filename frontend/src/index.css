@@ -124,11 +124,24 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: #cdd3db transparent;
     }
   body {
     @apply bg-background text-foreground;
     }
   html {
     @apply font-sans;
+    }
+  ::-webkit-scrollbar {
+    height: 9px;
+    width: 9px;
+    }
+  ::-webkit-scrollbar-thumb {
+    background: #cdd3db;
+    border-radius: 8px;
+    }
+  ::-webkit-scrollbar-track {
+    background: transparent;
     }
 }
