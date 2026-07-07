@@ -1,0 +1,85 @@
+import { Router } from "express"
+import type { Prisma } from "@prisma/client"
+import { prisma } from "../lib/prisma.js"
+import { asyncHandler } from "../lib/asyncHandler.js"
+import { NotFoundError } from "../middleware/errorHandler.js"
+import { validateBody } from "../middleware/validate.js"
+import { createDriverSchema, driverStatusSchema, updateDriverSchema } from "../schemas/driver.js"
+
+export const driversRouter = Router()
+
+driversRouter.get(
+  "/",
+  asyncHandler(async (req, res) => {
+    const page = Math.max(1, Number(req.query.page) || 1)
+    const pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize) || 20))
+    const { search } = req.query
+    const status = driverStatusSchema.safeParse(req.query.status)
+
+    const where: Prisma.DriverWhereInput = {}
+    if (status.success) where.status = status.data
+    if (typeof search === "string" && search.trim()) {
+      where.OR = [
+        { name: { contains: search, mode: "insensitive" } },
+        { empId: { contains: search, mode: "insensitive" } },
+        { phone: { contains: search, mode: "insensitive" } },
+      ]
+    }
+
+    const [items, total] = await Promise.all([
+      prisma.driver.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      prisma.driver.count({ where }),
+    ])
+
+    res.json({ items, page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)) })
+  })
+)
+
+driversRouter.get(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    const driver = await prisma.driver.findUnique({
+      where: { id: req.params.id },
+      include: { vehicles: { select: { id: true, regNo: true, status: true } } },
+    })
+    if (!driver) throw new NotFoundError("Driver", req.params.id)
+    res.json(driver)
+  })
+)
+
+driversRouter.post(
+  "/",
+  validateBody(createDriverSchema),
+  asyncHandler(async (req, res) => {
+    const driver = await prisma.driver.create({ data: req.body })
+    res.status(201).json(driver)
+  })
+)
+
+driversRouter.put(
+  "/:id",
+  validateBody(updateDriverSchema),
+  asyncHandler(async (req, res) => {
+    const exists = await prisma.driver.findUnique({ where: { id: req.params.id }, select: { id: true } })
+    if (!exists) throw new NotFoundError("Driver", req.params.id)
+
+    const driver = await prisma.driver.update({ where: { id: req.params.id }, data: req.body })
+    res.json(driver)
+  })
+)
+
+driversRouter.delete(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    const exists = await prisma.driver.findUnique({ where: { id: req.params.id }, select: { id: true } })
+    if (!exists) throw new NotFoundError("Driver", req.params.id)
+
+    await prisma.driver.delete({ where: { id: req.params.id } })
+    res.status(204).send()
+  })
+)

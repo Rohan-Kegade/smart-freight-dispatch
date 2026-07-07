@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum VehicleType {
+  mini
+  flatbed
+  reefer
+  container
+  van
+}
+
+enum VehicleStatus {
+  idle
+  ontrip
+  maintenance
+  inactive
+}
+
+enum Ownership {
+  Owned
+  Leased
+  Contracted
+}
+
+enum PermitType {
+  National
+  State
+  Route
+}
+
+enum DriverStatus {
+  idle
+  onduty
+  onleave
+  inactive
+}
+
+enum ShiftPreference {
+  Day
+  Night
+  Rotating
+  Flexible
+}
+
+model Vehicle {
+  id        String        @id @default(cuid())
+  regNo     String        @unique
+  type      VehicleType
+  status    VehicleStatus @default(idle)
+  make      String
+  model     String
+  year      Int
+  ownership Ownership     @default(Owned)
+
+  maxWeight Float
+  maxVolume Float
+  length    Float?
+  width     Float?
+  height    Float?
+  cargo     String[]      @default([])
+  tailLift  Boolean       @default(false)
+  gps       Boolean       @default(true)
+  tempRange String?
+
+  location String
+
+  driverId String?
+  driver   Driver? @relation(fields: [driverId], references: [id])
+
+  rcExpiry        DateTime?
+  insPolicy       String?
+  insExpiry       DateTime?
+  fitnessExpiry   DateTime?
+  permitType      PermitType @default(National)
+  permitExpiry    DateTime?
+  pucExpiry       DateTime?
+  lastServiceDate DateTime?
+  lastOdo         Int?
+  nextServiceDate DateTime?
+  nextKm          Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([type])
+}
+
+model Driver {
+  id             String         @id @default(cuid())
+  name           String
+  empId          String         @unique
+  phone          String
+  status         DriverStatus   @default(idle)
+  employmentType String         @default("Full-time")
+  depot          String
+  emergency      String?
+  address        String?
+  doj            DateTime?
+
+  classes String[] @default([])
+
+  licenseNo         String?
+  authority         String?
+  licenseExpiry     DateTime?
+  hazmatExpiry      DateTime?
+  refrigeratedExpiry DateTime?
+  oversizedExpiry   DateTime?
+  defensiveExpiry   DateTime?
+
+  dutyToday Float @default(0)
+  dutyWeek  Float @default(0)
+  shiftPref ShiftPreference @default(Day)
+  rating    Float @default(0)
+
+  vehicles Vehicle[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+}

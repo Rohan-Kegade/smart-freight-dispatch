@@ -1,4 +1,4 @@
-import { Calendar, LayoutGrid, List, MapPin, Truck, User, Users, type LucideIcon } from "lucide-react"
+import { Calendar, GitMerge, LayoutGrid, List, MapPin, ScanSearch, Truck, User, Users, type LucideIcon } from "lucide-react"
 
 export interface NavItem {
   label: string
@@ -10,6 +10,7 @@ export interface NavItem {
 export const navItems: NavItem[] = [
   { label: "Dashboard", icon: LayoutGrid, iconColor: "#2563eb", to: "/" },
   { label: "Requests", icon: List, iconColor: "#d97706", to: "/requests" },
+  { label: "Match Engine", icon: ScanSearch, iconColor: "#d97706", to: "/match" },
   { label: "Fleet", icon: Truck, iconColor: "#059669", to: "/fleet" },
   { label: "Drivers", icon: User, iconColor: "#7c3aed", to: "/drivers" },
   { label: "Scheduled Routes", icon: Calendar, iconColor: "#e11d48", to: "/schedule" },
