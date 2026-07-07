@@ -1,0 +1,144 @@
+import { ChevronDown, LayoutGrid, List, Search } from "lucide-react"
+import { cn } from "@/lib/utils"
+import type { ComplianceStatus, DriverStatus, DriverViewMode } from "@/types/driver"
+
+interface FilterRowProps {
+  search: string
+  onSearchChange: (value: string) => void
+  fStatus: DriverStatus | "all"
+  onStatusFilterChange: (value: DriverStatus | "all") => void
+  fClass: string
+  onClassFilterChange: (value: string) => void
+  fCompliance: ComplianceStatus | "all"
+  onComplianceFilterChange: (value: ComplianceStatus | "all") => void
+  hasActiveFilters: boolean
+  onClearFilters: () => void
+  view: DriverViewMode
+  onViewChange: (view: DriverViewMode) => void
+}
+
+function FilterSelect<T extends string>({
+  value,
+  onChange,
+  options,
+}: {
+  value: T
+  onChange: (value: T) => void
+  options: { value: T; label: string }[]
+}) {
+  return (
+    <div className="relative inline-flex flex-[1_1_45%] sm:flex-none">
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value as T)}
+        className="w-full appearance-none rounded-[10px] border border-[#e3e7ec] bg-white py-2.5 pr-[34px] pl-[13px] text-[13px] font-semibold text-[#344054] sm:w-auto"
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown
+        className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 text-[#98a2b3]"
+        strokeWidth={2.2}
+      />
+    </div>
+  )
+}
+
+export function FilterRow({
+  search,
+  onSearchChange,
+  fStatus,
+  onStatusFilterChange,
+  fClass,
+  onClassFilterChange,
+  fCompliance,
+  onComplianceFilterChange,
+  hasActiveFilters,
+  onClearFilters,
+  view,
+  onViewChange,
+}: FilterRowProps) {
+  return (
+    <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex min-w-[160px] flex-[1_1_100%] items-center gap-2 rounded-[10px] border border-[#e3e7ec] bg-white px-3 py-2.5 min-[900px]:hidden">
+        <Search className="size-4 flex-shrink-0 text-[#98a2b3]" strokeWidth={2} />
+        <input
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder="Search driver…"
+          className="w-full border-none bg-transparent text-[13.5px] outline-none"
+        />
+      </div>
+
+      <FilterSelect
+        value={fStatus}
+        onChange={onStatusFilterChange}
+        options={[
+          { value: "all", label: "All Statuses" },
+          { value: "idle", label: "Idle" },
+          { value: "onduty", label: "On-Duty" },
+          { value: "onleave", label: "On-Leave" },
+          { value: "inactive", label: "Inactive" },
+        ]}
+      />
+      <FilterSelect
+        value={fClass}
+        onChange={onClassFilterChange}
+        options={[
+          { value: "all", label: "All License Classes" },
+          { value: "LMV", label: "LMV" },
+          { value: "HMV", label: "HMV" },
+          { value: "Hazmat", label: "Hazmat-certified" },
+          { value: "Refrigerated", label: "Refrigerated-trained" },
+        ]}
+      />
+      <FilterSelect
+        value={fCompliance}
+        onChange={onComplianceFilterChange}
+        options={[
+          { value: "all", label: "All Compliance" },
+          { value: "valid", label: "Valid" },
+          { value: "soon", label: "Expiring Soon" },
+          { value: "expired", label: "Expired" },
+        ]}
+      />
+
+      {hasActiveFilters && (
+        <button
+          onClick={onClearFilters}
+          className="border-none bg-transparent px-1 py-1.5 text-[13px] font-semibold text-[#2563eb]"
+        >
+          Clear
+        </button>
+      )}
+
+      <div className="flex-1" />
+
+      <div className="inline-flex gap-0.5 rounded-[9px] bg-[#eef1f4] p-[3px]">
+        <button
+          onClick={() => onViewChange("table")}
+          title="Table view"
+          className={cn(
+            "flex h-[30px] w-[34px] items-center justify-center rounded-[7px]",
+            view === "table" ? "bg-white text-[#14171c] shadow-[0_1px_2px_rgba(16,24,40,.1)]" : "bg-transparent text-[#98a2b3]"
+          )}
+        >
+          <List className="size-4" strokeWidth={1.9} />
+        </button>
+        <button
+          onClick={() => onViewChange("grid")}
+          title="Card view"
+          className={cn(
+            "flex h-[30px] w-[34px] items-center justify-center rounded-[7px]",
+            view === "grid" ? "bg-white text-[#14171c] shadow-[0_1px_2px_rgba(16,24,40,.1)]" : "bg-transparent text-[#98a2b3]"
+          )}
+        >
+          <LayoutGrid className="size-4" strokeWidth={1.9} />
+        </button>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,124 @@
+import { cn } from "@/lib/utils"
+import { employmentOptions, depotOptions, statusOptions } from "@/lib/mock-data/drivers"
+import type { FormErrors } from "@/hooks/useDriverMaster"
+import type { DriverForm } from "@/types/driver"
+
+interface BasicInfoTabProps {
+  form: DriverForm
+  errors: FormErrors
+  setFormField: <K extends keyof DriverForm>(key: K, value: DriverForm[K]) => void
+}
+
+const inputClass = (hasError: boolean) =>
+  cn(
+    "w-full rounded-[9px] border px-[11px] py-2.5 text-[13.5px] text-[#14171c] outline-none",
+    hasError ? "border-[#e6a3a3] bg-[#fffafa]" : "border-[#d5dae1] bg-white"
+  )
+
+export function BasicInfoTab({ form, errors, setFormField }: BasicInfoTabProps) {
+  return (
+    <div className="grid grid-cols-1 gap-3.5 min-[500px]:grid-cols-2">
+      <div className="col-span-full">
+        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Full Name *</label>
+        <input
+          value={form.name}
+          onChange={(e) => setFormField("name", e.target.value)}
+          placeholder="Ramesh Kumar"
+          className={inputClass(!!errors.name)}
+        />
+        {errors.name && <div className="mt-1 text-[11px] font-semibold text-[#c0261c]">{errors.name}</div>}
+      </div>
+
+      <div>
+        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Employee ID</label>
+        <input
+          value={form.empId}
+          onChange={(e) => setFormField("empId", e.target.value)}
+          placeholder="DRV-1001"
+          className={inputClass(false)}
+        />
+      </div>
+
+      <div>
+        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Phone *</label>
+        <input
+          value={form.phone}
+          onChange={(e) => setFormField("phone", e.target.value)}
+          placeholder="+91 90000 00000"
+          className={inputClass(!!errors.phone)}
+        />
+        {errors.phone && <div className="mt-1 text-[11px] font-semibold text-[#c0261c]">{errors.phone}</div>}
+      </div>
+
+      <div>
+        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Status</label>
+        <select
+          value={form.status}
+          onChange={(e) => setFormField("status", e.target.value as DriverForm["status"])}
+          className={cn(inputClass(false), "appearance-none")}
+        >
+          {statusOptions.map((o) => (
+            <option key={o.v} value={o.v}>
+              {o.l}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Employment Type</label>
+        <select
+          value={form.employmentType}
+          onChange={(e) => setFormField("employmentType", e.target.value as DriverForm["employmentType"])}
+          className={cn(inputClass(false), "appearance-none")}
+        >
+          {employmentOptions.map((o) => (
+            <option key={o.v} value={o.v}>
+              {o.l}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Base Depot</label>
+        <select
+          value={form.depot}
+          onChange={(e) => setFormField("depot", e.target.value)}
+          className={cn(inputClass(false), "appearance-none")}
+        >
+          {depotOptions.map((o) => (
+            <option key={o.v} value={o.v}>
+              {o.l}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Date of Joining</label>
+        <input type="date" value={form.doj} onChange={(e) => setFormField("doj", e.target.value)} className={inputClass(false)} />
+      </div>
+
+      <div className="col-span-full">
+        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Emergency Contact</label>
+        <input
+          value={form.emergency}
+          onChange={(e) => setFormField("emergency", e.target.value)}
+          placeholder="Name · phone"
+          className={inputClass(false)}
+        />
+      </div>
+
+      <div className="col-span-full">
+        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Address</label>
+        <input
+          value={form.address}
+          onChange={(e) => setFormField("address", e.target.value)}
+          placeholder="Street, area, city"
+          className={inputClass(false)}
+        />
+      </div>
+    </div>
+  )
+}

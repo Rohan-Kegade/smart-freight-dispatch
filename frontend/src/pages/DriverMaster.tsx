@@ -1,0 +1,99 @@
+import { Sidebar } from "@/components/shell/Sidebar"
+import { Toast } from "@/components/shell/Toast"
+import { DriverTopBar } from "@/components/driver-master/DriverTopBar"
+import { FilterRow } from "@/components/driver-master/FilterRow"
+import { BulkActionBar } from "@/components/driver-master/BulkActionBar"
+import { DriverTable } from "@/components/driver-master/DriverTable"
+import { DriverGrid } from "@/components/driver-master/DriverGrid"
+import { Pagination } from "@/components/vehicle-master/Pagination"
+import { DriverDrawer } from "@/components/driver-master/DriverDrawer"
+import { useMobileNav } from "@/hooks/useMobileNav"
+import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
+import { useDriverMaster } from "@/hooks/useDriverMaster"
+
+export function DriverMaster() {
+  const { navOpen, toggleNav, closeNav } = useMobileNav()
+  const { collapsed, toggleCollapsed } = useSidebarCollapse()
+  const dm = useDriverMaster()
+
+  return (
+    <div className="relative flex min-h-screen bg-[#f4f6f8]">
+      <Sidebar
+        navOpen={navOpen}
+        onClose={closeNav}
+        onPlaceholderClick={() => dm.showToast("▸ Navigating…")}
+        collapsed={collapsed}
+        onToggleCollapsed={toggleCollapsed}
+      />
+
+      <main className="flex min-w-0 flex-1 flex-col">
+        <DriverTopBar
+          totalCount={dm.totalCount}
+          complianceRiskCount={dm.complianceRiskCount}
+          dutyRiskCount={dm.dutyRiskCount}
+          search={dm.search}
+          onSearchChange={dm.onSearchChange}
+          onToggleNav={toggleNav}
+          onExport={dm.exportAll}
+          onAdd={dm.openAdd}
+        />
+
+        <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-[26px]">
+          <FilterRow
+            search={dm.search}
+            onSearchChange={dm.onSearchChange}
+            fStatus={dm.fStatus}
+            onStatusFilterChange={dm.onStatusFilterChange}
+            fClass={dm.fClass}
+            onClassFilterChange={dm.onClassFilterChange}
+            fCompliance={dm.fCompliance}
+            onComplianceFilterChange={dm.onComplianceFilterChange}
+            hasActiveFilters={dm.hasActiveFilters}
+            onClearFilters={dm.clearFilters}
+            view={dm.view}
+            onViewChange={dm.setView}
+          />
+
+          {dm.selCount > 0 && (
+            <BulkActionBar
+              selCount={dm.selCount}
+              onSetIdle={() => dm.bulkSetStatus("idle", "Idle")}
+              onSetLeave={() => dm.bulkSetStatus("onleave", "On-Leave")}
+              onSetInactive={() => dm.bulkSetStatus("inactive", "Inactive")}
+              onExport={dm.bulkExport}
+              onClear={dm.clearSelection}
+            />
+          )}
+
+          {dm.view === "table" ? (
+            <DriverTable
+              drivers={dm.pageItems}
+              sel={dm.sel}
+              allSelected={dm.allSelected}
+              onToggleSelectAll={dm.toggleSelectAll}
+              onToggleSelect={dm.toggleSelect}
+              onRowClick={dm.openDriver}
+              onDeactivate={dm.deactivateDriver}
+              onAssignClick={dm.viewAssignment}
+            />
+          ) : (
+            <DriverGrid drivers={dm.pageItems} onCardClick={dm.openDriver} />
+          )}
+
+          <Pagination
+            currentPage={dm.currentPage}
+            totalPages={dm.totalPages}
+            filteredCount={dm.filteredCount}
+            pageSize={dm.pageSize}
+            onPrev={dm.prevPage}
+            onNext={dm.nextPage}
+            onGoTo={dm.goToPage}
+          />
+        </div>
+      </main>
+
+      <DriverDrawer vm={dm} />
+      <Toast message={dm.toast} />
+    </div>
+  )
+}

@@ -1,0 +1,38 @@
+interface BulkActionBarProps {
+  selCount: number
+  onSetIdle: () => void
+  onSetLeave: () => void
+  onSetInactive: () => void
+  onExport: () => void
+  onClear: () => void
+}
+
+export function BulkActionBar({ selCount, onSetIdle, onSetLeave, onSetInactive, onExport, onClear }: BulkActionBarProps) {
+  const btnClass =
+    "rounded-lg border border-white/[.18] bg-white/[.06] px-[11px] py-1.5 text-[12.5px] font-semibold text-[#e2e8f0] transition-colors hover:bg-white/[.14]"
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-xl bg-[#101725] px-4 py-[11px] text-[#e2e8f0]">
+      <span className="text-[13px] font-bold">{selCount} selected</span>
+      <span className="h-[18px] w-px bg-white/15" />
+      <span className="text-xs text-[#9aa6b8]">Set status:</span>
+      <button onClick={onSetIdle} className={btnClass}>
+        Idle
+      </button>
+      <button onClick={onSetLeave} className={btnClass}>
+        On-Leave
+      </button>
+      <button onClick={onSetInactive} className={btnClass}>
+        Inactive
+      </button>
+      <span className="h-[18px] w-px bg-white/15" />
+      <button onClick={onExport} className={btnClass}>
+        Export selected
+      </button>
+      <div className="flex-1" />
+      <button onClick={onClear} className="border-none bg-transparent text-[12.5px] font-semibold text-[#9aa6b8]">
+        Clear
+      </button>
+    </div>
+  )
+}

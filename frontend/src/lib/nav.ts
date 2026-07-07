@@ -11,7 +11,7 @@ export const navItems: NavItem[] = [
   { label: "Dashboard", icon: LayoutGrid, iconColor: "#2563eb", to: "/" },
   { label: "Requests", icon: List, iconColor: "#d97706" },
   { label: "Fleet", icon: Truck, iconColor: "#059669", to: "/fleet" },
-  { label: "Drivers", icon: User, iconColor: "#7c3aed" },
+  { label: "Drivers", icon: User, iconColor: "#7c3aed", to: "/drivers" },
   { label: "Scheduled Routes", icon: Calendar, iconColor: "#e11d48" },
   { label: "Trip Tracking", icon: MapPin, iconColor: "#0891b2" },
   { label: "Clients", icon: Users, iconColor: "#ea580c" },

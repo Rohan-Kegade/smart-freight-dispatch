@@ -13,7 +13,7 @@ import type {
   ViewMode,
 } from "@/types/vehicle"
 
-const PAGE_SIZE = 15
+const PAGE_SIZE = 10
 
 function blankForm(): VehicleForm {
   return {
