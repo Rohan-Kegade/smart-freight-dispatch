@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router-dom"
 import { Dashboard } from "@/pages/Dashboard"
 import { VehicleMaster } from "@/pages/VehicleMaster"
 import { DriverMaster } from "@/pages/DriverMaster"
+import { VehicleSchedule } from "@/pages/VehicleSchedule"
 
 function App() {
   return (
@@ -9,6 +10,7 @@ function App() {
       <Route path="/" element={<Dashboard />} />
       <Route path="/fleet" element={<VehicleMaster />} />
       <Route path="/drivers" element={<DriverMaster />} />
+      <Route path="/schedule" element={<VehicleSchedule />} />
     </Routes>
   )
 }
