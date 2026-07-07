@@ -1,0 +1,190 @@
+import { ChevronDown, Clock, Sparkles, Star, TriangleAlert } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { ScoreRing } from "@/components/match-assign/ScoreRing"
+import { VehicleTypeIcon } from "@/components/vehicle-master/VehicleTypeIcon"
+import { certColor, formatInr, marginMeta } from "@/lib/match-utils"
+import type { MatchRecommendation } from "@/types/match-assign"
+
+interface RecommendationCardProps {
+  rec: MatchRecommendation
+  isTop: boolean
+  breakdownOpen: boolean
+  onToggleBreakdown: () => void
+  onConfirm: () => void
+  onDetails: () => void
+}
+
+export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdown, onConfirm, onDetails }: RecommendationCardProps) {
+  const m = marginMeta(rec.cost, rec.quoted)
+
+  return (
+    <div
+      className={cn(
+        "animate-in fade-in slide-in-from-bottom-1 relative rounded-[14px] bg-white duration-200",
+        isTop ? "border-[1.5px] border-[#b9d0f7] shadow-[0_4px_18px_rgba(37,99,235,.1)]" : "border border-[#e8ebef] shadow-[0_1px_2px_rgba(16,24,40,.04)]"
+      )}
+    >
+      {isTop && (
+        <div className="absolute -top-[11px] left-[18px] inline-flex items-center gap-[5px] rounded-full bg-[#2563eb] px-[11px] py-1 text-[11px] font-bold tracking-[.02em] text-white shadow-[0_2px_8px_rgba(37,99,235,.35)]">
+          <Star className="size-3 fill-current" strokeWidth={0} />
+          Recommended
+        </div>
+      )}
+
+      <div className={cn("p-4 sm:p-5", isTop && "pt-6")}>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-wrap items-center gap-3.5">
+            <div className="relative flex-shrink-0">
+              <ScoreRing score={rec.score}>
+                <span className="text-[15px] font-extrabold text-[#14171c]">{rec.score}</span>
+                <span className="text-[8px] font-bold tracking-[.03em] text-[#98a2b3]">MATCH</span>
+              </ScoreRing>
+              <div className="absolute -top-1 -left-1 flex size-5 items-center justify-center rounded-full border-2 border-white bg-[#101725] text-[11px] font-bold text-white">
+                {rec.rank}
+              </div>
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-[#0e7490]">
+                  <VehicleTypeIcon type={rec.type} size={16} />
+                </span>
+                <span className="font-mono text-sm font-semibold text-[#14171c]">{rec.plate}</span>
+              </div>
+              <div className="mt-0.5 text-xs text-[#667085]">
+                {rec.typeName} · {rec.capacity}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-shrink-0 items-center gap-2.5 rounded-[10px] border border-[#eef1f4] bg-[#f8fafc] px-3 py-2">
+            <div className="flex size-[34px] flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#64748b] to-[#475569] text-xs font-bold text-white">
+              {rec.initials}
+            </div>
+            <div className="min-w-0">
+              <div className="text-[13px] font-bold whitespace-nowrap text-[#14171c]">{rec.driver}</div>
+              <div className="mt-[3px] flex flex-wrap gap-1">
+                {rec.certs.map((c) => {
+                  const cc = certColor(c)
+                  return (
+                    <span key={c} className="rounded-full px-[7px] py-0.5 text-[10px] font-bold" style={{ background: cc.bg, color: cc.color }}>
+                      {c}
+                    </span>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-3.5">
+          <div className="flex flex-shrink-0 items-center gap-2">
+            <Clock className="size-[15px] text-[#667085]" strokeWidth={2} />
+            <span className="text-[13px] font-bold text-[#344054]">{rec.slot}</span>
+          </div>
+          <div className="relative h-[22px] min-w-[160px] flex-1 overflow-hidden rounded-md bg-[#f1f3f6]">
+            <div
+              className="absolute top-[3px] bottom-[3px] rounded-[4px] bg-[#dfe4ea]"
+              style={{ left: "4%", width: `${rec.slotFit[0] * 100 - 4}%` }}
+              title="Earlier committed trip"
+            />
+            <div
+              className="absolute top-[3px] bottom-[3px] rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,.15)]"
+              style={{ left: `${rec.slotFit[1] * 100}%`, width: `${(rec.slotFit[2] - rec.slotFit[1]) * 100}%`, background: "#4785e8" }}
+              title="This proposed slot"
+            />
+            <div
+              className="absolute top-[3px] bottom-[3px] rounded-[4px] bg-[#dfe4ea]"
+              style={{ left: `${rec.slotFit[3] * 100}%`, right: "4%" }}
+              title="Next committed trip"
+            />
+            <div className="absolute top-0 bottom-0 w-0.5 bg-[rgba(220,38,38,.6)]" style={{ left: `${rec.slotFit[1] * 100 - 2}%` }} />
+          </div>
+        </div>
+
+        <div className="mt-3.5 flex gap-2.5 rounded-[11px] border border-[#e8eafd] bg-gradient-to-b from-[#f7f8ff] to-[#f9f9fd] p-3">
+          <span className="mt-px flex size-[22px] flex-shrink-0 items-center justify-center rounded-[7px] bg-gradient-to-br from-[#6366f1] to-[#4f46e5] text-white">
+            <Sparkles className="size-3" strokeWidth={2} />
+          </span>
+          <span className="text-[13px] leading-[1.6] text-[#3f4756]">{rec.explanation}</span>
+        </div>
+
+        {rec.warnings.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-[7px]">
+            {rec.warnings.map((w) => (
+              <span
+                key={w.label}
+                className="inline-flex items-center gap-[5px] rounded-full px-2.5 py-1 text-[11.5px] font-bold"
+                style={w.level === "red" ? { background: "#fbe9e9", color: "#c0261c" } : { background: "#fbf1e0", color: "#b45309" }}
+              >
+                <TriangleAlert className="size-3 flex-shrink-0" strokeWidth={2.2} />
+                {w.label}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#f0f2f5] pt-3.5">
+          <div className="flex flex-wrap items-end gap-5">
+            <div>
+              <div className="mb-[3px] text-[10px] font-bold tracking-[.05em] text-[#98a2b3] uppercase">Est. cost</div>
+              <div className="font-mono text-[19px] font-extrabold tracking-[-.01em] text-[#14171c]">{formatInr(rec.cost)}</div>
+            </div>
+            <div>
+              <div className="mb-[3px] text-[10px] font-bold tracking-[.05em] text-[#98a2b3] uppercase">Quoted</div>
+              <div className="font-mono text-sm font-semibold text-[#667085]">{formatInr(rec.quoted)}</div>
+            </div>
+            <div>
+              <div className="mb-[3px] text-[10px] font-bold tracking-[.05em] text-[#98a2b3] uppercase">Margin</div>
+              <div className="inline-flex items-center rounded-[7px] px-2.5 py-0.5 font-mono text-[15px] font-extrabold" style={{ color: m.color, background: m.bg }}>
+                {m.label}
+              </div>
+            </div>
+            <a
+              href="#"
+              onClick={(e) => {
+                e.preventDefault()
+                onToggleBreakdown()
+              }}
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#667085]"
+            >
+              <ChevronDown className={cn("size-[13px] transition-transform", breakdownOpen && "rotate-180")} strokeWidth={2.2} />
+              Cost breakdown
+            </a>
+          </div>
+        </div>
+
+        {breakdownOpen && (
+          <div className="mt-3 rounded-[10px] border border-[#eef1f4] bg-[#f8fafc] px-3.5">
+            {rec.breakdown.map(([label, value], i) => (
+              <div
+                key={label}
+                className={cn("flex items-center justify-between gap-3 py-2", i < rec.breakdown.length - 1 && "border-b border-[#eef1f4]")}
+              >
+                <span className="text-[12.5px] text-[#667085]">{label}</span>
+                <span className="font-mono text-[12.5px] font-bold text-[#344054]">{value}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          <button
+            onClick={onConfirm}
+            className="inline-flex flex-1 items-center justify-center gap-[7px] rounded-[10px] border-none bg-[#2563eb] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110 sm:flex-none"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="4 12 10 18 20 6" />
+            </svg>
+            Confirm this match
+          </button>
+          <button
+            onClick={onDetails}
+            className="flex-1 rounded-[10px] border border-[#d5dae1] bg-white px-[18px] py-2.5 text-[13.5px] font-bold text-[#475467] hover:bg-[#f4f6f8] sm:flex-none"
+          >
+            Full details
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
