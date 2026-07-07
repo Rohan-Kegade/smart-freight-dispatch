@@ -1,0 +1,42 @@
+export type RequestMode = "ai" | "manual"
+
+export type MicState = "idle" | "recording" | "transcribing"
+
+export type WeightUnit = "kg" | "tons"
+
+export type VolumeUnit = "cbm" | "ft"
+
+export type DeliveryMode = "fixed" | "flexible"
+
+export type Priority = "standard" | "urgent" | "critical"
+
+export type RequestFrequency = "daily" | "weekly" | "custom"
+
+export interface RequestForm {
+  clientName: string
+  contactPerson: string
+  phone: string
+  cargoDesc: string
+  categories: string[]
+  weight: string
+  weightUnit: WeightUnit
+  volume: string
+  volumeUnit: VolumeUnit
+  specialNotes: string
+  pickup: string
+  drop: string
+  pickupDT: string
+  deliveryDT: string
+  deliveryMode: DeliveryMode
+  deliveryWindow: string
+  priority: Priority
+  prefVehicle: string
+  prefDriver: string
+  budget: string
+  recurring: boolean
+  frequency: RequestFrequency
+}
+
+export type FieldFlags = Partial<Record<keyof RequestForm, boolean>>
+
+export type FieldState = "normal" | "ai" | "verify"

@@ -3,6 +3,7 @@ import { Dashboard } from "@/pages/Dashboard"
 import { VehicleMaster } from "@/pages/VehicleMaster"
 import { DriverMaster } from "@/pages/DriverMaster"
 import { VehicleSchedule } from "@/pages/VehicleSchedule"
+import { NewTransportRequest } from "@/pages/NewTransportRequest"
 
 function App() {
   return (
@@ -11,6 +12,7 @@ function App() {
       <Route path="/fleet" element={<VehicleMaster />} />
       <Route path="/drivers" element={<DriverMaster />} />
       <Route path="/schedule" element={<VehicleSchedule />} />
+      <Route path="/requests" element={<NewTransportRequest />} />
     </Routes>
   )
 }

@@ -1,0 +1,83 @@
+import { Sidebar } from "@/components/shell/Sidebar"
+import { Toast } from "@/components/shell/Toast"
+import { RequestTopBar } from "@/components/transport-request/RequestTopBar"
+import { ModeTabs } from "@/components/transport-request/ModeTabs"
+import { AiInputCard } from "@/components/transport-request/AiInputCard"
+import { ShimmerCard } from "@/components/transport-request/ShimmerCard"
+import { ParsedBanner } from "@/components/transport-request/ParsedBanner"
+import { ClientContactSection } from "@/components/transport-request/ClientContactSection"
+import { CargoDetailsSection } from "@/components/transport-request/CargoDetailsSection"
+import { RouteTimingSection } from "@/components/transport-request/RouteTimingSection"
+import { AdvancedSection } from "@/components/transport-request/AdvancedSection"
+import { ActionBar } from "@/components/transport-request/ActionBar"
+import { useMobileNav } from "@/hooks/useMobileNav"
+import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
+import { useTransportRequest } from "@/hooks/useTransportRequest"
+
+export function NewTransportRequest() {
+  const { navOpen, toggleNav, closeNav } = useMobileNav()
+  const { collapsed, toggleCollapsed } = useSidebarCollapse()
+  const tr = useTransportRequest()
+
+  return (
+    <div className="relative flex min-h-screen bg-[#f4f6f8]">
+      <Sidebar
+        navOpen={navOpen}
+        onClose={closeNav}
+        onPlaceholderClick={() => tr.showToast("▸ Navigating…")}
+        collapsed={collapsed}
+        onToggleCollapsed={toggleCollapsed}
+      />
+
+      <main className="flex min-w-0 flex-1 flex-col">
+        <RequestTopBar savedCount={tr.savedCount} onToggleNav={toggleNav} onViewAll={tr.onViewAll} />
+        <ModeTabs mode={tr.mode} onModeChange={tr.setMode} />
+
+        <div className="flex w-full max-w-[940px] flex-1 flex-col gap-4 self-center p-4 pb-6 sm:p-5 sm:px-6 sm:pb-[30px]">
+          {tr.showAiCard && (
+            <AiInputCard
+              aiText={tr.aiText}
+              onAiTextChange={tr.setAiText}
+              mic={tr.mic}
+              onMic={tr.onMic}
+              parsing={tr.parsing}
+              onParse={tr.onParse}
+              onSwitchManual={() => tr.setMode("manual")}
+            />
+          )}
+
+          {tr.showShimmer && <ShimmerCard />}
+
+          {tr.showParsedBanner && (
+            <ParsedBanner
+              filledCount={tr.filledCount}
+              verifyCount={tr.verifyCount}
+              showOriginal={tr.showOriginal}
+              onToggleOriginal={tr.toggleOriginal}
+              originalText={tr.aiText}
+            />
+          )}
+
+          {tr.showForm && (
+            <>
+              <ClientContactSection tr={tr} />
+              <CargoDetailsSection tr={tr} />
+              <RouteTimingSection tr={tr} />
+              <AdvancedSection tr={tr} />
+            </>
+          )}
+        </div>
+
+        <ActionBar
+          savedCount={tr.savedCount}
+          onViewAll={tr.onViewAll}
+          onSaveDraft={tr.onSaveDraft}
+          onSaveLater={tr.onSaveLater}
+          onSaveMatch={tr.onSaveMatch}
+        />
+      </main>
+
+      <Toast message={tr.toast} actionLabel={tr.toastAction} onAction={tr.onToastAction} />
+    </div>
+  )
+}
