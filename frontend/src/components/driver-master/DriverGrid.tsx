@@ -15,8 +15,8 @@ interface DriverGridProps {
 export function DriverGrid({ drivers, onCardClick }: DriverGridProps) {
   if (drivers.length === 0) {
     return (
-      <div className="rounded-[14px] border border-[#e8ebef] bg-white p-12 text-center text-[#98a2b3]">
-        <div className="text-sm font-bold text-[#667085]">No drivers match your filters</div>
+      <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[var(--text-subtle)]">
+        <div className="text-sm font-bold text-[var(--text-muted)]">No drivers match your filters</div>
         <div className="mt-1 text-[12.5px]">Try clearing search or filters.</div>
       </div>
     )
@@ -34,7 +34,7 @@ export function DriverGrid({ drivers, onCardClick }: DriverGridProps) {
           <div
             key={d.id}
             onClick={() => onCardClick(d)}
-            className="flex cursor-pointer flex-col gap-3 rounded-[14px] border border-[#e8ebef] bg-white p-4 transition-shadow hover:border-[#cdd8ea] hover:shadow-[0_4px_16px_rgba(16,24,40,.08)]"
+            className="flex cursor-pointer flex-col gap-3 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 transition-shadow hover:border-[var(--border-default)] hover:shadow-[0_4px_16px_rgba(16,24,40,.08)]"
           >
             <div className="flex items-start gap-3">
               <DriverAvatar id={d.id} initials={d.initials} size={46} />
@@ -44,9 +44,9 @@ export function DriverGrid({ drivers, onCardClick }: DriverGridProps) {
                   <StatusBadge status={d.status} />
                 </div>
                 <div className="mt-[3px] flex items-center gap-2">
-                  <span className="font-mono text-[11px] text-[#98a2b3]">{d.empId}</span>
-                  <span className="text-[#e0e4e9]">·</span>
-                  <span className="font-mono text-[11px] text-[#98a2b3]">{d.phone}</span>
+                  <span className="font-mono text-[11px] text-[var(--text-subtle)]">{d.empId}</span>
+                  <span className="text-[var(--text-subtle)]">·</span>
+                  <span className="font-mono text-[11px] text-[var(--text-subtle)]">{d.phone}</span>
                 </div>
               </div>
             </div>
@@ -55,16 +55,16 @@ export function DriverGrid({ drivers, onCardClick }: DriverGridProps) {
               {pills.map((p) => (
                 <ClassPill key={p} label={p} />
               ))}
-              {more > 0 && <span className="self-center text-[11px] font-semibold text-[#98a2b3]">+{more}</span>}
+              {more > 0 && <span className="self-center text-[11px] font-semibold text-[var(--text-subtle)]">+{more}</span>}
             </div>
 
-            <div className="border-t border-b border-[#f0f2f5] py-2.5">
+            <div className="border-t border-b border-[var(--border-subtle)] py-2.5">
               <DutyBar label="Duty this week" value={d.dutyWeek} max={dutyWeekLimit()} />
             </div>
 
             <div className="flex items-center justify-between gap-2.5">
               <div className="min-w-0">
-                <div className="text-[10px] font-semibold tracking-[.04em] text-[#98a2b3] uppercase">License</div>
+                <div className="text-[10px] font-semibold tracking-[.04em] text-[var(--text-subtle)] uppercase">License</div>
                 <div className="mt-0.5 text-[12.5px] font-medium" style={{ color: lic.color, fontWeight: lic.fontWeight }}>
                   {lic.text}
                 </div>
@@ -72,7 +72,7 @@ export function DriverGrid({ drivers, onCardClick }: DriverGridProps) {
               <RatingChip rating={d.rating} />
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs text-[#98a2b3]">
+            <div className="flex items-center gap-1.5 text-xs text-[var(--text-subtle)]">
               <MapPin className="size-[13px]" strokeWidth={1.9} />
               {d.depot}
             </div>

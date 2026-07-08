@@ -8,37 +8,37 @@ import type { UseUsersRolesTab } from "@/hooks/useUsersRolesTab"
 import type { UserAccountStatus } from "@/types/settings"
 
 const statusMeta: Record<UserAccountStatus, { label: string; bg: string; color: string }> = {
-  active: { label: "Active", bg: "#e7f6ec", color: "#15803d" },
-  inactive: { label: "Inactive", bg: "#eef1f4", color: "#667085" },
-  invited: { label: "Invited", bg: "#e6effd", color: "#1d4ed8" },
+  active: { label: "Active", bg: "var(--status-green-bg)", color: "var(--status-green-fg)" },
+  inactive: { label: "Inactive", bg: "var(--status-grey-bg)", color: "var(--text-muted)" },
+  invited: { label: "Invited", bg: "var(--status-blue-bg)", color: "var(--status-blue-fg)" },
 }
 
 export function UsersRolesTab({ tab }: { tab: UseUsersRolesTab }) {
-  if (tab.loading) return <div className="text-[13px] text-[#98a2b3]">Loading…</div>
+  if (tab.loading) return <div className="text-[13px] text-[var(--text-subtle)]">Loading…</div>
 
   return (
     <div className="flex flex-col gap-9">
       <div>
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
-            <h2 className="m-0 mb-1 text-[15px] font-bold text-[#0f172a]">Users</h2>
-            <p className="m-0 text-[13px] text-[#64748b]">
-              <span className="font-mono font-semibold text-[#475467]">{tab.users.length}</span> users · <span className="font-semibold text-[#15803d]">{tab.activeCount}</span> active
+            <h2 className="m-0 mb-1 text-[15px] font-bold text-[var(--text-heading)]">Users</h2>
+            <p className="m-0 text-[13px] text-[var(--text-muted)]">
+              <span className="font-mono font-semibold text-[var(--text-body)]">{tab.users.length}</span> users · <span className="font-semibold text-[var(--status-green-fg)]">{tab.activeCount}</span> active
             </p>
           </div>
           <button
             onClick={tab.openAddModal}
-            className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-[10px] bg-[#2563eb] px-3.5 py-2.5 text-[13px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
+            className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-[10px] bg-[var(--status-blue-dot)] px-3.5 py-2.5 text-[13px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
           >
             <Plus className="size-[16px]" strokeWidth={2.4} />
             Add User
           </button>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-[#e8ebef]">
+        <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)]">
           <table className="w-full min-w-[640px] border-collapse text-[13px]">
             <thead>
-              <tr className="border-b border-[#eef1f4] bg-[#f8fafc] text-left text-[11px] font-bold tracking-[.04em] text-[#98a2b3] uppercase">
+              <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)] text-left text-[11px] font-bold tracking-[.04em] text-[var(--text-subtle)] uppercase">
                 <th className="px-4 py-3 font-bold">Name</th>
                 <th className="px-4 py-3 font-bold">Email</th>
                 <th className="px-4 py-3 font-bold">Role</th>
@@ -51,27 +51,27 @@ export function UsersRolesTab({ tab }: { tab: UseUsersRolesTab }) {
               {tab.users.map((u) => {
                 const sm = statusMeta[u.status]
                 return (
-                  <tr key={u.id} className="border-b border-[#f4f6f8] last:border-0">
-                    <td className="px-4 py-3 font-semibold text-[#14171c]">{u.name}</td>
-                    <td className="px-4 py-3 text-[#475467]">{u.email}</td>
-                    <td className="px-4 py-3 text-[#475467]">{u.role}</td>
+                  <tr key={u.id} className="border-b border-[var(--border-subtle)] last:border-0">
+                    <td className="px-4 py-3 font-semibold text-[var(--text-heading)]">{u.name}</td>
+                    <td className="px-4 py-3 text-[var(--text-body)]">{u.email}</td>
+                    <td className="px-4 py-3 text-[var(--text-body)]">{u.role}</td>
                     <td className="px-4 py-3">
                       <span className="rounded-full px-2.5 py-1 text-[11px] font-bold" style={{ background: sm.bg, color: sm.color }}>
                         {sm.label}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-[#98a2b3]">{formatLastLogin(u.lastLogin)}</td>
+                    <td className="px-4 py-3 text-[var(--text-subtle)]">{formatLastLogin(u.lastLogin)}</td>
                     <td className="px-4 py-3">
                       <div className="flex gap-1.5">
-                        <button onClick={() => tab.openEditModal(u)} title="Edit" className="flex size-8 items-center justify-center rounded-lg border border-[#e6e9ee] bg-white text-[#475467] hover:bg-[#f4f6f8]">
+                        <button onClick={() => tab.openEditModal(u)} title="Edit" className="flex size-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:bg-[var(--surface-page)]">
                           <Pencil className="size-[14px]" strokeWidth={1.8} />
                         </button>
                         <button
                           onClick={() => tab.requestDeactivate(u)}
                           title={u.status === "active" ? "Deactivate" : "Reactivate"}
                           className={cn(
-                            "flex size-8 items-center justify-center rounded-lg border bg-white hover:bg-[#f4f6f8]",
-                            u.status === "active" ? "border-[#f3cfcf] text-[#c0261c]" : "border-[#e6e9ee] text-[#475467]"
+                            "flex size-8 items-center justify-center rounded-lg border bg-[var(--surface-card)] hover:bg-[var(--surface-page)]",
+                            u.status === "active" ? "border-[var(--status-red-bg)] text-[var(--status-red-fg)]" : "border-[var(--border-subtle)] text-[var(--text-body)]"
                           )}
                         >
                           <Power className="size-[14px]" strokeWidth={1.8} />
@@ -87,8 +87,8 @@ export function UsersRolesTab({ tab }: { tab: UseUsersRolesTab }) {
       </div>
 
       <div>
-        <h2 className="m-0 mb-1 text-[15px] font-bold text-[#0f172a]">Role Definitions</h2>
-        <p className="m-0 mb-4 text-[13px] text-[#64748b]">Per-module permissions for each role. Changes save independently per role.</p>
+        <h2 className="m-0 mb-1 text-[15px] font-bold text-[var(--text-heading)]">Role Definitions</h2>
+        <p className="m-0 mb-4 text-[13px] text-[var(--text-muted)]">Per-module permissions for each role. Changes save independently per role.</p>
         <div className="flex flex-col gap-4">
           {tab.roles.map((r) => (
             <RolePermissionsMatrix key={r.name} tab={tab} role={r} />

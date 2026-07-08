@@ -17,7 +17,7 @@ export function ScoreRing({ score, size = 58, strokeWidth = 6, children }: Score
   return (
     <div className="relative flex-shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <circle cx={center} cy={center} r={r} fill="none" stroke="#eef1f4" strokeWidth={strokeWidth} />
+        <circle cx={center} cy={center} r={r} fill="none" stroke="var(--status-grey-bg)" strokeWidth={strokeWidth} />
         <circle
           cx={center}
           cy={center}

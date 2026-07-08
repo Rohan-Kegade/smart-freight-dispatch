@@ -16,7 +16,7 @@ export function ClientMaster() {
   const cm = useClientMaster()
 
   return (
-    <div className="relative flex min-h-screen bg-[#f4f6f8]">
+    <div className="relative flex min-h-screen bg-[var(--surface-page)]">
       <Sidebar
         navOpen={navOpen}
         onClose={closeNav}
@@ -49,7 +49,7 @@ export function ClientMaster() {
           />
 
           {cm.loading ? (
-            <div className="rounded-[14px] border border-[#e8ebef] bg-white p-12 text-center text-[13px] text-[#98a2b3]">Loading clients…</div>
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">Loading clients…</div>
           ) : (
             <>
               <ClientTable clients={cm.pageItems} statsById={cm.statsById} onRowClick={cm.openClient} onDeactivate={cm.deactivate} />

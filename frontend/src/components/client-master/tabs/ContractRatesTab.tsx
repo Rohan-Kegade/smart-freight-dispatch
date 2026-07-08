@@ -16,16 +16,16 @@ interface ContractRatesTabProps {
   togglePreferredVehicle: (type: VehicleType) => void
 }
 
-const inputClass = "w-full rounded-[9px] border border-[#d5dae1] bg-white px-[11px] py-2.5 text-[13.5px] text-[#14171c] outline-none"
+const inputClass = "w-full rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] px-[11px] py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none"
 const vehicleTypes: VehicleType[] = ["mini", "flatbed", "reefer", "container", "van"]
 
 export function ContractRatesTab({ form, errors, setFormField, addRateRow, updateRateRow, removeRateRow, togglePreferredVehicle }: ContractRatesTabProps) {
   return (
     <div className="flex flex-col gap-[22px]">
-      <div className="flex items-center justify-between gap-3.5 rounded-xl border border-[#eef1f4] bg-[#f8fafc] px-4 py-3.5">
+      <div className="flex items-center justify-between gap-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-4 py-3.5">
         <div>
-          <div className="text-[13.5px] font-bold text-[#14171c]">Contract on file</div>
-          <div className="mt-0.5 text-xs text-[#98a2b3]">Turn off if this contracted client doesn't have signed terms yet.</div>
+          <div className="text-[13.5px] font-bold text-[var(--text-heading)]">Contract on file</div>
+          <div className="mt-0.5 text-xs text-[var(--text-subtle)]">Turn off if this contracted client doesn't have signed terms yet.</div>
         </div>
         <ToggleSwitch on={form.hasContract} onToggle={() => setFormField("hasContract", !form.hasContract)} />
       </div>
@@ -34,16 +34,16 @@ export function ContractRatesTab({ form, errors, setFormField, addRateRow, updat
         <>
           <div className="grid grid-cols-1 gap-3.5 min-[500px]:grid-cols-3">
             <div>
-              <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Contract Start</label>
+              <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Contract Start</label>
               <input type="date" value={form.contractStartDate} onChange={(e) => setFormField("contractStartDate", e.target.value)} className={inputClass} />
             </div>
             <div>
-              <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Contract End</label>
+              <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Contract End</label>
               <input type="date" value={form.contractEndDate} onChange={(e) => setFormField("contractEndDate", e.target.value)} className={inputClass} />
-              {errors.contractDates && <div className="mt-1 text-[11px] font-semibold text-[#c0261c]">{errors.contractDates}</div>}
+              {errors.contractDates && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.contractDates}</div>}
             </div>
             <div>
-              <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Credit Terms (days)</label>
+              <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Credit Terms (days)</label>
               <input
                 type="number"
                 value={form.creditTermsDays}
@@ -55,7 +55,7 @@ export function ContractRatesTab({ form, errors, setFormField, addRateRow, updat
           </div>
 
           <div>
-            <div className="mb-2.5 text-xs font-bold tracking-[.05em] text-[#475467] uppercase">Preferred Vehicle Types</div>
+            <div className="mb-2.5 text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">Preferred Vehicle Types</div>
             <div className="flex flex-wrap gap-[7px]">
               {vehicleTypes.map((t) => {
                 const active = form.preferredVehicleTypes.includes(t)
@@ -65,7 +65,7 @@ export function ContractRatesTab({ form, errors, setFormField, addRateRow, updat
                     onClick={() => togglePreferredVehicle(t)}
                     className={cn(
                       "rounded-full border px-[11px] py-[7px] text-[12.5px] font-semibold",
-                      active ? "border-[#2563eb] bg-[#e6effd] text-[#1d4ed8]" : "border-[#d5dae1] bg-white text-[#475467]"
+                      active ? "border-[var(--status-blue-dot)] bg-[var(--status-blue-bg)] text-[var(--status-blue-fg)]" : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-body)]"
                     )}
                   >
                     {vehicleTypeLabels[t]}
@@ -77,21 +77,21 @@ export function ContractRatesTab({ form, errors, setFormField, addRateRow, updat
 
           <div>
             <div className="mb-2.5 flex items-center justify-between">
-              <div className="text-xs font-bold tracking-[.05em] text-[#475467] uppercase">Rate Card</div>
-              <button onClick={addRateRow} className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[#2563eb]">
+              <div className="text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">Rate Card</div>
+              <button onClick={addRateRow} className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[var(--status-blue-dot)]">
                 <Plus className="size-3.5" strokeWidth={2.4} />
                 Add rate
               </button>
             </div>
 
             {form.rateCard.length === 0 ? (
-              <div className="rounded-[11px] border border-dashed border-[#e0e4e9] p-5 text-center text-[12.5px] text-[#98a2b3]">
+              <div className="rounded-[11px] border border-dashed border-[var(--border-subtle)] p-5 text-center text-[12.5px] text-[var(--text-subtle)]">
                 No rate card entries yet. Add one per vehicle type / route zone.
               </div>
             ) : (
               <div className="flex flex-col gap-2.5">
                 {form.rateCard.map((r) => (
-                  <div key={r.id} className="rounded-[11px] border border-[#e8ebef] p-3">
+                  <div key={r.id} className="rounded-[11px] border border-[var(--border-subtle)] p-3">
                     <div className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-5">
                       <select
                         value={r.vehicleType}
@@ -131,7 +131,7 @@ export function ContractRatesTab({ form, errors, setFormField, addRateRow, updat
                         />
                         <button
                           onClick={() => removeRateRow(r.id)}
-                          className="flex size-8 flex-shrink-0 items-center justify-center rounded-lg text-[#98a2b3] hover:bg-[#fbe9e9] hover:text-[#c0261c]"
+                          className="flex size-8 flex-shrink-0 items-center justify-center rounded-lg text-[var(--text-subtle)] hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)]"
                         >
                           <Trash2 className="size-[15px]" strokeWidth={1.9} />
                         </button>

@@ -137,9 +137,9 @@ export interface RouteStatusMeta {
 }
 
 export const routeStatusMeta: Record<ScheduledRouteStatus, RouteStatusMeta> = {
-  active: { label: "Active", color: "#15803d", bg: "#e7f6ec", dot: "#16a34a" },
-  paused: { label: "Paused", color: "#b45309", bg: "#fbf1e0", dot: "#d97706" },
-  ended: { label: "Ended", color: "#475467", bg: "#eef1f4", dot: "#94a3b8" },
+  active: { label: "Active", color: "var(--status-green-fg)", bg: "var(--status-green-bg)", dot: "var(--status-green-dot)" },
+  paused: { label: "Paused", color: "var(--status-amber-fg)", bg: "var(--status-amber-bg)", dot: "var(--status-amber-dot)" },
+  ended: { label: "Ended", color: "var(--status-grey-fg)", bg: "var(--status-grey-bg)", dot: "var(--status-grey-dot)" },
 }
 
 export interface InstanceStatusMeta {
@@ -150,11 +150,11 @@ export interface InstanceStatusMeta {
 }
 
 export const instanceStatusMeta: Record<InstanceStatus, InstanceStatusMeta> = {
-  scheduled: { label: "Scheduled", color: "#1d4ed8", bg: "#e6effd", dot: "#2563eb" },
-  intransit: { label: "In-Transit", color: "#1e3a8a", bg: "#e0e9fb", dot: "#1e3a8a" },
-  completed: { label: "Completed", color: "#475467", bg: "#eef1f4", dot: "#94a3b8" },
-  delayed: { label: "Delayed", color: "#c0261c", bg: "#fbe9e9", dot: "#dc2626" },
-  cancelled: { label: "Cancelled", color: "#98a2b3", bg: "#f1f3f6", dot: "#c3cad4" },
+  scheduled: { label: "Scheduled", color: "var(--status-blue-fg)", bg: "var(--status-blue-bg)", dot: "var(--status-blue-dot)" },
+  intransit: { label: "In-Transit", color: "var(--status-blue-deep-fg)", bg: "var(--status-blue-deep-bg)", dot: "var(--status-blue-deep-dot)" },
+  completed: { label: "Completed", color: "var(--status-grey-fg)", bg: "var(--status-grey-bg)", dot: "var(--status-grey-dot)" },
+  delayed: { label: "Delayed", color: "var(--status-red-fg)", bg: "var(--status-red-bg)", dot: "var(--status-red-dot)" },
+  cancelled: { label: "Cancelled", color: "var(--status-grey-light-fg)", bg: "var(--status-grey-light-bg)", dot: "var(--status-grey-light-dot)" },
 }
 
 export const exceptionTypeLabels: Record<RouteException["type"], string> = {

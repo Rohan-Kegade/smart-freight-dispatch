@@ -18,7 +18,7 @@ function FilterSelect<T extends string>({ value, onChange, options }: { value: T
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
-        className="w-full appearance-none rounded-[10px] border border-[#e3e7ec] bg-white py-2.5 pr-[34px] pl-[13px] text-[13px] font-semibold text-[#344054] sm:w-auto"
+        className="w-full appearance-none rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] py-2.5 pr-[34px] pl-[13px] text-[13px] font-semibold text-[var(--text-body)] sm:w-auto"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -26,7 +26,7 @@ function FilterSelect<T extends string>({ value, onChange, options }: { value: T
           </option>
         ))}
       </select>
-      <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 text-[#98a2b3]" strokeWidth={2.2} />
+      <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 text-[var(--text-subtle)]" strokeWidth={2.2} />
     </div>
   )
 }
@@ -34,8 +34,8 @@ function FilterSelect<T extends string>({ value, onChange, options }: { value: T
 export function FilterRow({ search, onSearchChange, fType, onTypeFilterChange, fStatus, onStatusFilterChange, hasActiveFilters, onClearFilters }: FilterRowProps) {
   return (
     <div className="flex flex-wrap items-center gap-2.5">
-      <div className="flex min-w-[160px] flex-[1_1_100%] items-center gap-2 rounded-[10px] border border-[#e3e7ec] bg-white px-3 py-2.5 min-[900px]:hidden">
-        <Search className="size-4 flex-shrink-0 text-[#98a2b3]" strokeWidth={2} />
+      <div className="flex min-w-[160px] flex-[1_1_100%] items-center gap-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2.5 min-[900px]:hidden">
+        <Search className="size-4 flex-shrink-0 text-[var(--text-subtle)]" strokeWidth={2} />
         <input
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
@@ -64,7 +64,7 @@ export function FilterRow({ search, onSearchChange, fType, onTypeFilterChange, f
       />
 
       {hasActiveFilters && (
-        <button onClick={onClearFilters} className="border-none bg-transparent px-1 py-1.5 text-[13px] font-semibold text-[#2563eb]">
+        <button onClick={onClearFilters} className="border-none bg-transparent px-1 py-1.5 text-[13px] font-semibold text-[var(--status-blue-dot)]">
           Clear
         </button>
       )}

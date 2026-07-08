@@ -21,15 +21,15 @@ const milestoneDefs: { v: MilestoneFilter; l: string }[] = [
 
 const punctDefs: { v: PunctualityFilter; l: string; dot?: string }[] = [
   { v: "all", l: "All" },
-  { v: "ontime", l: "On-time", dot: "#16a34a" },
-  { v: "delayed", l: "Delayed", dot: "#dc2626" },
+  { v: "ontime", l: "On-time", dot: "var(--status-green-dot)" },
+  { v: "delayed", l: "Delayed", dot: "var(--status-red-dot)" },
 ]
 
 function chipClass(on: boolean, tone: "blue" | "green" | "red" = "blue") {
-  if (!on) return "border border-[#dfe3e8] bg-white text-[#667085]"
-  if (tone === "green") return "border border-[#16a34a] bg-[#e7f6ec] text-[#15803d]"
-  if (tone === "red") return "border border-[#dc2626] bg-[#fbe9e9] text-[#c0261c]"
-  return "border border-[#2563eb] bg-[#e6effd] text-[#1d4ed8]"
+  if (!on) return "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-muted)]"
+  if (tone === "green") return "border border-[var(--status-green-dot)] bg-[var(--status-green-bg)] text-[var(--status-green-fg)]"
+  if (tone === "red") return "border border-[var(--status-red-dot)] bg-[var(--status-red-bg)] text-[var(--status-red-fg)]"
+  return "border border-[var(--status-blue-dot)] bg-[var(--status-blue-bg)] text-[var(--status-blue-fg)]"
 }
 
 export function ActiveFilterRow({ fMilestone, onFMilestone, fPunct, onFPunct, fType, onFType }: ActiveFilterRowProps) {
@@ -45,7 +45,7 @@ export function ActiveFilterRow({ fMilestone, onFMilestone, fPunct, onFPunct, fT
         </button>
       ))}
 
-      <span className="hidden h-[22px] w-px bg-[#e0e4e9] min-[720px]:block" />
+      <span className="hidden h-[22px] w-px bg-[var(--border-subtle)] min-[720px]:block" />
 
       {punctDefs.map((p) => {
         const on = fPunct === p.v
@@ -68,7 +68,7 @@ export function ActiveFilterRow({ fMilestone, onFMilestone, fPunct, onFPunct, fT
         <select
           value={fType}
           onChange={(e) => onFType(e.target.value as VehicleType | "")}
-          className="appearance-none rounded-[10px] border border-[#e3e7ec] bg-white py-2.5 pr-[30px] pl-3 text-[12.5px] font-semibold text-[#344054]"
+          className="appearance-none rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] py-2.5 pr-[30px] pl-3 text-[12.5px] font-semibold text-[var(--text-body)]"
         >
           <option value="">All types</option>
           <option value="reefer">Refrigerated</option>
@@ -77,7 +77,7 @@ export function ActiveFilterRow({ fMilestone, onFMilestone, fPunct, onFPunct, fT
           <option value="mini">Mini Truck</option>
           <option value="van">Van</option>
         </select>
-        <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-[13px] -translate-y-1/2 text-[#98a2b3]" strokeWidth={2.2} />
+        <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-[13px] -translate-y-1/2 text-[var(--text-subtle)]" strokeWidth={2.2} />
       </div>
     </div>
   )

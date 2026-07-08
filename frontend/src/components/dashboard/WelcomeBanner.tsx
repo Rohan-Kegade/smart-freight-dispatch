@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { PartyPopper, X } from "lucide-react"
+import { settingsTabs } from "@/types/settings"
 
 interface WelcomeBannerProps {
   name: string
@@ -11,28 +12,28 @@ export function WelcomeBanner({ name }: WelcomeBannerProps) {
   if (dismissed) return null
 
   return (
-    <div className="flex items-start gap-3.5 rounded-2xl border border-[#d9e6fd] bg-[#eef4ff] p-4 sm:items-center sm:p-5">
-      <div className="flex size-10 flex-shrink-0 items-center justify-center rounded-full bg-white">
-        <PartyPopper className="size-5 text-[#2563eb]" strokeWidth={2} />
+    <div className="flex items-start gap-3.5 rounded-2xl border border-[var(--status-blue-bg)] bg-[var(--status-blue-bg)] p-4 sm:items-center sm:p-5">
+      <div className="flex size-10 flex-shrink-0 items-center justify-center rounded-full bg-[var(--surface-card)]">
+        <PartyPopper className="size-5 text-[var(--status-blue-dot)]" strokeWidth={2} />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="text-[14.5px] font-extrabold tracking-tight text-[#0f172a]">Welcome, {name} — let's set up your fleet</div>
-        <p className="m-0 mt-0.5 text-[13px] leading-relaxed text-[#475467]">
+        <div className="text-[14.5px] font-extrabold tracking-tight text-[var(--text-heading)]">Welcome, {name} — let's set up your fleet</div>
+        <p className="m-0 mt-0.5 text-[13px] leading-relaxed text-[var(--text-body)]">
           Your organization is ready. Start by adding vehicles and drivers, then fine-tune preferences in Settings.
         </p>
         <div className="mt-2.5 flex flex-wrap gap-2">
-          <Link to="/fleet" className="rounded-[8px] border border-[#c7d9fb] bg-white px-3 py-1.5 text-[12px] font-bold text-[#1d4ed8] hover:bg-[#f4f8ff]">
+          <Link to="/fleet" className="rounded-[8px] border border-[var(--status-blue-bg)] bg-[var(--surface-card)] px-3 py-1.5 text-[12px] font-bold text-[var(--status-blue-fg)] hover:bg-[var(--status-blue-bg)]">
             Add vehicles →
           </Link>
-          <Link to="/drivers" className="rounded-[8px] border border-[#c7d9fb] bg-white px-3 py-1.5 text-[12px] font-bold text-[#1d4ed8] hover:bg-[#f4f8ff]">
+          <Link to="/drivers" className="rounded-[8px] border border-[var(--status-blue-bg)] bg-[var(--surface-card)] px-3 py-1.5 text-[12px] font-bold text-[var(--status-blue-fg)] hover:bg-[var(--status-blue-bg)]">
             Add drivers →
           </Link>
-          <Link to="/settings" className="rounded-[8px] border border-[#c7d9fb] bg-white px-3 py-1.5 text-[12px] font-bold text-[#1d4ed8] hover:bg-[#f4f8ff]">
+          <Link to={`/settings/${settingsTabs[0]}`} className="rounded-[8px] border border-[var(--status-blue-bg)] bg-[var(--surface-card)] px-3 py-1.5 text-[12px] font-bold text-[var(--status-blue-fg)] hover:bg-[var(--status-blue-bg)]">
             Configure Settings →
           </Link>
         </div>
       </div>
-      <button onClick={() => setDismissed(true)} className="flex-shrink-0 rounded-lg p-1 text-[#94a3b8] hover:bg-black/5 hover:text-[#475467]" title="Dismiss">
+      <button onClick={() => setDismissed(true)} className="flex-shrink-0 rounded-lg p-1 text-[var(--text-muted)] hover:bg-black/5 hover:text-[var(--text-body)]" title="Dismiss">
         <X className="size-4" strokeWidth={2} />
       </button>
     </div>

@@ -16,7 +16,7 @@ interface RouteInfoTabProps {
 }
 
 const inputClass = (hasError = false) =>
-  cn("w-full rounded-[9px] border px-[11px] py-2.5 text-[13.5px] text-[#14171c] outline-none", hasError ? "border-[#e6a3a3] bg-[#fffafa]" : "border-[#d5dae1] bg-white")
+  cn("w-full rounded-[9px] border px-[11px] py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none", hasError ? "border-[var(--status-red-dot)] bg-[var(--status-red-bg)]" : "border-[var(--border-default)] bg-[var(--surface-card)]")
 
 export function RouteInfoTab({ form, errors, setFormField, toggleCategory, clients, onOpenClient }: RouteInfoTabProps) {
   const selectedClient = clients.find((c) => c.id === form.clientId)
@@ -24,18 +24,18 @@ export function RouteInfoTab({ form, errors, setFormField, toggleCategory, clien
   return (
     <div className="grid grid-cols-1 gap-3.5 min-[500px]:grid-cols-2">
       <div className="col-span-full">
-        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Route Name *</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Route Name *</label>
         <input
           value={form.routeName}
           onChange={(e) => setFormField("routeName", e.target.value)}
           placeholder="e.g. Andheri–Pune Daily Run"
           className={inputClass(!!errors.routeName)}
         />
-        {errors.routeName && <div className="mt-1 text-[11px] font-semibold text-[#c0261c]">{errors.routeName}</div>}
+        {errors.routeName && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.routeName}</div>}
       </div>
 
       <div className="col-span-full">
-        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Client *</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Client *</label>
         <select value={form.clientId} onChange={(e) => setFormField("clientId", e.target.value)} className={cn(inputClass(!!errors.clientId), "appearance-none")}>
           <option value="">Select a client…</option>
           {clients.map((c) => (
@@ -44,16 +44,16 @@ export function RouteInfoTab({ form, errors, setFormField, toggleCategory, clien
             </option>
           ))}
         </select>
-        {errors.clientId && <div className="mt-1 text-[11px] font-semibold text-[#c0261c]">{errors.clientId}</div>}
+        {errors.clientId && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.clientId}</div>}
         {selectedClient && onOpenClient && (
-          <button onClick={() => onOpenClient(selectedClient.id)} className="mt-1.5 text-[11.5px] font-bold text-[#2563eb]">
+          <button onClick={() => onOpenClient(selectedClient.id)} className="mt-1.5 text-[11.5px] font-bold text-[var(--status-blue-dot)]">
             View {selectedClient.companyName} in Client Master →
           </button>
         )}
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Status</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Status</label>
         <select value={form.status} onChange={(e) => setFormField("status", e.target.value as ScheduledRouteForm["status"])} className={cn(inputClass(false), "appearance-none")}>
           <option value="active">Active</option>
           <option value="paused">Paused</option>
@@ -62,34 +62,34 @@ export function RouteInfoTab({ form, errors, setFormField, toggleCategory, clien
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Origin *</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Origin *</label>
         <input value={form.originAddress} onChange={(e) => setFormField("originAddress", e.target.value)} placeholder="Pickup address / hub" className={inputClass(!!errors.originAddress)} />
-        {errors.originAddress && <div className="mt-1 text-[11px] font-semibold text-[#c0261c]">{errors.originAddress}</div>}
+        {errors.originAddress && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.originAddress}</div>}
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Destination *</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Destination *</label>
         <input value={form.destAddress} onChange={(e) => setFormField("destAddress", e.target.value)} placeholder="Drop address / hub" className={inputClass(!!errors.destAddress)} />
-        {errors.destAddress && <div className="mt-1 text-[11px] font-semibold text-[#c0261c]">{errors.destAddress}</div>}
+        {errors.destAddress && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.destAddress}</div>}
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Cargo Type</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Cargo Type</label>
         <input value={form.cargoType} onChange={(e) => setFormField("cargoType", e.target.value)} placeholder="e.g. Packaged FMCG goods" className={inputClass(false)} />
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Weight (tons)</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Weight (tons)</label>
         <input type="number" value={form.weight} onChange={(e) => setFormField("weight", e.target.value)} placeholder="0" className={inputClass(false)} />
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Volume (cbm)</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Volume (cbm)</label>
         <input type="number" value={form.volume} onChange={(e) => setFormField("volume", e.target.value)} placeholder="0" className={inputClass(false)} />
       </div>
 
       <div className="col-span-full">
-        <label className="mb-2 block text-xs font-semibold text-[#475467]">Cargo Category</label>
+        <label className="mb-2 block text-xs font-semibold text-[var(--text-body)]">Cargo Category</label>
         <div className="flex flex-wrap gap-[7px]">
           {cargoCategoryOptions.map((tag) => {
             const active = form.categories.includes(tag)
@@ -99,7 +99,7 @@ export function RouteInfoTab({ form, errors, setFormField, toggleCategory, clien
                 onClick={() => toggleCategory(tag)}
                 className={cn(
                   "inline-flex items-center gap-[5px] rounded-full border px-[11px] py-[7px] text-[12.5px] font-semibold",
-                  active ? "border-[#2563eb] bg-[#e6effd] text-[#1d4ed8]" : "border-[#d5dae1] bg-white text-[#475467]"
+                  active ? "border-[var(--status-blue-dot)] bg-[var(--status-blue-bg)] text-[var(--status-blue-fg)]" : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-body)]"
                 )}
               >
                 {active && <Check className="size-[13px]" strokeWidth={3} />}
@@ -111,7 +111,7 @@ export function RouteInfoTab({ form, errors, setFormField, toggleCategory, clien
       </div>
 
       <div className="col-span-full">
-        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Special Handling Notes</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Special Handling Notes</label>
         <textarea
           value={form.specialHandlingNotes}
           onChange={(e) => setFormField("specialHandlingNotes", e.target.value)}

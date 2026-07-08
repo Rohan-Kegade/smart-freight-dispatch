@@ -16,7 +16,7 @@ interface VehicleTableProps {
   onDriverClick: (driverName: string) => void
 }
 
-const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] whitespace-nowrap text-[#8b96a5] uppercase"
+const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] whitespace-nowrap text-[var(--text-subtle)] uppercase"
 const td = "px-3.5 py-[11px] align-middle"
 
 export function VehicleTable({
@@ -31,19 +31,19 @@ export function VehicleTable({
 }: VehicleTableProps) {
   if (vehicles.length === 0) {
     return (
-      <div className="rounded-[14px] border border-[#e8ebef] bg-white p-12 text-center text-[#98a2b3]">
-        <div className="text-sm font-bold text-[#667085]">No vehicles match your filters</div>
+      <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[var(--text-subtle)]">
+        <div className="text-sm font-bold text-[var(--text-muted)]">No vehicles match your filters</div>
         <div className="mt-1 text-[12.5px]">Try clearing search or filters.</div>
       </div>
     )
   }
 
   return (
-    <div className="overflow-hidden rounded-[14px] border border-[#e8ebef] bg-white">
+    <div className="overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)]">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1240px] border-collapse">
           <thead>
-            <tr className="border-b border-[#e8ebef] bg-[#f8fafc]">
+            <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
               <th className="w-5 py-[11px] pr-2 pl-4">
                 <input
                   type="checkbox"
@@ -78,8 +78,8 @@ export function VehicleTable({
                 <tr
                   key={v.id}
                   onClick={() => onRowClick(v)}
-                  className="cursor-pointer border-b border-[#f0f2f5] hover:bg-[#f8fafc]"
-                  style={{ background: selected ? "#f5f9ff" : "#fff" }}
+                  className="cursor-pointer border-b border-[var(--border-subtle)] hover:bg-[var(--surface-sidebar)]"
+                  style={{ background: selected ? "var(--status-blue-bg)" : "var(--surface-card)" }}
                 >
                   <td className={`${td} pr-2 pl-4`} onClick={(e) => e.stopPropagation()}>
                     <input
@@ -90,36 +90,36 @@ export function VehicleTable({
                     />
                   </td>
                   <td className={td}>
-                    <div className="font-mono text-[13px] font-semibold text-[#14171c]">{v.regNo}</div>
-                    <div className="mt-px text-[11px] text-[#98a2b3]">
+                    <div className="font-mono text-[13px] font-semibold text-[var(--text-heading)]">{v.regNo}</div>
+                    <div className="mt-px text-[11px] text-[var(--text-subtle)]">
                       {v.make} {v.model}
                     </div>
                   </td>
                   <td className={td}>
                     <div className="flex items-center gap-2">
-                      <span className="flex size-7 flex-shrink-0 items-center justify-center rounded-lg bg-[#f1f4f8] text-[#475467]">
+                      <span className="flex size-7 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--surface-page)] text-[var(--text-body)]">
                         <VehicleTypeIcon type={v.type} />
                       </span>
-                      <span className="text-[12.5px] whitespace-nowrap text-[#344054]">{typeLabels[v.type]}</span>
+                      <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{typeLabels[v.type]}</span>
                     </div>
                   </td>
                   <td className={td}>
                     <StatusBadge status={v.status} />
                   </td>
                   <td className={td}>
-                    <div className="text-[12.5px] whitespace-nowrap text-[#344054]">{v.maxWeight} t</div>
-                    <div className="text-[11px] text-[#98a2b3]">{v.maxVolume} cbm</div>
+                    <div className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{v.maxWeight} t</div>
+                    <div className="text-[11px] text-[var(--text-subtle)]">{v.maxVolume} cbm</div>
                   </td>
                   <td className={td}>
                     <div className="flex max-w-[170px] flex-wrap gap-1">
                       {pills.map((p) => (
                         <CargoPill key={p} label={p} />
                       ))}
-                      {more > 0 && <span className="self-center text-[11px] font-semibold text-[#98a2b3]">+{more}</span>}
+                      {more > 0 && <span className="self-center text-[11px] font-semibold text-[var(--text-subtle)]">+{more}</span>}
                     </div>
                   </td>
                   <td className={td}>
-                    <span className="text-[12.5px] whitespace-nowrap text-[#475467]">{v.location}</span>
+                    <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{v.location}</span>
                   </td>
                   <td className={td}>
                     <div
@@ -128,7 +128,7 @@ export function VehicleTable({
                     >
                       {ins.text}
                     </div>
-                    <div className="text-[10.5px] text-[#98a2b3]">{v.insPolicy}</div>
+                    <div className="text-[10.5px] text-[var(--text-subtle)]">{v.insPolicy}</div>
                   </td>
                   <td className={td}>
                     <div className="mb-0.5 text-xs font-medium whitespace-nowrap" style={{ color: fit.color, fontWeight: fit.fontWeight }}>
@@ -139,8 +139,8 @@ export function VehicleTable({
                     </div>
                   </td>
                   <td className={td}>
-                    <div className="text-xs whitespace-nowrap text-[#475467]">{formatDate(v.nextServiceDate)}</div>
-                    <div className="text-[10.5px] text-[#98a2b3]">{v.nextKm ? `${v.nextKm.toLocaleString()} km` : ""}</div>
+                    <div className="text-xs whitespace-nowrap text-[var(--text-body)]">{formatDate(v.nextServiceDate)}</div>
+                    <div className="text-[10.5px] text-[var(--text-subtle)]">{v.nextKm ? `${v.nextKm.toLocaleString()} km` : ""}</div>
                   </td>
                   <td className={td}>
                     {v.driver ? (
@@ -151,12 +151,12 @@ export function VehicleTable({
                           e.stopPropagation()
                           onDriverClick(v.driver!)
                         }}
-                        className="text-[12.5px] font-semibold whitespace-nowrap text-[#2563eb]"
+                        className="text-[12.5px] font-semibold whitespace-nowrap text-[var(--status-blue-dot)]"
                       >
                         {v.driver}
                       </a>
                     ) : (
-                      <span className="text-[12.5px] text-[#c3cad4]">—</span>
+                      <span className="text-[12.5px] text-[var(--status-grey-light-dot)]">—</span>
                     )}
                   </td>
                   <td className={`${td} text-right`} onClick={(e) => e.stopPropagation()}>
@@ -164,21 +164,21 @@ export function VehicleTable({
                       <button
                         onClick={() => onRowClick(v)}
                         title="View / Edit"
-                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[#98a2b3] hover:bg-[#eef1f4] hover:text-[#344054]"
+                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
                       >
                         <Eye className="size-4" strokeWidth={1.8} />
                       </button>
                       <button
                         onClick={() => onRowClick(v)}
                         title="Edit"
-                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[#98a2b3] hover:bg-[#eef1f4] hover:text-[#344054]"
+                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
                       >
                         <Pencil className="size-4" strokeWidth={1.8} />
                       </button>
                       <button
                         onClick={() => onDeactivate(v)}
                         title="Deactivate"
-                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[#98a2b3] hover:bg-[#fbe9e9] hover:text-[#c0261c]"
+                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)]"
                       >
                         <Power className="size-4" strokeWidth={1.8} />
                       </button>

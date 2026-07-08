@@ -28,7 +28,7 @@ function FilterSelect<T extends string>({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
-        className="appearance-none rounded-[10px] border border-[#e3e7ec] bg-white py-2.5 pr-[30px] pl-3 text-[12.5px] font-semibold text-[#344054]"
+        className="appearance-none rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] py-2.5 pr-[30px] pl-3 text-[12.5px] font-semibold text-[var(--text-body)]"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -36,7 +36,7 @@ function FilterSelect<T extends string>({
           </option>
         ))}
       </select>
-      <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-[13px] -translate-y-1/2 text-[#98a2b3]" strokeWidth={2.2} />
+      <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-[13px] -translate-y-1/2 text-[var(--text-subtle)]" strokeWidth={2.2} />
     </div>
   )
 }
@@ -98,7 +98,7 @@ export function FilterRow({
         ]}
       />
       {hasActiveFilters && (
-        <button onClick={onClearFilters} className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[#dc2626]">
+        <button onClick={onClearFilters} className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[var(--status-red-dot)]">
           <X className="size-[13px]" strokeWidth={2.2} />
           Clear filters
         </button>

@@ -23,10 +23,10 @@ export interface MilestoneMeta {
 }
 
 export const milestoneMeta: Record<Milestone, MilestoneMeta> = {
-  pickup: { color: "#1d4ed8", bg: "#e6effd" },
-  transit: { color: "#1e3a8a", bg: "#e0e9fb" },
-  drop: { color: "#1d4ed8", bg: "#e6effd" },
-  delivered: { color: "#15803d", bg: "#e7f6ec" },
+  pickup: { color: "var(--status-blue-fg)", bg: "var(--status-blue-bg)" },
+  transit: { color: "var(--status-blue-deep-fg)", bg: "var(--status-blue-deep-bg)" },
+  drop: { color: "var(--status-blue-fg)", bg: "var(--status-blue-bg)" },
+  delivered: { color: "var(--status-green-fg)", bg: "var(--status-green-bg)" },
 }
 
 export function ago(min: number): string {
@@ -47,9 +47,9 @@ export function etaDeltaText(trip: Pick<Trip, "deltaMin">): string {
 }
 
 export function etaDeltaColor(trip: Pick<Trip, "deltaMin">): string {
-  if (trip.deltaMin > 10) return "#c0261c"
-  if (trip.deltaMin > 0) return "#b45309"
-  return "#15803d"
+  if (trip.deltaMin > 10) return "var(--status-red-fg)"
+  if (trip.deltaMin > 0) return "var(--status-amber-fg)"
+  return "var(--status-green-fg)"
 }
 
 export type UpdateFreshness = "fresh" | "stale" | "veryStale"
@@ -78,8 +78,8 @@ export interface SeverityMeta {
 }
 
 export const severityMeta: Record<ExceptionSeverity, SeverityMeta> = {
-  warning: { color: "#b45309", bg: "#fbf1e0", accent: "#d97706", label: "Warning" },
-  critical: { color: "#c0261c", bg: "#fbe9e9", accent: "#dc2626", label: "Critical" },
+  warning: { color: "var(--status-amber-fg)", bg: "var(--status-amber-bg)", accent: "var(--status-amber-dot)", label: "Warning" },
+  critical: { color: "var(--status-red-fg)", bg: "var(--status-red-bg)", accent: "var(--status-red-dot)", label: "Critical" },
 }
 
 export interface ExceptionTypeMeta {

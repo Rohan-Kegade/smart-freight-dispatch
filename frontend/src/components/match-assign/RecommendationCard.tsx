@@ -20,12 +20,12 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
   return (
     <div
       className={cn(
-        "animate-in fade-in slide-in-from-bottom-1 relative rounded-[14px] bg-white duration-200",
-        isTop ? "border-[1.5px] border-[#b9d0f7] shadow-[0_4px_18px_rgba(37,99,235,.1)]" : "border border-[#e8ebef] shadow-[0_1px_2px_rgba(16,24,40,.04)]"
+        "animate-in fade-in slide-in-from-bottom-1 relative rounded-[14px] bg-[var(--surface-card)] duration-200",
+        isTop ? "border-[1.5px] border-[var(--status-blue-bg)] shadow-[0_4px_18px_rgba(37,99,235,.1)]" : "border border-[var(--border-subtle)] shadow-[0_1px_2px_rgba(16,24,40,.04)]"
       )}
     >
       {isTop && (
-        <div className="absolute -top-[11px] left-[18px] inline-flex items-center gap-[5px] rounded-full bg-[#2563eb] px-[11px] py-1 text-[11px] font-bold tracking-[.02em] text-white shadow-[0_2px_8px_rgba(37,99,235,.35)]">
+        <div className="absolute -top-[11px] left-[18px] inline-flex items-center gap-[5px] rounded-full bg-[var(--status-blue-dot)] px-[11px] py-1 text-[11px] font-bold tracking-[.02em] text-white shadow-[0_2px_8px_rgba(37,99,235,.35)]">
           <Star className="size-3 fill-current" strokeWidth={0} />
           Recommended
         </div>
@@ -36,32 +36,32 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
           <div className="flex min-w-0 flex-wrap items-center gap-3.5">
             <div className="relative flex-shrink-0">
               <ScoreRing score={rec.score}>
-                <span className="text-[15px] font-extrabold text-[#14171c]">{rec.score}</span>
-                <span className="text-[8px] font-bold tracking-[.03em] text-[#98a2b3]">MATCH</span>
+                <span className="text-[15px] font-extrabold text-[var(--text-heading)]">{rec.score}</span>
+                <span className="text-[8px] font-bold tracking-[.03em] text-[var(--text-subtle)]">MATCH</span>
               </ScoreRing>
-              <div className="absolute -top-1 -left-1 flex size-5 items-center justify-center rounded-full border-2 border-white bg-[#101725] text-[11px] font-bold text-white">
+              <div className="absolute -top-1 -left-1 flex size-5 items-center justify-center rounded-full border-2 border-white bg-[var(--pill-dark-bg)] text-[11px] font-bold text-white">
                 {rec.rank}
               </div>
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[#0e7490]">
+                <span className="text-[var(--status-cyan-fg)]">
                   <VehicleTypeIcon type={rec.type} size={16} />
                 </span>
-                <span className="font-mono text-sm font-semibold text-[#14171c]">{rec.plate}</span>
+                <span className="font-mono text-sm font-semibold text-[var(--text-heading)]">{rec.plate}</span>
               </div>
-              <div className="mt-0.5 text-xs text-[#667085]">
+              <div className="mt-0.5 text-xs text-[var(--text-muted)]">
                 {rec.typeName} · {rec.capacity}
               </div>
             </div>
           </div>
 
-          <div className="flex flex-shrink-0 items-center gap-2.5 rounded-[10px] border border-[#eef1f4] bg-[#f8fafc] px-3 py-2">
+          <div className="flex flex-shrink-0 items-center gap-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2">
             <div className="flex size-[34px] flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#64748b] to-[#475569] text-xs font-bold text-white">
               {rec.initials}
             </div>
             <div className="min-w-0">
-              <div className="text-[13px] font-bold whitespace-nowrap text-[#14171c]">{rec.driver}</div>
+              <div className="text-[13px] font-bold whitespace-nowrap text-[var(--text-heading)]">{rec.driver}</div>
               <div className="mt-[3px] flex flex-wrap gap-1">
                 {rec.certs.map((c) => {
                   const cc = certColor(c)
@@ -78,22 +78,22 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
 
         <div className="mt-4 flex flex-wrap items-center gap-3.5">
           <div className="flex flex-shrink-0 items-center gap-2">
-            <Clock className="size-[15px] text-[#667085]" strokeWidth={2} />
-            <span className="text-[13px] font-bold text-[#344054]">{rec.slot}</span>
+            <Clock className="size-[15px] text-[var(--text-muted)]" strokeWidth={2} />
+            <span className="text-[13px] font-bold text-[var(--text-body)]">{rec.slot}</span>
           </div>
-          <div className="relative h-[22px] min-w-[160px] flex-1 overflow-hidden rounded-md bg-[#f1f3f6]">
+          <div className="relative h-[22px] min-w-[160px] flex-1 overflow-hidden rounded-md bg-[var(--status-grey-light-bg)]">
             <div
-              className="absolute top-[3px] bottom-[3px] rounded-[4px] bg-[#dfe4ea]"
+              className="absolute top-[3px] bottom-[3px] rounded-[4px] bg-[var(--border-subtle)]"
               style={{ left: "4%", width: `${rec.slotFit[0] * 100 - 4}%` }}
               title="Earlier committed trip"
             />
             <div
               className="absolute top-[3px] bottom-[3px] rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,.15)]"
-              style={{ left: `${rec.slotFit[1] * 100}%`, width: `${(rec.slotFit[2] - rec.slotFit[1]) * 100}%`, background: "#4785e8" }}
+              style={{ left: `${rec.slotFit[1] * 100}%`, width: `${(rec.slotFit[2] - rec.slotFit[1]) * 100}%`, background: "var(--gantt-block-scheduled-bg)" }}
               title="This proposed slot"
             />
             <div
-              className="absolute top-[3px] bottom-[3px] rounded-[4px] bg-[#dfe4ea]"
+              className="absolute top-[3px] bottom-[3px] rounded-[4px] bg-[var(--border-subtle)]"
               style={{ left: `${rec.slotFit[3] * 100}%`, right: "4%" }}
               title="Next committed trip"
             />
@@ -101,11 +101,11 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
           </div>
         </div>
 
-        <div className="mt-3.5 flex gap-2.5 rounded-[11px] border border-[#e8eafd] bg-gradient-to-b from-[#f7f8ff] to-[#f9f9fd] p-3">
+        <div className="mt-3.5 flex gap-2.5 rounded-[11px] border border-[var(--status-blue-bg)] bg-[var(--status-blue-bg)] p-3">
           <span className="mt-px flex size-[22px] flex-shrink-0 items-center justify-center rounded-[7px] bg-gradient-to-br from-[#6366f1] to-[#4f46e5] text-white">
             <Sparkles className="size-3" strokeWidth={2} />
           </span>
-          <span className="text-[13px] leading-[1.6] text-[#3f4756]">{rec.explanation}</span>
+          <span className="text-[13px] leading-[1.6] text-[var(--text-body)]">{rec.explanation}</span>
         </div>
 
         {rec.warnings.length > 0 && (
@@ -114,7 +114,7 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
               <span
                 key={w.label}
                 className="inline-flex items-center gap-[5px] rounded-full px-2.5 py-1 text-[11.5px] font-bold"
-                style={w.level === "red" ? { background: "#fbe9e9", color: "#c0261c" } : { background: "#fbf1e0", color: "#b45309" }}
+                style={w.level === "red" ? { background: "var(--status-red-bg)", color: "var(--status-red-fg)" } : { background: "var(--status-amber-bg)", color: "var(--status-amber-fg)" }}
               >
                 <TriangleAlert className="size-3 flex-shrink-0" strokeWidth={2.2} />
                 {w.label}
@@ -123,18 +123,18 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
           </div>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#f0f2f5] pt-3.5">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3.5">
           <div className="flex flex-wrap items-end gap-5">
             <div>
-              <div className="mb-[3px] text-[10px] font-bold tracking-[.05em] text-[#98a2b3] uppercase">Est. cost</div>
-              <div className="font-mono text-[19px] font-extrabold tracking-[-.01em] text-[#14171c]">{formatInr(rec.cost)}</div>
+              <div className="mb-[3px] text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Est. cost</div>
+              <div className="font-mono text-[19px] font-extrabold tracking-[-.01em] text-[var(--text-heading)]">{formatInr(rec.cost)}</div>
             </div>
             <div>
-              <div className="mb-[3px] text-[10px] font-bold tracking-[.05em] text-[#98a2b3] uppercase">Quoted</div>
-              <div className="font-mono text-sm font-semibold text-[#667085]">{formatInr(rec.quoted)}</div>
+              <div className="mb-[3px] text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Quoted</div>
+              <div className="font-mono text-sm font-semibold text-[var(--text-muted)]">{formatInr(rec.quoted)}</div>
             </div>
             <div>
-              <div className="mb-[3px] text-[10px] font-bold tracking-[.05em] text-[#98a2b3] uppercase">Margin</div>
+              <div className="mb-[3px] text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Margin</div>
               <div className="inline-flex items-center rounded-[7px] px-2.5 py-0.5 font-mono text-[15px] font-extrabold" style={{ color: m.color, background: m.bg }}>
                 {m.label}
               </div>
@@ -145,7 +145,7 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
                 e.preventDefault()
                 onToggleBreakdown()
               }}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#667085]"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[var(--text-muted)]"
             >
               <ChevronDown className={cn("size-[13px] transition-transform", breakdownOpen && "rotate-180")} strokeWidth={2.2} />
               Cost breakdown
@@ -154,14 +154,14 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
         </div>
 
         {breakdownOpen && (
-          <div className="mt-3 rounded-[10px] border border-[#eef1f4] bg-[#f8fafc] px-3.5">
+          <div className="mt-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3.5">
             {rec.breakdown.map(([label, value], i) => (
               <div
                 key={label}
-                className={cn("flex items-center justify-between gap-3 py-2", i < rec.breakdown.length - 1 && "border-b border-[#eef1f4]")}
+                className={cn("flex items-center justify-between gap-3 py-2", i < rec.breakdown.length - 1 && "border-b border-[var(--border-subtle)]")}
               >
-                <span className="text-[12.5px] text-[#667085]">{label}</span>
-                <span className="font-mono text-[12.5px] font-bold text-[#344054]">{value}</span>
+                <span className="text-[12.5px] text-[var(--text-muted)]">{label}</span>
+                <span className="font-mono text-[12.5px] font-bold text-[var(--text-body)]">{value}</span>
               </div>
             ))}
           </div>
@@ -170,7 +170,7 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
         <div className="mt-4 flex flex-wrap gap-2.5">
           <button
             onClick={onConfirm}
-            className="inline-flex flex-1 items-center justify-center gap-[7px] rounded-[10px] border-none bg-[#2563eb] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110 sm:flex-none"
+            className="inline-flex flex-1 items-center justify-center gap-[7px] rounded-[10px] border-none bg-[var(--status-blue-dot)] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110 sm:flex-none"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
               <polyline points="4 12 10 18 20 6" />
@@ -179,7 +179,7 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
           </button>
           <button
             onClick={onDetails}
-            className="flex-1 rounded-[10px] border border-[#d5dae1] bg-white px-[18px] py-2.5 text-[13.5px] font-bold text-[#475467] hover:bg-[#f4f6f8] sm:flex-none"
+            className="flex-1 rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-[18px] py-2.5 text-[13.5px] font-bold text-[var(--text-body)] hover:bg-[var(--surface-page)] sm:flex-none"
           >
             Full details
           </button>

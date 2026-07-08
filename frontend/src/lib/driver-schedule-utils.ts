@@ -97,11 +97,11 @@ export interface DriverStatusMeta {
 }
 
 export const driverStatusMeta: Record<DriverCurrentStatus, DriverStatusMeta> = {
-  idle: { label: "Idle", c: "#15803d", bg: "#e7f6ec", dot: "#16a34a" },
-  scheduled: { label: "Scheduled", c: "#1d4ed8", bg: "#e6effd", dot: "#2563eb" },
-  onduty: { label: "On-Duty", c: "#1e3a8a", bg: "#e0e9fb", dot: "#1e3a8a" },
-  onleave: { label: "On-Leave", c: "#475467", bg: "#eef1f4", dot: "#94a3b8" },
-  inactive: { label: "Inactive", c: "#98a2b3", bg: "#f1f3f6", dot: "#c3cad4" },
+  idle: { label: "Idle", c: "var(--status-green-fg)", bg: "var(--status-green-bg)", dot: "var(--status-green-dot)" },
+  scheduled: { label: "Scheduled", c: "var(--status-blue-fg)", bg: "var(--status-blue-bg)", dot: "var(--status-blue-dot)" },
+  onduty: { label: "On-Duty", c: "var(--status-blue-deep-fg)", bg: "var(--status-blue-deep-bg)", dot: "var(--status-blue-deep-dot)" },
+  onleave: { label: "On-Leave", c: "var(--status-grey-fg)", bg: "var(--status-grey-bg)", dot: "var(--status-grey-dot)" },
+  inactive: { label: "Inactive", c: "var(--status-grey-light-fg)", bg: "var(--status-grey-light-bg)", dot: "var(--status-grey-light-dot)" },
 }
 
 export interface DriverBlockColor {
@@ -110,11 +110,11 @@ export interface DriverBlockColor {
 }
 
 export const driverBlockColors: Record<DriverBlockKind, DriverBlockColor> = {
-  scheduled: { bg: "#4785e8", fg: "#fff" },
-  onduty: { bg: "#22409a", fg: "#eaf0fd" },
-  completed: { bg: "#d3dae3", fg: "#67748a" },
-  leave: { bg: "#e9edf2", fg: "#475467" },
-  rest: { bg: "repeating-linear-gradient(45deg,#f3e2c0,#f3e2c0 7px,#e7ce9a 7px,#e7ce9a 14px)", fg: "#8a5a08" },
+  scheduled: { bg: "var(--gantt-block-scheduled-bg)", fg: "#fff" },
+  onduty: { bg: "var(--gantt-block-onduty-bg)", fg: "var(--gantt-block-onduty-fg)" },
+  completed: { bg: "var(--gantt-block-completed-bg)", fg: "var(--gantt-block-completed-fg)" },
+  leave: { bg: "var(--gantt-block-leave-bg)", fg: "var(--gantt-block-leave-fg)" },
+  rest: { bg: "repeating-linear-gradient(45deg,var(--gantt-block-rest-a),var(--gantt-block-rest-a) 7px,var(--gantt-block-rest-b) 7px,var(--gantt-block-rest-b) 14px)", fg: "var(--gantt-block-rest-fg)" },
 }
 
 export type DriverSegmentGeom =

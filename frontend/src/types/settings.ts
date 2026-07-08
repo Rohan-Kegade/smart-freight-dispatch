@@ -162,7 +162,7 @@ export interface IntegrationConfig {
 export type DateFormatPref = "dd-mm-yyyy" | "mm-dd-yyyy" | "yyyy-mm-dd"
 export type DistanceUnit = "km" | "miles"
 export type WeightUnit = "kg" | "tons"
-export type ThemePref = "light" | "dark"
+export type ThemePref = "light" | "dark" | "system"
 
 export interface UserPreferences {
   dateFormat: DateFormatPref

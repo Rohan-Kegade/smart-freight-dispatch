@@ -23,7 +23,7 @@ export function TripTracking() {
   const flagModalTrip = tt.flagModal ? tt.trips.find((t) => t.id === tt.flagModal!.tripId) : undefined
 
   return (
-    <div className="relative flex min-h-screen bg-[#f4f6f8]">
+    <div className="relative flex min-h-screen bg-[var(--surface-page)]">
       <Sidebar
         navOpen={navOpen}
         onClose={closeNav}

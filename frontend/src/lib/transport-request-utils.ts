@@ -88,19 +88,19 @@ export interface CargoCategoryColor {
 export function cargoCategoryColor(tag: string): CargoCategoryColor {
   switch (tag) {
     case "Hazmat":
-      return { bg: "#fbe9e9", color: "#c0261c" }
+      return { bg: "var(--status-red-bg)", color: "var(--status-red-fg)" }
     case "Perishable / Refrigerated":
-      return { bg: "#e6f6fb", color: "#0e7490" }
+      return { bg: "var(--status-cyan-bg)", color: "var(--status-cyan-fg)" }
     case "Oversized / ODC":
-      return { bg: "#f0eafc", color: "#6d28d9" }
+      return { bg: "var(--status-violet-bg)", color: "var(--status-violet-fg)" }
     case "Fragile":
-      return { bg: "#fdf4e3", color: "#b45309" }
+      return { bg: "var(--status-amber-bg)", color: "var(--status-amber-fg)" }
     case "Livestock":
-      return { bg: "#eaf6ec", color: "#15803d" }
+      return { bg: "var(--status-green-bg)", color: "var(--status-green-fg)" }
     case "Liquid":
-      return { bg: "#e8eefc", color: "#1d4ed8" }
+      return { bg: "var(--status-blue-bg)", color: "var(--status-blue-fg)" }
     default:
-      return { bg: "#eef1f4", color: "#344054" }
+      return { bg: "var(--status-grey-bg)", color: "var(--text-body)" }
   }
 }
 
@@ -112,13 +112,13 @@ export interface PriorityMeta {
 }
 
 export const priorityMeta: Record<Priority, PriorityMeta> = {
-  standard: { label: "Standard", color: "#475467", bg: "#eef1f4", dot: "#94a3b8" },
-  urgent: { label: "Urgent", color: "#b45309", bg: "#fbf1e0", dot: "#d97706" },
-  critical: { label: "Critical", color: "#c0261c", bg: "#fbe9e9", dot: "#dc2626" },
+  standard: { label: "Standard", color: "var(--status-grey-fg)", bg: "var(--status-grey-bg)", dot: "var(--status-grey-dot)" },
+  urgent: { label: "Urgent", color: "var(--status-amber-fg)", bg: "var(--status-amber-bg)", dot: "var(--status-amber-dot)" },
+  critical: { label: "Critical", color: "var(--status-red-fg)", bg: "var(--status-red-bg)", dot: "var(--status-red-dot)" },
 }
 
 export function fieldStateClass(state: FieldState): string {
-  if (state === "ai") return "border-[#c9ccf2] bg-[#f6f7ff]"
-  if (state === "verify") return "border-[#eecb96] bg-[#fffaf1]"
-  return "border-[#d5dae1] bg-white"
+  if (state === "ai") return "border-[var(--status-violet-fg)] bg-[var(--status-violet-bg)]"
+  if (state === "verify") return "border-[var(--status-amber-dot)] bg-[var(--status-amber-bg)]"
+  return "border-[var(--border-default)] bg-[var(--surface-card)]"
 }

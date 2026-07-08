@@ -36,10 +36,10 @@ export function ClientDrawer({ cm }: ClientDrawerProps) {
   return (
     <>
       <div className="fixed inset-0 z-[120] bg-[rgba(8,12,20,.45)]" onClick={cm.closeDrawer} />
-      <div className="animate-in slide-in-from-right fixed top-0 right-0 z-[130] flex h-screen w-screen flex-col bg-white shadow-[-8px_0_40px_rgba(8,12,20,.18)] duration-200 sm:w-[460px] min-[900px]:w-[560px]">
-        <div className="flex flex-shrink-0 items-start justify-between gap-3 border-b border-[#e8ebef] px-[22px] py-[18px]">
+      <div className="animate-in slide-in-from-right fixed top-0 right-0 z-[130] flex h-screen w-screen flex-col bg-[var(--surface-card)] shadow-[-8px_0_40px_rgba(8,12,20,.18)] duration-200 sm:w-[460px] min-[900px]:w-[560px]">
+        <div className="flex flex-shrink-0 items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-[22px] py-[18px]">
           <div className="min-w-0">
-            <div className="text-[11px] font-bold tracking-[.06em] text-[#98a2b3] uppercase">Client Detail</div>
+            <div className="text-[11px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">Client Detail</div>
             <div className="mt-[5px] flex items-center gap-2.5">
               <h2 className="m-0 truncate text-lg font-extrabold tracking-tight">{cf.form.companyName}</h2>
               <StatusBadge status={cf.form.status} />
@@ -47,20 +47,20 @@ export function ClientDrawer({ cm }: ClientDrawerProps) {
           </div>
           <button
             onClick={cm.closeDrawer}
-            className="flex size-[34px] flex-shrink-0 items-center justify-center rounded-lg border border-[#e6e9ee] bg-white text-[#475467] hover:bg-[#f4f6f8]"
+            className="flex size-[34px] flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:bg-[var(--surface-page)]"
           >
             <X className="size-[17px]" strokeWidth={2} />
           </button>
         </div>
 
-        <div className="flex flex-shrink-0 gap-0.5 overflow-x-auto border-b border-[#e8ebef] px-4">
+        <div className="flex flex-shrink-0 gap-0.5 overflow-x-auto border-b border-[var(--border-subtle)] px-4">
           {tabs.map((t) => (
             <button
               key={t.key}
               onClick={() => cm.setActiveTab(t.key)}
               className={cn(
                 "border-none bg-transparent px-3 py-[13px] text-[13px] font-bold whitespace-nowrap",
-                cm.activeTab === t.key ? "text-[#2563eb] shadow-[inset_0_-2px_0_#2563eb]" : "text-[#8b96a5]"
+                cm.activeTab === t.key ? "text-[var(--status-blue-dot)] shadow-[inset_0_-2px_0_#2563eb]" : "text-[var(--text-subtle)]"
               )}
             >
               {t.label}
@@ -95,22 +95,22 @@ export function ClientDrawer({ cm }: ClientDrawerProps) {
           {cm.activeTab === "stats" && <StatsTab stats={stats} />}
         </div>
 
-        <div className="flex flex-shrink-0 items-center justify-between gap-3 border-t border-[#e8ebef] bg-white px-[22px] py-3.5">
+        <div className="flex flex-shrink-0 items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--surface-card)] px-[22px] py-3.5">
           {hasErrors ? (
-            <span className="text-xs font-semibold text-[#c0261c]">{Object.keys(cf.errors).length} field(s) need attention</span>
+            <span className="text-xs font-semibold text-[var(--status-red-fg)]">{Object.keys(cf.errors).length} field(s) need attention</span>
           ) : (
-            <span className="text-xs text-[#98a2b3]">Changes apply on save</span>
+            <span className="text-xs text-[var(--text-subtle)]">Changes apply on save</span>
           )}
           <div className="flex flex-shrink-0 gap-[9px]">
             <button
               onClick={cm.closeDrawer}
-              className="rounded-[10px] border border-[#d5dae1] bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#475467] hover:bg-[#f4f6f8]"
+              className="rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
             >
               Cancel
             </button>
             <button
               onClick={cm.saveDrawer}
-              className="rounded-[10px] border-none bg-[#2563eb] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
+              className="rounded-[10px] border-none bg-[var(--status-blue-dot)] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
             >
               Save Changes
             </button>

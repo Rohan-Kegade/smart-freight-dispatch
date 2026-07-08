@@ -14,9 +14,9 @@ interface ComplianceTabProps {
 
 const inputClass = (hasError: boolean, forUpload: boolean) =>
   cn(
-    "rounded-[9px] border px-[11px] py-2.5 text-[13.5px] text-[#14171c] outline-none",
+    "rounded-[9px] border px-[11px] py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none",
     forUpload ? "flex-[1_1_190px]" : "w-full flex-1",
-    hasError ? "border-[#e6a3a3] bg-[#fffafa]" : "border-[#d5dae1] bg-white"
+    hasError ? "border-[var(--status-red-dot)] bg-[var(--status-red-bg)]" : "border-[var(--border-default)] bg-[var(--surface-card)]"
   )
 
 interface FieldBoxProps {
@@ -29,9 +29,9 @@ interface FieldBoxProps {
 function FieldBox({ label, pillIso, error, children }: FieldBoxProps) {
   const pill = pillIso ? compliancePillForDate(pillIso) : null
   return (
-    <div className="rounded-[11px] border border-[#e8ebef] px-3.5 py-[13px]">
+    <div className="rounded-[11px] border border-[var(--border-subtle)] px-3.5 py-[13px]">
       <div className="mb-[9px] flex items-center justify-between gap-2.5">
-        <label className="text-[12.5px] font-bold text-[#344054]">{label}</label>
+        <label className="text-[12.5px] font-bold text-[var(--text-body)]">{label}</label>
         {pill && (
           <span className="rounded-md px-2 py-0.5 text-[10.5px] font-bold" style={{ background: pill.bg, color: pill.color }}>
             {pill.label}
@@ -39,14 +39,14 @@ function FieldBox({ label, pillIso, error, children }: FieldBoxProps) {
         )}
       </div>
       <div className="flex flex-wrap items-start gap-2">{children}</div>
-      {error && <div className="mt-1.5 text-[11px] font-semibold text-[#c0261c]">{error}</div>}
+      {error && <div className="mt-1.5 text-[11px] font-semibold text-[var(--status-red-fg)]">{error}</div>}
     </div>
   )
 }
 
 export function ComplianceTab({ form, errors, setFormField, onUpload }: ComplianceTabProps) {
   const uploadBtnClass =
-    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[9px] border border-dashed border-[#c9d0d9] bg-[#f8fafc] px-3 py-[9px] text-xs font-semibold text-[#667085] hover:border-[#aab4c2] hover:bg-[#eef2f7]"
+    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[9px] border border-dashed border-[var(--border-default)] bg-[var(--surface-sidebar)] px-3 py-[9px] text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)]"
 
   return (
     <div className="flex flex-col gap-3.5">

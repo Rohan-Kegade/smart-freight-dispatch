@@ -8,10 +8,10 @@ export interface NavItem {
 }
 
 export const navItems: NavItem[] = [
-  { label: "Dashboard", icon: LayoutGrid, iconColor: "#2563eb", to: "/" },
-  { label: "New Request", icon: FilePlus2, iconColor: "#d97706", to: "/requests/new" },
-  { label: "Requests", icon: List, iconColor: "#d97706", to: "/requests" },
-  { label: "Match Engine", icon: ScanSearch, iconColor: "#d97706", to: "/match" },
+  { label: "Dashboard", icon: LayoutGrid, iconColor: "var(--status-blue-dot)", to: "/" },
+  { label: "New Request", icon: FilePlus2, iconColor: "var(--status-amber-dot)", to: "/requests/new" },
+  { label: "Requests", icon: List, iconColor: "var(--status-amber-dot)", to: "/requests" },
+  { label: "Match Engine", icon: ScanSearch, iconColor: "var(--status-amber-dot)", to: "/match" },
   { label: "Fleet", icon: Truck, iconColor: "#059669", to: "/fleet" },
   { label: "Drivers", icon: User, iconColor: "#7c3aed", to: "/drivers" },
   { label: "Driver Schedule", icon: CalendarClock, iconColor: "#0d9488", to: "/driver-schedule" },

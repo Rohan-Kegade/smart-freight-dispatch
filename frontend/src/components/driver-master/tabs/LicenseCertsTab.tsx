@@ -17,21 +17,21 @@ interface LicenseCertsTabProps {
 
 const inputClass = (hasError: boolean, forUpload: boolean) =>
   cn(
-    "rounded-[9px] border px-[11px] py-2.5 text-[13.5px] text-[#14171c] outline-none",
+    "rounded-[9px] border px-[11px] py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none",
     forUpload ? "flex-[1_1_190px]" : "w-full flex-1",
-    hasError ? "border-[#e6a3a3] bg-[#fffafa]" : "border-[#d5dae1] bg-white"
+    hasError ? "border-[var(--status-red-dot)] bg-[var(--status-red-bg)]" : "border-[var(--border-default)] bg-[var(--surface-card)]"
   )
 
 export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggleCert, onUpload }: LicenseCertsTabProps) {
   const licensePill = compliancePillForDate(form.licenseExpiry)
   const uploadBtnClass =
-    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[9px] border border-dashed border-[#c9d0d9] bg-[#f8fafc] px-3 py-[9px] text-xs font-semibold text-[#667085] hover:border-[#aab4c2] hover:bg-[#eef2f7]"
+    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[9px] border border-dashed border-[var(--border-default)] bg-[var(--surface-sidebar)] px-3 py-[9px] text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)]"
 
   return (
     <>
-      <div className="mb-2.5 text-xs font-bold tracking-[.05em] text-[#475467] uppercase">
+      <div className="mb-2.5 text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">
         License Classes{" "}
-        <span className="text-[13px] font-medium tracking-normal text-[#98a2b3] normal-case">— used by matching engine</span>
+        <span className="text-[13px] font-medium tracking-normal text-[var(--text-subtle)] normal-case">— used by matching engine</span>
       </div>
       <div className="mb-[22px] flex flex-wrap gap-[7px]">
         {classOptionsAll.map((tag) => {
@@ -42,7 +42,7 @@ export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggl
               onClick={() => toggleClass(tag)}
               className={cn(
                 "inline-flex items-center gap-[5px] rounded-full border px-[11px] py-[7px] text-[12.5px] font-semibold",
-                active ? "border-[#2563eb] bg-[#e6effd] text-[#1d4ed8]" : "border-[#d5dae1] bg-white text-[#475467]"
+                active ? "border-[var(--status-blue-dot)] bg-[var(--status-blue-bg)] text-[var(--status-blue-fg)]" : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-body)]"
               )}
             >
               {active && <Check className="size-[13px]" strokeWidth={3} />}
@@ -51,11 +51,11 @@ export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggl
           )
         })}
       </div>
-      {errors.classes && <div className="-mt-[14px] mb-[18px] text-[11px] font-semibold text-[#c0261c]">{errors.classes}</div>}
+      {errors.classes && <div className="-mt-[14px] mb-[18px] text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.classes}</div>}
 
       <div className="flex flex-col gap-3.5">
-        <div className="rounded-[11px] border border-[#e8ebef] px-3.5 py-[13px]">
-          <label className="mb-[9px] block text-[12.5px] font-bold text-[#344054]">Driving License Number</label>
+        <div className="rounded-[11px] border border-[var(--border-subtle)] px-3.5 py-[13px]">
+          <label className="mb-[9px] block text-[12.5px] font-bold text-[var(--text-body)]">Driving License Number</label>
           <input
             value={form.licenseNo}
             onChange={(e) => setFormField("licenseNo", e.target.value)}
@@ -64,8 +64,8 @@ export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggl
           />
         </div>
 
-        <div className="rounded-[11px] border border-[#e8ebef] px-3.5 py-[13px]">
-          <label className="mb-[9px] block text-[12.5px] font-bold text-[#344054]">Issuing Authority</label>
+        <div className="rounded-[11px] border border-[var(--border-subtle)] px-3.5 py-[13px]">
+          <label className="mb-[9px] block text-[12.5px] font-bold text-[var(--text-body)]">Issuing Authority</label>
           <select
             value={form.authority}
             onChange={(e) => setFormField("authority", e.target.value)}
@@ -79,9 +79,9 @@ export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggl
           </select>
         </div>
 
-        <div className="rounded-[11px] border border-[#e8ebef] px-3.5 py-[13px]">
+        <div className="rounded-[11px] border border-[var(--border-subtle)] px-3.5 py-[13px]">
           <div className="mb-[9px] flex items-center justify-between gap-2.5">
-            <label className="text-[12.5px] font-bold text-[#344054]">License Expiry *</label>
+            <label className="text-[12.5px] font-bold text-[var(--text-body)]">License Expiry *</label>
             {licensePill && (
               <span className="rounded-md px-2 py-0.5 text-[10.5px] font-bold" style={{ background: licensePill.bg, color: licensePill.color }}>
                 {licensePill.label}
@@ -100,11 +100,11 @@ export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggl
               Attach
             </button>
           </div>
-          {errors.licenseExpiry && <div className="mt-1.5 text-[11px] font-semibold text-[#c0261c]">{errors.licenseExpiry}</div>}
+          {errors.licenseExpiry && <div className="mt-1.5 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.licenseExpiry}</div>}
         </div>
       </div>
 
-      <div className="mt-[22px] mb-2.5 text-xs font-bold tracking-[.05em] text-[#475467] uppercase">Special Certifications</div>
+      <div className="mt-[22px] mb-2.5 text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">Special Certifications</div>
       <div className="flex flex-col gap-2.5">
         {certDefs.map((c) => {
           const active = !!form[c.key]
@@ -114,14 +114,14 @@ export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggl
               key={c.key}
               className={cn(
                 "flex flex-wrap items-center justify-between gap-3 rounded-[11px] border px-3.5 py-[11px]",
-                active ? "border-[#dde3ea] bg-white" : "border-[#eef1f4] bg-[#fafbfc]"
+                active ? "border-[var(--border-subtle)] bg-[var(--surface-card)]" : "border-[var(--border-subtle)] bg-[var(--surface-page)]"
               )}
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 <ToggleSwitch on={active} onToggle={() => toggleCert(c.key)} />
                 <div className="min-w-0">
-                  <div className="text-[13px] font-semibold text-[#14171c]">{c.label}</div>
-                  <div className="text-[11px] text-[#98a2b3]">{c.desc}</div>
+                  <div className="text-[13px] font-semibold text-[var(--text-heading)]">{c.label}</div>
+                  <div className="text-[11px] text-[var(--text-subtle)]">{c.desc}</div>
                 </div>
               </div>
               {active && (
@@ -130,7 +130,7 @@ export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggl
                     type="date"
                     value={form[c.key]}
                     onChange={(e) => setFormField(c.key, e.target.value)}
-                    className="rounded-lg border border-[#d5dae1] bg-white px-2.5 py-1.5 text-[12.5px] text-[#14171c] outline-none"
+                    className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] px-2.5 py-1.5 text-[12.5px] text-[var(--text-heading)] outline-none"
                   />
                   {pill && (
                     <span className="rounded-md px-2 py-0.5 text-[10.5px] font-bold whitespace-nowrap" style={{ background: pill.bg, color: pill.color }}>

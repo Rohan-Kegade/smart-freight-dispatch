@@ -18,7 +18,7 @@ interface DriverTableProps {
   onAssignClick: (d: Driver) => void
 }
 
-const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] whitespace-nowrap text-[#8b96a5] uppercase"
+const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] whitespace-nowrap text-[var(--text-subtle)] uppercase"
 const td = "px-3.5 py-[11px] align-middle"
 
 export function DriverTable({
@@ -33,19 +33,19 @@ export function DriverTable({
 }: DriverTableProps) {
   if (drivers.length === 0) {
     return (
-      <div className="rounded-[14px] border border-[#e8ebef] bg-white p-12 text-center text-[#98a2b3]">
-        <div className="text-sm font-bold text-[#667085]">No drivers match your filters</div>
+      <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[var(--text-subtle)]">
+        <div className="text-sm font-bold text-[var(--text-muted)]">No drivers match your filters</div>
         <div className="mt-1 text-[12.5px]">Try clearing search or filters.</div>
       </div>
     )
   }
 
   return (
-    <div className="overflow-hidden rounded-[14px] border border-[#e8ebef] bg-white">
+    <div className="overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)]">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1240px] border-collapse">
           <thead>
-            <tr className="border-b border-[#e8ebef] bg-[#f8fafc]">
+            <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
               <th className="w-5 py-[11px] pr-2 pl-4">
                 <input
                   type="checkbox"
@@ -79,8 +79,8 @@ export function DriverTable({
                 <tr
                   key={d.id}
                   onClick={() => onRowClick(d)}
-                  className="cursor-pointer border-b border-[#f0f2f5] hover:bg-[#f8fafc]"
-                  style={{ background: selected ? "#f5f9ff" : "#fff" }}
+                  className="cursor-pointer border-b border-[var(--border-subtle)] hover:bg-[var(--surface-sidebar)]"
+                  style={{ background: selected ? "var(--status-blue-bg)" : "var(--surface-card)" }}
                 >
                   <td className={`${td} pr-2 pl-4`} onClick={(e) => e.stopPropagation()}>
                     <input
@@ -94,13 +94,13 @@ export function DriverTable({
                     <div className="flex items-center gap-2.5">
                       <DriverAvatar id={d.id} initials={d.initials} />
                       <div className="min-w-0">
-                        <div className="text-[13px] font-bold whitespace-nowrap text-[#14171c]">{d.name}</div>
-                        <div className="mt-px font-mono text-[11px] text-[#98a2b3]">{d.empId}</div>
+                        <div className="text-[13px] font-bold whitespace-nowrap text-[var(--text-heading)]">{d.name}</div>
+                        <div className="mt-px font-mono text-[11px] text-[var(--text-subtle)]">{d.empId}</div>
                       </div>
                     </div>
                   </td>
                   <td className={td}>
-                    <span className="font-mono text-[12.5px] whitespace-nowrap text-[#475467]">{d.phone}</span>
+                    <span className="font-mono text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{d.phone}</span>
                   </td>
                   <td className={td}>
                     <StatusBadge status={d.status} />
@@ -110,14 +110,14 @@ export function DriverTable({
                       {pills.map((p) => (
                         <ClassPill key={p} label={p} />
                       ))}
-                      {more > 0 && <span className="self-center text-[11px] font-semibold text-[#98a2b3]">+{more}</span>}
+                      {more > 0 && <span className="self-center text-[11px] font-semibold text-[var(--text-subtle)]">+{more}</span>}
                     </div>
                   </td>
                   <td className={td}>
                     <div className="text-xs font-medium whitespace-nowrap" style={{ color: lic.color, fontWeight: lic.fontWeight }}>
                       {lic.text}
                     </div>
-                    <div className="font-mono text-[10.5px] text-[#98a2b3]">{d.licenseNo}</div>
+                    <div className="font-mono text-[10.5px] text-[var(--text-subtle)]">{d.licenseNo}</div>
                   </td>
                   <td className={td}>
                     <div className="flex min-w-[132px] flex-col gap-1.5">
@@ -134,17 +134,17 @@ export function DriverTable({
                           e.stopPropagation()
                           onAssignClick(d)
                         }}
-                        className="text-[12.5px] font-semibold whitespace-nowrap text-[#2563eb]"
+                        className="text-[12.5px] font-semibold whitespace-nowrap text-[var(--status-blue-dot)]"
                       >
                         {d.assignVehicle}
-                        <div className="text-[11px] font-normal text-[#98a2b3]">{d.assignRoute}</div>
+                        <div className="text-[11px] font-normal text-[var(--text-subtle)]">{d.assignRoute}</div>
                       </a>
                     ) : (
-                      <span className="text-[12.5px] text-[#c3cad4]">—</span>
+                      <span className="text-[12.5px] text-[var(--status-grey-light-dot)]">—</span>
                     )}
                   </td>
                   <td className={td}>
-                    <span className="text-[12.5px] whitespace-nowrap text-[#475467]">{d.depot}</span>
+                    <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{d.depot}</span>
                   </td>
                   <td className={td}>
                     <RatingChip rating={d.rating} />
@@ -154,21 +154,21 @@ export function DriverTable({
                       <button
                         onClick={() => onRowClick(d)}
                         title="View / Edit"
-                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[#98a2b3] hover:bg-[#eef1f4] hover:text-[#344054]"
+                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
                       >
                         <Eye className="size-4" strokeWidth={1.8} />
                       </button>
                       <button
                         onClick={() => onRowClick(d)}
                         title="Edit"
-                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[#98a2b3] hover:bg-[#eef1f4] hover:text-[#344054]"
+                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
                       >
                         <Pencil className="size-4" strokeWidth={1.8} />
                       </button>
                       <button
                         onClick={() => onDeactivate(d)}
                         title="Deactivate"
-                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[#98a2b3] hover:bg-[#fbe9e9] hover:text-[#c0261c]"
+                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)]"
                       >
                         <Power className="size-4" strokeWidth={1.8} />
                       </button>

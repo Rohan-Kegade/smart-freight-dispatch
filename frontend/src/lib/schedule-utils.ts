@@ -85,11 +85,11 @@ export interface StatusMeta {
 }
 
 export const scheduleStatusMeta: Record<CurrentStatus, StatusMeta> = {
-  idle: { label: "Idle", c: "#15803d", bg: "#e7f6ec", dot: "#16a34a" },
-  scheduled: { label: "Scheduled", c: "#1d4ed8", bg: "#e6effd", dot: "#2563eb" },
-  intransit: { label: "In-Transit", c: "#1e3a8a", bg: "#e0e9fb", dot: "#1e3a8a" },
-  maintenance: { label: "Maintenance", c: "#b45309", bg: "#fbf1e0", dot: "#d97706" },
-  inactive: { label: "Inactive", c: "#475467", bg: "#eef1f4", dot: "#94a3b8" },
+  idle: { label: "Idle", c: "var(--status-green-fg)", bg: "var(--status-green-bg)", dot: "var(--status-green-dot)" },
+  scheduled: { label: "Scheduled", c: "var(--status-blue-fg)", bg: "var(--status-blue-bg)", dot: "var(--status-blue-dot)" },
+  intransit: { label: "In-Transit", c: "var(--status-blue-deep-fg)", bg: "var(--status-blue-deep-bg)", dot: "var(--status-blue-deep-dot)" },
+  maintenance: { label: "Maintenance", c: "var(--status-amber-fg)", bg: "var(--status-amber-bg)", dot: "var(--status-amber-dot)" },
+  inactive: { label: "Inactive", c: "var(--status-grey-fg)", bg: "var(--status-grey-bg)", dot: "var(--status-grey-dot)" },
 }
 
 export interface BlockColor {
@@ -99,10 +99,10 @@ export interface BlockColor {
 }
 
 export const blockColors: Record<ScheduleBlock["kind"], BlockColor> = {
-  scheduled: { bg: "#4785e8", fg: "#fff", sub: "rgba(255,255,255,.85)" },
-  transit: { bg: "#22409a", fg: "#eaf0fd", sub: "rgba(234,240,253,.8)" },
-  completed: { bg: "#d3dae3", fg: "#67748a", sub: "#8994a5" },
-  maint: { bg: "repeating-linear-gradient(45deg,#f3e2c0,#f3e2c0 7px,#e7ce9a 7px,#e7ce9a 14px)", fg: "#8a5a08", sub: "#a5761a" },
+  scheduled: { bg: "var(--gantt-block-scheduled-bg)", fg: "#fff", sub: "rgba(255,255,255,.85)" },
+  transit: { bg: "var(--gantt-block-onduty-bg)", fg: "var(--gantt-block-onduty-fg)", sub: "rgba(234,240,253,.8)" },
+  completed: { bg: "var(--gantt-block-completed-bg)", fg: "var(--gantt-block-completed-fg)", sub: "#8994a5" },
+  maint: { bg: "repeating-linear-gradient(45deg,var(--gantt-block-rest-a),var(--gantt-block-rest-a) 7px,var(--gantt-block-rest-b) 7px,var(--gantt-block-rest-b) 14px)", fg: "var(--gantt-block-rest-fg)", sub: "#a5761a" },
 }
 
 export type SegmentGeom =

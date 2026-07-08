@@ -46,18 +46,18 @@ export function AddClientModal({ open, initialCompanyName, onClose, onCreated }:
   return (
     <>
       <div className="animate-in fade-in fixed inset-0 z-[170] bg-[rgba(8,12,20,.5)] duration-150" onClick={onClose} />
-      <div className="animate-in zoom-in-95 fixed top-1/2 left-1/2 z-[180] flex max-h-[88vh] w-[94vw] max-w-[560px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-white shadow-[0_24px_60px_rgba(8,12,20,.3)] duration-150">
-        <div className="flex flex-shrink-0 items-start justify-between gap-3 border-b border-[#eef1f4] px-[22px] py-[18px]">
+      <div className="animate-in zoom-in-95 fixed top-1/2 left-1/2 z-[180] flex max-h-[88vh] w-[94vw] max-w-[560px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-[var(--surface-card)] shadow-[0_24px_60px_rgba(8,12,20,.3)] duration-150">
+        <div className="flex flex-shrink-0 items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-[22px] py-[18px]">
           <div>
             <div className="text-[17px] font-extrabold tracking-tight">Add New Client</div>
-            <div className="mt-0.5 text-[12.5px] text-[#98a2b3]">Creates a record in Client Master you can complete later.</div>
+            <div className="mt-0.5 text-[12.5px] text-[var(--text-subtle)]">Creates a record in Client Master you can complete later.</div>
           </div>
-          <button onClick={onClose} className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg border-none bg-[#f4f6f8] text-[#667085]">
+          <button onClick={onClose} className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg border-none bg-[var(--surface-page)] text-[var(--text-muted)]">
             <X className="size-[18px]" strokeWidth={2} />
           </button>
         </div>
 
-        <div className="flex flex-shrink-0 gap-0.5 border-b border-[#eef1f4] px-[22px]">
+        <div className="flex flex-shrink-0 gap-0.5 border-b border-[var(--border-subtle)] px-[22px]">
           {([
             { key: "basic" as const, label: "Basic Info" },
             { key: "contacts" as const, label: "Contacts" },
@@ -67,7 +67,7 @@ export function AddClientModal({ open, initialCompanyName, onClose, onCreated }:
               onClick={() => setTab(t.key)}
               className={cn(
                 "border-none bg-transparent px-3 py-[11px] text-[13px] font-bold whitespace-nowrap",
-                tab === t.key ? "text-[#2563eb] shadow-[inset_0_-2px_0_#2563eb]" : "text-[#8b96a5]"
+                tab === t.key ? "text-[var(--status-blue-dot)] shadow-[inset_0_-2px_0_#2563eb]" : "text-[var(--text-subtle)]"
               )}
             >
               {t.label}
@@ -90,20 +90,20 @@ export function AddClientModal({ open, initialCompanyName, onClose, onCreated }:
           )}
         </div>
 
-        <div className="flex flex-shrink-0 items-center justify-between gap-3 border-t border-[#eef1f4] px-[22px] py-3.5">
+        <div className="flex flex-shrink-0 items-center justify-between gap-3 border-t border-[var(--border-subtle)] px-[22px] py-3.5">
           {attempted && hasErrors ? (
-            <span className="text-xs font-semibold text-[#c0261c]">{Object.keys(cf.errors).length} field(s) need attention</span>
+            <span className="text-xs font-semibold text-[var(--status-red-fg)]">{Object.keys(cf.errors).length} field(s) need attention</span>
           ) : (
-            <span className="text-xs text-[#98a2b3]">Fields marked * are required</span>
+            <span className="text-xs text-[var(--text-subtle)]">Fields marked * are required</span>
           )}
           <div className="flex flex-shrink-0 gap-[9px]">
-            <button onClick={onClose} className="rounded-[10px] border border-[#d5dae1] bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#475467] hover:bg-[#f4f6f8]">
+            <button onClick={onClose} className="rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]">
               Cancel
             </button>
             <button
               onClick={handleCreate}
               disabled={cf.submitting}
-              className="rounded-[10px] border-none bg-[#2563eb] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110 disabled:opacity-60"
+              className="rounded-[10px] border-none bg-[var(--status-blue-dot)] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110 disabled:opacity-60"
             >
               {cf.submitting ? "Adding…" : "Add Client"}
             </button>

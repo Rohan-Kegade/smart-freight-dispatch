@@ -19,25 +19,25 @@ interface ScheduledRouteTableProps {
   onReactivate: (r: ScheduledRoute) => void
 }
 
-const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] whitespace-nowrap text-[#8b96a5] uppercase"
+const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] whitespace-nowrap text-[var(--text-subtle)] uppercase"
 const td = "px-3.5 py-[11px] align-middle"
 
 export function ScheduledRouteTable({ routes, clientById, vehicleById, driverById, nextOccurrenceById, onRowClick, onPause, onEnd, onReactivate }: ScheduledRouteTableProps) {
   if (routes.length === 0) {
     return (
-      <div className="rounded-[14px] border border-[#e8ebef] bg-white p-12 text-center text-[#98a2b3]">
-        <div className="text-sm font-bold text-[#667085]">No scheduled routes match your filters</div>
+      <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[var(--text-subtle)]">
+        <div className="text-sm font-bold text-[var(--text-muted)]">No scheduled routes match your filters</div>
         <div className="mt-1 text-[12.5px]">Try clearing search or filters.</div>
       </div>
     )
   }
 
   return (
-    <div className="overflow-hidden rounded-[14px] border border-[#e8ebef] bg-white">
+    <div className="overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)]">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1240px] border-collapse">
           <thead>
-            <tr className="border-b border-[#e8ebef] bg-[#f8fafc]">
+            <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
               <th className={th}>Route</th>
               <th className={th}>Client</th>
               <th className={th}>Route</th>
@@ -56,40 +56,40 @@ export function ScheduledRouteTable({ routes, clientById, vehicleById, driverByI
               const next = nextOccurrenceById.get(r.id)
 
               return (
-                <tr key={r.id} onClick={() => onRowClick(r)} className="cursor-pointer border-b border-[#f0f2f5] bg-white hover:bg-[#f8fafc]">
+                <tr key={r.id} onClick={() => onRowClick(r)} className="cursor-pointer border-b border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-sidebar)]">
                   <td className={td}>
-                    <div className="text-[13px] font-semibold text-[#14171c]">{r.routeName}</div>
-                    <div className="mt-px font-mono text-[11px] text-[#98a2b3]">{r.id}</div>
+                    <div className="text-[13px] font-semibold text-[var(--text-heading)]">{r.routeName}</div>
+                    <div className="mt-px font-mono text-[11px] text-[var(--text-subtle)]">{r.id}</div>
                   </td>
                   <td className={td}>
-                    <span className="text-[12.5px] font-semibold whitespace-nowrap text-[#2563eb]">{client?.companyName ?? "—"}</span>
+                    <span className="text-[12.5px] font-semibold whitespace-nowrap text-[var(--status-blue-dot)]">{client?.companyName ?? "—"}</span>
                   </td>
                   <td className={td}>
                     <span className="inline-flex items-center gap-[5px] whitespace-nowrap" title={`${r.origin.address} → ${r.destination.address}`}>
-                      <span className="max-w-[110px] truncate text-[12.5px] font-semibold text-[#344054]">{r.origin.address.split(",")[0]}</span>
-                      <ArrowRight className="size-3 flex-shrink-0 text-[#c3cad4]" strokeWidth={2.4} />
-                      <span className="max-w-[110px] truncate text-[12.5px] font-semibold text-[#344054]">{r.destination.address.split(",")[0]}</span>
+                      <span className="max-w-[110px] truncate text-[12.5px] font-semibold text-[var(--text-body)]">{r.origin.address.split(",")[0]}</span>
+                      <ArrowRight className="size-3 flex-shrink-0 text-[var(--status-grey-light-dot)]" strokeWidth={2.4} />
+                      <span className="max-w-[110px] truncate text-[12.5px] font-semibold text-[var(--text-body)]">{r.destination.address.split(",")[0]}</span>
                     </span>
                   </td>
                   <td className={td}>
                     <RecurrenceSummary recurrence={r.recurrence} />
                   </td>
                   <td className={td}>
-                    <div className="font-mono text-xs font-semibold whitespace-nowrap text-[#14171c]">{vehicle?.regNo ?? "Unassigned"}</div>
-                    <div className="text-[11px] whitespace-nowrap text-[#98a2b3]">{driver?.name ?? "Unassigned"}</div>
+                    <div className="font-mono text-xs font-semibold whitespace-nowrap text-[var(--text-heading)]">{vehicle?.regNo ?? "Unassigned"}</div>
+                    <div className="text-[11px] whitespace-nowrap text-[var(--text-subtle)]">{driver?.name ?? "Unassigned"}</div>
                   </td>
                   <td className={td}>
                     <StatusBadge status={r.status} />
                   </td>
                   <td className={td}>
-                    <span className="text-[12.5px] whitespace-nowrap text-[#475467]">{next ? formatDate(next) : "—"}</span>
+                    <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{next ? formatDate(next) : "—"}</span>
                   </td>
                   <td className={`${td} text-right`} onClick={(e) => e.stopPropagation()}>
                     <div className="inline-flex gap-[3px]">
                       <button
                         onClick={() => onRowClick(r)}
                         title="View / Edit"
-                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[#98a2b3] hover:bg-[#eef1f4] hover:text-[#344054]"
+                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
                       >
                         <Eye className="size-4" strokeWidth={1.8} />
                       </button>
@@ -97,7 +97,7 @@ export function ScheduledRouteTable({ routes, clientById, vehicleById, driverByI
                         <button
                           onClick={() => onPause(r)}
                           title="Pause route"
-                          className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[#98a2b3] hover:bg-[#fbf1e0] hover:text-[#b45309]"
+                          className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-amber-bg)] hover:text-[var(--status-amber-fg)]"
                         >
                           <Pause className="size-4" strokeWidth={1.8} />
                         </button>
@@ -106,7 +106,7 @@ export function ScheduledRouteTable({ routes, clientById, vehicleById, driverByI
                         <button
                           onClick={() => onReactivate(r)}
                           title="Reactivate route"
-                          className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[#98a2b3] hover:bg-[#e7f6ec] hover:text-[#15803d]"
+                          className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-green-bg)] hover:text-[var(--status-green-fg)]"
                         >
                           <Play className="size-4" strokeWidth={1.8} />
                         </button>
@@ -115,7 +115,7 @@ export function ScheduledRouteTable({ routes, clientById, vehicleById, driverByI
                         onClick={() => onEnd(r)}
                         title="End route"
                         disabled={r.status === "ended"}
-                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[#98a2b3] hover:bg-[#fbe9e9] hover:text-[#c0261c] disabled:pointer-events-none disabled:opacity-30"
+                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)] disabled:pointer-events-none disabled:opacity-30"
                       >
                         <Square className="size-4" strokeWidth={1.8} />
                       </button>

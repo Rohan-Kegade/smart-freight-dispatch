@@ -18,22 +18,22 @@ interface MapPin {
 }
 
 const mapPins: MapPin[] = [
-  { color: "#16a34a", x: "18%", y: "62%", glyph: "P", label: "Pickup" },
-  { color: "#dc2626", x: "76%", y: "30%", glyph: "D", label: "Drop" },
-  { color: "#2563eb", x: "26%", y: "55%", glyph: "1", label: "QR-9900 · 2.1km", big: true },
+  { color: "var(--status-green-dot)", x: "18%", y: "62%", glyph: "P", label: "Pickup" },
+  { color: "var(--status-red-dot)", x: "76%", y: "30%", glyph: "D", label: "Drop" },
+  { color: "var(--status-blue-dot)", x: "26%", y: "55%", glyph: "1", label: "QR-9900 · 2.1km", big: true },
   { color: "#60a5fa", x: "34%", y: "72%", glyph: "2", label: "EG-5050 · 9km" },
   { color: "#60a5fa", x: "12%", y: "40%", glyph: "3", label: "YZ-8899 · 4km" },
 ]
 
 export function ContextPanel({ tab, onTabChange, excluded }: ContextPanelProps) {
   return (
-    <div className="overflow-hidden rounded-[14px] border border-[#e8ebef] bg-white shadow-[0_1px_2px_rgba(16,24,40,.04)]">
-      <div className="flex gap-1 border-b border-[#eef1f4] bg-[#f8fafc] p-1.5">
+    <div className="overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[0_1px_2px_rgba(16,24,40,.04)]">
+      <div className="flex gap-1 border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)] p-1.5">
         <button
           onClick={() => onTabChange("map")}
           className={cn(
             "flex-1 rounded-lg px-2.5 py-2 text-[12.5px] font-bold",
-            tab === "map" ? "bg-white text-[#14171c] shadow-[0_1px_2px_rgba(16,24,40,.1)]" : "bg-transparent text-[#8b96a5]"
+            tab === "map" ? "bg-[var(--surface-card)] text-[var(--text-heading)] shadow-[0_1px_2px_rgba(16,24,40,.1)]" : "bg-transparent text-[var(--text-subtle)]"
           )}
         >
           Alternatives map
@@ -42,7 +42,7 @@ export function ContextPanel({ tab, onTabChange, excluded }: ContextPanelProps) 
           onClick={() => onTabChange("why")}
           className={cn(
             "flex-1 rounded-lg px-2.5 py-2 text-[12.5px] font-bold",
-            tab === "why" ? "bg-white text-[#14171c] shadow-[0_1px_2px_rgba(16,24,40,.1)]" : "bg-transparent text-[#8b96a5]"
+            tab === "why" ? "bg-[var(--surface-card)] text-[var(--text-heading)] shadow-[0_1px_2px_rgba(16,24,40,.1)]" : "bg-transparent text-[var(--text-subtle)]"
           )}
         >
           Why not others?
@@ -51,7 +51,7 @@ export function ContextPanel({ tab, onTabChange, excluded }: ContextPanelProps) 
 
       {tab === "map" ? (
         <div className="p-3.5">
-          <div className="relative h-[260px] overflow-hidden rounded-xl border border-[#e3e7ec] bg-gradient-to-br from-[#eef3f0] to-[#e8eef4]">
+          <div className="relative h-[260px] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-gradient-to-br from-[#eef3f0] to-[#e8eef4]">
             <div className="absolute top-[30%] right-0 left-0 h-0.5 bg-[rgba(148,163,184,.35)]" />
             <div className="absolute top-0 bottom-0 left-[55%] w-0.5 bg-[rgba(148,163,184,.35)]" />
             <div className="absolute top-[68%] right-0 left-0 h-1.5 bg-[rgba(148,163,184,.28)]" />
@@ -77,7 +77,7 @@ export function ContextPanel({ tab, onTabChange, excluded }: ContextPanelProps) 
                 >
                   {p.glyph}
                 </div>
-                <span className="translate-y-0.5 rounded-[5px] bg-white/85 px-[5px] py-px text-[9.5px] font-bold whitespace-nowrap text-[#475467]">
+                <span className="translate-y-0.5 rounded-[5px] bg-[var(--surface-card)]/85 px-[5px] py-px text-[9.5px] font-bold whitespace-nowrap text-[var(--text-body)]">
                   {p.label}
                 </span>
               </div>
@@ -85,34 +85,34 @@ export function ContextPanel({ tab, onTabChange, excluded }: ContextPanelProps) 
           </div>
           <div className="mt-3 flex flex-wrap gap-3.5">
             <div className="flex items-center gap-1.5">
-              <span className="size-[9px] rounded-full bg-[#16a34a]" />
-              <span className="text-[11px] font-semibold text-[#667085]">Pickup</span>
+              <span className="size-[9px] rounded-full bg-[var(--status-green-dot)]" />
+              <span className="text-[11px] font-semibold text-[var(--text-muted)]">Pickup</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="size-[9px] rounded-full bg-[#dc2626]" />
-              <span className="text-[11px] font-semibold text-[#667085]">Drop</span>
+              <span className="size-[9px] rounded-full bg-[var(--status-red-dot)]" />
+              <span className="text-[11px] font-semibold text-[var(--text-muted)]">Drop</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="size-[9px] rounded-full bg-[#2563eb]" />
-              <span className="text-[11px] font-semibold text-[#667085]">Candidate vehicles</span>
+              <span className="size-[9px] rounded-full bg-[var(--status-blue-dot)]" />
+              <span className="text-[11px] font-semibold text-[var(--text-muted)]">Candidate vehicles</span>
             </div>
           </div>
-          <div className="mt-3 rounded-[10px] border border-[#eef1f4] bg-[#f8fafc] px-3 py-2.5 text-xs leading-relaxed text-[#667085]">
+          <div className="mt-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2.5 text-xs leading-relaxed text-[var(--text-muted)]">
             Top match <strong>MH-14-QR-9900</strong> sits closest to pickup — <strong>2.1 km</strong>, ~7 min deadhead.
           </div>
         </div>
       ) : (
         <div className="flex flex-col gap-2 p-3.5">
-          <div className="mb-1 text-xs text-[#98a2b3]">{excluded.length} candidates evaluated and excluded by the matching engine:</div>
+          <div className="mb-1 text-xs text-[var(--text-subtle)]">{excluded.length} candidates evaluated and excluded by the matching engine:</div>
           {excluded.map((e) => (
-            <div key={e.id} className="flex flex-col gap-1 rounded-[10px] border border-[#eef1f4] bg-[#f8fafc] px-3 py-2.5">
+            <div key={e.id} className="flex flex-col gap-1 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2.5">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="flex size-[18px] flex-shrink-0 items-center justify-center rounded-full bg-[#fbe9e9] text-[#c0261c]">
+                <span className="flex size-[18px] flex-shrink-0 items-center justify-center rounded-full bg-[var(--status-red-bg)] text-[var(--status-red-fg)]">
                   <X className="size-3" strokeWidth={2.4} />
                 </span>
-                <span className="font-mono text-xs font-semibold whitespace-nowrap text-[#344054]">{e.id}</span>
+                <span className="font-mono text-xs font-semibold whitespace-nowrap text-[var(--text-body)]">{e.id}</span>
               </div>
-              <div className="pl-[26px] text-xs leading-snug text-[#667085]">{e.reason}</div>
+              <div className="pl-[26px] text-xs leading-snug text-[var(--text-muted)]">{e.reason}</div>
             </div>
           ))}
         </div>

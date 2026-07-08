@@ -110,7 +110,7 @@ export function useMatchAssign() {
       slot: "Today, 14:30 → est. 20:30",
       cost: "₹19,000",
       margin: "+₹3,000",
-      marginColor: "#16a34a",
+      marginColor: "var(--status-green-dot)",
       isOverride: true,
       overrideReason: ov.reason,
       typeIcon: "reefer",

@@ -13,8 +13,8 @@ interface VehicleGridProps {
 export function VehicleGrid({ vehicles, onCardClick }: VehicleGridProps) {
   if (vehicles.length === 0) {
     return (
-      <div className="rounded-[14px] border border-[#e8ebef] bg-white p-12 text-center text-[#98a2b3]">
-        <div className="text-sm font-bold text-[#667085]">No vehicles match your filters</div>
+      <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[var(--text-subtle)]">
+        <div className="text-sm font-bold text-[var(--text-muted)]">No vehicles match your filters</div>
         <div className="mt-1 text-[12.5px]">Try clearing search or filters.</div>
       </div>
     )
@@ -31,16 +31,16 @@ export function VehicleGrid({ vehicles, onCardClick }: VehicleGridProps) {
           <div
             key={v.id}
             onClick={() => onCardClick(v)}
-            className="flex cursor-pointer flex-col gap-2.5 rounded-[14px] border border-[#e8ebef] bg-white p-[15px] transition-shadow hover:border-[#cdd8ea] hover:shadow-[0_4px_16px_rgba(16,24,40,.08)]"
+            className="flex cursor-pointer flex-col gap-2.5 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-[15px] transition-shadow hover:border-[var(--border-default)] hover:shadow-[0_4px_16px_rgba(16,24,40,.08)]"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex min-w-0 items-center gap-[9px]">
-                <span className="flex size-[34px] flex-shrink-0 items-center justify-center rounded-lg bg-[#f1f4f8] text-[#475467]">
+                <span className="flex size-[34px] flex-shrink-0 items-center justify-center rounded-lg bg-[var(--surface-page)] text-[var(--text-body)]">
                   <VehicleTypeIcon type={v.type} size={19} />
                 </span>
                 <div className="min-w-0">
                   <div className="font-mono text-[13.5px] font-semibold">{v.regNo}</div>
-                  <div className="truncate text-[11px] text-[#98a2b3]">
+                  <div className="truncate text-[11px] text-[var(--text-subtle)]">
                     {typeLabels[v.type]} · {v.make} {v.model}
                   </div>
                 </div>
@@ -48,17 +48,17 @@ export function VehicleGrid({ vehicles, onCardClick }: VehicleGridProps) {
               <StatusBadge status={v.status} />
             </div>
 
-            <div className="flex gap-4 border-t border-b border-[#f0f2f5] py-2.5">
+            <div className="flex gap-4 border-t border-b border-[var(--border-subtle)] py-2.5">
               <div>
-                <div className="text-[10px] font-semibold tracking-[.04em] text-[#98a2b3] uppercase">Capacity</div>
-                <div className="mt-0.5 text-[12.5px] text-[#344054]">{v.maxWeight} t</div>
+                <div className="text-[10px] font-semibold tracking-[.04em] text-[var(--text-subtle)] uppercase">Capacity</div>
+                <div className="mt-0.5 text-[12.5px] text-[var(--text-body)]">{v.maxWeight} t</div>
               </div>
               <div>
-                <div className="text-[10px] font-semibold tracking-[.04em] text-[#98a2b3] uppercase">Base</div>
-                <div className="mt-0.5 text-[12.5px] text-[#344054]">{v.location}</div>
+                <div className="text-[10px] font-semibold tracking-[.04em] text-[var(--text-subtle)] uppercase">Base</div>
+                <div className="mt-0.5 text-[12.5px] text-[var(--text-body)]">{v.location}</div>
               </div>
               <div>
-                <div className="text-[10px] font-semibold tracking-[.04em] text-[#98a2b3] uppercase">Compliance</div>
+                <div className="text-[10px] font-semibold tracking-[.04em] text-[var(--text-subtle)] uppercase">Compliance</div>
                 <div className="mt-[3px]">
                   <CompliancePill status={compliance} />
                 </div>
@@ -69,7 +69,7 @@ export function VehicleGrid({ vehicles, onCardClick }: VehicleGridProps) {
               {pills.map((p) => (
                 <CargoPill key={p} label={p} />
               ))}
-              {more > 0 && <span className="self-center text-[11px] font-semibold text-[#98a2b3]">+{more}</span>}
+              {more > 0 && <span className="self-center text-[11px] font-semibold text-[var(--text-subtle)]">+{more}</span>}
             </div>
           </div>
         )

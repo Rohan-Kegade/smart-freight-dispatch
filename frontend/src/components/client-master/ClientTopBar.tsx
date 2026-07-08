@@ -13,37 +13,37 @@ interface ClientTopBarProps {
 
 export function ClientTopBar({ totalCount, activeCount, search, onSearchChange, onToggleNav, onExport, onAdd }: ClientTopBarProps) {
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between gap-3.5 border-b border-[#e6e9ee] bg-[#f4f6f8]/90 px-4 py-3 backdrop-blur-md sm:px-[26px] sm:py-3.5">
+    <header className="sticky top-0 z-40 flex items-center justify-between gap-3.5 border-b border-[var(--border-subtle)] bg-[var(--surface-page)]/90 px-4 py-3 backdrop-blur-md sm:px-[26px] sm:py-3.5">
       <div className="flex min-w-0 items-center gap-3.5">
         <button
           onClick={onToggleNav}
-          className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[#e3e7ec] bg-white text-[#475467] hover:bg-[#f4f6f8] sm:hidden"
+          className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:bg-[var(--surface-page)] sm:hidden"
         >
           <Menu className="size-5" strokeWidth={2} />
         </button>
         <div className="min-w-0">
           <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">Clients</h1>
-          <div className="mt-[3px] hidden text-[12.5px] font-medium text-[#98a2b3] sm:block">
-            <span className="font-mono font-semibold text-[#475467]">{totalCount}</span> clients ·{" "}
-            <span className="font-semibold text-[#15803d]">{activeCount}</span> active
+          <div className="mt-[3px] hidden text-[12.5px] font-medium text-[var(--text-subtle)] sm:block">
+            <span className="font-mono font-semibold text-[var(--text-body)]">{totalCount}</span> clients ·{" "}
+            <span className="font-semibold text-[var(--status-green-fg)]">{activeCount}</span> active
           </div>
         </div>
       </div>
 
       <div className="flex flex-shrink-0 items-center gap-2.5">
-        <div className="hidden w-[260px] items-center gap-2 rounded-[10px] border border-[#e3e7ec] bg-white px-3 py-2.5 min-[900px]:flex">
-          <Search className="size-4 flex-shrink-0 text-[#98a2b3]" strokeWidth={2} />
+        <div className="hidden w-[260px] items-center gap-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2.5 min-[900px]:flex">
+          <Search className="size-4 flex-shrink-0 text-[var(--text-subtle)]" strokeWidth={2} />
           <input
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search company, contact or phone…"
-            className="w-full border-none bg-transparent text-[13.5px] text-[#14171c] outline-none"
+            className="w-full border-none bg-transparent text-[13.5px] text-[var(--text-heading)] outline-none"
           />
         </div>
         <button
           onClick={onExport}
           title="Export"
-          className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[#e3e7ec] bg-white text-[#475467] hover:border-[#d5dae1] hover:bg-[#f4f6f8]"
+          className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)]"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 3v12" />
@@ -53,7 +53,7 @@ export function ClientTopBar({ totalCount, activeCount, search, onSearchChange, 
         </button>
         <Button
           onClick={onAdd}
-          className="gap-1.5 rounded-[10px] bg-[#2563eb] px-2.5 text-sm font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:bg-[#2563eb] hover:brightness-110 sm:px-4"
+          className="gap-1.5 rounded-[10px] bg-[var(--status-blue-dot)] px-2.5 text-sm font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:bg-[var(--status-blue-dot)] hover:brightness-110 sm:px-4"
         >
           <Plus className="size-[17px]" strokeWidth={2.4} />
           <span className="hidden sm:inline">Add Client</span>

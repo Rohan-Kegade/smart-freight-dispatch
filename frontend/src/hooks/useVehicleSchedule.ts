@@ -427,7 +427,7 @@ export function useVehicleSchedule() {
       const sk: CurrentStatus =
         b.kind === "maint" ? "maintenance" : b.kind === "completed" ? "idle" : aS <= now && now < aE ? "intransit" : "scheduled"
       const label = b.kind === "completed" ? "Completed" : scheduleStatusMeta[sk].label
-      const meta = b.kind === "completed" ? { c: "#475467", bg: "#eef1f4", dot: "#94a3b8" } : scheduleStatusMeta[sk]
+      const meta = b.kind === "completed" ? { c: "var(--text-body)", bg: "var(--status-grey-bg)", dot: "var(--status-grey-dot)" } : scheduleStatusMeta[sk]
       const reqNum = 2000 + (v.plate.charCodeAt(3) % 90) + Math.round(b.s)
       return {
         kind: "block" as const,
@@ -439,9 +439,9 @@ export function useVehicleSchedule() {
         dest: b.kind === "maint" ? "Depot bay" : b.dest,
         recurring: b.recurring,
         statusLabel: b.delayed ? "Delayed" : label,
-        statusColor: b.delayed ? "#c0261c" : meta.c,
-        statusBg: b.delayed ? "#fbe9e9" : meta.bg,
-        statusDot: b.delayed ? "#dc2626" : meta.dot,
+        statusColor: b.delayed ? "var(--status-red-fg)" : meta.c,
+        statusBg: b.delayed ? "var(--status-red-bg)" : meta.bg,
+        statusDot: b.delayed ? "var(--status-red-dot)" : meta.dot,
         fields: [
           { label: "Vehicle", value: v.plate },
           { label: "Driver", value: b.driver || "—" },

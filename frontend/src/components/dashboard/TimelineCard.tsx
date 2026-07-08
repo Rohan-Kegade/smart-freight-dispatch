@@ -7,9 +7,9 @@ import {
 import type { GanttSegmentType } from "@/types/dashboard"
 
 const segColor: Record<GanttSegmentType, string> = {
-  idle: "#eef1f5",
+  idle: "var(--gantt-group-bg)",
   assigned: "#c3d8fb",
-  transit: "#2563eb",
+  transit: "var(--status-blue-dot)",
   maint:
     "repeating-linear-gradient(45deg,#fbe4b8,#fbe4b8 4px,#f6c877 4px,#f6c877 8px)",
 }
@@ -36,13 +36,13 @@ interface TimelineCardProps {
 
 export function TimelineCard({ onViewGantt, onRowClick }: TimelineCardProps) {
   return (
-    <div className="flex flex-col rounded-[14px] border border-[#e8ebef] bg-white p-4.5 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
+    <div className="flex flex-col rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4.5 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="m-0 text-[15px] font-bold tracking-tight">
             Today's Timeline Snapshot
           </h2>
-          <p className="mt-[3px] mb-0 text-[12.5px] text-[#98a2b3]">
+          <p className="mt-[3px] mb-0 text-[12.5px] text-[var(--text-subtle)]">
             Fleet utilization · next 18 hours
           </p>
         </div>
@@ -52,7 +52,7 @@ export function TimelineCard({ onViewGantt, onRowClick }: TimelineCardProps) {
             e.preventDefault()
             onViewGantt()
           }}
-          className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-[#2563eb]"
+          className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-[var(--status-blue-dot)]"
         >
           View Full Gantt
           <ChevronRight className="size-[13px]" strokeWidth={2.2} />
@@ -61,7 +61,7 @@ export function TimelineCard({ onViewGantt, onRowClick }: TimelineCardProps) {
 
       <div className="mt-3.5 flex flex-wrap gap-3.5">
         {(Object.keys(segName) as GanttSegmentType[]).map((type) => (
-          <div key={type} className="flex items-center gap-1.5 text-[11.5px] font-medium text-[#667085]">
+          <div key={type} className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--text-muted)]">
             <span
               className="h-[9px] w-3 rounded-sm"
               style={{ background: segColor[type] }}
@@ -75,7 +75,7 @@ export function TimelineCard({ onViewGantt, onRowClick }: TimelineCardProps) {
         {ticks.map((h) => (
           <span
             key={h}
-            className="absolute top-0 font-mono text-[10px] text-[#9aa3af]"
+            className="absolute top-0 font-mono text-[10px] text-[var(--text-subtle)]"
             style={{
               left: `${((h - ganttHourStart) / ganttHourSpan) * 100}%`,
               transform:
@@ -96,16 +96,16 @@ export function TimelineCard({ onViewGantt, onRowClick }: TimelineCardProps) {
           <div
             key={row.plate}
             onClick={() => onRowClick(row.plate)}
-            className="flex cursor-pointer items-center gap-2.5 rounded-md p-0.5 hover:bg-[#f7f9fb]"
+            className="flex cursor-pointer items-center gap-2.5 rounded-md p-0.5 hover:bg-[var(--gantt-row-hover)]"
           >
             <div className="w-[86px] flex-shrink-0 overflow-hidden">
-              <div className="truncate font-mono text-[11px] font-medium text-[#344054]">
+              <div className="truncate font-mono text-[11px] font-medium text-[var(--text-body)]">
                 {row.plate}
               </div>
-              <div className="truncate text-[10px] text-[#98a2b3]">{row.vehicleType}</div>
+              <div className="truncate text-[10px] text-[var(--text-subtle)]">{row.vehicleType}</div>
             </div>
             <div
-              className="relative h-[26px] flex-1 overflow-hidden rounded-[5px] bg-[#f6f8fa]"
+              className="relative h-[26px] flex-1 overflow-hidden rounded-[5px] bg-[var(--surface-page)]"
               style={{
                 backgroundImage: "linear-gradient(90deg,#e6e9ee 1px,transparent 1px)",
                 backgroundSize: "16.6667% 100%",

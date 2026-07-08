@@ -10,7 +10,7 @@ export function RatingChip({ rating, size = 14 }: RatingChipProps) {
       <svg width={size} height={size} viewBox="0 0 24 24" fill="#f5b301" stroke="none">
         <path d="M12 2l2.9 6.3 6.9.7-5.1 4.7 1.4 6.8L12 17.8 5.9 20.5l1.4-6.8L2.2 9l6.9-.7z" />
       </svg>
-      <span className="font-mono text-[12.5px] font-semibold text-[#344054]">{value}</span>
+      <span className="font-mono text-[12.5px] font-semibold text-[var(--text-body)]">{value}</span>
     </span>
   )
 }

@@ -99,6 +99,76 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
+
+    /* --- App neutral/chrome tokens (light) --- */
+    --surface-page: #f4f6f8;
+    --surface-sidebar: #f8fafc;
+    --surface-card: #ffffff;
+    --border-subtle: #e8ebef;
+    --border-default: #d5dae1;
+    --text-heading: #0f172a;
+    --text-body: #475467;
+    --text-muted: #64748b;
+    --text-subtle: #98a2b3;
+
+    /* --- Status/tag tokens (light) --- */
+    --status-green-fg: #15803d;
+    --status-green-bg: #e7f6ec;
+    --status-green-dot: #16a34a;
+    --status-blue-fg: #1d4ed8;
+    --status-blue-bg: #e6effd;
+    --status-blue-dot: #2563eb;
+    --status-blue-deep-fg: #1e3a8a;
+    --status-blue-deep-bg: #e0e9fb;
+    --status-blue-deep-dot: #1e3a8a;
+    --status-amber-fg: #b45309;
+    --status-amber-bg: #fbf1e0;
+    --status-amber-dot: #d97706;
+    --status-red-fg: #c0261c;
+    --status-red-bg: #fbe9e9;
+    --status-red-dot: #dc2626;
+    --status-grey-fg: #475467;
+    --status-grey-bg: #eef1f4;
+    --status-grey-dot: #94a3b8;
+    --status-grey-light-fg: #98a2b3;
+    --status-grey-light-bg: #f1f3f6;
+    --status-grey-light-dot: #c3cad4;
+    --status-cyan-fg: #0e7490;
+    --status-cyan-bg: #e6f6fb;
+    --status-violet-fg: #6d28d9;
+    --status-violet-bg: #f0eafc;
+
+    /* --- Gantt-specific tokens (light) --- */
+    --gantt-group-bg: #eef1f5;
+    --gantt-row-hover: #f7f9fb;
+    --gantt-warn-row: #fffaf0;
+    --gantt-row-default-driver: #f4fbf6;
+    --gantt-row-inactive: #fafafb;
+    --gantt-grid-line: #eef1f5;
+    --gantt-inactive-stripe-a: #f1f3f6;
+    --gantt-inactive-stripe-b: #eaedf1;
+    --gantt-idle-bg: #eef8f1;
+    --gantt-idle-bg-hover: #dff2e6;
+    --gantt-idle-border: #c7e6d2;
+    --gantt-idle-border-hover: #93d3ac;
+    --gantt-idle-icon: #4a9968;
+    --gantt-block-scheduled-bg: #4785e8;
+    --gantt-block-onduty-bg: #22409a;
+    --gantt-block-onduty-fg: #eaf0fd;
+    --gantt-block-completed-bg: #d3dae3;
+    --gantt-block-completed-fg: #67748a;
+    --gantt-block-leave-bg: #e9edf2;
+    --gantt-block-leave-fg: #475467;
+    --gantt-block-rest-a: #f3e2c0;
+    --gantt-block-rest-b: #e7ce9a;
+    --gantt-block-rest-fg: #8a5a08;
+    --gantt-block-progress-fill: #152a68;
+    --gantt-block-progress-divider: #7ea2ec;
+
+    /* Always-dark floating chrome (toast, bulk-action bar) — needs to lighten
+       slightly in dark mode so it doesn't blend into a near-black page. */
+    --pill-dark-bg: #101725;
+    --pill-dark-fg: #e2e8f0;
 }
 
 .dark {
@@ -133,6 +203,74 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
+
+    /* --- App neutral/chrome tokens (dark) --- */
+    --surface-page: #10141a;
+    --surface-sidebar: #151a21;
+    --surface-card: #1c2129;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-default: rgba(255, 255, 255, 0.16);
+    --text-heading: #f1f5f9;
+    --text-body: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-subtle: #64748b;
+
+    /* --- Status/tag tokens (dark) --- */
+    --status-green-fg: #4ade80;
+    --status-green-bg: rgba(34, 197, 94, 0.18);
+    --status-green-dot: #22c55e;
+    --status-blue-fg: #60a5fa;
+    --status-blue-bg: rgba(59, 130, 246, 0.18);
+    --status-blue-dot: #3b82f6;
+    --status-blue-deep-fg: #93c5fd;
+    --status-blue-deep-bg: rgba(30, 58, 138, 0.35);
+    --status-blue-deep-dot: #3b82f6;
+    --status-amber-fg: #fbbf24;
+    --status-amber-bg: rgba(217, 119, 6, 0.18);
+    --status-amber-dot: #f59e0b;
+    --status-red-fg: #f87171;
+    --status-red-bg: rgba(220, 38, 38, 0.18);
+    --status-red-dot: #ef4444;
+    --status-grey-fg: #cbd5e1;
+    --status-grey-bg: rgba(148, 163, 184, 0.16);
+    --status-grey-dot: #94a3b8;
+    --status-grey-light-fg: #94a3b8;
+    --status-grey-light-bg: rgba(148, 163, 184, 0.1);
+    --status-grey-light-dot: #64748b;
+    --status-cyan-fg: #22d3ee;
+    --status-cyan-bg: rgba(14, 116, 144, 0.2);
+    --status-violet-fg: #c084fc;
+    --status-violet-bg: rgba(109, 40, 217, 0.2);
+
+    /* --- Gantt-specific tokens (dark) --- */
+    --gantt-group-bg: #1a1f27;
+    --gantt-row-hover: rgba(255, 255, 255, 0.03);
+    --gantt-warn-row: rgba(217, 119, 6, 0.12);
+    --gantt-row-default-driver: #141a17;
+    --gantt-row-inactive: #15191f;
+    --gantt-grid-line: rgba(255, 255, 255, 0.05);
+    --gantt-inactive-stripe-a: rgba(255, 255, 255, 0.04);
+    --gantt-inactive-stripe-b: rgba(255, 255, 255, 0.08);
+    --gantt-idle-bg: rgba(34, 197, 94, 0.08);
+    --gantt-idle-bg-hover: rgba(34, 197, 94, 0.14);
+    --gantt-idle-border: rgba(34, 197, 94, 0.25);
+    --gantt-idle-border-hover: rgba(34, 197, 94, 0.4);
+    --gantt-idle-icon: #4ade80;
+    --gantt-block-scheduled-bg: #4785e8;
+    --gantt-block-onduty-bg: #2d4a9e;
+    --gantt-block-onduty-fg: #eaf0fd;
+    --gantt-block-completed-bg: #475569;
+    --gantt-block-completed-fg: #cbd5e1;
+    --gantt-block-leave-bg: #2a3038;
+    --gantt-block-leave-fg: #cbd5e1;
+    --gantt-block-rest-a: #4a3a1f;
+    --gantt-block-rest-b: #5c4726;
+    --gantt-block-rest-fg: #fbbf24;
+    --gantt-block-progress-fill: #1e3a8a;
+    --gantt-block-progress-divider: #7ea2ec;
+
+    --pill-dark-bg: #2a3140;
+    --pill-dark-fg: #f1f5f9;
 }
 
 @layer base {

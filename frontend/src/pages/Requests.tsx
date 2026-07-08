@@ -19,7 +19,7 @@ export function Requests() {
   const rq = useRequests()
 
   return (
-    <div className="relative flex min-h-screen bg-[#f4f6f8]">
+    <div className="relative flex min-h-screen bg-[var(--surface-page)]">
       <Sidebar
         navOpen={navOpen}
         onClose={closeNav}
@@ -99,7 +99,7 @@ export function Requests() {
               </div>
             </>
           ) : (
-            <div className="rounded-[14px] border border-[#e8ebef] bg-white">
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)]">
               <EmptyState tab={rq.tab} hasActiveFilters={rq.hasActiveFilters} />
             </div>
           )}

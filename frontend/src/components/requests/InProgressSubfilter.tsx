@@ -15,7 +15,7 @@ const DEFS: [InProgFilter, string][] = [
 export function InProgressSubfilter({ inProg, onChange }: InProgressSubfilterProps) {
   return (
     <div className="flex flex-wrap items-center gap-2 px-4 pt-2.5 sm:px-6">
-      <span className="text-[11px] font-bold tracking-[.05em] text-[#98a2b3] uppercase">In-progress</span>
+      <span className="text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">In-progress</span>
       {DEFS.map(([k, label]) => {
         const on = inProg === k
         const isDelayed = k === "delayed"
@@ -28,15 +28,15 @@ export function InProgressSubfilter({ inProg, onChange }: InProgressSubfilterPro
               "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12.5px] font-bold",
               on
                 ? isDelayed
-                  ? "border-[#dc2626] bg-[#fbe9e9] text-[#c0261c]"
+                  ? "border-[var(--status-red-dot)] bg-[var(--status-red-bg)] text-[var(--status-red-fg)]"
                   : isOntime
-                    ? "border-[#16a34a] bg-[#e7f6ec] text-[#15803d]"
-                    : "border-[#2563eb] bg-[#e6effd] text-[#1d4ed8]"
-                : "border-[#dfe3e8] bg-white text-[#667085]"
+                    ? "border-[var(--status-green-dot)] bg-[var(--status-green-bg)] text-[var(--status-green-fg)]"
+                    : "border-[var(--status-blue-dot)] bg-[var(--status-blue-bg)] text-[var(--status-blue-fg)]"
+                : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-muted)]"
             )}
           >
             {k !== "all" && (
-              <span className={cn("size-[7px] flex-shrink-0 rounded-full", isDelayed ? "bg-[#dc2626]" : "bg-[#16a34a]")} />
+              <span className={cn("size-[7px] flex-shrink-0 rounded-full", isDelayed ? "bg-[var(--status-red-dot)]" : "bg-[var(--status-green-dot)]")} />
             )}
             {label}
           </button>

@@ -25,13 +25,13 @@ export function Pagination({
   const start = (currentPage - 1) * pageSize
   const rangeText = `${start + 1}–${Math.min(start + pageSize, filteredCount)}`
   const pagerBtnClass =
-    "flex size-8 items-center justify-center rounded-lg border border-[#e3e7ec] bg-white text-[#475467] hover:bg-[#f4f6f8]"
+    "flex size-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:bg-[var(--surface-page)]"
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <span className="text-[12.5px] text-[#98a2b3]">
-        Showing <span className="font-semibold text-[#475467]">{rangeText}</span> of{" "}
-        <span className="font-semibold text-[#475467]">{filteredCount}</span>
+      <span className="text-[12.5px] text-[var(--text-subtle)]">
+        Showing <span className="font-semibold text-[var(--text-body)]">{rangeText}</span> of{" "}
+        <span className="font-semibold text-[var(--text-body)]">{filteredCount}</span>
       </span>
       <div className="flex items-center gap-[5px]">
         <button onClick={onPrev} className={pagerBtnClass}>
@@ -43,7 +43,7 @@ export function Pagination({
             onClick={() => onGoTo(p)}
             className={cn(
               "h-8 min-w-8 rounded-lg border px-2 font-mono text-[12.5px] font-bold",
-              p === currentPage ? "border-[#2563eb] bg-[#2563eb] text-white" : "border-[#e3e7ec] bg-white text-[#475467]"
+              p === currentPage ? "border-[var(--status-blue-dot)] bg-[var(--status-blue-dot)] text-white" : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)]"
             )}
           >
             {p}

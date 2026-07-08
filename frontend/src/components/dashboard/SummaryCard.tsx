@@ -11,19 +11,19 @@ export function SummaryCard({ data, onStatClick, footer }: SummaryCardProps) {
   const Icon = data.icon
 
   return (
-    <div className="flex flex-col rounded-[14px] border border-[#e8ebef] bg-white p-4.5 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
+    <div className="flex flex-col rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4.5 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
       <div className="flex items-center justify-between">
-        <span className="text-[13px] font-bold tracking-[.05em] text-[#667085] uppercase">
+        <span className="text-[13px] font-bold tracking-[.05em] text-[var(--text-muted)] uppercase">
           {data.title}
         </span>
-        <Icon className="size-[18px] text-[#98a2b3]" strokeWidth={1.8} />
+        <Icon className="size-[18px] text-[var(--text-subtle)]" strokeWidth={1.8} />
       </div>
 
       <div className="mt-2 flex items-baseline gap-2">
         <span className="font-mono text-4xl leading-none font-semibold tracking-tight">
           {data.value}
         </span>
-        <span className="text-[13px] font-medium text-[#98a2b3]">{data.valueLabel}</span>
+        <span className="text-[13px] font-medium text-[var(--text-subtle)]">{data.valueLabel}</span>
       </div>
 
       <div className="mt-3.5 flex h-2 gap-0.5 overflow-hidden rounded-md">
@@ -50,7 +50,7 @@ export function SummaryCard({ data, onStatClick, footer }: SummaryCardProps) {
           <button
             key={stat.label}
             onClick={() => onStatClick(stat.label, stat.count)}
-            className="flex flex-col items-start rounded-[9px] border border-transparent p-2 text-left transition-colors hover:border-[#e8ebef] hover:bg-[#f7f9fb]"
+            className="flex flex-col items-start rounded-[9px] border border-transparent p-2 text-left transition-colors hover:border-[var(--border-subtle)] hover:bg-[var(--gantt-row-hover)]"
           >
             <div className="flex items-center gap-1.5">
               <span
@@ -61,7 +61,7 @@ export function SummaryCard({ data, onStatClick, footer }: SummaryCardProps) {
                 {stat.count}
               </span>
             </div>
-            <span className="mt-1 text-[11.5px] font-medium text-[#667085]">{stat.label}</span>
+            <span className="mt-1 text-[11.5px] font-medium text-[var(--text-muted)]">{stat.label}</span>
           </button>
         ))}
       </div>

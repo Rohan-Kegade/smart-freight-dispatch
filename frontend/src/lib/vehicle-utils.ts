@@ -21,20 +21,20 @@ export interface DateCellMeta {
 
 export function dateCellMeta(iso: string): DateCellMeta {
   const days = daysUntil(iso)
-  if (days === null) return { text: "—", color: "#c3cad4", fontWeight: 500 }
+  if (days === null) return { text: "—", color: "var(--status-grey-light-dot)", fontWeight: 500 }
 
-  let color = "#475467"
+  let color = "var(--status-grey-fg)"
   let fontWeight = 500
   let suffix = ""
   if (days < 0) {
-    color = "#c0261c"
+    color = "var(--status-red-fg)"
     fontWeight = 700
     suffix = " · expired"
   } else if (days < 15) {
-    color = "#c0261c"
+    color = "var(--status-red-fg)"
     fontWeight = 700
   } else if (days < 30) {
-    color = "#b45309"
+    color = "var(--status-amber-fg)"
     fontWeight = 700
   }
   return { text: formatDate(iso) + suffix, color, fontWeight }
@@ -61,9 +61,9 @@ export interface CompliancePillMeta {
 }
 
 const compliancePillMeta: Record<ComplianceStatus, CompliancePillMeta> = {
-  expired: { label: "Expired", bg: "#fbe9e9", color: "#c0261c" },
-  soon: { label: "Expiring Soon", bg: "#fbf1e0", color: "#b45309" },
-  valid: { label: "Valid", bg: "#e7f6ec", color: "#15803d" },
+  expired: { label: "Expired", bg: "var(--status-red-bg)", color: "var(--status-red-fg)" },
+  soon: { label: "Expiring Soon", bg: "var(--status-amber-bg)", color: "var(--status-amber-fg)" },
+  valid: { label: "Valid", bg: "var(--status-green-bg)", color: "var(--status-green-fg)" },
 }
 
 export function compliancePillForStatus(status: ComplianceStatus): CompliancePillMeta {
@@ -84,10 +84,10 @@ export interface StatusMeta {
 }
 
 export const statusMeta: Record<VehicleStatus, StatusMeta> = {
-  idle: { label: "Idle", color: "#15803d", bg: "#e7f6ec", dot: "#16a34a" },
-  ontrip: { label: "On-Trip", color: "#1d4ed8", bg: "#e6effd", dot: "#2563eb" },
-  maintenance: { label: "Maintenance", color: "#b45309", bg: "#fbf1e0", dot: "#d97706" },
-  inactive: { label: "Inactive", color: "#475467", bg: "#eef1f4", dot: "#94a3b8" },
+  idle: { label: "Idle", color: "var(--status-green-fg)", bg: "var(--status-green-bg)", dot: "var(--status-green-dot)" },
+  ontrip: { label: "On-Trip", color: "var(--status-blue-fg)", bg: "var(--status-blue-bg)", dot: "var(--status-blue-dot)" },
+  maintenance: { label: "Maintenance", color: "var(--status-amber-fg)", bg: "var(--status-amber-bg)", dot: "var(--status-amber-dot)" },
+  inactive: { label: "Inactive", color: "var(--status-grey-fg)", bg: "var(--status-grey-bg)", dot: "var(--status-grey-dot)" },
 }
 
 export const typeLabels: Record<VehicleType, string> = {
@@ -106,18 +106,18 @@ export interface CargoColor {
 export function cargoColor(tag: string): CargoColor {
   switch (tag) {
     case "Hazmat":
-      return { bg: "#fbe9e9", color: "#a52018" }
+      return { bg: "var(--status-red-bg)", color: "var(--status-red-fg)" }
     case "Perishable":
-      return { bg: "#e6f6fb", color: "#0e7490" }
+      return { bg: "var(--status-cyan-bg)", color: "var(--status-cyan-fg)" }
     case "Oversized/ODC":
-      return { bg: "#f0eafc", color: "#6d28d9" }
+      return { bg: "var(--status-violet-bg)", color: "var(--status-violet-fg)" }
     case "Fragile":
-      return { bg: "#fdf4e3", color: "#8a5a08" }
+      return { bg: "var(--status-amber-bg)", color: "var(--status-amber-fg)" }
     case "Livestock":
-      return { bg: "#eaf6ec", color: "#15803d" }
+      return { bg: "var(--status-green-bg)", color: "var(--status-green-fg)" }
     case "Liquid/Tanker":
-      return { bg: "#e8eefc", color: "#1d4ed8" }
+      return { bg: "var(--status-blue-bg)", color: "var(--status-blue-fg)" }
     default:
-      return { bg: "#eef1f4", color: "#475467" }
+      return { bg: "var(--status-grey-bg)", color: "var(--status-grey-fg)" }
   }
 }

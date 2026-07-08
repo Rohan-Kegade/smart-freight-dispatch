@@ -52,26 +52,26 @@ export function Settings() {
   }
 
   return (
-    <div className="relative flex min-h-screen bg-[#f8fafc]">
+    <div className="relative flex min-h-screen bg-[var(--surface-sidebar)]">
       <Sidebar navOpen={navOpen} onClose={closeNav} onPlaceholderClick={() => {}} collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex items-center gap-3.5 border-b border-[#eef1f4] bg-[#f8fafc]/90 px-4 py-4 backdrop-blur-md sm:px-8">
+        <header className="sticky top-0 z-40 flex items-center gap-3.5 border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)]/90 px-4 py-4 backdrop-blur-md sm:px-8">
           <button
             onClick={toggleNav}
-            className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[#e3e7ec] bg-white text-[#475467] hover:bg-[#f4f6f8] sm:hidden"
+            className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:bg-[var(--surface-page)] sm:hidden"
           >
             <Menu className="size-5" strokeWidth={2} />
           </button>
           <div>
-            <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight text-[#0f172a]">Settings</h1>
-            <p className="m-0 mt-0.5 text-[12.5px] text-[#94a3b8]">Organization-wide configuration for admins and dispatch leads.</p>
+            <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight text-[var(--text-heading)]">Settings</h1>
+            <p className="m-0 mt-0.5 text-[12.5px] text-[var(--text-muted)]">Organization-wide configuration for admins and dispatch leads.</p>
           </div>
         </header>
 
         <div className="flex w-full flex-1 flex-col gap-6 p-4 sm:p-6 sm:px-8 sm:pb-14 lg:flex-row lg:items-start">
           <SettingsNav active={tab} />
-          <div className="min-w-0 flex-1 rounded-2xl border border-[#eef1f4] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,.04)] sm:p-7">{panels[tab].node}</div>
+          <div className="min-w-0 flex-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 shadow-[0_1px_2px_rgba(15,23,42,.04)] sm:p-7">{panels[tab].node}</div>
         </div>
       </main>
 

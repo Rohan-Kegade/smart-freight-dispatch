@@ -28,15 +28,15 @@ export function EmptyState({ tab, hasActiveFilters }: EmptyStateProps) {
 
   return (
     <div className="flex flex-col items-center px-6 py-16 text-center">
-      <div className="flex size-[62px] items-center justify-center rounded-2xl bg-[#f1f5f9] text-[#94a3b8]">
+      <div className="flex size-[62px] items-center justify-center rounded-2xl bg-[var(--border-subtle)] text-[var(--text-muted)]">
         <Inbox className="size-[30px]" strokeWidth={1.6} />
       </div>
       <div className="mt-3.5 text-base font-extrabold tracking-tight">{title}</div>
-      <div className="mt-[5px] max-w-[340px] text-[13px] leading-relaxed text-[#98a2b3]">{sub}</div>
+      <div className="mt-[5px] max-w-[340px] text-[13px] leading-relaxed text-[var(--text-subtle)]">{sub}</div>
       {showCta && (
         <button
           onClick={() => navigate("/requests/new")}
-          className="mt-4.5 inline-flex items-center gap-1.5 rounded-[10px] bg-[#2563eb] px-[18px] py-[11px] text-sm font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)]"
+          className="mt-4.5 inline-flex items-center gap-1.5 rounded-[10px] bg-[var(--status-blue-dot)] px-[18px] py-[11px] text-sm font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)]"
         >
           <Plus className="size-4" strokeWidth={2.4} />
           New Request

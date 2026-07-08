@@ -10,13 +10,13 @@ export interface ClientMeta {
 }
 
 export const clientTypeMeta: Record<ClientType, ClientMeta> = {
-  contracted: { label: "Contracted", color: "#1d4ed8", bg: "#e6effd", dot: "#2563eb" },
-  adhoc: { label: "Ad-hoc", color: "#475467", bg: "#eef1f4", dot: "#94a3b8" },
+  contracted: { label: "Contracted", color: "var(--status-blue-fg)", bg: "var(--status-blue-bg)", dot: "var(--status-blue-dot)" },
+  adhoc: { label: "Ad-hoc", color: "var(--status-grey-fg)", bg: "var(--status-grey-bg)", dot: "var(--status-grey-dot)" },
 }
 
 export const clientStatusMeta: Record<ClientStatus, ClientMeta> = {
-  active: { label: "Active", color: "#15803d", bg: "#e7f6ec", dot: "#16a34a" },
-  inactive: { label: "Inactive", color: "#475467", bg: "#eef1f4", dot: "#94a3b8" },
+  active: { label: "Active", color: "var(--status-green-fg)", bg: "var(--status-green-bg)", dot: "var(--status-green-dot)" },
+  inactive: { label: "Inactive", color: "var(--status-grey-fg)", bg: "var(--status-grey-bg)", dot: "var(--status-grey-dot)" },
 }
 
 export const vehicleTypeLabels: Record<VehicleType, string> = {

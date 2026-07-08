@@ -11,10 +11,10 @@ interface SettingsNavItem {
 }
 
 const items: SettingsNavItem[] = [
-  { key: "company", label: "Company Profile", icon: Building2, iconColor: "#2563eb" },
+  { key: "company", label: "Company Profile", icon: Building2, iconColor: "var(--status-blue-dot)" },
   { key: "users", label: "Users & Roles", icon: UsersRound, iconColor: "#7c3aed" },
   { key: "matching", label: "Matching Engine", icon: SlidersHorizontal, iconColor: "#0891b2" },
-  { key: "notifications", label: "Notifications & Templates", icon: Bell, iconColor: "#d97706" },
+  { key: "notifications", label: "Notifications & Templates", icon: Bell, iconColor: "var(--status-amber-dot)" },
   { key: "compliance", label: "Compliance & Thresholds", icon: ShieldCheck, iconColor: "#059669" },
   { key: "integrations", label: "Integrations", icon: Plug, iconColor: "#0369a1" },
   { key: "preferences", label: "General Preferences", icon: Wrench, iconColor: "#ea580c" },
@@ -35,7 +35,7 @@ export function SettingsNav({ active }: SettingsNavProps) {
             to={`/settings/${item.key}`}
             className={cn(
               "flex flex-shrink-0 items-center gap-2.5 rounded-[10px] px-3.5 py-2.5 text-[13.5px] font-semibold whitespace-nowrap transition-colors",
-              isActive ? "bg-[#eef4ff] text-[#1d4ed8]" : "text-[#64748b] hover:bg-[#f4f6f8] hover:text-[#0f172a]"
+              isActive ? "bg-[var(--status-blue-bg)] text-[var(--status-blue-fg)]" : "text-[var(--text-muted)] hover:bg-[var(--surface-page)] hover:text-[var(--text-heading)]"
             )}
           >
             <item.icon

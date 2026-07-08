@@ -30,20 +30,20 @@ export interface DateCellMeta {
 
 export function dateCellMeta(iso: string): DateCellMeta {
   const days = daysUntil(iso)
-  if (days === null) return { text: "—", color: "#c3cad4", fontWeight: 500 }
+  if (days === null) return { text: "—", color: "var(--status-grey-light-dot)", fontWeight: 500 }
 
-  let color = "#475467"
+  let color = "var(--status-grey-fg)"
   let fontWeight = 500
   let suffix = ""
   if (days < 0) {
-    color = "#c0261c"
+    color = "var(--status-red-fg)"
     fontWeight = 700
     suffix = " · expired"
   } else if (days < 15) {
-    color = "#c0261c"
+    color = "var(--status-red-fg)"
     fontWeight = 700
   } else if (days < 30) {
-    color = "#b45309"
+    color = "var(--status-amber-fg)"
     fontWeight = 700
   }
   return { text: formatDate(iso) + suffix, color, fontWeight }
@@ -85,9 +85,9 @@ export interface CompliancePillMeta {
 }
 
 const compliancePillMeta: Record<ComplianceStatus, CompliancePillMeta> = {
-  expired: { label: "Expired", bg: "#fbe9e9", color: "#c0261c" },
-  soon: { label: "Expiring Soon", bg: "#fbf1e0", color: "#b45309" },
-  valid: { label: "Valid", bg: "#e7f6ec", color: "#15803d" },
+  expired: { label: "Expired", bg: "var(--status-red-bg)", color: "var(--status-red-fg)" },
+  soon: { label: "Expiring Soon", bg: "var(--status-amber-bg)", color: "var(--status-amber-fg)" },
+  valid: { label: "Valid", bg: "var(--status-green-bg)", color: "var(--status-green-fg)" },
 }
 
 export function compliancePillForStatus(status: ComplianceStatus): CompliancePillMeta {
@@ -108,10 +108,10 @@ export interface StatusMeta {
 }
 
 export const driverStatusMeta: Record<DriverStatus, StatusMeta> = {
-  idle: { label: "Idle", color: "#15803d", bg: "#e7f6ec", dot: "#16a34a" },
-  onduty: { label: "On-Duty", color: "#1d4ed8", bg: "#e6effd", dot: "#2563eb" },
-  onleave: { label: "On-Leave", color: "#475467", bg: "#eef1f4", dot: "#94a3b8" },
-  inactive: { label: "Inactive", color: "#b42318", bg: "#fbe9e9", dot: "#dc2626" },
+  idle: { label: "Idle", color: "var(--status-green-fg)", bg: "var(--status-green-bg)", dot: "var(--status-green-dot)" },
+  onduty: { label: "On-Duty", color: "var(--status-blue-fg)", bg: "var(--status-blue-bg)", dot: "var(--status-blue-dot)" },
+  onleave: { label: "On-Leave", color: "var(--status-grey-fg)", bg: "var(--status-grey-bg)", dot: "var(--status-grey-dot)" },
+  inactive: { label: "Inactive", color: "var(--status-red-fg)", bg: "var(--status-red-bg)", dot: "var(--status-red-dot)" },
 }
 
 export interface ClassColor {
@@ -122,29 +122,29 @@ export interface ClassColor {
 export function classColor(tag: string): ClassColor {
   switch (tag) {
     case "Hazmat":
-      return { bg: "#fbe9e9", color: "#a52018" }
+      return { bg: "var(--status-red-bg)", color: "var(--status-red-fg)" }
     case "Refrigerated":
-      return { bg: "#e6f6fb", color: "#0e7490" }
+      return { bg: "var(--status-cyan-bg)", color: "var(--status-cyan-fg)" }
     case "Oversized":
-      return { bg: "#f0eafc", color: "#6d28d9" }
+      return { bg: "var(--status-violet-bg)", color: "var(--status-violet-fg)" }
     case "Defensive":
-      return { bg: "#fdf4e3", color: "#8a5a08" }
+      return { bg: "var(--status-amber-bg)", color: "var(--status-amber-fg)" }
     case "HMV":
-      return { bg: "#e6effd", color: "#1d4ed8" }
+      return { bg: "var(--status-blue-bg)", color: "var(--status-blue-fg)" }
     case "LMV":
-      return { bg: "#eef1f4", color: "#475467" }
+      return { bg: "var(--status-grey-bg)", color: "var(--status-grey-fg)" }
     default:
-      return { bg: "#eef1f4", color: "#475467" }
+      return { bg: "var(--status-grey-bg)", color: "var(--status-grey-fg)" }
   }
 }
 
 const AVATAR_PALETTE: ClassColor[] = [
-  { bg: "#e6effd", color: "#1d4ed8" },
-  { bg: "#e7f6ec", color: "#15803d" },
-  { bg: "#f0eafc", color: "#6d28d9" },
-  { bg: "#fdf4e3", color: "#8a5a08" },
-  { bg: "#e6f6fb", color: "#0e7490" },
-  { bg: "#fbe9e9", color: "#a52018" },
+  { bg: "var(--status-blue-bg)", color: "var(--status-blue-fg)" },
+  { bg: "var(--status-green-bg)", color: "var(--status-green-fg)" },
+  { bg: "var(--status-violet-bg)", color: "var(--status-violet-fg)" },
+  { bg: "var(--status-amber-bg)", color: "var(--status-amber-fg)" },
+  { bg: "var(--status-cyan-bg)", color: "var(--status-cyan-fg)" },
+  { bg: "var(--status-red-bg)", color: "var(--status-red-fg)" },
   { bg: "#eef4e6", color: "#4d7c0f" },
   { bg: "#eae7fb", color: "#4f46e5" },
 ]
@@ -156,12 +156,12 @@ export function avatarColor(id: string): ClassColor {
 
 export function dutyColor(val: number, max: number): string {
   const pct = val / max
-  if (pct >= 0.98) return "#dc2626"
-  if (pct >= 0.85) return "#d97706"
-  return "#2563eb"
+  if (pct >= 0.98) return "var(--status-red-dot)"
+  if (pct >= 0.85) return "var(--status-amber-dot)"
+  return "var(--status-blue-dot)"
 }
 
 export function dutyTextColor(val: number, max: number): string {
   const c = dutyColor(val, max)
-  return c === "#2563eb" ? "#475467" : c
+  return c === "var(--status-blue-dot)" ? "var(--status-grey-fg)" : c
 }

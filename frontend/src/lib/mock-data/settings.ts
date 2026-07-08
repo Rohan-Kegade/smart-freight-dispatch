@@ -168,7 +168,7 @@ export const defaultSettings: AppSettings = {
     distanceUnit: "km",
     weightUnit: "tons",
     defaultLandingPage: "/",
-    theme: "light",
+    theme: "system",
   },
 
   updatedAt: "2026-07-08T09:00:00",

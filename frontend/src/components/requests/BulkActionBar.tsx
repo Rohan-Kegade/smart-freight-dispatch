@@ -10,7 +10,7 @@ interface BulkActionBarProps {
 
 export function BulkActionBar({ selectedCount, onClearSelection, onExport, onCancel, onMatch }: BulkActionBarProps) {
   return (
-    <div className="mx-4 mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#101725] px-4 py-[11px] text-[#e2e8f0] sm:mx-6">
+    <div className="mx-4 mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[var(--pill-dark-bg)] px-4 py-[11px] text-[#e2e8f0] sm:mx-6 dark:border dark:border-white/10">
       <div className="flex min-w-0 flex-wrap items-center gap-3">
         <span className="text-[13.5px] font-bold text-white">{selectedCount} selected</span>
         <button onClick={onClearSelection} className="text-[12.5px] font-bold text-[#cbd5e1]">

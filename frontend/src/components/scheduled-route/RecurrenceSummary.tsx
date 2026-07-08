@@ -8,11 +8,11 @@ interface RecurrenceSummaryProps {
 
 export function RecurrenceSummary({ recurrence }: RecurrenceSummaryProps) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-[#344054]">
+    <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-[var(--text-body)]">
       {recurrence.pattern === "daily" ? (
-        <RotateCw className="size-3.5 flex-shrink-0 text-[#98a2b3]" strokeWidth={2.2} />
+        <RotateCw className="size-3.5 flex-shrink-0 text-[var(--text-subtle)]" strokeWidth={2.2} />
       ) : (
-        <CalendarClock className="size-3.5 flex-shrink-0 text-[#98a2b3]" strokeWidth={2} />
+        <CalendarClock className="size-3.5 flex-shrink-0 text-[var(--text-subtle)]" strokeWidth={2} />
       )}
       {recurrenceSummary(recurrence)}
     </span>

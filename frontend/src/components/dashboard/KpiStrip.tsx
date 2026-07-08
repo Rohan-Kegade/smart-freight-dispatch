@@ -1,9 +1,9 @@
 import { kpis } from "@/lib/mock-data/dashboard"
 
 const deltaColor = {
-  good: "#15803d",
-  bad: "#dc2626",
-  neutral: "#98a2b3",
+  good: "var(--status-green-fg)",
+  bad: "var(--status-red-dot)",
+  neutral: "var(--text-subtle)",
 } as const
 
 export function KpiStrip() {
@@ -12,7 +12,7 @@ export function KpiStrip() {
       {kpis.map((kpi) => (
         <div
           key={kpi.label}
-          className="flex items-center gap-3.5 rounded-xl border border-[#e8ebef] bg-white p-3.5"
+          className="flex items-center gap-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3.5"
         >
           <div
             className="flex size-[38px] flex-shrink-0 items-center justify-center rounded-[10px]"
@@ -32,7 +32,7 @@ export function KpiStrip() {
                 {kpi.delta}
               </span>
             </div>
-            <div className="mt-1 text-[11.5px] text-[#98a2b3]">{kpi.label}</div>
+            <div className="mt-1 text-[11.5px] text-[var(--text-subtle)]">{kpi.label}</div>
           </div>
         </div>
       ))}

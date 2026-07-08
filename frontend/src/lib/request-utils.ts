@@ -8,18 +8,18 @@ export interface StatusMeta {
 }
 
 export const requestStatusMeta: Record<RequestStatus, StatusMeta> = {
-  draft: { label: "Draft", color: "#475467", bg: "#eef1f4", dot: "#94a3b8" },
-  pending: { label: "Pending Match", color: "#b45309", bg: "#fbf1e0", dot: "#d97706" },
-  scheduled: { label: "Scheduled", color: "#1d4ed8", bg: "#e6effd", dot: "#2563eb" },
-  inprogress: { label: "In Progress", color: "#1e3a8a", bg: "#e0e9fb", dot: "#1e3a8a" },
-  completed: { label: "Completed", color: "#15803d", bg: "#e7f6ec", dot: "#16a34a" },
-  cancelled: { label: "Cancelled", color: "#98a2b3", bg: "#f1f3f6", dot: "#c3cad4" },
+  draft: { label: "Draft", color: "var(--status-grey-fg)", bg: "var(--status-grey-bg)", dot: "var(--status-grey-dot)" },
+  pending: { label: "Pending Match", color: "var(--status-amber-fg)", bg: "var(--status-amber-bg)", dot: "var(--status-amber-dot)" },
+  scheduled: { label: "Scheduled", color: "var(--status-blue-fg)", bg: "var(--status-blue-bg)", dot: "var(--status-blue-dot)" },
+  inprogress: { label: "In Progress", color: "var(--status-blue-deep-fg)", bg: "var(--status-blue-deep-bg)", dot: "var(--status-blue-deep-dot)" },
+  completed: { label: "Completed", color: "var(--status-green-fg)", bg: "var(--status-green-bg)", dot: "var(--status-green-dot)" },
+  cancelled: { label: "Cancelled", color: "var(--status-grey-light-fg)", bg: "var(--status-grey-light-bg)", dot: "var(--status-grey-light-dot)" },
 }
 
 export const requestPriorityMeta: Record<RequestPriority, StatusMeta> = {
-  standard: { label: "Standard", color: "#475467", bg: "#eef1f4", dot: "#94a3b8" },
-  urgent: { label: "Urgent", color: "#b45309", bg: "#fbf1e0", dot: "#d97706" },
-  critical: { label: "Critical", color: "#c0261c", bg: "#fbe9e9", dot: "#dc2626" },
+  standard: { label: "Standard", color: "var(--status-grey-fg)", bg: "var(--status-grey-bg)", dot: "var(--status-grey-dot)" },
+  urgent: { label: "Urgent", color: "var(--status-amber-fg)", bg: "var(--status-amber-bg)", dot: "var(--status-amber-dot)" },
+  critical: { label: "Critical", color: "var(--status-red-fg)", bg: "var(--status-red-bg)", dot: "var(--status-red-dot)" },
 }
 
 export function statusLabelFor(r: Pick<TransportRequest, "status" | "delayed">): string {
@@ -28,7 +28,7 @@ export function statusLabelFor(r: Pick<TransportRequest, "status" | "delayed">):
 }
 
 export function statusDotFor(r: Pick<TransportRequest, "status" | "delayed">): string {
-  if (r.status === "inprogress" && r.delayed) return "#dc2626"
+  if (r.status === "inprogress" && r.delayed) return "var(--status-red-dot)"
   return requestStatusMeta[r.status].dot
 }
 
@@ -38,16 +38,16 @@ interface CategoryColor {
 }
 
 const cargoCategoryColors: Record<CargoCategory, CategoryColor> = {
-  Hazmat: { bg: "#fbe9e9", color: "#a52018" },
-  Perishable: { bg: "#e6f6fb", color: "#0e7490" },
-  ODC: { bg: "#f0eafc", color: "#6d28d9" },
-  Fragile: { bg: "#fdf4e3", color: "#b45309" },
-  Liquid: { bg: "#e8eefc", color: "#1d4ed8" },
-  "Standard Dry": { bg: "#eef1f4", color: "#667085" },
+  Hazmat: { bg: "var(--status-red-bg)", color: "var(--status-red-fg)" },
+  Perishable: { bg: "var(--status-cyan-bg)", color: "var(--status-cyan-fg)" },
+  ODC: { bg: "var(--status-violet-bg)", color: "var(--status-violet-fg)" },
+  Fragile: { bg: "var(--status-amber-bg)", color: "var(--status-amber-fg)" },
+  Liquid: { bg: "var(--status-blue-bg)", color: "var(--status-blue-fg)" },
+  "Standard Dry": { bg: "var(--status-grey-bg)", color: "var(--status-grey-fg)" },
 }
 
 export function cargoCategoryColor(category: CargoCategory): CategoryColor {
-  return cargoCategoryColors[category] ?? { bg: "#eef1f4", color: "#667085" }
+  return cargoCategoryColors[category] ?? { bg: "var(--status-grey-bg)", color: "var(--status-grey-fg)" }
 }
 
 export function ageText(min: number): string {

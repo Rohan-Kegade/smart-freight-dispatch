@@ -19,7 +19,7 @@ export function MatchAssign() {
   const ma = useMatchAssign()
 
   return (
-    <div className="relative flex min-h-screen bg-[#f4f6f8]">
+    <div className="relative flex min-h-screen bg-[var(--surface-page)]">
       <Sidebar
         navOpen={navOpen}
         onClose={closeNav}

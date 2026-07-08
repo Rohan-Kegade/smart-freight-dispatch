@@ -15,7 +15,7 @@ interface UpdateStatusModalProps {
   onSave: () => void
 }
 
-const inputClass = "w-full rounded-[10px] border border-[#d5dae1] bg-white px-3 py-2.5 text-[13.5px] text-[#14171c] outline-none"
+const inputClass = "w-full rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none"
 
 export function UpdateStatusModal({
   trip,
@@ -35,27 +35,27 @@ export function UpdateStatusModal({
   return (
     <>
       <div className="animate-in fade-in fixed inset-0 z-[170] bg-[rgba(8,12,20,.5)] duration-150" onClick={onClose} />
-      <div className="animate-in zoom-in-95 fixed top-1/2 left-1/2 z-[180] max-h-[90vh] w-[92vw] max-w-[440px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white p-[22px] shadow-[0_24px_60px_rgba(8,12,20,.3)] duration-150">
+      <div className="animate-in zoom-in-95 fixed top-1/2 left-1/2 z-[180] max-h-[90vh] w-[92vw] max-w-[440px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-[var(--surface-card)] p-[22px] shadow-[0_24px_60px_rgba(8,12,20,.3)] duration-150">
         <div className="mb-3.5 flex items-start justify-between gap-2.5">
           <div>
             <div className="text-[17px] font-extrabold tracking-tight">Update trip status</div>
-            <div className="mt-0.5 text-[12.5px] text-[#98a2b3]">
+            <div className="mt-0.5 text-[12.5px] text-[var(--text-subtle)]">
               <span className="font-mono">{trip.id}</span> · {trip.client}
             </div>
           </div>
-          <button onClick={onClose} className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg border-none bg-[#f4f6f8] text-[#667085]">
+          <button onClick={onClose} className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg border-none bg-[var(--surface-page)] text-[var(--text-muted)]">
             <X className="size-[18px]" strokeWidth={2} />
           </button>
         </div>
 
-        <div className="mb-4 flex items-center gap-2.5 rounded-[10px] border border-[#eef1f4] bg-[#f8fafc] px-[13px] py-2.5">
-          <span className="text-[11px] font-bold tracking-[.05em] text-[#98a2b3] uppercase">Current</span>
+        <div className="mb-4 flex items-center gap-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-[13px] py-2.5">
+          <span className="text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Current</span>
           <span className="rounded-full px-[11px] py-[3px] text-xs font-bold" style={{ color: cm.color, background: cm.bg }}>
             {milestoneLabel[trip.milestone]}
           </span>
         </div>
 
-        <label className="mb-[7px] block text-xs font-semibold text-[#475467]">Advance to</label>
+        <label className="mb-[7px] block text-xs font-semibold text-[var(--text-body)]">Advance to</label>
         <div className="mb-4 flex flex-col gap-2">
           {options.map((k) => {
             const on = state.target === k
@@ -65,12 +65,12 @@ export function UpdateStatusModal({
                 onClick={() => onSelectTarget(k)}
                 className={cn(
                   "flex items-center gap-2.5 rounded-[10px] border-[1.5px] px-[13px] py-[11px] text-left text-[13.5px] font-bold",
-                  on ? "border-[#2563eb] bg-[#eef4ff] text-[#1d4ed8]" : "border-[#e3e7ec] bg-white text-[#344054]"
+                  on ? "border-[var(--status-blue-dot)] bg-[var(--status-blue-bg)] text-[var(--status-blue-fg)]" : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)]"
                 )}
               >
                 <span
                   className="flex size-[18px] flex-shrink-0 items-center justify-center rounded-full"
-                  style={{ background: on ? "#2563eb" : "#fff", border: on ? "none" : "2px solid #cdd3db" }}
+                  style={{ background: on ? "var(--status-blue-dot)" : "var(--surface-card)", border: on ? "none" : "2px solid var(--border-default)" }}
                 >
                   {on && <Check className="size-2.5 text-white" strokeWidth={3.5} />}
                 </span>
@@ -80,11 +80,11 @@ export function UpdateStatusModal({
           })}
         </div>
 
-        <label className="mb-[7px] block text-xs font-semibold text-[#475467]">Timestamp</label>
+        <label className="mb-[7px] block text-xs font-semibold text-[var(--text-body)]">Timestamp</label>
         <input type="datetime-local" value={state.timestamp} onChange={(e) => onTimestampChange(e.target.value)} className={inputClass} />
 
-        <label className="mt-3.5 mb-[7px] block text-xs font-semibold text-[#475467]">
-          Note <span className="text-[11px] font-medium text-[#b0b7c3]">optional</span>
+        <label className="mt-3.5 mb-[7px] block text-xs font-semibold text-[var(--text-body)]">
+          Note <span className="text-[11px] font-medium text-[var(--text-subtle)]">optional</span>
         </label>
         <textarea
           value={state.note}
@@ -94,8 +94,8 @@ export function UpdateStatusModal({
         />
 
         {showDelivered && (
-          <div className="mt-3.5 rounded-[11px] border border-[#daf0e1] bg-[#f4fbf6] p-3.5">
-            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-[#15803d]">
+          <div className="mt-3.5 rounded-[11px] border border-[var(--status-green-bg)] bg-[var(--status-green-bg)] p-3.5">
+            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-[var(--status-green-fg)]">
               <Check className="size-3.5" strokeWidth={2.4} />
               Proof of delivery
             </div>
@@ -103,8 +103,8 @@ export function UpdateStatusModal({
               <button
                 onClick={onTogglePod}
                 className={cn(
-                  "inline-flex items-center gap-[7px] rounded-lg border border-dashed px-[13px] py-2.5 text-[12.5px] font-bold text-[#15803d]",
-                  state.pod ? "border-[#16a34a] bg-[#e7f6ec]" : "border-[#c3d9cb] bg-white"
+                  "inline-flex items-center gap-[7px] rounded-lg border border-dashed px-[13px] py-2.5 text-[12.5px] font-bold text-[var(--status-green-fg)]",
+                  state.pod ? "border-[var(--status-green-dot)] bg-[var(--status-green-bg)]" : "border-[var(--status-green-bg)] bg-[var(--surface-card)]"
                 )}
               >
                 <Camera className="size-4" strokeWidth={1.9} />
@@ -121,12 +121,12 @@ export function UpdateStatusModal({
         )}
 
         <div className="mt-[18px] flex gap-2.5">
-          <button onClick={onClose} className="flex-1 rounded-[10px] border border-[#d5dae1] bg-white py-[11px] text-[13.5px] font-bold text-[#475467]">
+          <button onClick={onClose} className="flex-1 rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] py-[11px] text-[13.5px] font-bold text-[var(--text-body)]">
             Cancel
           </button>
           <button
             onClick={onSave}
-            className="flex-[2] rounded-[10px] border-none bg-[#2563eb] py-[11px] text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
+            className="flex-[2] rounded-[10px] border-none bg-[var(--status-blue-dot)] py-[11px] text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
           >
             Save update
           </button>

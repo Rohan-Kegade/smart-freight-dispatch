@@ -12,7 +12,7 @@ export function BulkActionBar({ selCount, onSetIdle, onSetLeave, onSetInactive, 
     "rounded-lg border border-white/[.18] bg-white/[.06] px-[11px] py-1.5 text-[12.5px] font-semibold text-[#e2e8f0] transition-colors hover:bg-white/[.14]"
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl bg-[#101725] px-4 py-[11px] text-[#e2e8f0]">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl bg-[var(--pill-dark-bg)] px-4 py-[11px] text-[#e2e8f0] dark:border dark:border-white/10">
       <span className="text-[13px] font-bold">{selCount} selected</span>
       <span className="h-[18px] w-px bg-white/15" />
       <span className="text-xs text-[#9aa6b8]">Set status:</span>

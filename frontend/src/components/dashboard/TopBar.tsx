@@ -26,20 +26,20 @@ export function TopBar({ onToggleNav, onBell, onNewRequest }: TopBarProps) {
   const timeStr = now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
 
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between gap-3.5 border-b border-[#e6e9ee] bg-[#f4f6f8]/90 px-4 py-3 backdrop-blur-md sm:px-[26px] sm:py-3.5">
+    <header className="sticky top-0 z-40 flex items-center justify-between gap-3.5 border-b border-[var(--border-subtle)] bg-[var(--surface-page)]/90 px-4 py-3 backdrop-blur-md sm:px-[26px] sm:py-3.5">
       <div className="flex min-w-0 items-center gap-3.5">
         <button
           onClick={onToggleNav}
-          className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[#e3e7ec] bg-white text-[#475467] hover:bg-[#f4f6f8] sm:hidden"
+          className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:bg-[var(--surface-page)] sm:hidden"
         >
           <Menu className="size-5" strokeWidth={2} />
         </button>
         <div className="min-w-0">
           <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">Dashboard</h1>
-          <div className="mt-[3px] hidden items-center gap-2 text-[12.5px] font-medium text-[#98a2b3] sm:flex">
+          <div className="mt-[3px] hidden items-center gap-2 text-[12.5px] font-medium text-[var(--text-subtle)] sm:flex">
             <span>{dateStr}</span>
-            <span className="text-[#c3cad4]">·</span>
-            <span className="font-mono font-semibold text-[#475467]">{timeStr}</span>
+            <span className="text-[var(--status-grey-light-dot)]">·</span>
+            <span className="font-mono font-semibold text-[var(--text-body)]">{timeStr}</span>
           </div>
         </div>
       </div>
@@ -47,16 +47,16 @@ export function TopBar({ onToggleNav, onBell, onNewRequest }: TopBarProps) {
       <div className="flex flex-shrink-0 items-center gap-2.5">
         <button
           onClick={onBell}
-          className="relative flex size-10 items-center justify-center rounded-[10px] border border-[#e3e7ec] bg-white text-[#475467] hover:border-[#d5dae1] hover:bg-[#f4f6f8]"
+          className="relative flex size-10 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)]"
         >
           <Bell className="size-[19px]" strokeWidth={1.8} />
-          <span className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[#f4f6f8] bg-[#dc2626] px-1 text-[10.5px] font-bold text-white">
+          <span className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--border-subtle)] bg-[var(--status-red-dot)] px-1 text-[10.5px] font-bold text-white">
             {bellCount}
           </span>
         </button>
         <Button
           onClick={onNewRequest}
-          className="gap-1.5 rounded-[10px] bg-[#2563eb] px-2.5 text-sm font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:bg-[#2563eb] hover:brightness-110 sm:px-4"
+          className="gap-1.5 rounded-[10px] bg-[var(--status-blue-dot)] px-2.5 text-sm font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:bg-[var(--status-blue-dot)] hover:brightness-110 sm:px-4"
         >
           <Plus className="size-[17px]" strokeWidth={2.4} />
           <span className="hidden sm:inline">New Request</span>

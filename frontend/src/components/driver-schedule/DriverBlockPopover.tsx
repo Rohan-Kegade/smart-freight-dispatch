@@ -13,20 +13,20 @@ export function DriverBlockPopover({ popover, onClose }: DriverBlockPopoverProps
     <>
       <div className="fixed inset-0 z-[150]" onClick={onClose} />
       <div
-        className="animate-in fade-in zoom-in-95 fixed z-[160] w-80 rounded-2xl border border-[#e6e9ee] bg-white p-4 shadow-[0_16px_48px_rgba(8,12,20,.24)] duration-150"
+        className="animate-in fade-in zoom-in-95 fixed z-[160] w-80 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[0_16px_48px_rgba(8,12,20,.24)] duration-150"
         style={{ left: popover.x, top: popover.y }}
       >
         {isBlock ? (
           <>
             <div className="mb-3 flex items-start justify-between gap-2.5">
               <div className="min-w-0">
-                {popover.reqId && <div className="font-mono text-[11px] font-semibold text-[#98a2b3]">{popover.reqId}</div>}
+                {popover.reqId && <div className="font-mono text-[11px] font-semibold text-[var(--text-subtle)]">{popover.reqId}</div>}
                 <div className="mt-0.5 text-base font-extrabold tracking-tight">{popover.client ?? popover.driverName}</div>
-                {popover.client && <div className="text-xs text-[#98a2b3]">{popover.driverName}</div>}
+                {popover.client && <div className="text-xs text-[var(--text-subtle)]">{popover.driverName}</div>}
               </div>
               <div className="flex flex-shrink-0 items-center gap-1.5">
                 {popover.recurring && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#f0eafc] px-2 py-[3px] text-[10.5px] font-bold text-[#6d28d9]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--status-violet-bg)] px-2 py-[3px] text-[10.5px] font-bold text-[var(--status-violet-fg)]">
                     <RotateCw className="size-[11px]" strokeWidth={2.6} />
                     Recurring
                   </span>
@@ -42,11 +42,11 @@ export function DriverBlockPopover({ popover, onClose }: DriverBlockPopoverProps
 
             {popover.isLeave || popover.isRest ? (
               <>
-                <div className="mb-3 flex items-center justify-between gap-2.5 rounded-[10px] border border-[#eef1f4] bg-[#f8fafc] px-3 py-2.5">
-                  <span className="text-xs font-semibold text-[#98a2b3]">{popover.isLeave ? "Period" : "Window"}</span>
-                  <span className="font-mono text-[13px] font-semibold text-[#14171c]">{popover.isLeave ? popover.periodLabel : popover.windowLabel}</span>
+                <div className="mb-3 flex items-center justify-between gap-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2.5">
+                  <span className="text-xs font-semibold text-[var(--text-subtle)]">{popover.isLeave ? "Period" : "Window"}</span>
+                  <span className="font-mono text-[13px] font-semibold text-[var(--text-heading)]">{popover.isLeave ? popover.periodLabel : popover.windowLabel}</span>
                 </div>
-                <p className="text-[12.5px] leading-[1.55] text-[#667085]">
+                <p className="text-[12.5px] leading-[1.55] text-[var(--text-muted)]">
                   {popover.isLeave
                     ? "Driver is on leave for this period and cannot be booked or reassigned."
                     : "Mandatory rest period, automatically scheduled after a duty block to satisfy duty-hour rules."}
@@ -54,30 +54,30 @@ export function DriverBlockPopover({ popover, onClose }: DriverBlockPopoverProps
               </>
             ) : (
               <>
-                <div className="mb-3 flex items-center gap-2 rounded-[10px] border border-[#eef1f4] bg-[#f8fafc] px-3 py-2.5">
-                  <span className="text-[13px] font-bold text-[#14171c]">{popover.origin}</span>
-                  <ArrowRight className="size-4 flex-shrink-0 text-[#98a2b3]" strokeWidth={2} />
-                  <span className="text-[13px] font-bold text-[#14171c]">{popover.dest}</span>
+                <div className="mb-3 flex items-center gap-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2.5">
+                  <span className="text-[13px] font-bold text-[var(--text-heading)]">{popover.origin}</span>
+                  <ArrowRight className="size-4 flex-shrink-0 text-[var(--text-subtle)]" strokeWidth={2} />
+                  <span className="text-[13px] font-bold text-[var(--text-heading)]">{popover.dest}</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-x-3.5 gap-y-[11px]">
                   {popover.fields.map((f) => (
                     <div key={f.label}>
-                      <div className="text-[10px] font-bold tracking-[.05em] text-[#98a2b3] uppercase">{f.label}</div>
-                      <div className="mt-0.5 text-[13px] font-semibold text-[#344054]">{f.value}</div>
+                      <div className="text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{f.label}</div>
+                      <div className="mt-0.5 text-[13px] font-semibold text-[var(--text-body)]">{f.value}</div>
                     </div>
                   ))}
                 </div>
               </>
             )}
 
-            <div className="mt-3.5 border-t border-[#eef1f4] pt-3">
-              <div className="mb-1.5 flex items-center justify-between text-[11.5px] font-semibold text-[#667085]">
+            <div className="mt-3.5 border-t border-[var(--border-subtle)] pt-3">
+              <div className="mb-1.5 flex items-center justify-between text-[11.5px] font-semibold text-[var(--text-muted)]">
                 <span>Duty hours today</span>
                 <span className="font-mono">{popover.dutyHours.toFixed(1)} / 10 h</span>
               </div>
-              <div className="h-[5px] overflow-hidden rounded-full bg-[#eef1f4]">
-                <span className="block h-full rounded-full" style={{ width: `${popover.dutyPct}%`, background: popover.dutyPct >= 80 ? "#d97706" : "#2563eb" }} />
+              <div className="h-[5px] overflow-hidden rounded-full bg-[var(--border-subtle)]">
+                <span className="block h-full rounded-full" style={{ width: `${popover.dutyPct}%`, background: popover.dutyPct >= 80 ? "var(--status-amber-dot)" : "var(--status-blue-dot)" }} />
               </div>
             </div>
 
@@ -86,14 +86,14 @@ export function DriverBlockPopover({ popover, onClose }: DriverBlockPopoverProps
                 {!popover.isCompleted && (
                   <button
                     onClick={popover.onReassign}
-                    className="flex-1 rounded-[9px] border-none bg-[#2563eb] py-2.5 text-[13px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
+                    className="flex-1 rounded-[9px] border-none bg-[var(--status-blue-dot)] py-2.5 text-[13px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
                   >
                     Reassign vehicle
                   </button>
                 )}
                 <button
                   onClick={popover.onViewTrip}
-                  className="flex-1 rounded-[9px] border border-[#d5dae1] bg-white py-2.5 text-[13px] font-bold text-[#475467] hover:bg-[#f4f6f8]"
+                  className="flex-1 rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] py-2.5 text-[13px] font-bold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
                 >
                   View trip
                 </button>
@@ -103,29 +103,29 @@ export function DriverBlockPopover({ popover, onClose }: DriverBlockPopoverProps
         ) : (
           <>
             <div className="mb-2.5 flex items-center gap-[9px]">
-              <div className="flex size-8 flex-shrink-0 items-center justify-center rounded-[9px] bg-[#e7f6ec] text-[#15803d]">
+              <div className="flex size-8 flex-shrink-0 items-center justify-center rounded-[9px] bg-[var(--status-green-bg)] text-[var(--status-green-fg)]">
                 <Plus className="size-[18px]" strokeWidth={2.2} />
               </div>
               <div>
                 <div className="text-[15px] font-extrabold tracking-tight">Create request</div>
-                <div className="text-xs text-[#98a2b3]">Driver is idle in this window</div>
+                <div className="text-xs text-[var(--text-subtle)]">Driver is idle in this window</div>
               </div>
             </div>
 
             <div className="mb-3.5 flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-2.5 rounded-[9px] border border-[#eef1f4] bg-[#f8fafc] px-3 py-2.5">
-                <span className="text-xs font-semibold text-[#98a2b3]">Driver</span>
-                <span className="text-[13px] font-semibold text-[#14171c]">{popover.driverName}</span>
+              <div className="flex items-center justify-between gap-2.5 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2.5">
+                <span className="text-xs font-semibold text-[var(--text-subtle)]">Driver</span>
+                <span className="text-[13px] font-semibold text-[var(--text-heading)]">{popover.driverName}</span>
               </div>
-              <div className="flex items-center justify-between gap-2.5 rounded-[9px] border border-[#eef1f4] bg-[#f8fafc] px-3 py-2.5">
-                <span className="text-xs font-semibold text-[#98a2b3]">Slot</span>
-                <span className="text-[13px] font-semibold text-[#14171c]">{popover.slotLabel}</span>
+              <div className="flex items-center justify-between gap-2.5 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2.5">
+                <span className="text-xs font-semibold text-[var(--text-subtle)]">Slot</span>
+                <span className="text-[13px] font-semibold text-[var(--text-heading)]">{popover.slotLabel}</span>
               </div>
             </div>
 
             <button
               onClick={popover.onCreate}
-              className="w-full rounded-[10px] border-none bg-[#2563eb] py-[11px] text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
+              className="w-full rounded-[10px] border-none bg-[var(--status-blue-dot)] py-[11px] text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
             >
               Pre-fill new request →
             </button>

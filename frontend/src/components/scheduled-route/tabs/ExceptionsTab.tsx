@@ -14,7 +14,7 @@ interface ExceptionsTabProps {
   onRemove: (exceptionId: string) => void
 }
 
-const inputClass = "w-full rounded-[9px] border border-[#d5dae1] bg-white px-[11px] py-2.5 text-[13px] text-[#14171c] outline-none"
+const inputClass = "w-full rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] px-[11px] py-2.5 text-[13px] text-[var(--text-heading)] outline-none"
 
 function blankDraft() {
   return { date: "", type: "skip" as ExceptionType, substituteVehicleId: "", substituteDriverId: "", newDepartureTime: "", reason: "" }
@@ -43,9 +43,9 @@ export function ExceptionsTab({ route, vehicles, drivers, onAdd, onRemove }: Exc
   return (
     <div className="flex flex-col gap-3.5">
       <div className="flex items-center justify-between">
-        <div className="text-xs font-bold tracking-[.05em] text-[#475467] uppercase">Exceptions ({sorted.length})</div>
+        <div className="text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">Exceptions ({sorted.length})</div>
         {!adding && (
-          <button onClick={() => setAdding(true)} className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[#2563eb]">
+          <button onClick={() => setAdding(true)} className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[var(--status-blue-dot)]">
             <Plus className="size-3.5" strokeWidth={2.4} />
             Add Exception
           </button>
@@ -53,14 +53,14 @@ export function ExceptionsTab({ route, vehicles, drivers, onAdd, onRemove }: Exc
       </div>
 
       {adding && (
-        <div className="rounded-[11px] border border-[#e8ebef] p-3.5">
+        <div className="rounded-[11px] border border-[var(--border-subtle)] p-3.5">
           <div className="grid grid-cols-1 gap-2.5 min-[500px]:grid-cols-2">
             <div>
-              <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Date</label>
+              <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Date</label>
               <input type="date" value={draft.date} onChange={(e) => setDraft((d) => ({ ...d, date: e.target.value }))} className={inputClass} />
             </div>
             <div>
-              <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Type</label>
+              <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Type</label>
               <select value={draft.type} onChange={(e) => setDraft((d) => ({ ...d, type: e.target.value as ExceptionType }))} className={cn(inputClass, "appearance-none")}>
                 {(Object.keys(exceptionTypeLabels) as ExceptionType[]).map((t) => (
                   <option key={t} value={t}>
@@ -72,7 +72,7 @@ export function ExceptionsTab({ route, vehicles, drivers, onAdd, onRemove }: Exc
 
             {draft.type === "substitute-vehicle" && (
               <div className="col-span-full">
-                <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Substitute Vehicle</label>
+                <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Substitute Vehicle</label>
                 <select
                   value={draft.substituteVehicleId}
                   onChange={(e) => setDraft((d) => ({ ...d, substituteVehicleId: e.target.value }))}
@@ -89,7 +89,7 @@ export function ExceptionsTab({ route, vehicles, drivers, onAdd, onRemove }: Exc
             )}
             {draft.type === "substitute-driver" && (
               <div className="col-span-full">
-                <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Substitute Driver</label>
+                <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Substitute Driver</label>
                 <select
                   value={draft.substituteDriverId}
                   onChange={(e) => setDraft((d) => ({ ...d, substituteDriverId: e.target.value }))}
@@ -106,7 +106,7 @@ export function ExceptionsTab({ route, vehicles, drivers, onAdd, onRemove }: Exc
             )}
             {draft.type === "reschedule" && (
               <div className="col-span-full">
-                <label className="mb-[5px] block text-xs font-semibold text-[#475467]">New Departure Time</label>
+                <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">New Departure Time</label>
                 <input
                   type="time"
                   value={draft.newDepartureTime}
@@ -117,7 +117,7 @@ export function ExceptionsTab({ route, vehicles, drivers, onAdd, onRemove }: Exc
             )}
 
             <div className="col-span-full">
-              <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Reason</label>
+              <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Reason</label>
               <input
                 value={draft.reason}
                 onChange={(e) => setDraft((d) => ({ ...d, reason: e.target.value }))}
@@ -133,11 +133,11 @@ export function ExceptionsTab({ route, vehicles, drivers, onAdd, onRemove }: Exc
                 setAdding(false)
                 setDraft(blankDraft())
               }}
-              className="flex-1 rounded-[9px] border border-[#d5dae1] bg-white py-2 text-[12.5px] font-bold text-[#475467]"
+              className="flex-1 rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] py-2 text-[12.5px] font-bold text-[var(--text-body)]"
             >
               Cancel
             </button>
-            <button onClick={submit} className="flex-[2] rounded-[9px] border-none bg-[#2563eb] py-2 text-[12.5px] font-bold text-white hover:brightness-110">
+            <button onClick={submit} className="flex-[2] rounded-[9px] border-none bg-[var(--status-blue-dot)] py-2 text-[12.5px] font-bold text-white hover:brightness-110">
               Save Exception
             </button>
           </div>
@@ -145,22 +145,22 @@ export function ExceptionsTab({ route, vehicles, drivers, onAdd, onRemove }: Exc
       )}
 
       {sorted.length === 0 ? (
-        <div className="rounded-[11px] border border-dashed border-[#e0e4e9] p-6 text-center text-[12.5px] text-[#98a2b3]">
+        <div className="rounded-[11px] border border-dashed border-[var(--border-subtle)] p-6 text-center text-[12.5px] text-[var(--text-subtle)]">
           No exceptions on this route — every occurrence follows the standard recurrence rule.
         </div>
       ) : (
         <div className="flex flex-col gap-2">
           {sorted.map((e) => (
-            <div key={e.id} className="flex items-start justify-between gap-3 rounded-[10px] border border-[#e8ebef] px-3.5 py-3">
+            <div key={e.id} className="flex items-start justify-between gap-3 rounded-[10px] border border-[var(--border-subtle)] px-3.5 py-3">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[12.5px] font-bold text-[#14171c]">{e.date}</span>
-                  <span className="rounded-full bg-[#eef1f4] px-2 py-px text-[10.5px] font-bold text-[#475467]">{exceptionTypeLabels[e.type]}</span>
+                  <span className="font-mono text-[12.5px] font-bold text-[var(--text-heading)]">{e.date}</span>
+                  <span className="rounded-full bg-[var(--border-subtle)] px-2 py-px text-[10.5px] font-bold text-[var(--text-body)]">{exceptionTypeLabels[e.type]}</span>
                 </div>
-                <div className="mt-1 text-[12.5px] text-[#667085]">{e.reason}</div>
-                {e.newDepartureTime && <div className="mt-0.5 text-[11.5px] text-[#98a2b3]">New time: {e.newDepartureTime}</div>}
+                <div className="mt-1 text-[12.5px] text-[var(--text-muted)]">{e.reason}</div>
+                {e.newDepartureTime && <div className="mt-0.5 text-[11.5px] text-[var(--text-subtle)]">New time: {e.newDepartureTime}</div>}
               </div>
-              <button onClick={() => onRemove(e.id)} className="flex size-7 flex-shrink-0 items-center justify-center rounded-lg text-[#98a2b3] hover:bg-[#fbe9e9] hover:text-[#c0261c]">
+              <button onClick={() => onRemove(e.id)} className="flex size-7 flex-shrink-0 items-center justify-center rounded-lg text-[var(--text-subtle)] hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)]">
                 <Trash2 className="size-[15px]" strokeWidth={1.9} />
               </button>
             </div>

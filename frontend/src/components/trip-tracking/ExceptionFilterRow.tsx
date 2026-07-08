@@ -16,11 +16,11 @@ function Select<T extends string>({ value, onChange, children }: { value: T; onC
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
-        className="appearance-none rounded-[10px] border border-[#e3e7ec] bg-white py-2.5 pr-[30px] pl-3 text-[12.5px] font-semibold text-[#344054]"
+        className="appearance-none rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] py-2.5 pr-[30px] pl-3 text-[12.5px] font-semibold text-[var(--text-body)]"
       >
         {children}
       </select>
-      <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-[13px] -translate-y-1/2 text-[#98a2b3]" strokeWidth={2.2} />
+      <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-[13px] -translate-y-1/2 text-[var(--text-subtle)]" strokeWidth={2.2} />
     </div>
   )
 }
