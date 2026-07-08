@@ -2,6 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } fr
 import { useToast } from "@/hooks/useToast"
 import { useViewportWidth } from "@/hooks/useViewportWidth"
 import { initialScheduleDrivers } from "@/lib/mock-data/driver-schedule"
+import { initialVehicles } from "@/lib/mock-data/vehicles"
+import { initialDrivers as initialMasterDrivers } from "@/lib/mock-data/drivers"
+import { getRoutes } from "@/services/scheduledRouteService"
+import { getClients } from "@/services/clientService"
+import { expandRecurrence, instanceToDriverBlock } from "@/lib/scheduled-route-utils"
 import { HOUR_MS, PIXELS_PER_HOUR, clockLabel, dayLabel } from "@/lib/schedule-utils"
 import {
   MAX_DUTY_HOURS,
@@ -16,6 +21,8 @@ import {
   driverStatusMeta,
   dutyHoursToday,
 } from "@/lib/driver-schedule-utils"
+import type { Client } from "@/types/client"
+import type { ScheduledRoute } from "@/types/scheduled-route"
 import type {
   DriverBlock,
   DriverCurrentStatus,
@@ -103,6 +110,67 @@ export function useDriverSchedule() {
   }, [])
 
   const [drivers] = useState<ScheduleDriver[]>(initialScheduleDrivers)
+
+  // Scheduled Route Management (Recurring Routes) generates trip instances that need to
+  // show up on this Gantt too. There's no shared driver id between this chart's own mock
+  // roster and Driver Master, so the join key is the driver's name (both consistently
+  // reuse the same handful of driver names across the app's mock data).
+  const [scheduledRoutes, setScheduledRoutes] = useState<ScheduledRoute[]>([])
+  const [routeClients, setRouteClients] = useState<Client[]>([])
+  useEffect(() => {
+    let alive = true
+    Promise.all([getRoutes(), getClients()]).then(([routes, clients]) => {
+      if (alive) {
+        setScheduledRoutes(routes)
+        setRouteClients(clients)
+      }
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const generatedBlocksByDriverName = useMemo(() => {
+    const map = new Map<string, DriverBlock[]>()
+    if (!scheduledRoutes.length) return map
+    const vehicleById = new Map(initialVehicles.map((v) => [v.id, v]))
+    const driverById = new Map(initialMasterDrivers.map((d) => [d.id, d]))
+    const clientById = new Map(routeClients.map((c) => [c.id, c]))
+    const fromDate = new Date(NOW_MS - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+
+    scheduledRoutes
+      .filter((r) => r.status === "active")
+      .forEach((route) => {
+        const toDate = new Date(NOW_MS + route.generationHorizonDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+        const client = clientById.get(route.clientId)
+        expandRecurrence(route, fromDate, toDate).forEach((instance) => {
+          const driver = instance.assignedDriverId ? driverById.get(instance.assignedDriverId) : null
+          if (!driver) return
+          const vehicle = instance.assignedVehicleId ? vehicleById.get(instance.assignedVehicleId) : null
+          const block = instanceToDriverBlock(instance, {
+            client: client?.companyName ?? route.routeName,
+            origin: route.origin.address,
+            dest: route.destination.address,
+            cargo: route.cargoDetails.cargoType,
+            vehiclePlate: vehicle?.regNo ?? "",
+            driverName: driver.name,
+          })
+          if (!block) return
+          const list = map.get(driver.name)
+          if (list) list.push(block)
+          else map.set(driver.name, [block])
+        })
+      })
+    return map
+  }, [scheduledRoutes, routeClients])
+
+  const driversWithGenerated = useMemo<ScheduleDriver[]>(() => {
+    if (generatedBlocksByDriverName.size === 0) return drivers
+    return drivers.map((d) => {
+      const extra = generatedBlocksByDriverName.get(d.name)
+      return extra ? { ...d, blocks: [...d.blocks, ...extra] } : d
+    })
+  }, [drivers, generatedBlocksByDriverName])
   const [classFilter, setClassFilter] = useState<Partial<Record<LicenseClass, boolean>>>({})
   const [statusFilter, setStatusFilter] = useState<Partial<Record<DriverCurrentStatus, boolean>>>({})
   const [depot, setDepot] = useState("all")
@@ -253,7 +321,7 @@ export function useDriverSchedule() {
   const classKeys = Object.keys(classFilter) as LicenseClass[]
   const statusKeys = Object.keys(statusFilter) as DriverCurrentStatus[]
   const shown = useMemo(() => {
-    return drivers.filter((d) => {
+    return driversWithGenerated.filter((d) => {
       if (classKeys.length && !d.classes.some((c) => classFilter[c])) return false
       if (statusKeys.length && !statusFilter[driverStatus(d)]) return false
       if (depot !== "all" && d.depot !== depot) return false
@@ -264,7 +332,7 @@ export function useDriverSchedule() {
       return true
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drivers, classFilter, statusFilter, depot, search])
+  }, [driversWithGenerated, classFilter, statusFilter, depot, search])
 
   const groupOrderList = groupBy === "depot" ? depotOrder : classOrder
   const groups = useMemo<DriverGroup[]>(() => {

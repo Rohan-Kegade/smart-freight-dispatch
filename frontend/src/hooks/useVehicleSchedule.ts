@@ -2,6 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } fr
 import { useToast } from "@/hooks/useToast"
 import { useViewportWidth } from "@/hooks/useViewportWidth"
 import { initialScheduleVehicles } from "@/lib/mock-data/schedule"
+import { initialVehicles } from "@/lib/mock-data/vehicles"
+import { initialDrivers } from "@/lib/mock-data/drivers"
+import { getRoutes } from "@/services/scheduledRouteService"
+import { getClients } from "@/services/clientService"
+import { expandRecurrence, instanceToScheduleBlock } from "@/lib/scheduled-route-utils"
 import {
   HOUR_MS,
   NOW_MS,
@@ -17,6 +22,8 @@ import {
   scheduleStatusMeta,
   typeMeta,
 } from "@/lib/schedule-utils"
+import type { Client } from "@/types/client"
+import type { ScheduledRoute } from "@/types/scheduled-route"
 import type { CurrentStatus, PopoverState, RangeMode, ScheduleBlock, ScheduleVehicle, ZoomLevel } from "@/types/schedule"
 import type { VehicleType } from "@/types/vehicle"
 
@@ -98,6 +105,67 @@ export function useVehicleSchedule() {
   }, [])
 
   const [vehicles] = useState<ScheduleVehicle[]>(initialScheduleVehicles)
+
+  // Scheduled Route Management (Recurring Routes) generates trip instances that need to
+  // show up on this Gantt as recurring blocks. There's no shared vehicle id between this
+  // chart's own mock roster and Vehicle Master, so the join key is the registration plate
+  // (both consistently reuse the same plate strings across the app's mock data).
+  const [scheduledRoutes, setScheduledRoutes] = useState<ScheduledRoute[]>([])
+  const [routeClients, setRouteClients] = useState<Client[]>([])
+  useEffect(() => {
+    let alive = true
+    Promise.all([getRoutes(), getClients()]).then(([routes, clients]) => {
+      if (alive) {
+        setScheduledRoutes(routes)
+        setRouteClients(clients)
+      }
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const generatedBlocksByPlate = useMemo(() => {
+    const map = new Map<string, ScheduleBlock[]>()
+    if (!scheduledRoutes.length) return map
+    const vehicleById = new Map(initialVehicles.map((v) => [v.id, v]))
+    const driverById = new Map(initialDrivers.map((d) => [d.id, d]))
+    const clientById = new Map(routeClients.map((c) => [c.id, c]))
+    const fromDate = new Date(NOW_MS - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+
+    scheduledRoutes
+      .filter((r) => r.status === "active")
+      .forEach((route) => {
+        const toDate = new Date(NOW_MS + route.generationHorizonDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+        const client = clientById.get(route.clientId)
+        expandRecurrence(route, fromDate, toDate).forEach((instance) => {
+          const vehicle = instance.assignedVehicleId ? vehicleById.get(instance.assignedVehicleId) : null
+          if (!vehicle) return
+          const driver = instance.assignedDriverId ? driverById.get(instance.assignedDriverId) : null
+          const block = instanceToScheduleBlock(instance, {
+            client: client?.companyName ?? route.routeName,
+            origin: route.origin.address,
+            dest: route.destination.address,
+            cargo: route.cargoDetails.cargoType,
+            vehiclePlate: vehicle.regNo,
+            driverName: driver?.name ?? "",
+          })
+          if (!block) return
+          const list = map.get(vehicle.regNo)
+          if (list) list.push(block)
+          else map.set(vehicle.regNo, [block])
+        })
+      })
+    return map
+  }, [scheduledRoutes, routeClients])
+
+  const vehiclesWithGenerated = useMemo<ScheduleVehicle[]>(() => {
+    if (generatedBlocksByPlate.size === 0) return vehicles
+    return vehicles.map((v) => {
+      const extra = generatedBlocksByPlate.get(v.plate)
+      return extra ? { ...v, blocks: [...v.blocks, ...extra] } : v
+    })
+  }, [vehicles, generatedBlocksByPlate])
   const [fTypes, setFTypes] = useState<Partial<Record<VehicleType, boolean>>>({})
   const [fStatuses, setFStatuses] = useState<Partial<Record<CurrentStatus, boolean>>>({})
   const [depot, setDepot] = useState("all")
@@ -243,7 +311,7 @@ export function useVehicleSchedule() {
   const typeKeys = Object.keys(fTypes) as VehicleType[]
   const statusKeys = Object.keys(fStatuses) as CurrentStatus[]
   const shown = useMemo(() => {
-    return vehicles.filter((v) => {
+    return vehiclesWithGenerated.filter((v) => {
       if (typeKeys.length && !fTypes[v.type]) return false
       if (statusKeys.length && !fStatuses[currentStatus(v)]) return false
       if (depot !== "all" && v.depot !== depot) return false
@@ -251,7 +319,7 @@ export function useVehicleSchedule() {
       return true
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vehicles, fTypes, fStatuses, depot, search])
+  }, [vehiclesWithGenerated, fTypes, fStatuses, depot, search])
 
   const groups = useMemo<ScheduleGroup[]>(() => {
     return groupOrder

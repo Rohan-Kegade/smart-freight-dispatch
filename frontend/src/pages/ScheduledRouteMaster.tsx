@@ -1,0 +1,91 @@
+import { Sidebar } from "@/components/shell/Sidebar"
+import { Toast } from "@/components/shell/Toast"
+import { ScheduledRouteTopBar } from "@/components/scheduled-route/ScheduledRouteTopBar"
+import { FilterRow } from "@/components/scheduled-route/FilterRow"
+import { ScheduledRouteTable } from "@/components/scheduled-route/ScheduledRouteTable"
+import { Pagination } from "@/components/vehicle-master/Pagination"
+import { ScheduledRouteDrawer } from "@/components/scheduled-route/ScheduledRouteDrawer"
+import { NewScheduledRouteModal } from "@/components/scheduled-route/NewScheduledRouteModal"
+import { useMobileNav } from "@/hooks/useMobileNav"
+import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
+import { useScheduledRouteMaster } from "@/hooks/useScheduledRouteMaster"
+
+export function ScheduledRouteMaster() {
+  const { navOpen, toggleNav, closeNav } = useMobileNav()
+  const { collapsed, toggleCollapsed } = useSidebarCollapse()
+  const sm = useScheduledRouteMaster()
+
+  return (
+    <div className="relative flex min-h-screen bg-[#f4f6f8]">
+      <Sidebar
+        navOpen={navOpen}
+        onClose={closeNav}
+        onPlaceholderClick={() => sm.showToast("▸ Navigating…")}
+        collapsed={collapsed}
+        onToggleCollapsed={toggleCollapsed}
+      />
+
+      <main className="flex min-w-0 flex-1 flex-col">
+        <ScheduledRouteTopBar
+          totalCount={sm.totalCount}
+          activeCount={sm.activeCount}
+          search={sm.search}
+          onSearchChange={sm.onSearchChange}
+          onToggleNav={toggleNav}
+          onExport={sm.exportAll}
+          onAdd={sm.openAddModal}
+        />
+
+        <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-[26px]">
+          <FilterRow
+            search={sm.search}
+            onSearchChange={sm.onSearchChange}
+            fStatus={sm.fStatus}
+            onStatusFilterChange={sm.onStatusFilterChange}
+            fPattern={sm.fPattern}
+            onPatternFilterChange={sm.onPatternFilterChange}
+            fClientId={sm.fClientId}
+            onClientFilterChange={sm.onClientFilterChange}
+            fVehicleType={sm.fVehicleType}
+            onVehicleTypeFilterChange={sm.onVehicleTypeFilterChange}
+            clients={sm.clients}
+            hasActiveFilters={sm.hasActiveFilters}
+            onClearFilters={sm.clearFilters}
+          />
+
+          {sm.loading ? (
+            <div className="rounded-[14px] border border-[#e8ebef] bg-white p-12 text-center text-[13px] text-[#98a2b3]">Loading scheduled routes…</div>
+          ) : (
+            <>
+              <ScheduledRouteTable
+                routes={sm.pageItems}
+                clientById={sm.clientById}
+                vehicleById={sm.vehicleById}
+                driverById={sm.driverById}
+                nextOccurrenceById={sm.nextOccurrenceById}
+                onRowClick={sm.openRoute}
+                onPause={sm.pause}
+                onEnd={sm.end}
+                onReactivate={sm.reactivate}
+              />
+
+              <Pagination
+                currentPage={sm.currentPage}
+                totalPages={sm.totalPages}
+                filteredCount={sm.filteredCount}
+                pageSize={sm.pageSize}
+                onPrev={sm.prevPage}
+                onNext={sm.nextPage}
+                onGoTo={sm.goToPage}
+              />
+            </>
+          )}
+        </div>
+      </main>
+
+      <ScheduledRouteDrawer sm={sm} />
+      <NewScheduledRouteModal open={sm.addModalOpen} clients={sm.clients} existingRoutes={sm.routes} onClose={sm.closeAddModal} onCreated={sm.onRouteCreated} />
+      <Toast message={sm.toast} />
+    </div>
+  )
+}
