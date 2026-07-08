@@ -5,6 +5,7 @@ import { DriverMaster } from "@/pages/DriverMaster"
 import { VehicleSchedule } from "@/pages/VehicleSchedule"
 import { NewTransportRequest } from "@/pages/NewTransportRequest"
 import { MatchAssign } from "@/pages/MatchAssign"
+import { Requests } from "@/pages/Requests"
 
 function App() {
   return (
@@ -13,7 +14,8 @@ function App() {
       <Route path="/fleet" element={<VehicleMaster />} />
       <Route path="/drivers" element={<DriverMaster />} />
       <Route path="/schedule" element={<VehicleSchedule />} />
-      <Route path="/requests" element={<NewTransportRequest />} />
+      <Route path="/requests" element={<Requests />} />
+      <Route path="/requests/new" element={<NewTransportRequest />} />
       <Route path="/match" element={<MatchAssign />} />
     </Routes>
   )

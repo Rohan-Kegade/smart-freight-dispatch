@@ -1,0 +1,123 @@
+import { Sidebar } from "@/components/shell/Sidebar"
+import { Toast } from "@/components/shell/Toast"
+import { RequestsTopBar } from "@/components/requests/RequestsTopBar"
+import { StatusTabs } from "@/components/requests/StatusTabs"
+import { InProgressSubfilter } from "@/components/requests/InProgressSubfilter"
+import { FilterRow } from "@/components/requests/FilterRow"
+import { BulkActionBar } from "@/components/requests/BulkActionBar"
+import { RequestsTable } from "@/components/requests/RequestsTable"
+import { EmptyState } from "@/components/requests/EmptyState"
+import { BulkMatchModal } from "@/components/requests/BulkMatchModal"
+import { Pagination } from "@/components/vehicle-master/Pagination"
+import { useMobileNav } from "@/hooks/useMobileNav"
+import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
+import { useRequests } from "@/hooks/useRequests"
+
+export function Requests() {
+  const { navOpen, toggleNav, closeNav } = useMobileNav()
+  const { collapsed, toggleCollapsed } = useSidebarCollapse()
+  const rq = useRequests()
+
+  return (
+    <div className="relative flex min-h-screen bg-[#f4f6f8]">
+      <Sidebar
+        navOpen={navOpen}
+        onClose={closeNav}
+        onPlaceholderClick={() => rq.showToast("▸ Navigating…")}
+        collapsed={collapsed}
+        onToggleCollapsed={toggleCollapsed}
+      />
+
+      <main className="flex min-w-0 flex-1 flex-col">
+        <RequestsTopBar
+          total={rq.total}
+          pendingCount={rq.pendingCount}
+          search={rq.search}
+          onSearchChange={rq.onSearchChange}
+          onToggleNav={toggleNav}
+          onExport={rq.onExport}
+        />
+
+        <StatusTabs tab={rq.tab} onTabChange={rq.setTab} total={rq.total} counts={rq.statusCounts} />
+
+        {rq.tab === "inprogress" && <InProgressSubfilter inProg={rq.inProg} onChange={rq.setInProg} />}
+
+        {rq.selectedCount > 0 ? (
+          <BulkActionBar
+            selectedCount={rq.selectedCount}
+            onClearSelection={rq.clearSelection}
+            onExport={rq.bulkExport}
+            onCancel={rq.bulkCancel}
+            onMatch={rq.runBulkMatch}
+          />
+        ) : (
+          <FilterRow
+            fPriority={rq.fPriority}
+            onFPriority={rq.onFPriority}
+            fCategory={rq.fCategory}
+            onFCategory={rq.onFCategory}
+            fDate={rq.fDate}
+            onFDate={rq.onFDate}
+            fType={rq.fType}
+            onFType={rq.onFType}
+            hasActiveFilters={rq.hasActiveFilters}
+            onClearFilters={rq.clearFilters}
+          />
+        )}
+
+        <div className="m-4 mb-6 sm:mx-6 sm:mb-7.5">
+          {rq.filteredTotal > 0 ? (
+            <>
+              <RequestsTable
+                rows={rq.pageItems}
+                sel={rq.sel}
+                allSelected={rq.allSelected}
+                someSelected={rq.someSelected}
+                onToggleSelectAll={rq.toggleSelectAll}
+                onToggleSelect={rq.toggleSelect}
+                openMenuId={rq.openMenuId}
+                onToggleMenu={rq.toggleMenu}
+                onCloseMenu={rq.closeMenu}
+                onRowClick={rq.onRowClick}
+                onVehicleClick={rq.onVehicleClick}
+                onFindMatch={rq.onFindMatch}
+                onView={rq.onView}
+                onEdit={rq.onEdit}
+                onDuplicate={rq.onDuplicate}
+                onCancel={rq.cancelRequest}
+              />
+              <div className="mt-3.5">
+                <Pagination
+                  currentPage={rq.currentPage}
+                  totalPages={rq.totalPages}
+                  filteredCount={rq.filteredTotal}
+                  pageSize={rq.pageSize}
+                  onPrev={rq.prevPage}
+                  onNext={rq.nextPage}
+                  onGoTo={rq.goToPage}
+                />
+              </div>
+            </>
+          ) : (
+            <div className="rounded-[14px] border border-[#e8ebef] bg-white">
+              <EmptyState tab={rq.tab} hasActiveFilters={rq.hasActiveFilters} />
+            </div>
+          )}
+        </div>
+      </main>
+
+      {rq.bulkModalOpen && (
+        <BulkMatchModal
+          stage={rq.bulkStage}
+          n={rq.bulkN}
+          results={rq.bulkResults}
+          onBackdropClick={rq.onBulkModalBackdrop}
+          onClose={rq.closeBulkModal}
+          onReviewManually={rq.onReviewNeedsManual}
+        />
+      )}
+
+      <Toast message={rq.toast} />
+    </div>
+  )
+}

@@ -9,6 +9,7 @@ export interface NavItem {
 
 export const navItems: NavItem[] = [
   { label: "Dashboard", icon: LayoutGrid, iconColor: "#2563eb", to: "/" },
+  { label: "New Request", icon: List, iconColor: "#d97706", to: "/requests/new" },
   { label: "Requests", icon: List, iconColor: "#d97706", to: "/requests" },
   { label: "Match Engine", icon: ScanSearch, iconColor: "#d97706", to: "/match" },
   { label: "Fleet", icon: Truck, iconColor: "#059669", to: "/fleet" },

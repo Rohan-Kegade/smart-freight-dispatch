@@ -1,0 +1,303 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useToast } from "@/hooks/useToast"
+import { initialRequests } from "@/lib/mock-data/requests"
+import { matchesRequestFilters, needsManualReview } from "@/lib/request-utils"
+import type { BulkMatchResult, InProgFilter, RequestDateFilter, RequestPriority, RequestStatus, RequestTypeFilter, TransportRequest } from "@/types/request"
+
+const PAGE_SIZE = 12
+
+type BulkStage = "run" | "done"
+
+export function useRequests() {
+  const { toast, showToast } = useToast()
+
+  const [requests, setRequests] = useState<TransportRequest[]>(initialRequests)
+  const [tab, setTabState] = useState<RequestStatus | "all">("all")
+  const [inProg, setInProgState] = useState<InProgFilter>("all")
+  const [search, setSearchState] = useState("")
+  const [fPriority, setFPriorityState] = useState<RequestPriority | "">("")
+  const [fCategory, setFCategoryState] = useState<TransportRequest["category"] | "">("")
+  const [fDate, setFDateState] = useState<RequestDateFilter>("")
+  const [fType, setFTypeState] = useState<RequestTypeFilter>("")
+  const [sel, setSel] = useState<Record<string, boolean>>({})
+  const [page, setPage] = useState(1)
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null)
+
+  const [bulkModalOpen, setBulkModalOpen] = useState(false)
+  const [bulkStage, setBulkStage] = useState<BulkStage>("run")
+  const [bulkResults, setBulkResults] = useState<BulkMatchResult[]>([])
+  const [bulkN, setBulkN] = useState(0)
+
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+
+  const resetPage = () => setPage(1)
+
+  const setTab = useCallback((k: RequestStatus | "all") => {
+    setTabState(k)
+    setInProgState("all")
+    resetPage()
+  }, [])
+  const setInProg = useCallback((k: InProgFilter) => {
+    setInProgState(k)
+    resetPage()
+  }, [])
+  const onSearchChange = useCallback((v: string) => {
+    setSearchState(v)
+    resetPage()
+  }, [])
+  const onFPriority = useCallback((v: RequestPriority | "") => {
+    setFPriorityState(v)
+    resetPage()
+  }, [])
+  const onFCategory = useCallback((v: TransportRequest["category"] | "") => {
+    setFCategoryState(v)
+    resetPage()
+  }, [])
+  const onFDate = useCallback((v: RequestDateFilter) => {
+    setFDateState(v)
+    resetPage()
+  }, [])
+  const onFType = useCallback((v: RequestTypeFilter) => {
+    setFTypeState(v)
+    resetPage()
+  }, [])
+  const hasActiveFilters = !!(fPriority || fCategory || fDate || fType || search)
+  const clearFilters = useCallback(() => {
+    setFPriorityState("")
+    setFCategoryState("")
+    setFDateState("")
+    setFTypeState("")
+    setSearchState("")
+    resetPage()
+  }, [])
+
+  const total = requests.length
+  const pendingCount = useMemo(() => requests.filter((r) => r.status === "pending").length, [requests])
+  const statusCounts = useMemo(() => {
+    const counts: Record<RequestStatus, number> = { draft: 0, pending: 0, scheduled: 0, inprogress: 0, completed: 0, cancelled: 0 }
+    for (const r of requests) counts[r.status]++
+    return counts
+  }, [requests])
+
+  const filtered = useMemo(
+    () => requests.filter((r) => matchesRequestFilters(r, { tab, inProg, fPriority, fCategory, fDate, fType, search })),
+    [requests, tab, inProg, fPriority, fCategory, fDate, fType, search]
+  )
+  const filteredTotal = filtered.length
+  const totalPages = Math.max(1, Math.ceil(filteredTotal / PAGE_SIZE))
+  const currentPage = Math.min(page, totalPages)
+  const pageStart = (currentPage - 1) * PAGE_SIZE
+  const pageItems = filtered.slice(pageStart, pageStart + PAGE_SIZE)
+
+  const visibleIds = useMemo(() => pageItems.map((r) => r.id), [pageItems])
+  const selectedIds = useMemo(() => Object.keys(sel).filter((k) => sel[k]), [sel])
+  const selectedCount = selectedIds.length
+  const allSelected = visibleIds.length > 0 && visibleIds.every((id) => sel[id])
+  const someSelected = !allSelected && visibleIds.some((id) => sel[id])
+
+  const toggleSelect = useCallback((id: string) => {
+    setSel((s) => {
+      const next = { ...s }
+      if (next[id]) delete next[id]
+      else next[id] = true
+      return next
+    })
+  }, [])
+  const toggleSelectAll = useCallback(() => {
+    setSel((s) => {
+      const next = { ...s }
+      const currentlyAllSelected = visibleIds.length > 0 && visibleIds.every((id) => s[id])
+      if (currentlyAllSelected) visibleIds.forEach((id) => delete next[id])
+      else visibleIds.forEach((id) => (next[id] = true))
+      return next
+    })
+  }, [visibleIds])
+  const clearSelection = useCallback(() => setSel({}), [])
+
+  const toggleMenu = useCallback((id: string) => {
+    setOpenMenuId((cur) => (cur === id ? null : id))
+  }, [])
+  const closeMenu = useCallback(() => setOpenMenuId(null), [])
+
+  const cancelRequest = useCallback(
+    (id: string) => {
+      setRequests((rs) => rs.map((r) => (r.id === id ? { ...r, status: "cancelled" } : r)))
+      setSel((s) => {
+        if (!s[id]) return s
+        const next = { ...s }
+        delete next[id]
+        return next
+      })
+      setOpenMenuId(null)
+      showToast(`✖ ${id} cancelled`)
+    },
+    [showToast]
+  )
+
+  const bulkCancel = useCallback(() => {
+    const ids = selectedIds
+    setRequests((rs) => rs.map((r) => (ids.includes(r.id) ? { ...r, status: "cancelled" } : r)))
+    showToast(`✖ ${ids.length} requests cancelled`)
+    setSel({})
+  }, [selectedIds, showToast])
+
+  const bulkExport = useCallback(() => {
+    showToast(`⬇ Exporting ${selectedCount} requests…`)
+  }, [selectedCount, showToast])
+  const onExport = useCallback(() => {
+    showToast("⬇ Exporting requests (CSV)…")
+  }, [showToast])
+
+  const runBulkMatch = useCallback(() => {
+    const ids = selectedIds
+    const chosen = requests.filter((r) => ids.includes(r.id))
+    setBulkModalOpen(true)
+    setBulkStage("run")
+    setBulkN(chosen.length)
+    const t = setTimeout(() => {
+      const results: BulkMatchResult[] = chosen.map((r, i) => ({ id: r.id, client: r.client, ok: !needsManualReview(r, i) }))
+      setBulkStage("done")
+      setBulkResults(results)
+    }, 1900)
+    timers.current.push(t)
+  }, [requests, selectedIds])
+
+  const closeBulkModal = useCallback(() => {
+    setBulkModalOpen(false)
+    setBulkStage("run")
+    setBulkResults([])
+    setSel({})
+  }, [])
+  const onBulkModalBackdrop = useCallback(() => {
+    if (bulkStage === "done") {
+      setBulkModalOpen(false)
+      setBulkStage("run")
+      setBulkResults([])
+    }
+  }, [bulkStage])
+  const onReviewNeedsManual = useCallback(() => {
+    setBulkModalOpen(false)
+    setBulkStage("run")
+    setBulkResults([])
+    setSel({})
+    showToast("▸ Opening manual review queue…")
+  }, [showToast])
+
+  const prevPage = useCallback(() => setPage((p) => Math.max(1, p - 1)), [])
+  const nextPage = useCallback(() => setPage((p) => Math.min(totalPages, p + 1)), [totalPages])
+  const goToPage = useCallback((p: number) => setPage(p), [])
+
+  const onView = useCallback(
+    (id: string) => {
+      setOpenMenuId(null)
+      showToast(`▸ Opening ${id} detail…`)
+    },
+    [showToast]
+  )
+  const onFindMatch = useCallback(
+    (id: string) => {
+      showToast(`✨ Opening match recommendations for ${id}…`)
+    },
+    [showToast]
+  )
+  const onEdit = useCallback(
+    (id: string) => {
+      setOpenMenuId(null)
+      showToast(`▸ Editing ${id}…`)
+    },
+    [showToast]
+  )
+  const onDuplicate = useCallback(
+    (id: string) => {
+      setOpenMenuId(null)
+      showToast(`⧉ Duplicated ${id}`)
+    },
+    [showToast]
+  )
+  const onRowClick = useCallback(
+    (r: TransportRequest) => {
+      if (r.status === "pending") showToast(`▸ Opening match recommendations for ${r.id}…`)
+      else showToast(`▸ Opening ${r.id} detail…`)
+    },
+    [showToast]
+  )
+  const onVehicleClick = useCallback(
+    (r: TransportRequest) => {
+      showToast(`▸ Opening ${r.vehicle} on Gantt…`)
+    },
+    [showToast]
+  )
+
+  return {
+    toast,
+    showToast,
+
+    total,
+    pendingCount,
+    statusCounts,
+
+    tab,
+    setTab,
+    inProg,
+    setInProg,
+
+    search,
+    onSearchChange,
+    fPriority,
+    onFPriority,
+    fCategory,
+    onFCategory,
+    fDate,
+    onFDate,
+    fType,
+    onFType,
+    hasActiveFilters,
+    clearFilters,
+
+    pageItems,
+    filteredTotal,
+    currentPage,
+    totalPages,
+    pageSize: PAGE_SIZE,
+    prevPage,
+    nextPage,
+    goToPage,
+
+    sel,
+    selectedIds,
+    selectedCount,
+    allSelected,
+    someSelected,
+    toggleSelect,
+    toggleSelectAll,
+    clearSelection,
+
+    openMenuId,
+    toggleMenu,
+    closeMenu,
+
+    cancelRequest,
+    bulkCancel,
+    bulkExport,
+    onExport,
+
+    bulkModalOpen,
+    bulkStage,
+    bulkResults,
+    bulkN,
+    runBulkMatch,
+    closeBulkModal,
+    onBulkModalBackdrop,
+    onReviewNeedsManual,
+
+    onView,
+    onFindMatch,
+    onEdit,
+    onDuplicate,
+    onRowClick,
+    onVehicleClick,
+  }
+}
+
+export type UseRequests = ReturnType<typeof useRequests>
