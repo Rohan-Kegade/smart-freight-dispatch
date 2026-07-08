@@ -10,7 +10,7 @@ import type { Client } from "@/types/client"
 import type { RecurrencePattern, RouteException, ScheduledRoute, ScheduledRouteDrawerTab, ScheduledRouteStatus } from "@/types/scheduled-route"
 import type { VehicleType } from "@/types/vehicle"
 
-const PAGE_SIZE = 12
+const PAGE_SIZE = 15
 
 export function useScheduledRouteMaster() {
   const { toast, showToast } = useToast()

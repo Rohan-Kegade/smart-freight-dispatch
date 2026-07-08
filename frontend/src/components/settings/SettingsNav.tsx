@@ -7,16 +7,17 @@ interface SettingsNavItem {
   key: SettingsTabKey
   label: string
   icon: typeof Building2
+  iconColor: string
 }
 
 const items: SettingsNavItem[] = [
-  { key: "company", label: "Company Profile", icon: Building2 },
-  { key: "users", label: "Users & Roles", icon: UsersRound },
-  { key: "matching", label: "Matching Engine", icon: SlidersHorizontal },
-  { key: "notifications", label: "Notifications & Templates", icon: Bell },
-  { key: "compliance", label: "Compliance & Thresholds", icon: ShieldCheck },
-  { key: "integrations", label: "Integrations", icon: Plug },
-  { key: "preferences", label: "General Preferences", icon: Wrench },
+  { key: "company", label: "Company Profile", icon: Building2, iconColor: "#2563eb" },
+  { key: "users", label: "Users & Roles", icon: UsersRound, iconColor: "#7c3aed" },
+  { key: "matching", label: "Matching Engine", icon: SlidersHorizontal, iconColor: "#0891b2" },
+  { key: "notifications", label: "Notifications & Templates", icon: Bell, iconColor: "#d97706" },
+  { key: "compliance", label: "Compliance & Thresholds", icon: ShieldCheck, iconColor: "#059669" },
+  { key: "integrations", label: "Integrations", icon: Plug, iconColor: "#0369a1" },
+  { key: "preferences", label: "General Preferences", icon: Wrench, iconColor: "#ea580c" },
 ]
 
 interface SettingsNavProps {
@@ -37,7 +38,11 @@ export function SettingsNav({ active }: SettingsNavProps) {
               isActive ? "bg-[#eef4ff] text-[#1d4ed8]" : "text-[#64748b] hover:bg-[#f4f6f8] hover:text-[#0f172a]"
             )}
           >
-            <item.icon className="size-[17px] flex-shrink-0" strokeWidth={1.8} />
+            <item.icon
+              className="size-[17px] flex-shrink-0"
+              strokeWidth={1.8}
+              style={{ color: item.iconColor }}
+            />
             {item.label}
           </Link>
         )

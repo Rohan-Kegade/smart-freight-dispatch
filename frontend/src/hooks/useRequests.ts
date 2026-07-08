@@ -4,7 +4,7 @@ import { initialRequests } from "@/lib/mock-data/requests"
 import { matchesRequestFilters, needsManualReview } from "@/lib/request-utils"
 import type { BulkMatchResult, InProgFilter, RequestDateFilter, RequestPriority, RequestStatus, RequestTypeFilter, TransportRequest } from "@/types/request"
 
-const PAGE_SIZE = 12
+const PAGE_SIZE = 15
 
 type BulkStage = "run" | "done"
 

@@ -30,7 +30,7 @@ export function VehicleTopBar({
           <Menu className="size-5" strokeWidth={2} />
         </button>
         <div className="min-w-0">
-          <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">Vehicle Master</h1>
+          <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">Fleet</h1>
           <div className="mt-[3px] hidden text-[12.5px] font-medium text-[#98a2b3] sm:block">
             <span className="font-mono font-semibold text-[#475467]">{totalCount}</span> vehicles ·{" "}
             <span className="font-semibold text-[#c0261c]">{complianceRiskCount}</span> need compliance attention

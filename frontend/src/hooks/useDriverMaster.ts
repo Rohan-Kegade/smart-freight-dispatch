@@ -14,7 +14,7 @@ import type {
   ShiftPreference,
 } from "@/types/driver"
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 15
 const CERT_DEFAULT_EXPIRY = "2027-06-30"
 
 function blankForm(): DriverForm {

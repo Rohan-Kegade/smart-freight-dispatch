@@ -189,7 +189,11 @@ export function Sidebar({
                 : "text-[#64748b] hover:bg-black/[.04] hover:text-[#0f172a]",
             )}
           >
-            <Settings className="size-[18px] flex-shrink-0" strokeWidth={1.8} />
+            <Settings
+              className="size-[18px] flex-shrink-0"
+              strokeWidth={1.8}
+              style={{ color: "#64748b" }}
+            />
             <span className={cn("truncate text-sm", labelClass)}>Settings</span>
           </Link>
         </div>
