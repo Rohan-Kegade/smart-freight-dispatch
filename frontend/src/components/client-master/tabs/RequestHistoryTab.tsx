@@ -1,0 +1,67 @@
+import { ArrowRight } from "lucide-react"
+import { requestStatusMeta, statusDotFor, statusLabelFor } from "@/lib/request-utils"
+import type { TransportRequest } from "@/types/request"
+
+interface RequestHistoryTabProps {
+  requests: TransportRequest[]
+}
+
+const th = "px-3 py-[9px] text-left text-[10.5px] font-bold tracking-[.04em] text-[#8b96a5] uppercase"
+const td = "px-3 py-[10px] align-middle text-[12.5px]"
+
+export function RequestHistoryTab({ requests }: RequestHistoryTabProps) {
+  if (requests.length === 0) {
+    return (
+      <div className="rounded-[11px] border border-dashed border-[#e0e4e9] p-8 text-center">
+        <div className="text-sm font-bold text-[#667085]">No requests yet</div>
+        <div className="mt-1 text-[12.5px] text-[#98a2b3]">Requests placed by this client will show up here.</div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="overflow-hidden rounded-[11px] border border-[#e8ebef]">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[560px] border-collapse">
+          <thead>
+            <tr className="bg-[#f8fafc]">
+              <th className={th}>Request</th>
+              <th className={th}>Pickup</th>
+              <th className={th}>Route</th>
+              <th className={th}>Status</th>
+              <th className={`${th} text-right`}>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {requests.map((r) => {
+              const meta = requestStatusMeta[r.status]
+              return (
+                <tr key={r.id} className="border-t border-[#f0f2f5]">
+                  <td className={`${td} font-mono font-semibold whitespace-nowrap text-[#14171c]`}>{r.id}</td>
+                  <td className={`${td} whitespace-nowrap text-[#475467]`}>{r.pickup}</td>
+                  <td className={`${td} whitespace-nowrap text-[#344054]`}>
+                    <span className="inline-flex items-center gap-1">
+                      {r.origin}
+                      <ArrowRight className="size-3 text-[#c3cad4]" strokeWidth={2.4} />
+                      {r.dest}
+                    </span>
+                  </td>
+                  <td className={td}>
+                    <span
+                      className="inline-flex items-center gap-[5px] rounded-full px-[9px] py-[3px] text-[11px] font-bold whitespace-nowrap"
+                      style={{ background: meta.bg, color: meta.color }}
+                    >
+                      <span className="size-1.5 flex-shrink-0 rounded-full" style={{ background: statusDotFor(r) }} />
+                      {statusLabelFor(r)}
+                    </span>
+                  </td>
+                  <td className={`${td} text-right font-mono font-semibold whitespace-nowrap text-[#344054]`}>{r.rate}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}

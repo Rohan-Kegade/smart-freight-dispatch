@@ -1,0 +1,86 @@
+import { cn } from "@/lib/utils"
+import type { ClientFormErrors } from "@/lib/client-utils"
+import type { ClientForm } from "@/types/client"
+
+interface BasicInfoTabProps {
+  form: ClientForm
+  errors: ClientFormErrors
+  setFormField: <K extends keyof ClientForm>(key: K, value: ClientForm[K]) => void
+}
+
+const inputClass = (hasError: boolean) =>
+  cn("w-full rounded-[9px] border px-[11px] py-2.5 text-[13.5px] text-[#14171c] outline-none", hasError ? "border-[#e6a3a3] bg-[#fffafa]" : "border-[#d5dae1] bg-white")
+
+export function BasicInfoTab({ form, errors, setFormField }: BasicInfoTabProps) {
+  return (
+    <div className="grid grid-cols-1 gap-3.5 min-[500px]:grid-cols-2">
+      <div className="col-span-full">
+        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Company Name *</label>
+        <input
+          value={form.companyName}
+          onChange={(e) => setFormField("companyName", e.target.value)}
+          placeholder="Acme Logistics Pvt Ltd"
+          className={inputClass(!!errors.companyName)}
+        />
+        {errors.companyName && <div className="mt-1 text-[11px] font-semibold text-[#c0261c]">{errors.companyName}</div>}
+      </div>
+
+      <div>
+        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Client Type</label>
+        <select
+          value={form.clientType}
+          onChange={(e) => setFormField("clientType", e.target.value as ClientForm["clientType"])}
+          className={cn(inputClass(false), "appearance-none")}
+        >
+          <option value="contracted">Contracted</option>
+          <option value="adhoc">Walk-in / Ad-hoc</option>
+        </select>
+      </div>
+
+      <div>
+        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Status</label>
+        <select
+          value={form.status}
+          onChange={(e) => setFormField("status", e.target.value as ClientForm["status"])}
+          className={cn(inputClass(false), "appearance-none")}
+        >
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div className="col-span-full">
+        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Billing Address</label>
+        <input
+          value={form.billingAddress}
+          onChange={(e) => setFormField("billingAddress", e.target.value)}
+          placeholder="Registered / billing address"
+          className={inputClass(false)}
+        />
+      </div>
+
+      <div>
+        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">GSTIN / Tax ID</label>
+        <input
+          value={form.gstin}
+          onChange={(e) => setFormField("gstin", e.target.value.toUpperCase())}
+          placeholder="27AABCU9603R1ZM"
+          className={cn(inputClass(!!errors.gstin), "font-mono uppercase")}
+          maxLength={15}
+        />
+        {errors.gstin && <div className="mt-1 text-[11px] font-semibold text-[#c0261c]">{errors.gstin}</div>}
+      </div>
+
+      <div className="col-span-full">
+        <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Internal Notes</label>
+        <textarea
+          value={form.notes}
+          onChange={(e) => setFormField("notes", e.target.value)}
+          placeholder="Dispatcher notes — handling instructions, preferences, escalation contacts…"
+          rows={4}
+          className={cn(inputClass(false), "resize-vertical")}
+        />
+      </div>
+    </div>
+  )
+}

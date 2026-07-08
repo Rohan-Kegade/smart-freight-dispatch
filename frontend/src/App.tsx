@@ -8,6 +8,7 @@ import { NewTransportRequest } from "@/pages/NewTransportRequest"
 import { MatchAssign } from "@/pages/MatchAssign"
 import { Requests } from "@/pages/Requests"
 import { TripTracking } from "@/pages/TripTracking"
+import { ClientMaster } from "@/pages/ClientMaster"
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
       <Route path="/requests/new" element={<NewTransportRequest />} />
       <Route path="/match" element={<MatchAssign />} />
       <Route path="/tracking" element={<TripTracking />} />
+      <Route path="/clients" element={<ClientMaster />} />
     </Routes>
   )
 }

@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { blankRequestForm, clientDirectory, mockParse, mockTranscript } from "@/lib/transport-request-utils"
+import { blankRequestForm, mockParse, mockTranscript } from "@/lib/transport-request-utils"
+import { getClientRate, getClients } from "@/services/clientService"
+import { clientTypeMeta } from "@/lib/client-utils"
+import type { Client } from "@/types/client"
+import type { VehicleType } from "@/types/vehicle"
 import type {
   DeliveryMode,
   FieldFlags,
@@ -28,9 +32,23 @@ export function useTransportRequest() {
   const [toast, setToast] = useState("")
   const [toastAction, setToastAction] = useState("")
 
+  const [clients, setClients] = useState<Client[]>([])
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null)
+  const [quickAddOpen, setQuickAddOpen] = useState(false)
+
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const undoSnapshot = useRef<RequestForm | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    getClients().then((cs) => {
+      if (alive) setClients(cs)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
 
   useEffect(() => {
     return () => {
@@ -95,6 +113,7 @@ export function useTransportRequest() {
     setAiTextState("")
     setShowOriginal(false)
     setAdvancedOpen(false)
+    setSelectedClient(null)
   }, [])
 
   const onParse = useCallback(() => {
@@ -150,19 +169,66 @@ export function useTransportRequest() {
   const clientMatches = useMemo(() => {
     const q = form.clientName.toLowerCase()
     if (!q) return []
-    return clientDirectory.filter((c) => c.name.toLowerCase().includes(q) && c.name.toLowerCase() !== q).slice(0, 4)
-  }, [form.clientName])
-  const showClientDrop = clientFocus && form.clientName.length > 0 && clientMatches.length > 0
+    return clients
+      .filter((c) => c.companyName.toLowerCase().includes(q) && c.companyName.toLowerCase() !== q)
+      .slice(0, 4)
+      .map((c) => ({ id: c.id, name: c.companyName, sub: `${clientTypeMeta[c.clientType].label} · ${c.primaryContact.name}` }))
+  }, [clients, form.clientName])
+  // Keep the dropdown open even with zero matches so "Add new client" stays reachable
+  // for a genuinely new company name — that's the exact case it exists to handle.
+  const showClientDrop = clientFocus && form.clientName.length > 0
 
-  const onPickClient = useCallback((name: string) => {
-    setField("clientName", name)
-    setClientFocus(false)
-  }, [setField])
+  const onClientNameChange = useCallback(
+    (value: string) => {
+      setField("clientName", value)
+      setSelectedClient(null)
+    },
+    [setField]
+  )
+
+  const onPickClient = useCallback(
+    (id: string) => {
+      const client = clients.find((c) => c.id === id)
+      if (!client) return
+      setField("clientName", client.companyName)
+      if (client.primaryContact.name) setField("contactPerson", client.primaryContact.name)
+      if (client.primaryContact.phone) setField("phone", client.primaryContact.phone)
+      setSelectedClient(client)
+      setClientFocus(false)
+    },
+    [clients, setField]
+  )
 
   const onAddClient = useCallback(() => {
     setClientFocus(false)
-    showToast(`＋ New client "${form.clientName}" added to Client Master`)
-  }, [form.clientName, showToast])
+    setQuickAddOpen(true)
+  }, [])
+  const closeQuickAdd = useCallback(() => setQuickAddOpen(false), [])
+  const onQuickAddCreated = useCallback(
+    (client: Client) => {
+      setClients((cs) => [client, ...cs])
+      setField("clientName", client.companyName)
+      if (client.primaryContact.name) setField("contactPerson", client.primaryContact.name)
+      if (client.primaryContact.phone) setField("phone", client.primaryContact.phone)
+      setSelectedClient(client)
+      setQuickAddOpen(false)
+      showToast(`＋ New client "${client.companyName}" added to Client Master`)
+    },
+    [setField, showToast]
+  )
+
+  // Auto-fill the budget from the client's contracted rate card once both the client
+  // and a preferred vehicle type are known — but never clobber a value the user typed.
+  useEffect(() => {
+    if (!selectedClient || selectedClient.clientType !== "contracted") return
+    if (!form.prefVehicle || form.budget) return
+    const rate = getClientRate(selectedClient.id, form.prefVehicle as VehicleType)
+    if (rate !== null) {
+      setField("budget", String(rate))
+      showToast(`💰 Rate auto-filled from ${selectedClient.companyName}'s contract`)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedClient, form.prefVehicle])
 
   const reqId = savedCount + 4820
 
@@ -244,10 +310,15 @@ export function useTransportRequest() {
     clientFocus,
     onClientFocus,
     onClientBlur,
+    onClientNameChange,
     clientMatches,
     showClientDrop,
+    selectedClient,
     onPickClient,
     onAddClient,
+    quickAddOpen,
+    closeQuickAdd,
+    onQuickAddCreated,
 
     savedCount,
     toast,

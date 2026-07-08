@@ -17,5 +17,5 @@ export const navItems: NavItem[] = [
   { label: "Driver Schedule", icon: CalendarClock, iconColor: "#0d9488", to: "/driver-schedule" },
   { label: "Scheduled Routes", icon: Calendar, iconColor: "#e11d48", to: "/schedule" },
   { label: "Trip Tracking", icon: MapPin, iconColor: "#0891b2", to: "/tracking" },
-  { label: "Clients", icon: Users, iconColor: "#ea580c" },
+  { label: "Clients", icon: Users, iconColor: "#ea580c", to: "/clients" },
 ]

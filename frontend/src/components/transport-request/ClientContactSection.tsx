@@ -28,7 +28,7 @@ export function ClientContactSection({ tr }: ClientContactSectionProps) {
             <Search className="pointer-events-none absolute top-1/2 left-[11px] size-4 -translate-y-1/2 text-[#98a2b3]" strokeWidth={2} />
             <input
               value={form.clientName}
-              onChange={(e) => tr.setField("clientName", e.target.value)}
+              onChange={(e) => tr.onClientNameChange(e.target.value)}
               onFocus={tr.onClientFocus}
               onBlur={tr.onClientBlur}
               placeholder="Search Client Master…"
@@ -41,8 +41,8 @@ export function ClientContactSection({ tr }: ClientContactSectionProps) {
               <div className="absolute top-[calc(100%+6px)] right-0 left-0 z-30 rounded-xl border border-[#e6e9ee] bg-white p-1.5 shadow-[0_12px_32px_rgba(16,24,40,.14)]">
                 {tr.clientMatches.map((c) => (
                   <div
-                    key={c.name}
-                    onMouseDown={() => tr.onPickClient(c.name)}
+                    key={c.id}
+                    onMouseDown={() => tr.onPickClient(c.id)}
                     className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-[9px] hover:bg-[#f5f7fa]"
                   >
                     <div className="flex size-[26px] flex-shrink-0 items-center justify-center rounded-[7px] bg-[#eef1f4] text-[11px] font-bold text-[#475467]">

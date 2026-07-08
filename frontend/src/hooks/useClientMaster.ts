@@ -1,0 +1,186 @@
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { useToast } from "@/hooks/useToast"
+import { useClientForm } from "@/hooks/useClientForm"
+import { deactivateClient, getClients } from "@/services/clientService"
+import { computeClientStats } from "@/lib/client-utils"
+import { initialRequests } from "@/lib/mock-data/requests"
+import type { Client, ClientDrawerTab, ClientStatus, ClientType } from "@/types/client"
+
+const PAGE_SIZE = 12
+
+export function useClientMaster() {
+  const { toast, showToast } = useToast()
+
+  const [clients, setClients] = useState<Client[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let alive = true
+    getClients().then((cs) => {
+      if (!alive) return
+      setClients(cs)
+      setLoading(false)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const [search, setSearchState] = useState("")
+  const [fType, setFType] = useState<ClientType | "all">("all")
+  const [fStatus, setFStatus] = useState<ClientStatus | "all">("all")
+  const [page, setPage] = useState(1)
+
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [activeTab, setActiveTab] = useState<ClientDrawerTab>("basic")
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null)
+  const [addModalOpen, setAddModalOpen] = useState(false)
+
+  const cf = useClientForm(selectedClient ?? undefined)
+
+  const statsById = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof computeClientStats>>()
+    clients.forEach((c) => map.set(c.id, computeClientStats(c, initialRequests)))
+    return map
+  }, [clients])
+
+  const filtered = useMemo(() => {
+    return clients.filter((c) => {
+      if (fType !== "all" && c.clientType !== fType) return false
+      if (fStatus !== "all" && c.status !== fStatus) return false
+      if (search) {
+        const q = search.toLowerCase()
+        if (!c.companyName.toLowerCase().includes(q) && !c.primaryContact.name.toLowerCase().includes(q) && !c.primaryContact.phone.includes(q)) {
+          return false
+        }
+      }
+      return true
+    })
+  }, [clients, fType, fStatus, search])
+
+  const filteredCount = filtered.length
+  const totalPages = Math.max(1, Math.ceil(filteredCount / PAGE_SIZE))
+  const currentPage = Math.min(page, totalPages)
+  const pageStart = (currentPage - 1) * PAGE_SIZE
+  const pageItems = filtered.slice(pageStart, pageStart + PAGE_SIZE)
+
+  const hasActiveFilters = search !== "" || fType !== "all" || fStatus !== "all"
+
+  const onSearchChange = useCallback((value: string) => {
+    setSearchState(value)
+    setPage(1)
+  }, [])
+  const onTypeFilterChange = useCallback((value: ClientType | "all") => {
+    setFType(value)
+    setPage(1)
+  }, [])
+  const onStatusFilterChange = useCallback((value: ClientStatus | "all") => {
+    setFStatus(value)
+    setPage(1)
+  }, [])
+  const clearFilters = useCallback(() => {
+    setSearchState("")
+    setFType("all")
+    setFStatus("all")
+    setPage(1)
+  }, [])
+
+  const prevPage = useCallback(() => setPage((p) => Math.max(1, p - 1)), [])
+  const nextPage = useCallback(() => setPage((p) => Math.min(totalPages, p + 1)), [totalPages])
+  const goToPage = useCallback((p: number) => setPage(p), [])
+
+  const openClient = useCallback(
+    (c: Client) => {
+      setSelectedClient(c)
+      cf.resetForm(c)
+      setActiveTab("basic")
+      setDrawerOpen(true)
+    },
+    [cf]
+  )
+  const closeDrawer = useCallback(() => setDrawerOpen(false), [])
+
+  const saveDrawer = useCallback(async () => {
+    const saved = await cf.submit()
+    if (!saved) {
+      showToast("⚠ Please fix the highlighted fields")
+      return
+    }
+    setClients((cs) => cs.map((c) => (c.id === saved.id ? saved : c)))
+    setSelectedClient(saved)
+    setDrawerOpen(false)
+    showToast(`✓ ${saved.companyName} updated`)
+  }, [cf, showToast])
+
+  const deactivate = useCallback(
+    async (c: Client) => {
+      const updated = await deactivateClient(c.id)
+      setClients((cs) => cs.map((x) => (x.id === updated.id ? updated : x)))
+      showToast(`${c.companyName} deactivated`)
+    },
+    [showToast]
+  )
+
+  const openAddModal = useCallback(() => setAddModalOpen(true), [])
+  const closeAddModal = useCallback(() => setAddModalOpen(false), [])
+  const onClientCreated = useCallback(
+    (c: Client) => {
+      setClients((cs) => [c, ...cs])
+      setAddModalOpen(false)
+      showToast(`✓ ${c.companyName} added to Client Master`)
+    },
+    [showToast]
+  )
+
+  const exportAll = useCallback(() => showToast(`⬇ Exporting all ${filteredCount} clients…`), [filteredCount, showToast])
+
+  const totalCount = clients.length
+  const activeCount = useMemo(() => clients.filter((c) => c.status === "active").length, [clients])
+
+  return {
+    toast,
+    showToast,
+    loading,
+
+    totalCount,
+    activeCount,
+
+    search,
+    fType,
+    fStatus,
+    hasActiveFilters,
+    onSearchChange,
+    onTypeFilterChange,
+    onStatusFilterChange,
+    clearFilters,
+
+    filteredCount,
+    pageItems,
+    currentPage,
+    totalPages,
+    pageSize: PAGE_SIZE,
+    prevPage,
+    nextPage,
+    goToPage,
+    statsById,
+
+    drawerOpen,
+    activeTab,
+    setActiveTab,
+    selectedClient,
+    cf,
+    openClient,
+    closeDrawer,
+    saveDrawer,
+    deactivate,
+
+    addModalOpen,
+    openAddModal,
+    closeAddModal,
+    onClientCreated,
+
+    exportAll,
+  }
+}
+
+export type UseClientMaster = ReturnType<typeof useClientMaster>

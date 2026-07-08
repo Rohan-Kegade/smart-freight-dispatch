@@ -10,6 +10,7 @@ import { CargoDetailsSection } from "@/components/transport-request/CargoDetails
 import { RouteTimingSection } from "@/components/transport-request/RouteTimingSection"
 import { AdvancedSection } from "@/components/transport-request/AdvancedSection"
 import { ActionBar } from "@/components/transport-request/ActionBar"
+import { AddClientModal } from "@/components/client-master/AddClientModal"
 import { useMobileNav } from "@/hooks/useMobileNav"
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useTransportRequest } from "@/hooks/useTransportRequest"
@@ -77,6 +78,7 @@ export function NewTransportRequest() {
         />
       </main>
 
+      <AddClientModal open={tr.quickAddOpen} initialCompanyName={tr.form.clientName} onClose={tr.closeQuickAdd} onCreated={tr.onQuickAddCreated} />
       <Toast message={tr.toast} actionLabel={tr.toastAction} onAction={tr.onToastAction} />
     </div>
   )

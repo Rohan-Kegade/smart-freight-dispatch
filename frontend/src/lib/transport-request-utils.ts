@@ -69,20 +69,6 @@ export function mockParse(): MockParseResult {
 export const mockTranscript =
   "Hi, this is Anil from Reliance Retail. We need to move about 20 pallets of packaged FMCG goods — shrink-wrapped, some fragile — roughly 8 tons, from our Bhiwandi warehouse in Thane to the Pune distribution center at Wagholi. Pickup tomorrow morning around 9. It's a bit urgent. My number is 98200 12345."
 
-export interface ClientRecord {
-  name: string
-  sub: string
-}
-
-export const clientDirectory: ClientRecord[] = [
-  { name: "Reliance Retail", sub: "Mumbai · 42 requests" },
-  { name: "Tata Steel", sub: "Pune · 18 requests" },
-  { name: "JSW Cement", sub: "Nagpur · 11 requests" },
-  { name: "BigBasket", sub: "Mumbai · 27 requests" },
-  { name: "Amazon Logistics", sub: "Pune · 63 requests" },
-  { name: "DMart", sub: "Nashik · 9 requests" },
-]
-
 export function clientInitials(name: string): string {
   return name
     .split(" ")
