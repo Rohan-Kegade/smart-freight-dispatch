@@ -161,3 +161,7 @@ export function getComplianceThresholdsSync(): ComplianceThresholds {
 export function getMatchingConfigSync(): MatchingConfig {
   return { weights: { ...store.matching.weights }, hardConstraints: { ...store.matching.hardConstraints }, recommendationCount: store.matching.recommendationCount }
 }
+
+export function getUserPreferencesSync(): AppSettings["preferences"] {
+  return { ...store.preferences }
+}

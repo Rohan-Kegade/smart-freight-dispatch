@@ -1,7 +1,13 @@
-import { Link, useLocation } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Settings, Truck } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ChevronLeft, ChevronRight, LogOut, Settings, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { navItems } from "@/lib/nav";
+import { useAuth } from "@/context/AuthContext";
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase();
+}
 
 interface SidebarProps {
   navOpen: boolean;
@@ -19,6 +25,8 @@ export function Sidebar({
   onToggleCollapsed,
 }: SidebarProps) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const labelClass = collapsed ? "sm:hidden" : "sm:inline";
   const labelBlockClass = collapsed ? "sm:hidden" : "sm:block";
   const railJustify = collapsed
@@ -144,16 +152,29 @@ export function Sidebar({
           )}
         >
           <div className="flex size-8 flex-shrink-0 items-center justify-center rounded-full bg-[#e2e8f0] text-[13px] font-bold text-[#334155]">
-            DM
+            {user ? initials(user.name) : "—"}
           </div>
-          <div className={labelBlockClass}>
-            <div className="text-[13px] leading-tight font-semibold text-[#0f172a]">
-              Dispatch Ops
+          <div className={cn("min-w-0 flex-1", labelBlockClass)}>
+            <div className="truncate text-[13px] leading-tight font-semibold text-[#0f172a]">
+              {user?.name ?? "Signed out"}
             </div>
-            <div className="text-[11px] leading-tight text-[#64748b]">
-              West Zone · Pune
+            <div className="truncate text-[11px] leading-tight text-[#64748b]">
+              {user?.role ?? ""}
             </div>
           </div>
+          <button
+            onClick={() => {
+              logout();
+              navigate("/login", { replace: true });
+            }}
+            title="Log out"
+            className={cn(
+              "flex size-7 flex-shrink-0 items-center justify-center rounded-lg text-[#94a3b8] hover:bg-black/[.04] hover:text-[#0f172a]",
+              collapsed && "sm:hidden",
+            )}
+          >
+            <LogOut className="size-[16px]" strokeWidth={1.8} />
+          </button>
         </div>
 
         <div className="px-3 pb-3">

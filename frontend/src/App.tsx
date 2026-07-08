@@ -1,4 +1,7 @@
 import { Route, Routes } from "react-router-dom"
+import { RequireAuth } from "@/components/auth/RequireAuth"
+import { Login } from "@/pages/Login"
+import { ForgotPassword } from "@/pages/ForgotPassword"
 import { Dashboard } from "@/pages/Dashboard"
 import { VehicleMaster } from "@/pages/VehicleMaster"
 import { DriverMaster } from "@/pages/DriverMaster"
@@ -15,19 +18,24 @@ import { Settings } from "@/pages/Settings"
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Dashboard />} />
-      <Route path="/fleet" element={<VehicleMaster />} />
-      <Route path="/drivers" element={<DriverMaster />} />
-      <Route path="/driver-schedule" element={<DriverSchedule />} />
-      <Route path="/schedule" element={<VehicleSchedule />} />
-      <Route path="/requests" element={<Requests />} />
-      <Route path="/requests/new" element={<NewTransportRequest />} />
-      <Route path="/match" element={<MatchAssign />} />
-      <Route path="/tracking" element={<TripTracking />} />
-      <Route path="/clients" element={<ClientMaster />} />
-      <Route path="/recurring-routes" element={<ScheduledRouteMaster />} />
-      <Route path="/settings" element={<Settings />} />
-      <Route path="/settings/:tab" element={<Settings />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+
+      <Route element={<RequireAuth />}>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/fleet" element={<VehicleMaster />} />
+        <Route path="/drivers" element={<DriverMaster />} />
+        <Route path="/driver-schedule" element={<DriverSchedule />} />
+        <Route path="/schedule" element={<VehicleSchedule />} />
+        <Route path="/requests" element={<Requests />} />
+        <Route path="/requests/new" element={<NewTransportRequest />} />
+        <Route path="/match" element={<MatchAssign />} />
+        <Route path="/tracking" element={<TripTracking />} />
+        <Route path="/clients" element={<ClientMaster />} />
+        <Route path="/recurring-routes" element={<ScheduledRouteMaster />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/settings/:tab" element={<Settings />} />
+      </Route>
     </Routes>
   )
 }
