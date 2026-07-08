@@ -1,7 +1,9 @@
+import { useLocation } from "react-router-dom"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { TopBar } from "@/components/dashboard/TopBar"
 import { AlertStrip } from "@/components/dashboard/AlertStrip"
+import { WelcomeBanner } from "@/components/dashboard/WelcomeBanner"
 import { SummaryCard } from "@/components/dashboard/SummaryCard"
 import { RequestsFooter } from "@/components/dashboard/RequestsFooter"
 import { TimelineCard } from "@/components/dashboard/TimelineCard"
@@ -10,6 +12,7 @@ import { KpiStrip } from "@/components/dashboard/KpiStrip"
 import { useMobileNav } from "@/hooks/useMobileNav"
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useToast } from "@/hooks/useToast"
+import { useAuth } from "@/context/AuthContext"
 import {
   driverSummary,
   requestSummary,
@@ -20,6 +23,9 @@ export function Dashboard() {
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const { toast, showToast } = useToast()
+  const { user } = useAuth()
+  const location = useLocation()
+  const justSignedUp = !!(location.state as { justSignedUp?: boolean } | null)?.justSignedUp
 
   return (
     <div className="relative flex min-h-screen bg-[#f4f6f8]">
@@ -39,6 +45,7 @@ export function Dashboard() {
         />
 
         <div className="flex w-full flex-col gap-4.5 p-4 sm:gap-[18px] sm:p-[22px] sm:px-[26px]">
+          {justSignedUp && user && <WelcomeBanner name={user.name} />}
           <AlertStrip onAlertClick={(text) => showToast(`⚠ ${text}`)} />
 
           <div className="grid grid-cols-1 gap-4.5 min-[900px]:grid-cols-3">

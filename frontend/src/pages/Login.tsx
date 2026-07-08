@@ -93,6 +93,12 @@ export function Login() {
       <p className="m-0 mt-6 text-center text-[12px] text-[#98a2b3]">
         Need access? Ask an admin to invite you from Settings → Users &amp; Roles.
       </p>
+      <p className="m-0 mt-2 text-center text-[12.5px] text-[#64748b]">
+        New company?{" "}
+        <Link to="/signup" className="font-semibold text-[#2563eb] hover:underline">
+          Create an account
+        </Link>
+      </p>
     </AuthLayout>
   )
 }

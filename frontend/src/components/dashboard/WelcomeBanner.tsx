@@ -1,0 +1,40 @@
+import { useState } from "react"
+import { Link } from "react-router-dom"
+import { PartyPopper, X } from "lucide-react"
+
+interface WelcomeBannerProps {
+  name: string
+}
+
+export function WelcomeBanner({ name }: WelcomeBannerProps) {
+  const [dismissed, setDismissed] = useState(false)
+  if (dismissed) return null
+
+  return (
+    <div className="flex items-start gap-3.5 rounded-2xl border border-[#d9e6fd] bg-[#eef4ff] p-4 sm:items-center sm:p-5">
+      <div className="flex size-10 flex-shrink-0 items-center justify-center rounded-full bg-white">
+        <PartyPopper className="size-5 text-[#2563eb]" strokeWidth={2} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="text-[14.5px] font-extrabold tracking-tight text-[#0f172a]">Welcome, {name} — let's set up your fleet</div>
+        <p className="m-0 mt-0.5 text-[13px] leading-relaxed text-[#475467]">
+          Your organization is ready. Start by adding vehicles and drivers, then fine-tune preferences in Settings.
+        </p>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          <Link to="/fleet" className="rounded-[8px] border border-[#c7d9fb] bg-white px-3 py-1.5 text-[12px] font-bold text-[#1d4ed8] hover:bg-[#f4f8ff]">
+            Add vehicles →
+          </Link>
+          <Link to="/drivers" className="rounded-[8px] border border-[#c7d9fb] bg-white px-3 py-1.5 text-[12px] font-bold text-[#1d4ed8] hover:bg-[#f4f8ff]">
+            Add drivers →
+          </Link>
+          <Link to="/settings" className="rounded-[8px] border border-[#c7d9fb] bg-white px-3 py-1.5 text-[12px] font-bold text-[#1d4ed8] hover:bg-[#f4f8ff]">
+            Configure Settings →
+          </Link>
+        </div>
+      </div>
+      <button onClick={() => setDismissed(true)} className="flex-shrink-0 rounded-lg p-1 text-[#94a3b8] hover:bg-black/5 hover:text-[#475467]" title="Dismiss">
+        <X className="size-4" strokeWidth={2} />
+      </button>
+    </div>
+  )
+}
