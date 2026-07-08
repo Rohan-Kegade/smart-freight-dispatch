@@ -55,7 +55,7 @@ export function VehicleSchedule() {
           onCustomEndChange={vs.setCustomEnd}
         />
 
-        <div className="flex w-full max-w-[1700px] flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-6">
+        <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-6">
           <GanttChart
             chartRef={vs.chartRef}
             leftW={vs.leftW}

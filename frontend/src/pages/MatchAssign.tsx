@@ -31,7 +31,7 @@ export function MatchAssign() {
       <main className="flex min-w-0 flex-1 flex-col">
         <MatchTopBar onToggleNav={toggleNav} rerunning={ma.rerunning} onRerun={ma.onRerun} />
 
-        <div className="flex w-full max-w-[1480px] flex-col gap-4 p-4 sm:p-5 sm:px-6 sm:pb-10">
+        <div className="flex w-full flex-col gap-4 p-4 sm:p-5 sm:px-6 sm:pb-10">
           <RequestSummaryCard open={ma.summaryOpen} onToggle={ma.toggleSummary} onEdit={ma.onEditReq} />
 
           <div className="grid grid-cols-1 items-start gap-4 min-[1080px]:grid-cols-[minmax(0,1fr)_340px]">

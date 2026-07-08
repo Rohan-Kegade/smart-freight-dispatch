@@ -85,6 +85,18 @@ export function useVehicleSchedule() {
   const isMobile = vw < 640
   const chartRef = useRef<HTMLDivElement | null>(null)
 
+  const [chartW, setChartW] = useState(0)
+  useEffect(() => {
+    const el = chartRef.current
+    if (!el) return
+    const ro = new ResizeObserver((entries) => {
+      const w = entries[0]?.contentRect.width
+      if (w) setChartW(w)
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   const [vehicles] = useState<ScheduleVehicle[]>(initialScheduleVehicles)
   const [fTypes, setFTypes] = useState<Partial<Record<VehicleType, boolean>>>({})
   const [fStatuses, setFStatuses] = useState<Partial<Record<CurrentStatus, boolean>>>({})
@@ -155,43 +167,54 @@ export function useVehicleSchedule() {
   // ---- geometry ----
   const leftW = isMobile ? 148 : 214
   const pph = PIXELS_PER_HOUR[zoom]
-  const timelineW = win.span * pph
+
+  // Extend the rendered window (never shrink it) so the timeline's real hour/day grid
+  // fills the available chart width instead of leaving blank space when there isn't
+  // enough scheduled span to reach the edge of a wide screen.
+  const minSpanForWidth = chartW > 0 ? Math.max(0, (chartW - leftW) / pph) : 0
+  const renderSpan = Math.max(win.span, minSpanForWidth)
+  const renderWin = useMemo(
+    () => ({ startMs: win.startMs, span: renderSpan, endMs: win.startMs + renderSpan * HOUR_MS }),
+    [win.startMs, renderSpan]
+  )
+
+  const timelineW = renderWin.span * pph
   const totalW = leftW + timelineW
   const axisH = 46
   const rowH = 48
   const gridEvery = zoom === "week" ? 6 : 1
   const gridPx = pph * gridEvery
 
-  const windowLabel = `${dayLabel(win.startMs)} → ${dayLabel(win.endMs - 1)}`
+  const windowLabel = `${dayLabel(renderWin.startMs)} → ${dayLabel(renderWin.endMs - 1)}`
   const nowClock = clockLabel(NOW_MS)
 
   const hourTicks = useMemo<HourTick[]>(() => {
     const labelEvery = zoom === "hour" ? (pph >= 46 ? 1 : 2) : zoom === "day" ? 3 : 6
     const ticks: HourTick[] = []
-    for (let h = 0; h <= win.span; h += labelEvery) {
-      ticks.push({ label: clockLabel(win.startMs + h * HOUR_MS), left: h * pph })
+    for (let h = 0; h <= renderWin.span; h += labelEvery) {
+      ticks.push({ label: clockLabel(renderWin.startMs + h * HOUR_MS), left: h * pph })
     }
     return ticks
-  }, [win.startMs, win.span, zoom, pph])
+  }, [renderWin.startMs, renderWin.span, zoom, pph])
 
   const { dayBands, vlines } = useMemo(() => {
     const bands: DayBand[] = []
     const lines: VLine[] = []
-    const firstMid = new Date(win.startMs)
+    const firstMid = new Date(renderWin.startMs)
     firstMid.setHours(0, 0, 0, 0)
-    for (let dd = firstMid.getTime(); dd < win.endMs; dd += 24 * HOUR_MS) {
-      const segStart = Math.max(0, (dd - win.startMs) / HOUR_MS)
-      const segEnd = Math.min(win.span, (dd + 24 * HOUR_MS - win.startMs) / HOUR_MS)
+    for (let dd = firstMid.getTime(); dd < renderWin.endMs; dd += 24 * HOUR_MS) {
+      const segStart = Math.max(0, (dd - renderWin.startMs) / HOUR_MS)
+      const segEnd = Math.min(renderWin.span, (dd + 24 * HOUR_MS - renderWin.startMs) / HOUR_MS)
       if (segEnd <= segStart) continue
       const x = segStart * pph
-      bands.push({ label: dayLabel(Math.max(dd, win.startMs)), left: x, width: (segEnd - segStart) * pph, hasBorder: dd > win.startMs })
-      if (dd > win.startMs) lines.push({ left: leftW + x })
+      bands.push({ label: dayLabel(Math.max(dd, renderWin.startMs)), left: x, width: (segEnd - segStart) * pph, hasBorder: dd > renderWin.startMs })
+      if (dd > renderWin.startMs) lines.push({ left: leftW + x })
     }
     return { dayBands: bands, vlines: lines }
-  }, [win.startMs, win.endMs, win.span, pph, leftW])
+  }, [renderWin.startMs, renderWin.endMs, renderWin.span, pph, leftW])
 
-  const nowXraw = ((NOW_MS - win.startMs) / HOUR_MS) * pph
-  const nowVisible = NOW_MS >= win.startMs && NOW_MS <= win.endMs
+  const nowXraw = ((NOW_MS - renderWin.startMs) / HOUR_MS) * pph
+  const nowVisible = NOW_MS >= renderWin.startMs && NOW_MS <= renderWin.endMs
 
   useEffect(() => {
     const el = chartRef.current
@@ -248,7 +271,7 @@ export function useVehicleSchedule() {
                 const nx = v.blocks.filter((b) => blockAbsStart(b) > NOW_MS).sort((a, z) => blockAbsStart(a) - blockAbsStart(z))[0]
                 sub = nx ? `Next: ${nx.client} ${clockLabel(blockAbsStart(nx))}` : "Idle"
               }
-              const geoms = buildRowSegments(v, win, pph, timelineW)
+              const geoms = buildRowSegments(v, renderWin, pph, timelineW)
               const segments: RenderSegment[] = geoms.map((g) => {
                 if (g.kind === "inactive") return { kind: "inactive", left: g.left, width: g.width }
                 if (g.kind === "idle") {
@@ -296,7 +319,7 @@ export function useVehicleSchedule() {
       })
       .filter((g): g is ScheduleGroup => g !== null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown, collapsed, win, pph, timelineW, openBlockPopover, openCreatePopover, toggleGroupCollapse])
+  }, [shown, collapsed, renderWin, pph, timelineW, openBlockPopover, openCreatePopover, toggleGroupCollapse])
 
   const shownCount = shown.length
 
