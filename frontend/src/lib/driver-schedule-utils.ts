@@ -1,4 +1,5 @@
 import { HOUR_MS } from "@/lib/schedule-utils"
+import { getComplianceThresholdsSync } from "@/services/settingsService"
 import type { TimeWindow } from "@/types/schedule"
 import type {
   DriverBlock,
@@ -10,7 +11,11 @@ import type {
 } from "@/types/driver-schedule"
 
 export const NOW_MS = new Date("2026-07-08T14:30:00").getTime()
-export const MAX_DUTY_HOURS = 10
+
+/** Single source of truth: Settings → Compliance & Thresholds. */
+export function maxDutyHours(): number {
+  return getComplianceThresholdsSync().maxDutyHoursPerDay
+}
 
 export const classOrder: LicenseClass[] = ["LMV", "HMV", "Hazmat", "Refrigerated", "Oversized"]
 export const depotOrder = ["Pune Depot", "Mumbai Hub", "Nashik Yard", "Thane Depot"]

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Truck } from "lucide-react";
+import { ChevronLeft, ChevronRight, Settings, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { navItems } from "@/lib/nav";
 
@@ -139,7 +139,7 @@ export function Sidebar({
 
         <div
           className={cn(
-            "mt-2 flex items-center gap-[11px] border-t border-[#e2e8f0] px-[18px] py-[14px]",
+            "flex items-center gap-[11px] border-t border-[#e2e8f0] px-[18px] py-[14px]",
             railJustify,
           )}
         >
@@ -154,6 +154,23 @@ export function Sidebar({
               West Zone · Pune
             </div>
           </div>
+        </div>
+
+        <div className="px-3 pb-3">
+          <Link
+            to="/settings"
+            onClick={onClose}
+            className={cn(
+              "flex items-center gap-3 rounded-[9px] px-3 py-2.5 font-semibold transition-colors",
+              railJustifyNav,
+              pathname.startsWith("/settings")
+                ? "bg-[#e0eaff] text-[#1d4ed8] shadow-[inset_2px_0_0_#2563eb]"
+                : "text-[#64748b] hover:bg-black/[.04] hover:text-[#0f172a]",
+            )}
+          >
+            <Settings className="size-[18px] flex-shrink-0" strokeWidth={1.8} />
+            <span className={cn("truncate text-sm", labelClass)}>Settings</span>
+          </Link>
         </div>
       </aside>
     </>

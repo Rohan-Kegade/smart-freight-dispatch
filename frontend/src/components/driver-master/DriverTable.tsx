@@ -4,7 +4,7 @@ import { DriverAvatar } from "@/components/driver-master/DriverAvatar"
 import { DutyBar } from "@/components/driver-master/DutyBar"
 import { RatingChip } from "@/components/driver-master/RatingChip"
 import { StatusBadge } from "@/components/driver-master/StatusBadge"
-import { DUTY_DAY_LIMIT, DUTY_WEEK_LIMIT, dateCellMeta, driverTags } from "@/lib/driver-utils"
+import { dateCellMeta, driverTags, dutyDayLimit, dutyWeekLimit } from "@/lib/driver-utils"
 import type { Driver } from "@/types/driver"
 
 interface DriverTableProps {
@@ -121,8 +121,8 @@ export function DriverTable({
                   </td>
                   <td className={td}>
                     <div className="flex min-w-[132px] flex-col gap-1.5">
-                      <DutyBar label="Today" value={d.dutyToday} max={DUTY_DAY_LIMIT} />
-                      <DutyBar label="Week" value={d.dutyWeek} max={DUTY_WEEK_LIMIT} />
+                      <DutyBar label="Today" value={d.dutyToday} max={dutyDayLimit()} />
+                      <DutyBar label="Week" value={d.dutyWeek} max={dutyWeekLimit()} />
                     </div>
                   </td>
                   <td className={td}>

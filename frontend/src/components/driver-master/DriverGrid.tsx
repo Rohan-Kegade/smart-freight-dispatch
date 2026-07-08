@@ -4,7 +4,7 @@ import { DriverAvatar } from "@/components/driver-master/DriverAvatar"
 import { DutyBar } from "@/components/driver-master/DutyBar"
 import { RatingChip } from "@/components/driver-master/RatingChip"
 import { StatusBadge } from "@/components/driver-master/StatusBadge"
-import { DUTY_WEEK_LIMIT, dateCellMeta, driverTags } from "@/lib/driver-utils"
+import { dateCellMeta, driverTags, dutyWeekLimit } from "@/lib/driver-utils"
 import type { Driver } from "@/types/driver"
 
 interface DriverGridProps {
@@ -59,7 +59,7 @@ export function DriverGrid({ drivers, onCardClick }: DriverGridProps) {
             </div>
 
             <div className="border-t border-b border-[#f0f2f5] py-2.5">
-              <DutyBar label="Duty this week" value={d.dutyWeek} max={DUTY_WEEK_LIMIT} />
+              <DutyBar label="Duty this week" value={d.dutyWeek} max={dutyWeekLimit()} />
             </div>
 
             <div className="flex items-center justify-between gap-2.5">

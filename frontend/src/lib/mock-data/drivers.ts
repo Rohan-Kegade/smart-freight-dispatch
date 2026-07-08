@@ -1,5 +1,5 @@
 import type { Driver, DriverStatus, EmploymentType, LicenseClass, ShiftPreference } from "@/types/driver"
-import { DUTY_DAY_LIMIT } from "@/lib/driver-utils"
+import { dutyDayLimit } from "@/lib/driver-utils"
 
 const depots = ["Pune Depot", "Mumbai Hub", "Nashik Yard", "Thane Depot", "Nagpur Hub", "Aurangabad Yard"]
 const routes = ["Pune → Mumbai", "Mumbai → Nashik", "Thane → Surat", "Pune → Nagpur", "Mumbai → Pune", "Nashik → Aurangabad"]
@@ -50,7 +50,7 @@ function buildDrivers(): Driver[] {
     const weekHrs: number[] = []
     let remaining = dutyWeek - dutyToday
     for (let d = 0; d < 6; d++) {
-      let v = status === "onleave" && d > 3 ? 0 : Math.max(0, Math.min(DUTY_DAY_LIMIT, remaining / (6 - d) + (((i + d) % 3) - 1) * 0.8))
+      let v = status === "onleave" && d > 3 ? 0 : Math.max(0, Math.min(dutyDayLimit(), remaining / (6 - d) + (((i + d) % 3) - 1) * 0.8))
       v = Math.round(v * 2) / 2
       remaining -= v
       weekHrs.push(Math.max(0, v))

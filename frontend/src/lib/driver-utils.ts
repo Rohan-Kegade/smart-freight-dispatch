@@ -1,9 +1,16 @@
+import { getComplianceThresholdsSync } from "@/services/settingsService"
 import type { ComplianceStatus, Driver, DriverStatus } from "@/types/driver"
 
 const TODAY = new Date("2026-07-06")
 
-export const DUTY_DAY_LIMIT = 10
-export const DUTY_WEEK_LIMIT = 60
+/** Single source of truth: Settings → Compliance & Thresholds. */
+export function dutyDayLimit(): number {
+  return getComplianceThresholdsSync().maxDutyHoursPerDay
+}
+
+export function dutyWeekLimit(): number {
+  return getComplianceThresholdsSync().maxDutyHoursPerWeek
+}
 
 export function daysUntil(iso: string): number | null {
   if (!iso) return null
@@ -44,7 +51,7 @@ export function dateCellMeta(iso: string): DateCellMeta {
 
 export function complianceStatusForDays(days: number): ComplianceStatus {
   if (days < 0) return "expired"
-  if (days < 30) return "soon"
+  if (days < getComplianceThresholdsSync().documentExpiryWarningDays) return "soon"
   return "valid"
 }
 

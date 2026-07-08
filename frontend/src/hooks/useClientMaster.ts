@@ -6,7 +6,7 @@ import { computeClientStats } from "@/lib/client-utils"
 import { initialRequests } from "@/lib/mock-data/requests"
 import type { Client, ClientDrawerTab, ClientStatus, ClientType } from "@/types/client"
 
-const PAGE_SIZE = 12
+const PAGE_SIZE = 15
 
 export function useClientMaster() {
   const { toast, showToast } = useToast()

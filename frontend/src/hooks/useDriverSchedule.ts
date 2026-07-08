@@ -9,7 +9,7 @@ import { getClients } from "@/services/clientService"
 import { expandRecurrence, instanceToDriverBlock } from "@/lib/scheduled-route-utils"
 import { HOUR_MS, PIXELS_PER_HOUR, clockLabel, dayLabel } from "@/lib/schedule-utils"
 import {
-  MAX_DUTY_HOURS,
+  maxDutyHours,
   NOW_MS,
   blockAbsEnd,
   blockAbsStart,
@@ -345,8 +345,8 @@ export function useDriverSchedule() {
           ? list.map((d) => {
               const status = driverStatus(d)
               const dutyHours = dutyHoursToday(d)
-              const dutyPct = Math.min(100, (dutyHours / MAX_DUTY_HOURS) * 100)
-              const warnRow = !d.inactive && status !== "onleave" && dutyHours / MAX_DUTY_HOURS >= 0.8
+              const dutyPct = Math.min(100, (dutyHours / maxDutyHours()) * 100)
+              const warnRow = !d.inactive && status !== "onleave" && dutyHours / maxDutyHours() >= 0.8
               const geoms = buildDriverRowSegments(d, renderWin, pph, timelineW)
               const segments: DriverRenderSegment[] = geoms.map((g) => {
                 if (g.kind === "inactive") return { kind: "inactive", left: g.left, width: g.width }
@@ -420,7 +420,7 @@ export function useDriverSchedule() {
       if (st === "scheduled") scheduledUpcoming++
       if (st === "onleave") onLeave++
       const dh = dutyHoursToday(d)
-      if (!d.inactive && st !== "onleave" && dh / MAX_DUTY_HOURS >= 0.8) nearLimit++
+      if (!d.inactive && st !== "onleave" && dh / maxDutyHours() >= 0.8) nearLimit++
     })
     return { driversShown: shownCount, idleNow, onDutyNow, scheduledUpcoming, onLeave, nearLimit }
   }, [shown, shownCount])
@@ -474,7 +474,7 @@ export function useDriverSchedule() {
               ]
             : [],
         dutyHours,
-        dutyPct: Math.min(100, (dutyHours / MAX_DUTY_HOURS) * 100),
+        dutyPct: Math.min(100, (dutyHours / maxDutyHours()) * 100),
         canAct: !isLeave && !isRest,
         onReassign: () => {
           setPopover(null)

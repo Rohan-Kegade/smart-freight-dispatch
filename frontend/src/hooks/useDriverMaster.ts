@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react"
 import { useToast } from "@/hooks/useToast"
 import { initialDrivers } from "@/lib/mock-data/drivers"
-import { DUTY_DAY_LIMIT, DUTY_WEEK_LIMIT, driverCompliance, driverTags } from "@/lib/driver-utils"
+import { driverCompliance, driverTags, dutyDayLimit, dutyWeekLimit } from "@/lib/driver-utils"
 import type {
   ComplianceStatus,
   Driver,
@@ -292,9 +292,11 @@ export function useDriverMaster() {
 
   const totalCount = drivers.length
   const complianceRiskCount = useMemo(() => drivers.filter((d) => driverCompliance(d) !== "valid").length, [drivers])
-  const dutyRiskCount = useMemo(
-    () => drivers.filter((d) => d.dutyToday / DUTY_DAY_LIMIT >= 0.85 || d.dutyWeek / DUTY_WEEK_LIMIT >= 0.85).length,
-    [drivers]
+  const dutyRiskCount = useMemo(() => {
+    const dayLimit = dutyDayLimit()
+    const weekLimit = dutyWeekLimit()
+    return drivers.filter((d) => d.dutyToday / dayLimit >= 0.85 || d.dutyWeek / weekLimit >= 0.85).length
+  }, [drivers]
   )
 
   return {

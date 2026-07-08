@@ -2,6 +2,8 @@ import { useCallback, useMemo, useRef, useState } from "react"
 import { useToast } from "@/hooks/useToast"
 import { excludedCandidates, matchRecommendations } from "@/lib/mock-data/match-assign"
 import { marginMeta, marginPct } from "@/lib/match-utils"
+import { computeMatchScore } from "@/lib/match-scoring"
+import { getMatchingConfigSync } from "@/services/settingsService"
 import type { MatchRecommendation, ModalStage, OverrideForm, PanelTab, SelectedAssignment, SortKey } from "@/types/match-assign"
 
 const typeNameByKey: Record<string, string> = {
@@ -33,6 +35,9 @@ export function useMatchAssign() {
   const [notifyClient, setNotifyClient] = useState(true)
 
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  // Bumped on rerun so the score recompute below picks up any Matching Engine weight
+  // changes made in Settings since this screen was last scored.
+  const [scoreVersion, setScoreVersion] = useState(0)
 
   const toggleSummary = useCallback(() => setSummaryOpen((v) => !v), [])
   const onEditReq = useCallback(() => showToast("▸ Opening request form…"), [showToast])
@@ -42,6 +47,7 @@ export function useMatchAssign() {
       if (current) return current
       const t = setTimeout(() => {
         setRerunning(false)
+        setScoreVersion((v) => v + 1)
         showToast("✨ Matching re-run — 4 recommendations updated")
       }, 1500)
       timers.current.push(t)
@@ -126,16 +132,24 @@ export function useMatchAssign() {
   const toggleNotifyClient = useCallback(() => setNotifyClient((v) => !v), [])
   const onFinalConfirm = useCallback(() => setModalStage("done"), [])
 
+  // Score comes from the Matching Engine's configured weights (Settings → Matching Engine
+  // Configuration) applied to each candidate's per-factor scores, not a hardcoded number.
+  const scored = useMemo(() => {
+    const weights = getMatchingConfigSync().weights
+    return matchRecommendations.map((r) => ({ ...r, score: computeMatchScore(r.factors, weights) }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scoreVersion])
+
   const recs = useMemo(() => {
-    const list = [...matchRecommendations]
+    const list = [...scored]
     if (sort === "price") list.sort((a, b) => a.cost - b.cost)
     else if (sort === "margin") list.sort((a, b) => marginPct(b.cost, b.quoted) - marginPct(a.cost, a.quoted))
     else if (sort === "soonest") list.sort((a, b) => a.slot.indexOf("Tomorrow") - b.slot.indexOf("Tomorrow") || a.slot.localeCompare(b.slot))
-    else list.sort((a, b) => a.rank - b.rank)
+    else list.sort((a, b) => b.score - a.score)
     return list
-  }, [sort])
+  }, [scored, sort])
 
-  const drawerRec = useMemo(() => (drawerId ? matchRecommendations.find((r) => r.id === drawerId) ?? null : null), [drawerId])
+  const drawerRec = useMemo(() => (drawerId ? (scored.find((r) => r.id === drawerId) ?? null) : null), [scored, drawerId])
 
   return {
     toast,

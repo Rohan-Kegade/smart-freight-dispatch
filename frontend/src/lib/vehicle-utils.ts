@@ -1,3 +1,4 @@
+import { getComplianceThresholdsSync } from "@/services/settingsService"
 import type { ComplianceStatus, Vehicle, VehicleStatus, VehicleType } from "@/types/vehicle"
 
 const TODAY = new Date("2026-07-06")
@@ -41,7 +42,7 @@ export function dateCellMeta(iso: string): DateCellMeta {
 
 export function complianceStatusForDays(days: number): ComplianceStatus {
   if (days < 0) return "expired"
-  if (days < 30) return "soon"
+  if (days < getComplianceThresholdsSync().documentExpiryWarningDays) return "soon"
   return "valid"
 }
 

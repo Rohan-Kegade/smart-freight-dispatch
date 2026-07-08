@@ -1,7 +1,7 @@
 import { CalendarOff, CheckCircle2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { shiftOptions } from "@/lib/mock-data/drivers"
-import { DUTY_DAY_LIMIT, DUTY_WEEK_LIMIT, dutyColor } from "@/lib/driver-utils"
+import { dutyColor, dutyDayLimit, dutyWeekLimit } from "@/lib/driver-utils"
 import type { DriverForm, ShiftPreference } from "@/types/driver"
 
 interface AvailabilityDutyTabProps {
@@ -18,8 +18,10 @@ const inputClass = "w-full rounded-[9px] border border-[#d5dae1] bg-white px-[11
 export function AvailabilityDutyTab({ form, setFormField, setShiftPref, onMarkLeave, onMarkAvailable }: AvailabilityDutyTabProps) {
   const onLeaveNow = form.status === "onleave"
   const isIdleNow = form.status === "idle"
-  const barMax = Math.max(DUTY_DAY_LIMIT, 12)
-  const limitPct = (DUTY_DAY_LIMIT / barMax) * 100
+  const dayLimit = dutyDayLimit()
+  const weekLimit = dutyWeekLimit()
+  const barMax = Math.max(dayLimit, 12)
+  const limitPct = (dayLimit / barMax) * 100
 
   return (
     <>
@@ -49,7 +51,7 @@ export function AvailabilityDutyTab({ form, setFormField, setShiftPref, onMarkLe
       <div className="mb-2.5 flex items-end justify-between gap-2.5">
         <div className="text-xs font-bold tracking-[.05em] text-[#475467] uppercase">Duty Hours — Last 7 Days</div>
         <div className="text-[11px] text-[#98a2b3]">
-          Legal limit <span className="font-bold text-[#c0261c]">{DUTY_DAY_LIMIT}h</span>/day
+          Legal limit <span className="font-bold text-[#c0261c]">{dayLimit}h</span>/day
         </div>
       </div>
       <div className="rounded-xl border border-[#e8ebef] px-4 pt-4 pb-2.5">
@@ -57,7 +59,7 @@ export function AvailabilityDutyTab({ form, setFormField, setShiftPref, onMarkLe
           <div className="absolute right-0 left-0 z-[1] border-t border-dashed border-[#f0b4ae]" style={{ bottom: `${limitPct}%` }} />
           {form.weekHrs.map((v, i) => {
             const isToday = i === form.weekHrs.length - 1
-            const c = dutyColor(v, DUTY_DAY_LIMIT)
+            const c = dutyColor(v, dayLimit)
             return (
               <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-0">
                 <span
@@ -102,7 +104,7 @@ export function AvailabilityDutyTab({ form, setFormField, setShiftPref, onMarkLe
           <label className="mb-[5px] block text-xs font-semibold text-[#475467]">Duty This Week</label>
           <div className={cn(inputClass, "flex items-center justify-between")}>
             <span className="font-mono font-semibold">{form.dutyWeek}h</span>
-            <span className="text-[11px] text-[#98a2b3]">of {DUTY_WEEK_LIMIT}h</span>
+            <span className="text-[11px] text-[#98a2b3]">of {weekLimit}h</span>
           </div>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import type { MatchingWeightKey } from "@/types/settings"
 import type { VehicleType } from "@/types/vehicle"
 
 export interface MatchWarning {
@@ -5,10 +6,14 @@ export interface MatchWarning {
   label: string
 }
 
+/** Per-factor scores (0-100) that Settings → Matching Engine's weights are applied against to produce `score`. */
+export type MatchFactorScores = Record<MatchingWeightKey, number>
+
 export interface MatchRecommendation {
   id: string
   rank: number
   score: number
+  factors: MatchFactorScores
   plate: string
   type: VehicleType
   typeName: string

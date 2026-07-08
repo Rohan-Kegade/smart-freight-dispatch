@@ -10,6 +10,7 @@ import { Requests } from "@/pages/Requests"
 import { TripTracking } from "@/pages/TripTracking"
 import { ClientMaster } from "@/pages/ClientMaster"
 import { ScheduledRouteMaster } from "@/pages/ScheduledRouteMaster"
+import { Settings } from "@/pages/Settings"
 
 function App() {
   return (
@@ -25,6 +26,8 @@ function App() {
       <Route path="/tracking" element={<TripTracking />} />
       <Route path="/clients" element={<ClientMaster />} />
       <Route path="/recurring-routes" element={<ScheduledRouteMaster />} />
+      <Route path="/settings" element={<Settings />} />
+      <Route path="/settings/:tab" element={<Settings />} />
     </Routes>
   )
 }
