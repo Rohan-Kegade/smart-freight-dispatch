@@ -1,0 +1,148 @@
+import { Check, Sparkles } from "lucide-react"
+import { ago, exceptionTypeMeta, severityMeta } from "@/lib/trip-tracking-utils"
+import type { TripException } from "@/types/trip-tracking"
+
+interface ExceptionsListProps {
+  openExceptions: TripException[]
+  noOpenExc: boolean
+  hasResolvedSection: boolean
+  resolvedExceptions: TripException[]
+  onNotify: (e: TripException) => void
+  onReassign: (e: TripException) => void
+  onView: (e: TripException) => void
+  onResolve: (id: string) => void
+}
+
+function ExceptionCard({
+  e,
+  onNotify,
+  onReassign,
+  onView,
+  onResolve,
+}: {
+  e: TripException
+  onNotify: (e: TripException) => void
+  onReassign: (e: TripException) => void
+  onView: (e: TripException) => void
+  onResolve: (id: string) => void
+}) {
+  const tm = exceptionTypeMeta[e.type]
+  const sm = severityMeta[e.sev]
+  const stop = (fn: () => void) => (evt: React.MouseEvent) => {
+    evt.stopPropagation()
+    fn()
+  }
+
+  return (
+    <div
+      className="animate-in fade-in relative flex overflow-hidden rounded-[13px] border bg-white shadow-[0_1px_3px_rgba(16,24,40,.05)] duration-200"
+      style={{ borderColor: e.sev === "critical" ? "#f3cfcf" : "#e8ebef" }}
+    >
+      <div className="w-1 flex-shrink-0" style={{ background: sm.accent }} />
+      <div className="min-w-0 flex-1 p-[17px]">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 text-[12.5px] font-extrabold text-[#14171c]">
+              <tm.icon className="size-3.5" strokeWidth={2.2} style={{ color: sm.color }} />
+              {tm.label}
+            </span>
+            <span
+              className="rounded-full px-[9px] py-[3px] text-[10.5px] font-bold tracking-[.03em] uppercase"
+              style={{ color: sm.color, background: sm.bg }}
+            >
+              {sm.label}
+            </span>
+            <span className="text-[11.5px] text-[#98a2b3]">Raised {ago(e.raisedMin)}</span>
+          </div>
+          <span className="rounded-full bg-[#f4f6f8] px-2.5 py-1 text-[11.5px] whitespace-nowrap text-[#667085]">
+            <span className="font-mono font-semibold">{e.tripId}</span> · {e.client}
+          </span>
+        </div>
+
+        <div className="mb-2 text-[13px] leading-[1.55] text-[#344054]">{e.description}</div>
+
+        <div className="mb-[11px] flex items-center gap-[7px] text-xs font-semibold text-[#98a2b3]">
+          <span className="font-mono">{e.vehicle}</span>
+          <span>·</span>
+          <span>{e.driver}</span>
+        </div>
+
+        <div className="mb-[13px] flex gap-2.5 rounded-[10px] border border-[#e8eafd] bg-gradient-to-b from-[#f7f8ff] to-[#f9f9fd] px-3 py-2.5">
+          <span className="mt-px flex size-5 flex-shrink-0 items-center justify-center rounded-[6px] bg-gradient-to-br from-[#6366f1] to-[#4f46e5] text-white">
+            <Sparkles className="size-3" strokeWidth={2} />
+          </span>
+          <span className="text-[12.5px] leading-[1.5] text-[#3f4756]">
+            <strong className="font-bold text-[#4f46e5]">Suggested:</strong> {e.suggestion}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={stop(() => onNotify(e))}
+            className="rounded-[9px] border-none bg-[#2563eb] px-[13px] py-2 text-[12.5px] font-bold text-white shadow-[0_2px_6px_rgba(37,99,235,.28)] hover:brightness-110"
+          >
+            Notify client
+          </button>
+          <button onClick={stop(() => onReassign(e))} className="rounded-[9px] border border-[#d5dae1] bg-white px-[13px] py-2 text-[12.5px] font-bold text-[#475467]">
+            Reassign vehicle
+          </button>
+          <button onClick={stop(() => onView(e))} className="rounded-[9px] border border-[#d5dae1] bg-white px-[13px] py-2 text-[12.5px] font-bold text-[#475467]">
+            View trip
+          </button>
+          <div className="flex-1" />
+          <button
+            onClick={stop(() => onResolve(e.id))}
+            className="inline-flex items-center gap-1.5 rounded-[9px] border border-[#b7e4c6] bg-[#eefaf1] px-[13px] py-2 text-[12.5px] font-bold text-[#15803d] hover:bg-[#e2f5e9]"
+          >
+            <Check className="size-3.5" strokeWidth={2.4} />
+            Mark resolved
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function ExceptionsList({ openExceptions, noOpenExc, hasResolvedSection, resolvedExceptions, onNotify, onReassign, onView, onResolve }: ExceptionsListProps) {
+  return (
+    <div className="flex flex-col gap-3">
+      {openExceptions.map((e) => (
+        <ExceptionCard key={e.id} e={e} onNotify={onNotify} onReassign={onReassign} onView={onView} onResolve={onResolve} />
+      ))}
+
+      {noOpenExc && (
+        <div className="rounded-[14px] border border-[#e8ebef] bg-white px-6 py-14 text-center">
+          <div className="inline-flex size-14 items-center justify-center rounded-2xl bg-[#e7f6ec] text-[#16a34a]">
+            <Check className="size-[26px]" strokeWidth={2} />
+          </div>
+          <div className="mt-3 text-[15px] font-extrabold">Inbox zero — no open exceptions</div>
+          <div className="mt-[5px] text-[13px] text-[#98a2b3]">Every active issue has been resolved. Nice work.</div>
+        </div>
+      )}
+
+      {hasResolvedSection && (
+        <>
+          <div className="mt-2 mb-[-2px] text-[11px] font-bold tracking-[.05em] text-[#98a2b3] uppercase">Resolved · {resolvedExceptions.length}</div>
+          {resolvedExceptions.map((e) => {
+            const tm = exceptionTypeMeta[e.type]
+            return (
+              <div key={e.id} className="flex items-center gap-[11px] rounded-[11px] border border-[#eef1f4] bg-[#fafbfc] px-3.5 py-[11px] opacity-85">
+                <span className="flex size-[22px] flex-shrink-0 items-center justify-center rounded-full bg-[#16a34a] text-white">
+                  <Check className="size-3" strokeWidth={3} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-[7px]">
+                    <span className="text-[12.5px] font-bold text-[#667085]">{tm.label}</span>
+                    <span className="font-mono text-[11.5px] text-[#98a2b3]">{e.tripId}</span>
+                  </div>
+                  <div className="mt-0.5 overflow-hidden text-xs text-ellipsis whitespace-nowrap text-[#98a2b3]">{e.description}</div>
+                </div>
+                <span className="text-[11.5px] whitespace-nowrap text-[#98a2b3]">Resolved {ago(e.resolvedMin ?? 0)}</span>
+              </div>
+            )
+          })}
+        </>
+      )}
+    </div>
+  )
+}
