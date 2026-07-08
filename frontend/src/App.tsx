@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router-dom"
 import { Dashboard } from "@/pages/Dashboard"
 import { VehicleMaster } from "@/pages/VehicleMaster"
 import { DriverMaster } from "@/pages/DriverMaster"
+import { DriverSchedule } from "@/pages/DriverSchedule"
 import { VehicleSchedule } from "@/pages/VehicleSchedule"
 import { NewTransportRequest } from "@/pages/NewTransportRequest"
 import { MatchAssign } from "@/pages/MatchAssign"
@@ -14,6 +15,7 @@ function App() {
       <Route path="/" element={<Dashboard />} />
       <Route path="/fleet" element={<VehicleMaster />} />
       <Route path="/drivers" element={<DriverMaster />} />
+      <Route path="/driver-schedule" element={<DriverSchedule />} />
       <Route path="/schedule" element={<VehicleSchedule />} />
       <Route path="/requests" element={<Requests />} />
       <Route path="/requests/new" element={<NewTransportRequest />} />

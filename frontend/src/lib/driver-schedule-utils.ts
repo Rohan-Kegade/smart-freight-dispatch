@@ -1,0 +1,153 @@
+import { HOUR_MS } from "@/lib/schedule-utils"
+import type { TimeWindow } from "@/types/schedule"
+import type {
+  DriverBlock,
+  DriverBlockKind,
+  DriverCurrentStatus,
+  DriverRangeMode,
+  LicenseClass,
+  ScheduleDriver,
+} from "@/types/driver-schedule"
+
+export const NOW_MS = new Date("2026-07-08T14:30:00").getTime()
+export const MAX_DUTY_HOURS = 10
+
+export const classOrder: LicenseClass[] = ["LMV", "HMV", "Hazmat", "Refrigerated", "Oversized"]
+export const depotOrder = ["Pune Depot", "Mumbai Hub", "Nashik Yard", "Thane Depot"]
+
+export function blockAbsStart(b: DriverBlock): number {
+  return NOW_MS + b.s * HOUR_MS
+}
+
+export function blockAbsEnd(b: DriverBlock): number {
+  return NOW_MS + b.e * HOUR_MS
+}
+
+function startOfDayMs(ms: number): number {
+  const d = new Date(ms)
+  d.setHours(0, 0, 0, 0)
+  return d.getTime()
+}
+
+function startOfWeekMs(ms: number): number {
+  const d = new Date(startOfDayMs(ms))
+  const dow = (d.getDay() + 6) % 7
+  return d.getTime() - dow * 24 * HOUR_MS
+}
+
+export interface DriverWindowOptions {
+  mode: DriverRangeMode
+  shiftMs: number
+  customStart: string
+  customEnd: string
+}
+
+export function computeDriverWindow({ mode, shiftMs, customStart, customEnd }: DriverWindowOptions): TimeWindow {
+  if (mode === "today") {
+    const startMs = NOW_MS - 16 * HOUR_MS + shiftMs
+    return { startMs, span: 48, endMs: startMs + 48 * HOUR_MS }
+  }
+  if (mode === "week") {
+    const startMs = startOfWeekMs(NOW_MS) + shiftMs
+    return { startMs, span: 168, endMs: startMs + 168 * HOUR_MS }
+  }
+  const s = new Date(`${customStart}T00:00:00`).getTime()
+  let e = new Date(`${customEnd}T00:00:00`).getTime() + 24 * HOUR_MS
+  if (!(e > s)) e = s + 24 * HOUR_MS
+  return { startMs: s, span: (e - s) / HOUR_MS, endMs: e }
+}
+
+export function driverStatus(d: ScheduleDriver, nowMs: number = NOW_MS): DriverCurrentStatus {
+  if (d.inactive) return "inactive"
+  for (const b of d.blocks) {
+    if (b.kind === "leave" && blockAbsStart(b) <= nowMs && nowMs < blockAbsEnd(b)) return "onleave"
+  }
+  for (const b of d.blocks) {
+    if (b.kind === "onduty" && blockAbsStart(b) <= nowMs && nowMs < blockAbsEnd(b)) return "onduty"
+  }
+  for (const b of d.blocks) {
+    if (b.kind === "scheduled" && blockAbsStart(b) > nowMs && blockAbsStart(b) < nowMs + 24 * HOUR_MS) return "scheduled"
+  }
+  return "idle"
+}
+
+export function dutyHoursToday(d: ScheduleDriver, nowMs: number = NOW_MS): number {
+  const dayStart = startOfDayMs(nowMs)
+  const dayEnd = dayStart + 24 * HOUR_MS
+  let total = 0
+  for (const b of d.blocks) {
+    if (b.kind !== "scheduled" && b.kind !== "onduty" && b.kind !== "completed") continue
+    const s = Math.max(blockAbsStart(b), dayStart)
+    const e = Math.min(blockAbsEnd(b), dayEnd)
+    if (e > s) total += (e - s) / HOUR_MS
+  }
+  return total
+}
+
+export interface DriverStatusMeta {
+  label: string
+  c: string
+  bg: string
+  dot: string
+}
+
+export const driverStatusMeta: Record<DriverCurrentStatus, DriverStatusMeta> = {
+  idle: { label: "Idle", c: "#15803d", bg: "#e7f6ec", dot: "#16a34a" },
+  scheduled: { label: "Scheduled", c: "#1d4ed8", bg: "#e6effd", dot: "#2563eb" },
+  onduty: { label: "On-Duty", c: "#1e3a8a", bg: "#e0e9fb", dot: "#1e3a8a" },
+  onleave: { label: "On-Leave", c: "#475467", bg: "#eef1f4", dot: "#94a3b8" },
+  inactive: { label: "Inactive", c: "#98a2b3", bg: "#f1f3f6", dot: "#c3cad4" },
+}
+
+export interface DriverBlockColor {
+  bg: string
+  fg: string
+}
+
+export const driverBlockColors: Record<DriverBlockKind, DriverBlockColor> = {
+  scheduled: { bg: "#4785e8", fg: "#fff" },
+  onduty: { bg: "#22409a", fg: "#eaf0fd" },
+  completed: { bg: "#d3dae3", fg: "#67748a" },
+  leave: { bg: "#e9edf2", fg: "#475467" },
+  rest: { bg: "repeating-linear-gradient(45deg,#f3e2c0,#f3e2c0 7px,#e7ce9a 7px,#e7ce9a 14px)", fg: "#8a5a08" },
+}
+
+export type DriverSegmentGeom =
+  | { kind: "inactive"; left: number; width: number }
+  | { kind: "idle"; left: number; width: number; gapStartMs: number; gapEndMs: number }
+  | { kind: "busy"; left: number; width: number; block: DriverBlock }
+
+export function buildDriverRowSegments(d: ScheduleDriver, win: TimeWindow, pph: number, timelineW: number): DriverSegmentGeom[] {
+  if (d.inactive) {
+    return [{ kind: "inactive", left: 0, width: timelineW }]
+  }
+
+  const busy = d.blocks
+    .map((b) => ({ b, bs: Math.max(win.startMs, blockAbsStart(b)), be: Math.min(win.endMs, blockAbsEnd(b)) }))
+    .filter((it) => it.be > it.bs)
+    .sort((a, z) => a.bs - z.bs)
+
+  const segments: DriverSegmentGeom[] = []
+
+  let cursor = win.startMs
+  const gaps: [number, number][] = []
+  for (const it of busy) {
+    if (it.bs > cursor) gaps.push([cursor, it.bs])
+    cursor = Math.max(cursor, it.be)
+  }
+  if (cursor < win.endMs) gaps.push([cursor, win.endMs])
+  for (const [gs, ge] of gaps) {
+    if ((ge - gs) / HOUR_MS < 0.4) continue
+    const left = ((gs - win.startMs) / HOUR_MS) * pph
+    const width = ((ge - gs) / HOUR_MS) * pph
+    segments.push({ kind: "idle", left, width, gapStartMs: gs, gapEndMs: ge })
+  }
+
+  for (const it of busy) {
+    const left = ((it.bs - win.startMs) / HOUR_MS) * pph
+    const width = ((it.be - it.bs) / HOUR_MS) * pph
+    segments.push({ kind: "busy", left, width, block: it.b })
+  }
+
+  return segments
+}
