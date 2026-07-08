@@ -41,7 +41,7 @@ export function useLoginForm() {
       try {
         await login(email, password)
         const from = (location.state as LocationState | null)?.from?.pathname
-        navigate(from || getUserPreferencesSync().defaultLandingPage || "/", { replace: true })
+        navigate(from || getUserPreferencesSync().defaultLandingPage || "/dashboard", { replace: true })
       } catch (err) {
         setFormError(err instanceof Error ? err.message : "Something went wrong. Please try again.")
       } finally {

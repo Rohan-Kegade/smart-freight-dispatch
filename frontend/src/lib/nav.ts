@@ -8,7 +8,7 @@ export interface NavItem {
 }
 
 export const navItems: NavItem[] = [
-  { label: "Dashboard", icon: LayoutGrid, iconColor: "var(--status-blue-dot)", to: "/" },
+  { label: "Dashboard", icon: LayoutGrid, iconColor: "var(--status-blue-dot)", to: "/dashboard" },
   { label: "New Request", icon: FilePlus2, iconColor: "var(--status-amber-dot)", to: "/requests/new" },
   { label: "Requests", icon: List, iconColor: "var(--status-amber-dot)", to: "/requests" },
   { label: "Match Engine", icon: ScanSearch, iconColor: "var(--status-amber-dot)", to: "/match" },

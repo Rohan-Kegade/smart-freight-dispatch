@@ -190,7 +190,7 @@ export function useSignupWizard() {
     try {
       const result = await verifyEmail(createdUserId)
       setSession(result)
-      navigate("/", { replace: true, state: { justSignedUp: true } })
+      navigate("/dashboard", { replace: true, state: { justSignedUp: true } })
     } finally {
       setVerifying(false)
     }

@@ -167,7 +167,7 @@ export const defaultSettings: AppSettings = {
     dateFormat: "dd-mm-yyyy",
     distanceUnit: "km",
     weightUnit: "tons",
-    defaultLandingPage: "/",
+    defaultLandingPage: "/dashboard",
     theme: "system",
   },
 
