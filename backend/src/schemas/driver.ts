@@ -5,7 +5,7 @@ export const employmentTypeSchema = z.enum(["Full-time", "Contract", "Part-time"
 export const shiftPreferenceSchema = z.enum(["Day", "Night", "Rotating", "Flexible"])
 export const licenseClassSchema = z.enum(["LMV", "HMV"])
 
-const isoDate = z.string().datetime().or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).nullish()
+const isoDate = z.coerce.date().nullish()
 
 export const createDriverSchema = z.object({
   organizationId: z.string().trim().min(1, "Organization is required"),

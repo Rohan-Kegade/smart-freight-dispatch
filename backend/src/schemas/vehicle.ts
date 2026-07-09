@@ -5,7 +5,7 @@ export const vehicleStatusSchema = z.enum(["idle", "ontrip", "maintenance", "ina
 export const ownershipSchema = z.enum(["Owned", "Leased", "Contracted"])
 export const permitTypeSchema = z.enum(["National", "State", "Route"])
 
-const isoDate = z.string().datetime().or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).nullish()
+const isoDate = z.coerce.date().nullish()
 
 export const createVehicleSchema = z.object({
   organizationId: z.string().trim().min(1, "Organization is required"),

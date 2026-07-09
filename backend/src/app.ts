@@ -3,6 +3,7 @@ import express from "express"
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js"
 import { vehiclesRouter } from "./routes/vehicles.js"
 import { driversRouter } from "./routes/drivers.js"
+import { clientsRouter } from "./routes/clients.js"
 
 export function createApp() {
   const app = express()
@@ -16,6 +17,7 @@ export function createApp() {
 
   app.use("/api/vehicles", vehiclesRouter)
   app.use("/api/drivers", driversRouter)
+  app.use("/api/clients", clientsRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)
