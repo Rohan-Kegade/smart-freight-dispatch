@@ -6,36 +6,65 @@ const deltaColor = {
   neutral: "var(--text-subtle)",
 } as const
 
+const SPARK_W = 64
+const SPARK_H = 24
+const SPARK_PAD = 3
+
+function Sparkline({ points, color }: { points: number[]; color: string }) {
+  const min = Math.min(...points)
+  const max = Math.max(...points)
+  const range = max - min || 1
+  const stepX = (SPARK_W - SPARK_PAD * 2) / (points.length - 1)
+  const coords = points.map((p, i) => {
+    const x = SPARK_PAD + i * stepX
+    const y = SPARK_H - SPARK_PAD - ((p - min) / range) * (SPARK_H - SPARK_PAD * 2)
+    return [x, y] as const
+  })
+  const d = coords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ")
+  const [lastX, lastY] = coords[coords.length - 1]
+
+  return (
+    <svg width={SPARK_W} height={SPARK_H} viewBox={`0 0 ${SPARK_W} ${SPARK_H}`} className="ml-auto flex-shrink-0">
+      <path d={d} fill="none" stroke="var(--text-subtle)" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" opacity={0.55} />
+      <circle cx={lastX} cy={lastY} r={2.5} fill={color} stroke="var(--surface-card)" strokeWidth={1.5} />
+    </svg>
+  )
+}
+
 export function KpiStrip() {
   return (
     <div className="grid grid-cols-1 gap-4.5 sm:grid-cols-3">
-      {kpis.map((kpi) => (
-        <div
-          key={kpi.label}
-          className="flex items-center gap-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3.5"
-        >
+      {kpis.map((kpi) => {
+        const Icon = kpi.icon
+        return (
           <div
-            className="flex size-[38px] flex-shrink-0 items-center justify-center rounded-[10px]"
-            style={{ background: kpi.bg, color: kpi.color }}
+            key={kpi.label}
+            className="flex items-center gap-3.5 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[0_1px_2px_rgba(16,24,40,.04)]"
           >
-            <span className="size-2 rounded-full" style={{ background: "currentColor" }} />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-baseline gap-1.5">
-              <span className="font-mono text-[22px] leading-none font-semibold tracking-tight">
-                {kpi.value}
-              </span>
-              <span
-                className="text-[11.5px] font-bold"
-                style={{ color: deltaColor[kpi.deltaTone] }}
-              >
-                {kpi.delta}
-              </span>
+            <div
+              className="flex size-[38px] flex-shrink-0 items-center justify-center rounded-[10px]"
+              style={{ background: kpi.bg, color: kpi.color }}
+            >
+              <Icon className="size-[19px]" strokeWidth={2} />
             </div>
-            <div className="mt-1 text-[11.5px] text-[var(--text-subtle)]">{kpi.label}</div>
+            <div className="min-w-0">
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-mono text-[22px] leading-none font-semibold tracking-tight">
+                  {kpi.value}
+                </span>
+                <span
+                  className="text-[11.5px] font-bold"
+                  style={{ color: deltaColor[kpi.deltaTone] }}
+                >
+                  {kpi.delta}
+                </span>
+              </div>
+              <div className="mt-1 text-[11.5px] whitespace-nowrap text-[var(--text-subtle)]">{kpi.label}</div>
+            </div>
+            <Sparkline points={kpi.trend} color={kpi.color} />
           </div>
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 }

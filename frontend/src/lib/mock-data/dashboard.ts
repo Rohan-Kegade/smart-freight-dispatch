@@ -1,4 +1,4 @@
-import { Truck, List, Users } from "lucide-react"
+import { Activity, CheckCircle2, Gauge, List, Truck, Users } from "lucide-react"
 import type {
   AlertItem,
   FeedItem,
@@ -10,6 +10,7 @@ import type {
 export const vehicleSummary: SummaryCardData = {
   title: "Vehicles",
   icon: Truck,
+  accent: "blue",
   value: 42,
   valueLabel: "total fleet",
   segments: [
@@ -22,11 +23,16 @@ export const vehicleSummary: SummaryCardData = {
     { count: 30, label: "On-Trip", color: "#2563eb" },
     { count: 4, label: "Maintenance", color: "#d97706" },
   ],
+  highlights: [
+    { label: "due for service", value: "3", tone: "warning" },
+    { label: "compliance alerts", value: "2", tone: "critical" },
+  ],
 }
 
 export const driverSummary: SummaryCardData = {
   title: "Drivers",
   icon: Users,
+  accent: "violet",
   value: 35,
   valueLabel: "on roster",
   segments: [
@@ -39,11 +45,16 @@ export const driverSummary: SummaryCardData = {
     { count: 22, label: "On-Duty", color: "#2563eb" },
     { count: 4, label: "On-Leave", color: "#94a3b8" },
   ],
+  highlights: [
+    { label: "avg duty hours today", value: "6.4h", tone: "good" },
+    { label: "duty-hour warnings", value: "1", tone: "warning" },
+  ],
 }
 
 export const requestSummary: SummaryCardData = {
   title: "Requests",
   icon: List,
+  accent: "amber",
   value: 58,
   valueLabel: "active today",
   segments: [
@@ -129,9 +140,36 @@ export const feedItems: FeedItem[] = [
 ]
 
 export const kpis: KpiItem[] = [
-  { value: "47", delta: "+6", deltaTone: "good", label: "Completed trips today", color: "#16a34a", bg: "#e7f6ec" },
-  { value: "92%", delta: "+3 pts", deltaTone: "good", label: "On-time delivery rate", color: "#2563eb", bg: "#e6effd" },
-  { value: "81%", delta: "34 / 42 active", deltaTone: "neutral", label: "Fleet utilization", color: "#7c3aed", bg: "#f0eafc" },
+  {
+    icon: CheckCircle2,
+    value: "47",
+    delta: "+6",
+    deltaTone: "good",
+    label: "Completed trips today",
+    color: "#16a34a",
+    bg: "#e7f6ec",
+    trend: [22, 25, 27, 26, 29, 31, 33, 35, 34, 38, 43, 47],
+  },
+  {
+    icon: Gauge,
+    value: "92%",
+    delta: "+3 pts",
+    deltaTone: "good",
+    label: "On-time delivery rate",
+    color: "#2563eb",
+    bg: "#e6effd",
+    trend: [86, 87, 85, 88, 87, 89, 88, 90, 89, 91, 90, 92],
+  },
+  {
+    icon: Activity,
+    value: "81%",
+    delta: "34 / 42 active",
+    deltaTone: "neutral",
+    label: "Fleet utilization",
+    color: "#7c3aed",
+    bg: "#f0eafc",
+    trend: [70, 74, 72, 75, 77, 76, 79, 78, 80, 79, 82, 81],
+  },
 ]
 
 export const bellCount = 7

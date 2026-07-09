@@ -14,13 +14,25 @@ export interface SummarySegment {
   label: string
 }
 
+export type SummaryAccent = "blue" | "violet" | "amber"
+
+export type HighlightTone = "good" | "warning" | "critical" | "neutral"
+
+export interface SummaryHighlight {
+  label: string
+  value: string
+  tone: HighlightTone
+}
+
 export interface SummaryCardData {
   title: string
   icon: LucideIcon
+  accent: SummaryAccent
   value: number
   valueLabel: string
   segments: SummarySegment[]
   stats: StatBlockData[]
+  highlights?: SummaryHighlight[]
 }
 
 export interface AlertItem {
@@ -56,10 +68,12 @@ export interface FeedItem {
 export type KpiTone = "good" | "bad" | "neutral"
 
 export interface KpiItem {
+  icon: LucideIcon
   value: string
   delta: string
   deltaTone: KpiTone
   label: string
   color: string
   bg: string
+  trend: number[]
 }

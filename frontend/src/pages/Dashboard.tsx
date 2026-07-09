@@ -75,9 +75,8 @@ export function Dashboard() {
             />
           </div>
 
-          <div className="grid grid-cols-1 items-start gap-4.5 lg:grid-cols-[1.55fr_1fr]">
+          <div className="grid grid-cols-1 items-stretch gap-4.5 lg:grid-cols-[1.55fr_1fr]">
             <TimelineCard
-              onViewGantt={() => showToast("▸ Opening Fleet Gantt…")}
               onRowClick={(plate) => showToast(`▸ ${plate} — vehicle schedule`)}
             />
             <NeedsAttentionCard

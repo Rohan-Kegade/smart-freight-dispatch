@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react"
+import { Link } from "react-router-dom"
 import {
   ganttHourSpan,
   ganttHourStart,
@@ -30,13 +31,12 @@ function fmtHour(h: number) {
 const ticks = [6, 9, 12, 15, 18, 21, 24]
 
 interface TimelineCardProps {
-  onViewGantt: () => void
   onRowClick: (plate: string) => void
 }
 
-export function TimelineCard({ onViewGantt, onRowClick }: TimelineCardProps) {
+export function TimelineCard({ onRowClick }: TimelineCardProps) {
   return (
-    <div className="flex flex-col rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4.5 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
+    <div className="flex h-full flex-col rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4.5 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="m-0 text-[15px] font-bold tracking-tight">
@@ -46,17 +46,13 @@ export function TimelineCard({ onViewGantt, onRowClick }: TimelineCardProps) {
             Fleet utilization · next 18 hours
           </p>
         </div>
-        <a
-          href="#"
-          onClick={(e) => {
-            e.preventDefault()
-            onViewGantt()
-          }}
+        <Link
+          to="/schedule"
           className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-[var(--status-blue-dot)]"
         >
           View Full Gantt
           <ChevronRight className="size-[13px]" strokeWidth={2.2} />
-        </a>
+        </Link>
       </div>
 
       <div className="mt-3.5 flex flex-wrap gap-3.5">
@@ -91,7 +87,7 @@ export function TimelineCard({ onViewGantt, onRowClick }: TimelineCardProps) {
         ))}
       </div>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-1 flex-col justify-between gap-1.5">
         {ganttRows.map((row) => (
           <div
             key={row.plate}
