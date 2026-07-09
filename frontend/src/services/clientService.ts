@@ -1,52 +1,186 @@
-import { initialClients } from "@/lib/mock-data/clients"
-import type { Client } from "@/types/client"
+import { ApiError, apiGet, apiPost, apiPut, getOrganizationId, toApiDate, toDateInputValue } from "@/services/apiClient"
+import type { Client, ClientContact, RateCardEntry } from "@/types/client"
 import type { VehicleType } from "@/types/vehicle"
 
-// In-memory store standing in for a backend. Every function below is async and
-// returns fresh copies, so swapping the bodies for real `fetch` calls later is a
-// same-signature diff — nothing that imports this module needs to change.
-let store: Client[] = initialClients.map((c) => ({ ...c }))
+interface ApiClientContact {
+  id: string
+  name: string
+  designation: string | null
+  phone: string
+  email: string | null
+}
 
-function clone(c: Client): Client {
+interface ApiRateCardEntry {
+  id: string
+  vehicleType: VehicleType
+  zone: string
+  ratePerKm: number | null
+  flatRate: number | null
+  effectiveFrom: string
+}
+
+interface ApiContract {
+  contractStartDate: string
+  contractEndDate: string | null
+  creditTermsDays: number
+  preferredVehicleTypes: VehicleType[]
+  rateCard: ApiRateCardEntry[]
+}
+
+interface ApiClient {
+  id: string
+  companyName: string
+  clientType: Client["clientType"]
+  status: Client["status"]
+  primaryContactName: string
+  primaryContactDesignation: string | null
+  primaryContactPhone: string
+  primaryContactEmail: string | null
+  billingAddress: string
+  gstin: string | null
+  notes: string | null
+  additionalContacts: ApiClientContact[]
+  contract: ApiContract | null
+  createdAt: string
+  updatedAt: string
+}
+
+interface ListResponse {
+  items: ApiClient[]
+}
+
+// Refreshed on every getClients()/createClient()/updateClient() call so getClientRate
+// (called synchronously and inline from the matching engine) always has a recent snapshot.
+let cache: Client[] = []
+
+function upsertCache(client: Client) {
+  cache = [client, ...cache.filter((c) => c.id !== client.id)]
+}
+
+function mapContact(c: ApiClientContact): ClientContact {
+  return { name: c.name, designation: c.designation ?? "", phone: c.phone, email: c.email ?? "" }
+}
+
+function mapRateCardEntry(r: ApiRateCardEntry): RateCardEntry {
   return {
-    ...c,
-    primaryContact: { ...c.primaryContact },
-    additionalContacts: c.additionalContacts.map((x) => ({ ...x })),
-    contract: c.contract
-      ? { ...c.contract, rateCard: c.contract.rateCard.map((r) => ({ ...r })), preferredVehicleTypes: [...c.contract.preferredVehicleTypes] }
-      : null,
+    id: r.id,
+    vehicleType: r.vehicleType,
+    zone: r.zone,
+    ratePerKm: r.ratePerKm != null ? String(r.ratePerKm) : "",
+    flatRate: r.flatRate != null ? String(r.flatRate) : "",
+    effectiveFrom: toDateInputValue(r.effectiveFrom),
   }
 }
 
-function settle<T>(value: T, ms = 120): Promise<T> {
-  return new Promise((resolve) => setTimeout(() => resolve(value), ms))
+function mapDbClientToClient(c: ApiClient): Client {
+  return {
+    id: c.id,
+    companyName: c.companyName,
+    clientType: c.clientType,
+    status: c.status,
+    primaryContact: {
+      name: c.primaryContactName,
+      designation: c.primaryContactDesignation ?? "",
+      phone: c.primaryContactPhone,
+      email: c.primaryContactEmail ?? "",
+    },
+    additionalContacts: c.additionalContacts.map(mapContact),
+    billingAddress: c.billingAddress,
+    gstin: c.gstin ?? "",
+    contract: c.contract
+      ? {
+          contractStartDate: toDateInputValue(c.contract.contractStartDate),
+          contractEndDate: toDateInputValue(c.contract.contractEndDate),
+          rateCard: c.contract.rateCard.map(mapRateCardEntry),
+          creditTermsDays: c.contract.creditTermsDays,
+          preferredVehicleTypes: c.contract.preferredVehicleTypes,
+        }
+      : null,
+    notes: c.notes ?? "",
+    createdAt: c.createdAt,
+    updatedAt: c.updatedAt,
+  }
+}
+
+/** Only includes keys actually present in `patch`, so a partial patch (e.g. just `status`) stays partial. */
+function mapClientPatchToApiPayload(patch: Partial<Omit<Client, "id" | "createdAt">>): Record<string, unknown> {
+  const payload: Record<string, unknown> = {}
+
+  if (patch.companyName !== undefined) payload.companyName = patch.companyName.trim()
+  if (patch.clientType !== undefined) payload.clientType = patch.clientType
+  if (patch.status !== undefined) payload.status = patch.status
+  if (patch.billingAddress !== undefined) payload.billingAddress = patch.billingAddress.trim()
+  if (patch.gstin !== undefined) payload.gstin = patch.gstin || null
+  if (patch.notes !== undefined) payload.notes = patch.notes || null
+
+  if (patch.primaryContact !== undefined) {
+    payload.primaryContactName = patch.primaryContact.name.trim()
+    payload.primaryContactDesignation = patch.primaryContact.designation || null
+    payload.primaryContactPhone = patch.primaryContact.phone.trim()
+    payload.primaryContactEmail = patch.primaryContact.email || null
+  }
+
+  if (patch.additionalContacts !== undefined) {
+    payload.additionalContacts = patch.additionalContacts.map((c) => ({
+      name: c.name.trim(),
+      designation: c.designation || null,
+      phone: c.phone.trim(),
+      email: c.email || null,
+    }))
+  }
+
+  if (patch.contract !== undefined) {
+    payload.contract = patch.contract
+      ? {
+          contractStartDate: toApiDate(patch.contract.contractStartDate),
+          contractEndDate: toApiDate(patch.contract.contractEndDate),
+          creditTermsDays: patch.contract.creditTermsDays,
+          preferredVehicleTypes: patch.contract.preferredVehicleTypes,
+          rateCard: patch.contract.rateCard.map((r) => ({
+            vehicleType: r.vehicleType,
+            zone: r.zone.trim(),
+            ratePerKm: r.ratePerKm ? Number(r.ratePerKm) : undefined,
+            flatRate: r.flatRate ? Number(r.flatRate) : undefined,
+            effectiveFrom: toApiDate(r.effectiveFrom),
+          })),
+        }
+      : null
+  }
+
+  return payload
 }
 
 export async function getClients(): Promise<Client[]> {
-  return settle(store.map(clone))
+  const res = await apiGet<ListResponse>("/api/clients?pageSize=100")
+  cache = res.items.map(mapDbClientToClient)
+  return cache
 }
 
 export async function getClientById(id: string): Promise<Client | null> {
-  const found = store.find((c) => c.id === id)
-  return settle(found ? clone(found) : null)
+  try {
+    const client = await apiGet<ApiClient>(`/api/clients/${id}`)
+    return mapDbClientToClient(client)
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return null
+    throw err
+  }
 }
 
 export async function createClient(input: Omit<Client, "id" | "createdAt" | "updatedAt">): Promise<Client> {
-  const now = new Date().toISOString()
-  const client: Client = { ...input, id: `CLI-${Date.now().toString().slice(-6)}`, createdAt: now, updatedAt: now }
-  store = [client, ...store]
-  return settle(clone(client))
+  const organizationId = await getOrganizationId()
+  const payload = { organizationId, ...mapClientPatchToApiPayload(input) }
+  const created = await apiPost<ApiClient>("/api/clients", payload)
+  const client = mapDbClientToClient(created)
+  upsertCache(client)
+  return client
 }
 
 export async function updateClient(id: string, patch: Partial<Omit<Client, "id" | "createdAt">>): Promise<Client> {
-  let updated: Client | undefined
-  store = store.map((c) => {
-    if (c.id !== id) return c
-    updated = { ...c, ...patch, updatedAt: new Date().toISOString() }
-    return updated
-  })
-  if (!updated) throw new Error(`Client ${id} not found`)
-  return settle(clone(updated))
+  const payload = mapClientPatchToApiPayload(patch)
+  const updated = await apiPut<ApiClient>(`/api/clients/${id}`, payload)
+  const client = mapDbClientToClient(updated)
+  upsertCache(client)
+  return client
 }
 
 export async function deactivateClient(id: string): Promise<Client> {
@@ -55,7 +189,7 @@ export async function deactivateClient(id: string): Promise<Client> {
 
 /** Synchronous on purpose — the Matching engine calls this inline while scoring candidates. */
 export function getClientRate(clientId: string, vehicleType: VehicleType): number | null {
-  const client = store.find((c) => c.id === clientId)
+  const client = cache.find((c) => c.id === clientId)
   if (!client || !client.contract) return null
   const entry = client.contract.rateCard.find((r) => r.vehicleType === vehicleType)
   if (!entry) return null

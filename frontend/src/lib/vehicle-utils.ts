@@ -2,7 +2,7 @@ import { getComplianceThresholdsSync } from "@/services/settingsService"
 import type { ComplianceStatus, Vehicle, VehicleStatus, VehicleType } from "@/types/vehicle"
 import type { StatusMeta, TagColor } from "@/types/common"
 
-const TODAY = new Date("2026-07-06")
+const TODAY = new Date()
 
 export function daysUntil(iso: string): number | null {
   if (!iso) return null

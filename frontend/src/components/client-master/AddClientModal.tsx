@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useClientForm } from "@/hooks/useClientForm"
+import { errorMessage } from "@/services/apiClient"
 import { BasicInfoTab } from "@/components/client-master/tabs/BasicInfoTab"
 import { ContactsTab } from "@/components/client-master/tabs/ContactsTab"
 import type { Client } from "@/types/client"
@@ -19,6 +20,7 @@ export function AddClientModal({ open, initialCompanyName, onClose, onCreated }:
   const cf = useClientForm()
   const [tab, setTab] = useState<ModalTab>("basic")
   const [attempted, setAttempted] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!open) return
@@ -26,6 +28,7 @@ export function AddClientModal({ open, initialCompanyName, onClose, onCreated }:
     if (initialCompanyName) cf.setFormField("companyName", initialCompanyName)
     setTab("basic")
     setAttempted(false)
+    setSubmitError(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialCompanyName])
 
@@ -35,12 +38,17 @@ export function AddClientModal({ open, initialCompanyName, onClose, onCreated }:
 
   const handleCreate = async () => {
     setAttempted(true)
-    const created = await cf.submit()
-    if (!created) {
-      setTab(cf.errors.companyName || cf.errors.primaryContactName || cf.errors.primaryContactPhone || cf.errors.primaryContactEmail ? "basic" : "contacts")
-      return
+    setSubmitError(null)
+    try {
+      const created = await cf.submit()
+      if (!created) {
+        setTab(cf.errors.companyName || cf.errors.primaryContactName || cf.errors.primaryContactPhone || cf.errors.primaryContactEmail ? "basic" : "contacts")
+        return
+      }
+      onCreated(created)
+    } catch (err) {
+      setSubmitError(errorMessage(err))
     }
-    onCreated(created)
   }
 
   return (
@@ -91,7 +99,9 @@ export function AddClientModal({ open, initialCompanyName, onClose, onCreated }:
         </div>
 
         <div className="flex flex-shrink-0 items-center justify-between gap-3 border-t border-[var(--border-subtle)] px-[22px] py-3.5">
-          {attempted && hasErrors ? (
+          {submitError ? (
+            <span className="text-xs font-semibold text-[var(--status-red-fg)]">{submitError}</span>
+          ) : attempted && hasErrors ? (
             <span className="text-xs font-semibold text-[var(--status-red-fg)]">{Object.keys(cf.errors).length} field(s) need attention</span>
           ) : (
             <span className="text-xs text-[var(--text-subtle)]">Fields marked * are required</span>

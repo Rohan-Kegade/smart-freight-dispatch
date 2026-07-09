@@ -114,9 +114,10 @@ export function VehicleDrawer({ vm }: VehicleDrawerProps) {
             </button>
             <button
               onClick={vm.saveForm}
-              className="rounded-[10px] border-none bg-[var(--status-blue-dot)] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
+              disabled={vm.submitting}
+              className="rounded-[10px] border-none bg-[var(--status-blue-dot)] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isAdd ? "Add Vehicle" : "Save Changes"}
+              {vm.submitting ? "Saving…" : isAdd ? "Add Vehicle" : "Save Changes"}
             </button>
           </div>
         </div>

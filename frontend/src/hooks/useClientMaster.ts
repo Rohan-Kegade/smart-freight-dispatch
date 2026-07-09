@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useToast } from "@/hooks/useToast"
 import { useClientForm } from "@/hooks/useClientForm"
+import { errorMessage } from "@/services/apiClient"
 import { deactivateClient, getClients } from "@/services/clientService"
 import { computeClientStats } from "@/lib/client-utils"
 import { initialRequests } from "@/lib/mock-data/requests"
@@ -13,14 +14,21 @@ export function useClientMaster() {
 
   const [clients, setClients] = useState<Client[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let alive = true
-    getClients().then((cs) => {
-      if (!alive) return
-      setClients(cs)
-      setLoading(false)
-    })
+    getClients()
+      .then((cs) => {
+        if (!alive) return
+        setClients(cs)
+        setLoading(false)
+      })
+      .catch((err) => {
+        if (!alive) return
+        setError(errorMessage(err))
+        setLoading(false)
+      })
     return () => {
       alive = false
     }
@@ -101,22 +109,30 @@ export function useClientMaster() {
   const closeDrawer = useCallback(() => setDrawerOpen(false), [])
 
   const saveDrawer = useCallback(async () => {
-    const saved = await cf.submit()
-    if (!saved) {
-      showToast("⚠ Please fix the highlighted fields")
-      return
+    try {
+      const saved = await cf.submit()
+      if (!saved) {
+        showToast("⚠ Please fix the highlighted fields")
+        return
+      }
+      setClients((cs) => cs.map((c) => (c.id === saved.id ? saved : c)))
+      setSelectedClient(saved)
+      setDrawerOpen(false)
+      showToast(`✓ ${saved.companyName} updated`)
+    } catch (err) {
+      showToast(errorMessage(err))
     }
-    setClients((cs) => cs.map((c) => (c.id === saved.id ? saved : c)))
-    setSelectedClient(saved)
-    setDrawerOpen(false)
-    showToast(`✓ ${saved.companyName} updated`)
   }, [cf, showToast])
 
   const deactivate = useCallback(
     async (c: Client) => {
-      const updated = await deactivateClient(c.id)
-      setClients((cs) => cs.map((x) => (x.id === updated.id ? updated : x)))
-      showToast(`${c.companyName} deactivated`)
+      try {
+        const updated = await deactivateClient(c.id)
+        setClients((cs) => cs.map((x) => (x.id === updated.id ? updated : x)))
+        showToast(`${c.companyName} deactivated`)
+      } catch (err) {
+        showToast(errorMessage(err))
+      }
     },
     [showToast]
   )
@@ -141,6 +157,7 @@ export function useClientMaster() {
     toast,
     showToast,
     loading,
+    error,
 
     totalCount,
     activeCount,

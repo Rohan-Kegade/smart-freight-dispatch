@@ -50,6 +50,8 @@ export function ClientMaster() {
 
           {cm.loading ? (
             <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">Loading clients…</div>
+          ) : cm.error ? (
+            <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{cm.error}</div>
           ) : (
             <>
               <ClientTable clients={cm.pageItems} statsById={cm.statsById} onRowClick={cm.openClient} onDeactivate={cm.deactivate} />

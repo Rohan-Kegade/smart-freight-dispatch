@@ -2,7 +2,7 @@ import { getComplianceThresholdsSync } from "@/services/settingsService"
 import type { ComplianceStatus, Driver, DriverStatus } from "@/types/driver"
 import type { StatusMeta, TagColor } from "@/types/common"
 
-const TODAY = new Date("2026-07-06")
+const TODAY = new Date()
 
 /** Single source of truth: Settings → Compliance & Thresholds. */
 export function dutyDayLimit(): number {

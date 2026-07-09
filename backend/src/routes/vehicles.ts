@@ -8,6 +8,8 @@ import { createVehicleSchema, updateVehicleSchema, vehicleStatusSchema, vehicleT
 
 export const vehiclesRouter = Router()
 
+const vehicleInclude = { driver: { select: { id: true, name: true } }, maintHistory: { orderBy: { date: "desc" as const } } }
+
 vehiclesRouter.get(
   "/",
   asyncHandler(async (req, res) => {
@@ -31,7 +33,7 @@ vehiclesRouter.get(
     const [items, total] = await Promise.all([
       prisma.vehicle.findMany({
         where,
-        include: { driver: { select: { id: true, name: true } } },
+        include: vehicleInclude,
         orderBy: { createdAt: "desc" },
         skip: (page - 1) * pageSize,
         take: pageSize,
@@ -48,7 +50,7 @@ vehiclesRouter.get(
   asyncHandler(async (req, res) => {
     const vehicle = await prisma.vehicle.findUnique({
       where: { id: req.params.id },
-      include: { driver: { select: { id: true, name: true, phone: true } } },
+      include: vehicleInclude,
     })
     if (!vehicle) throw new NotFoundError("Vehicle", req.params.id)
     res.json(vehicle)
@@ -59,7 +61,7 @@ vehiclesRouter.post(
   "/",
   validateBody(createVehicleSchema),
   asyncHandler(async (req, res) => {
-    const vehicle = await prisma.vehicle.create({ data: req.body })
+    const vehicle = await prisma.vehicle.create({ data: req.body, include: vehicleInclude })
     res.status(201).json(vehicle)
   })
 )
@@ -71,7 +73,7 @@ vehiclesRouter.put(
     const exists = await prisma.vehicle.findUnique({ where: { id: req.params.id }, select: { id: true } })
     if (!exists) throw new NotFoundError("Vehicle", req.params.id)
 
-    const vehicle = await prisma.vehicle.update({ where: { id: req.params.id }, data: req.body })
+    const vehicle = await prisma.vehicle.update({ where: { id: req.params.id }, data: req.body, include: vehicleInclude })
     res.json(vehicle)
   })
 )

@@ -54,41 +54,49 @@ export function DriverMaster() {
             onViewChange={dm.setView}
           />
 
-          {dm.selCount > 0 && (
-            <BulkActionBar
-              selCount={dm.selCount}
-              onSetIdle={() => dm.bulkSetStatus("idle", "Idle")}
-              onSetLeave={() => dm.bulkSetStatus("onleave", "On-Leave")}
-              onSetInactive={() => dm.bulkSetStatus("inactive", "Inactive")}
-              onExport={dm.bulkExport}
-              onClear={dm.clearSelection}
-            />
-          )}
-
-          {dm.view === "table" ? (
-            <DriverTable
-              drivers={dm.pageItems}
-              sel={dm.sel}
-              allSelected={dm.allSelected}
-              onToggleSelectAll={dm.toggleSelectAll}
-              onToggleSelect={dm.toggleSelect}
-              onRowClick={dm.openDriver}
-              onDeactivate={dm.deactivateDriver}
-              onAssignClick={dm.viewAssignment}
-            />
+          {dm.loading ? (
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">Loading drivers…</div>
+          ) : dm.error ? (
+            <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{dm.error}</div>
           ) : (
-            <DriverGrid drivers={dm.pageItems} onCardClick={dm.openDriver} />
-          )}
+            <>
+              {dm.selCount > 0 && (
+                <BulkActionBar
+                  selCount={dm.selCount}
+                  onSetIdle={() => dm.bulkSetStatus("idle", "Idle")}
+                  onSetLeave={() => dm.bulkSetStatus("onleave", "On-Leave")}
+                  onSetInactive={() => dm.bulkSetStatus("inactive", "Inactive")}
+                  onExport={dm.bulkExport}
+                  onClear={dm.clearSelection}
+                />
+              )}
 
-          <Pagination
-            currentPage={dm.currentPage}
-            totalPages={dm.totalPages}
-            filteredCount={dm.filteredCount}
-            pageSize={dm.pageSize}
-            onPrev={dm.prevPage}
-            onNext={dm.nextPage}
-            onGoTo={dm.goToPage}
-          />
+              {dm.view === "table" ? (
+                <DriverTable
+                  drivers={dm.pageItems}
+                  sel={dm.sel}
+                  allSelected={dm.allSelected}
+                  onToggleSelectAll={dm.toggleSelectAll}
+                  onToggleSelect={dm.toggleSelect}
+                  onRowClick={dm.openDriver}
+                  onDeactivate={dm.deactivateDriver}
+                  onAssignClick={dm.viewAssignment}
+                />
+              ) : (
+                <DriverGrid drivers={dm.pageItems} onCardClick={dm.openDriver} />
+              )}
+
+              <Pagination
+                currentPage={dm.currentPage}
+                totalPages={dm.totalPages}
+                filteredCount={dm.filteredCount}
+                pageSize={dm.pageSize}
+                onPrev={dm.prevPage}
+                onNext={dm.nextPage}
+                onGoTo={dm.goToPage}
+              />
+            </>
+          )}
         </div>
       </main>
 

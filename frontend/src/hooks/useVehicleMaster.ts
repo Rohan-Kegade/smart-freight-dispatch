@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useToast } from "@/hooks/useToast"
-import { initialVehicles } from "@/lib/mock-data/vehicles"
+import { errorMessage } from "@/services/apiClient"
+import { createVehicle, deactivateVehicle as deactivateVehicleApi, getVehicles, setVehicleStatus, updateVehicle } from "@/services/vehicleService"
 import { vehicleCompliance } from "@/lib/vehicle-utils"
 import type {
   ComplianceStatus,
@@ -114,7 +115,29 @@ function validateForm(f: VehicleForm): FormErrors {
 export function useVehicleMaster() {
   const { toast, showToast } = useToast()
 
-  const [vehicles, setVehicles] = useState<Vehicle[]>(initialVehicles)
+  const [vehicles, setVehicles] = useState<Vehicle[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    getVehicles()
+      .then((vs) => {
+        if (!alive) return
+        setVehicles(vs)
+        setLoading(false)
+      })
+      .catch((err) => {
+        if (!alive) return
+        setError(errorMessage(err))
+        setLoading(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
   const [search, setSearchState] = useState("")
   const [fType, setFType] = useState<VehicleType | "all">("all")
   const [fStatus, setFStatus] = useState<VehicleStatus | "all">("all")
@@ -207,12 +230,19 @@ export function useVehicleMaster() {
   const clearSelection = useCallback(() => setSel({}), [])
 
   const bulkSetStatus = useCallback(
-    (status: VehicleStatus, label: string) => {
-      setVehicles((vs) => vs.map((v) => (sel[v.id] ? { ...v, status, driver: status === "ontrip" ? v.driver : null } : v)))
-      showToast(`✓ ${selCount} vehicles set to ${label}`)
-      setSel({})
+    async (status: VehicleStatus, label: string) => {
+      const ids = Object.keys(sel)
+      try {
+        const updated = await Promise.all(ids.map((id) => setVehicleStatus(id, status)))
+        const byId = new Map(updated.map((v) => [v.id, v]))
+        setVehicles((vs) => vs.map((v) => byId.get(v.id) ?? v))
+        showToast(`✓ ${ids.length} vehicles set to ${label}`)
+        setSel({})
+      } catch (err) {
+        showToast(errorMessage(err))
+      }
     },
-    [sel, selCount, showToast]
+    [sel, showToast]
   )
   const bulkExport = useCallback(() => {
     showToast(`⬇ Exporting ${selCount} vehicles…`)
@@ -249,22 +279,32 @@ export function useVehicleMaster() {
   const toggleTailLift = useCallback(() => setForm((f) => ({ ...f, tailLift: !f.tailLift })), [])
   const toggleGps = useCallback(() => setForm((f) => ({ ...f, gps: !f.gps })), [])
 
-  const toggleMaintenanceStatus = useCallback(() => {
+  const toggleMaintenanceStatus = useCallback(async () => {
     const next: VehicleStatus = form.status === "maintenance" ? "idle" : "maintenance"
     setForm((f) => ({ ...f, status: next }))
     if (form.id) {
       const id = form.id
-      setVehicles((vs) =>
-        vs.map((v) => (v.id === id ? { ...v, status: next, driver: next === "maintenance" ? null : v.driver } : v))
-      )
+      try {
+        const updated = await setVehicleStatus(id, next)
+        setVehicles((vs) => vs.map((v) => (v.id === id ? updated : v)))
+        setForm((f) => (f.id === id ? { ...f, status: updated.status, driver: updated.driver } : f))
+      } catch (err) {
+        showToast(errorMessage(err))
+        return
+      }
     }
     showToast("Status updated — matching pool refreshed")
   }, [form.status, form.id, showToast])
 
   const deactivateVehicle = useCallback(
-    (v: Vehicle) => {
-      setVehicles((vs) => vs.map((x) => (x.id === v.id ? { ...x, status: "inactive" as VehicleStatus, driver: null } : x)))
-      showToast(`Vehicle ${v.regNo} deactivated`)
+    async (v: Vehicle) => {
+      try {
+        const updated = await deactivateVehicleApi(v.id)
+        setVehicles((vs) => vs.map((x) => (x.id === v.id ? updated : x)))
+        showToast(`Vehicle ${v.regNo} deactivated`)
+      } catch (err) {
+        showToast(errorMessage(err))
+      }
     },
     [showToast]
   )
@@ -278,61 +318,24 @@ export function useVehicleMaster() {
 
   const errors = useMemo(() => validateForm(form), [form])
 
-  const saveForm = useCallback(() => {
+  const saveForm = useCallback(async () => {
     const errs = validateForm(form)
     if (Object.keys(errs).length > 0) {
       setActiveTab(errs.regNo || errs.type || errs.year || errs.maxWeight || errs.maxVolume ? "basic" : "compliance")
       showToast("⚠ Please fix the highlighted fields")
       return
     }
-    const maxWeight = Number(form.maxWeight)
-    const maxVolume = form.maxVolume === "" ? 0 : Number(form.maxVolume)
-    const year = form.year === "" ? new Date().getFullYear() : Number(form.year)
-    const lastOdo = form.lastOdo === "" ? 0 : Number(form.lastOdo)
-    const nextKm = form.nextKm === "" ? 0 : Number(form.nextKm)
-    const record = {
-      regNo: form.regNo,
-      type: form.type,
-      status: form.status,
-      make: form.make,
-      model: form.model,
-      year,
-      ownership: form.ownership,
-      maxWeight,
-      maxVolume,
-      l: form.l,
-      w: form.w,
-      h: form.h,
-      cargo: [...form.cargo],
-      tailLift: form.tailLift,
-      gps: form.gps,
-      tempRange: form.tempRange,
-      location: form.location,
-      driver: form.status === "ontrip" ? form.driver : null,
-      rcExpiry: form.rcExpiry,
-      insPolicy: form.insPolicy,
-      insExpiry: form.insExpiry,
-      fitnessExpiry: form.fitnessExpiry,
-      permitType: form.permitType,
-      permitExpiry: form.permitExpiry,
-      pucExpiry: form.pucExpiry,
-      lastServiceDate: form.lastServiceDate,
-      lastOdo,
-      nextServiceDate: form.nextServiceDate,
-      nextKm,
-      maintHistory: form.maintHistory,
-      trips: form.trips,
-      util: form.util,
+    setSubmitting(true)
+    try {
+      const saved = form.id ? await updateVehicle(form.id, form) : await createVehicle(form)
+      setVehicles((vs) => (form.id ? vs.map((v) => (v.id === saved.id ? saved : v)) : [saved, ...vs]))
+      setDrawerOpen(false)
+      showToast(form.id ? `✓ Vehicle ${saved.regNo} updated` : `✓ Vehicle ${saved.regNo} added`)
+    } catch (err) {
+      showToast(errorMessage(err))
+    } finally {
+      setSubmitting(false)
     }
-    setVehicles((vs) => {
-      if (form.id) {
-        return vs.map((v) => (v.id === form.id ? { ...v, ...record } : v))
-      }
-      const id = `V${vs.length + 1}-${Date.now().toString().slice(-4)}`
-      return [...vs, { id, ...record }]
-    })
-    setDrawerOpen(false)
-    showToast(form.id ? `✓ Vehicle ${form.regNo} updated` : `✓ Vehicle ${form.regNo} added`)
   }, [form, showToast])
 
   const totalCount = vehicles.length
@@ -342,6 +345,9 @@ export function useVehicleMaster() {
     toast,
     showToast,
     vehicles,
+    loading,
+    error,
+    submitting,
     totalCount,
     complianceRiskCount,
 

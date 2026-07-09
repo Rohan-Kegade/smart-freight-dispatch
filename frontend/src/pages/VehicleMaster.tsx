@@ -53,41 +53,49 @@ export function VehicleMaster() {
             onViewChange={vm.setView}
           />
 
-          {vm.selCount > 0 && (
-            <BulkActionBar
-              selCount={vm.selCount}
-              onSetIdle={() => vm.bulkSetStatus("idle", "Idle")}
-              onSetMaintenance={() => vm.bulkSetStatus("maintenance", "Maintenance")}
-              onSetInactive={() => vm.bulkSetStatus("inactive", "Inactive")}
-              onExport={vm.bulkExport}
-              onClear={vm.clearSelection}
-            />
-          )}
-
-          {vm.view === "table" ? (
-            <VehicleTable
-              vehicles={vm.pageItems}
-              sel={vm.sel}
-              allSelected={vm.allSelected}
-              onToggleSelectAll={vm.toggleSelectAll}
-              onToggleSelect={vm.toggleSelect}
-              onRowClick={vm.openVehicle}
-              onDeactivate={vm.deactivateVehicle}
-              onDriverClick={vm.viewDriverProfile}
-            />
+          {vm.loading ? (
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">Loading vehicles…</div>
+          ) : vm.error ? (
+            <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{vm.error}</div>
           ) : (
-            <VehicleGrid vehicles={vm.pageItems} onCardClick={vm.openVehicle} />
-          )}
+            <>
+              {vm.selCount > 0 && (
+                <BulkActionBar
+                  selCount={vm.selCount}
+                  onSetIdle={() => vm.bulkSetStatus("idle", "Idle")}
+                  onSetMaintenance={() => vm.bulkSetStatus("maintenance", "Maintenance")}
+                  onSetInactive={() => vm.bulkSetStatus("inactive", "Inactive")}
+                  onExport={vm.bulkExport}
+                  onClear={vm.clearSelection}
+                />
+              )}
 
-          <Pagination
-            currentPage={vm.currentPage}
-            totalPages={vm.totalPages}
-            filteredCount={vm.filteredCount}
-            pageSize={vm.pageSize}
-            onPrev={vm.prevPage}
-            onNext={vm.nextPage}
-            onGoTo={vm.goToPage}
-          />
+              {vm.view === "table" ? (
+                <VehicleTable
+                  vehicles={vm.pageItems}
+                  sel={vm.sel}
+                  allSelected={vm.allSelected}
+                  onToggleSelectAll={vm.toggleSelectAll}
+                  onToggleSelect={vm.toggleSelect}
+                  onRowClick={vm.openVehicle}
+                  onDeactivate={vm.deactivateVehicle}
+                  onDriverClick={vm.viewDriverProfile}
+                />
+              ) : (
+                <VehicleGrid vehicles={vm.pageItems} onCardClick={vm.openVehicle} />
+              )}
+
+              <Pagination
+                currentPage={vm.currentPage}
+                totalPages={vm.totalPages}
+                filteredCount={vm.filteredCount}
+                pageSize={vm.pageSize}
+                onPrev={vm.prevPage}
+                onNext={vm.nextPage}
+                onGoTo={vm.goToPage}
+              />
+            </>
+          )}
         </div>
       </main>
 

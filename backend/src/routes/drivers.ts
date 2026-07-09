@@ -8,6 +8,8 @@ import { createDriverSchema, driverStatusSchema, updateDriverSchema } from "../s
 
 export const driversRouter = Router()
 
+const driverInclude = { vehicles: { select: { regNo: true } }, leave: true }
+
 driversRouter.get(
   "/",
   asyncHandler(async (req, res) => {
@@ -29,6 +31,7 @@ driversRouter.get(
     const [items, total] = await Promise.all([
       prisma.driver.findMany({
         where,
+        include: driverInclude,
         orderBy: { createdAt: "desc" },
         skip: (page - 1) * pageSize,
         take: pageSize,
@@ -45,7 +48,7 @@ driversRouter.get(
   asyncHandler(async (req, res) => {
     const driver = await prisma.driver.findUnique({
       where: { id: req.params.id },
-      include: { vehicles: { select: { id: true, regNo: true, status: true } } },
+      include: driverInclude,
     })
     if (!driver) throw new NotFoundError("Driver", req.params.id)
     res.json(driver)
@@ -56,7 +59,7 @@ driversRouter.post(
   "/",
   validateBody(createDriverSchema),
   asyncHandler(async (req, res) => {
-    const driver = await prisma.driver.create({ data: req.body })
+    const driver = await prisma.driver.create({ data: req.body, include: driverInclude })
     res.status(201).json(driver)
   })
 )
@@ -68,7 +71,7 @@ driversRouter.put(
     const exists = await prisma.driver.findUnique({ where: { id: req.params.id }, select: { id: true } })
     if (!exists) throw new NotFoundError("Driver", req.params.id)
 
-    const driver = await prisma.driver.update({ where: { id: req.params.id }, data: req.body })
+    const driver = await prisma.driver.update({ where: { id: req.params.id }, data: req.body, include: driverInclude })
     res.json(driver)
   })
 )
