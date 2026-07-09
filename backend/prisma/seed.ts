@@ -73,6 +73,21 @@ const vehicleRows: VehicleRow[] = [
 ]
 
 async function main() {
+  let organization = await prisma.organization.findFirst({ where: { companyName: "Fleetline Demo" } })
+  if (!organization) {
+    organization = await prisma.organization.create({
+      data: {
+        companyName: "Fleetline Demo",
+        industry: "Logistics",
+        size: "SIZE_11_50",
+        country: "India",
+        subscriptionStatus: "active",
+        plan: "Growth",
+      },
+    })
+  }
+  const organizationId = organization.id
+
   const driverIdByName = new Map<string, string>()
 
   for (let i = 0; i < driverRows.length; i++) {
@@ -91,6 +106,7 @@ async function main() {
         phone,
         status,
         employmentType,
+        organizationId,
         depot: depots[depotIdx],
         emergency: `Contact ${parts[0]} · +91 98${pad(i % 100)} ${pad((i * 7) % 100)}000`,
         address: `${12 + i}, Sector ${1 + (i % 9)}, ${depots[depotIdx].split(" ")[0]}`,
@@ -130,6 +146,7 @@ async function main() {
         model,
         year,
         ownership,
+        organizationId,
         maxWeight,
         maxVolume,
         length,

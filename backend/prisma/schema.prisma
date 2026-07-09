@@ -7,6 +7,8 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ---------- Vehicle enums ----------
+
 enum VehicleType {
   mini
   flatbed
@@ -34,6 +36,8 @@ enum PermitType {
   Route
 }
 
+// ---------- Driver enums ----------
+
 enum DriverStatus {
   idle
   onduty
@@ -48,6 +52,282 @@ enum ShiftPreference {
   Flexible
 }
 
+// ---------- Cross-cutting enums ----------
+
+enum WeightUnit {
+  kg
+  tons
+}
+
+enum VolumeUnit {
+  cbm
+  ft
+}
+
+enum CargoCategory {
+  Perishable
+  Fragile
+  Hazmat
+  Liquid
+  ODC
+  StandardDry @map("Standard Dry")
+}
+
+enum DayOfWeek {
+  Mon
+  Tue
+  Wed
+  Thu
+  Fri
+  Sat
+  Sun
+}
+
+// ---------- Organization / auth enums ----------
+
+enum OrgSize {
+  SIZE_1_10     @map("1-10")
+  SIZE_11_50    @map("11-50")
+  SIZE_51_200   @map("51-200")
+  SIZE_200_PLUS @map("200+")
+}
+
+enum SubscriptionStatus {
+  trial
+  active
+  pastDue @map("past_due")
+  cancelled
+}
+
+enum UserStatus {
+  active
+  inactive
+  invited
+}
+
+enum DistanceUnit {
+  km
+  mi
+}
+
+enum Theme {
+  light
+  dark
+  system
+}
+
+// ---------- Client enums ----------
+
+enum ClientType {
+  contracted
+  adhoc
+}
+
+enum ClientStatus {
+  active
+  inactive
+}
+
+// ---------- TransportRequest enums ----------
+
+enum RequestStatus {
+  draft
+  pending
+  scheduled
+  inprogress
+  completed
+  cancelled
+}
+
+enum RequestPriority {
+  standard
+  urgent
+  critical
+}
+
+enum DeliveryMode {
+  fixed
+  flexible
+}
+
+enum RequestFrequency {
+  daily
+  weekly
+  custom
+}
+
+// ---------- Scheduled route enums ----------
+
+enum RouteStatus {
+  active
+  paused
+  ended
+}
+
+enum RecurrencePattern {
+  daily
+  weekly
+  customDays @map("custom-days")
+}
+
+enum RateBasis {
+  perTrip
+  perKm
+}
+
+enum RouteExceptionType {
+  skip
+  substituteVehicle @map("substitute-vehicle")
+  substituteDriver  @map("substitute-driver")
+  reschedule
+}
+
+enum RouteInstanceStatus {
+  scheduled
+  intransit
+  completed
+  delayed
+  cancelled
+}
+
+// ---------- Trip enums ----------
+
+enum TripSourceType {
+  request
+  routeInstance
+}
+
+enum TripMilestone {
+  pickup
+  transit
+  drop
+  delivered
+}
+
+enum TripExceptionType {
+  delay
+  breakdown
+  unresponsive
+  deviation
+  complaint
+  other
+}
+
+enum TripExceptionSeverity {
+  warning
+  critical
+}
+
+enum TripExceptionStatus {
+  open
+  resolved
+}
+
+// ============================================================
+// Organization / auth
+// ============================================================
+
+model Organization {
+  id                 String             @id @default(cuid())
+  companyName        String
+  industry           String
+  size               OrgSize
+  country            String
+  subscriptionStatus SubscriptionStatus @default(trial)
+  plan               String
+
+  settings OrganizationSettings?
+  users    User[]
+  roles    Role[]
+
+  vehicles          Vehicle[]
+  drivers           Driver[]
+  clients           Client[]
+  transportRequests TransportRequest[]
+  scheduledRoutes   ScheduledRoute[]
+  routeInstances    RouteInstance[]
+  trips             Trip[]
+  matchDecisions    MatchDecision[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  name         String
+  email        String @unique
+  passwordHash String
+
+  roleId String
+  role   Role   @relation(fields: [roleId], references: [id])
+
+  status    UserStatus @default(invited)
+  lastLogin DateTime?
+
+  // UserPreferences — embedded, per-user, always read/written individually
+  dateFormat         String       @default("DD/MM/YYYY")
+  distanceUnit       DistanceUnit @default(km)
+  weightUnit         WeightUnit   @default(kg)
+  defaultLandingPage String       @default("/dashboard")
+  theme              Theme        @default(system)
+
+  createdRoutes  ScheduledRoute[]
+  matchDecisions MatchDecision[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId])
+  @@index([roleId])
+}
+
+model Role {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  name         String
+  description  String?
+  isSystemRole Boolean @default(false)
+  permissions  Json
+
+  users User[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
+model OrganizationSettings {
+  id             String       @id @default(cuid())
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  matching      Json
+  notifications Json
+
+  documentExpiryWarningDays   Int
+  maxDutyHoursPerDay          Float
+  maxDutyHoursPerWeek         Float
+  mandatoryRestHoursAfterDuty Float
+  delayedSlaMinutes           Int
+
+  integrations Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================================
+// Vehicle / Driver (existing models, extended)
+// ============================================================
+
 model Vehicle {
   id        String        @id @default(cuid())
   regNo     String        @unique
@@ -57,6 +337,9 @@ model Vehicle {
   model     String
   year      Int
   ownership Ownership     @default(Owned)
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   maxWeight Float
   maxVolume Float
@@ -85,11 +368,34 @@ model Vehicle {
   nextServiceDate DateTime?
   nextKm          Int?
 
+  maintHistory MaintenanceRecord[]
+
+  requests          TransportRequest[]
+  trips             Trip[]
+  routeInstances    RouteInstance[]
+  routeExceptions   RouteException[]
+  scheduledRoutes   ScheduledRoute[]
+  matchDecisions    MatchDecision[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([status])
   @@index([type])
+  @@index([organizationId])
+}
+
+model MaintenanceRecord {
+  id        String   @id @default(cuid())
+  vehicleId String
+  vehicle   Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  date      DateTime
+  type      String
+  notes     String?
+  cost      Float
+  createdAt DateTime @default(now())
+
+  @@index([vehicleId])
 }
 
 model Driver {
@@ -104,25 +410,399 @@ model Driver {
   address        String?
   doj            DateTime?
 
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
   classes String[] @default([])
 
-  licenseNo         String?
-  authority         String?
-  licenseExpiry     DateTime?
-  hazmatExpiry      DateTime?
+  licenseNo          String?
+  authority          String?
+  licenseExpiry      DateTime?
+  hazmatExpiry       DateTime?
   refrigeratedExpiry DateTime?
-  oversizedExpiry   DateTime?
-  defensiveExpiry   DateTime?
+  oversizedExpiry    DateTime?
+  defensiveExpiry    DateTime?
 
-  dutyToday Float @default(0)
-  dutyWeek  Float @default(0)
+  dutyToday Float           @default(0)
+  dutyWeek  Float           @default(0)
+  weekHrs   Float[]         @default([0, 0, 0, 0, 0, 0, 0])
   shiftPref ShiftPreference @default(Day)
-  rating    Float @default(0)
+  rating    Float           @default(0)
 
   vehicles Vehicle[]
+  leave    LeaveRecord[]
+
+  requests          TransportRequest[]
+  trips             Trip[]
+  routeInstances    RouteInstance[]
+  routeExceptions   RouteException[]
+  scheduledRoutes   ScheduledRoute[]
+  matchDecisions    MatchDecision[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([status])
+  @@index([organizationId])
+}
+
+model LeaveRecord {
+  id         String   @id @default(cuid())
+  driverId   String
+  driver     Driver   @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  rangeStart DateTime
+  rangeEnd   DateTime
+  reason     String
+  current    Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([driverId])
+}
+
+// ============================================================
+// Client
+// ============================================================
+
+model Client {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  companyName String
+  clientType  ClientType
+  status      ClientStatus @default(active)
+
+  primaryContactName        String
+  primaryContactDesignation String?
+  primaryContactPhone       String
+  primaryContactEmail       String?
+
+  billingAddress String
+  gstin          String?
+  notes          String?
+
+  additionalContacts ClientContact[]
+  contract           Contract?
+  transportRequests  TransportRequest[]
+  scheduledRoutes    ScheduledRoute[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+model ClientContact {
+  id          String   @id @default(cuid())
+  clientId    String
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  name        String
+  designation String?
+  phone       String
+  email       String?
+  createdAt   DateTime @default(now())
+
+  @@index([clientId])
+}
+
+model Contract {
+  id                    String        @id @default(cuid())
+  clientId              String        @unique
+  client                Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  contractStartDate     DateTime
+  contractEndDate       DateTime?
+  creditTermsDays       Int
+  preferredVehicleTypes VehicleType[]
+
+  rateCard RateCardEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model RateCardEntry {
+  id            String      @id @default(cuid())
+  contractId    String
+  contract      Contract    @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  vehicleType   VehicleType
+  zone          String
+  ratePerKm     Float?
+  flatRate      Float?
+  effectiveFrom DateTime
+  createdAt     DateTime    @default(now())
+
+  @@index([contractId])
+}
+
+// ============================================================
+// TransportRequest
+// ============================================================
+
+model TransportRequest {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  status   RequestStatus   @default(draft)
+  priority RequestPriority @default(standard)
+
+  clientId      String
+  client        Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  clientName    String
+  contactPerson String
+  phone         String
+
+  category   CargoCategory
+  categories String[] @default([])
+
+  cargoDesc    String
+  specialNotes String?
+
+  weight     Float
+  weightUnit WeightUnit @default(kg)
+  volume     Float?
+  volumeUnit VolumeUnit @default(cbm)
+
+  origin String
+  dest   String
+  pickup DateTime
+
+  deliveryMode   DeliveryMode
+  deliveryWindow String?
+  deliveryDT     DateTime?
+
+  vehicleId String?
+  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  driverId  String?
+  driver    Driver?  @relation(fields: [driverId], references: [id], onDelete: SetNull)
+
+  rate   Float?
+  budget Float?
+
+  recurring Boolean           @default(false)
+  frequency RequestFrequency?
+
+  delayed Boolean @default(false)
+
+  scheduledRouteInstanceId String?        @unique
+  scheduledRouteInstance   RouteInstance? @relation(fields: [scheduledRouteInstanceId], references: [id], onDelete: SetNull)
+
+  trips          Trip[]
+  matchDecisions MatchDecision[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([clientId])
+  @@index([pickup])
+}
+
+// ============================================================
+// Scheduled routes
+// ============================================================
+
+model ScheduledRoute {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  routeName String
+  clientId  String
+  client    Client      @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  status    RouteStatus @default(active)
+
+  originAddress String
+  originLat     Float
+  originLng     Float
+  destAddress   String
+  destLat       Float
+  destLng       Float
+
+  cargoType            String
+  cargoCategories      CargoCategory[]
+  cargoWeight          Float
+  cargoWeightUnit      WeightUnit @default(kg)
+  cargoVolume          Float?
+  cargoVolumeUnit      VolumeUnit @default(cbm)
+  specialHandlingNotes String?
+
+  recurrencePattern        RecurrencePattern
+  daysOfWeek               DayOfWeek[]
+  recurrenceStartDate      DateTime
+  recurrenceEndDate        DateTime?
+  departureTime            String
+  estimatedDurationMinutes Int
+
+  defaultVehicleId    String?
+  defaultVehicle      Vehicle?     @relation(fields: [defaultVehicleId], references: [id], onDelete: SetNull)
+  defaultDriverId     String?
+  defaultDriver       Driver?      @relation(fields: [defaultDriverId], references: [id], onDelete: SetNull)
+  fallbackVehicleType VehicleType?
+
+  rateBasis      RateBasis
+  rate           Float
+  rateIsOverride Boolean @default(false)
+
+  generationHorizonDays Int @default(14)
+
+  createdByUserId String
+  createdBy       User   @relation(fields: [createdByUserId], references: [id])
+
+  exceptions     RouteException[]
+  routeInstances RouteInstance[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId])
+  @@index([clientId])
+  @@index([status])
+}
+
+model RouteException {
+  id               String         @id @default(cuid())
+  scheduledRouteId String
+  scheduledRoute   ScheduledRoute @relation(fields: [scheduledRouteId], references: [id], onDelete: Cascade)
+
+  date DateTime
+  type RouteExceptionType
+
+  substituteVehicleId String?
+  substituteVehicle   Vehicle? @relation(fields: [substituteVehicleId], references: [id], onDelete: SetNull)
+  substituteDriverId  String?
+  substituteDriver    Driver?  @relation(fields: [substituteDriverId], references: [id], onDelete: SetNull)
+  newDepartureTime    DateTime?
+  reason              String?
+
+  appliedInstances RouteInstance[]
+
+  createdAt DateTime @default(now())
+
+  @@index([scheduledRouteId])
+  @@index([date])
+}
+
+model RouteInstance {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  scheduledRouteId String
+  scheduledRoute   ScheduledRoute @relation(fields: [scheduledRouteId], references: [id], onDelete: Restrict)
+
+  date             DateTime
+  departureTime    DateTime
+  estimatedArrival DateTime
+
+  assignedVehicleId String?
+  assignedVehicle   Vehicle? @relation(fields: [assignedVehicleId], references: [id], onDelete: SetNull)
+  assignedDriverId  String?
+  assignedDriver    Driver?  @relation(fields: [assignedDriverId], references: [id], onDelete: SetNull)
+
+  status RouteInstanceStatus @default(scheduled)
+
+  appliedExceptionId String?
+  appliedException   RouteException? @relation(fields: [appliedExceptionId], references: [id], onDelete: SetNull)
+
+  generatedRequest TransportRequest?
+  trips            Trip[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId])
+  @@index([scheduledRouteId])
+  @@index([date])
+  @@index([status])
+}
+
+// ============================================================
+// Trip tracking
+// ============================================================
+
+model Trip {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  sourceType TripSourceType
+
+  sourceRequestId String?
+  sourceRequest   TransportRequest? @relation(fields: [sourceRequestId], references: [id], onDelete: Restrict)
+
+  sourceRouteInstanceId String?
+  sourceRouteInstance   RouteInstance? @relation(fields: [sourceRouteInstanceId], references: [id], onDelete: Restrict)
+
+  vehicleId String
+  vehicle   Vehicle @relation(fields: [vehicleId], references: [id])
+  driverId  String
+  driver    Driver  @relation(fields: [driverId], references: [id])
+
+  milestone     TripMilestone @default(pickup)
+  plannedEta    DateTime
+  currentEta    DateTime
+  etaDeltaMin   Int           @default(0)
+  lastUpdateMin Int           @default(0)
+
+  exceptions TripException[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId])
+  @@index([sourceRequestId])
+  @@index([sourceRouteInstanceId])
+  @@index([vehicleId])
+  @@index([driverId])
+  @@index([milestone])
+}
+
+model TripException {
+  id          String                @id @default(cuid())
+  tripId      String
+  trip        Trip                  @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  type        TripExceptionType
+  severity    TripExceptionSeverity
+  description String
+  suggestion  String?
+  raisedMin   Int
+  status      TripExceptionStatus   @default(open)
+  resolvedMin Int?
+  createdAt   DateTime              @default(now())
+
+  @@index([tripId])
+  @@index([status])
+}
+
+// ============================================================
+// Match decision audit
+// ============================================================
+
+model MatchDecision {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  transportRequestId String
+  transportRequest   TransportRequest @relation(fields: [transportRequestId], references: [id], onDelete: Restrict)
+
+  chosenVehicleId String?
+  chosenVehicle   Vehicle? @relation(fields: [chosenVehicleId], references: [id], onDelete: SetNull)
+  chosenDriverId  String?
+  chosenDriver    Driver?  @relation(fields: [chosenDriverId], references: [id], onDelete: SetNull)
+
+  scoreSnapshot  Json
+  isOverride     Boolean @default(false)
+  overrideReason String?
+
+  decidedByUserId String
+  decidedByUser   User     @relation(fields: [decidedByUserId], references: [id])
+  decidedAt       DateTime @default(now())
+
+  @@index([organizationId])
+  @@index([transportRequestId])
+  @@index([decidedByUserId])
 }

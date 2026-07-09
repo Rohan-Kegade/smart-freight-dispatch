@@ -8,6 +8,7 @@ export const licenseClassSchema = z.enum(["LMV", "HMV"])
 const isoDate = z.string().datetime().or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).nullish()
 
 export const createDriverSchema = z.object({
+  organizationId: z.string().trim().min(1, "Organization is required"),
   name: z.string().trim().min(1, "Driver name is required"),
   empId: z.string().trim().min(1, "Employee ID is required"),
   phone: z.string().trim().min(1, "Phone number is required"),
