@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useToast } from "@/hooks/useToast"
-import { initialRequests } from "@/lib/mock-data/requests"
+import { errorMessage } from "@/services/apiClient"
+import { getRequests } from "@/services/requestService"
 import { matchesRequestFilters, needsManualReview } from "@/lib/request-utils"
 import type { BulkMatchResult, InProgFilter, RequestDateFilter, RequestPriority, RequestStatus, RequestTypeFilter, TransportRequest } from "@/types/request"
 
@@ -11,7 +12,28 @@ type BulkStage = "run" | "done"
 export function useRequests() {
   const { toast, showToast } = useToast()
 
-  const [requests, setRequests] = useState<TransportRequest[]>(initialRequests)
+  const [requests, setRequests] = useState<TransportRequest[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    getRequests()
+      .then((rs) => {
+        if (!alive) return
+        setRequests(rs)
+        setLoading(false)
+      })
+      .catch((err) => {
+        if (!alive) return
+        setError(errorMessage(err))
+        setLoading(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
   const [tab, setTabState] = useState<RequestStatus | "all">("all")
   const [inProg, setInProgState] = useState<InProgFilter>("all")
   const [search, setSearchState] = useState("")
@@ -232,6 +254,8 @@ export function useRequests() {
   return {
     toast,
     showToast,
+    loading,
+    error,
 
     total,
     pendingCount,

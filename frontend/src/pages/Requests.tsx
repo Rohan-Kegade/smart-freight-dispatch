@@ -40,70 +40,82 @@ export function Requests() {
 
         <StatusTabs tab={rq.tab} onTabChange={rq.setTab} total={rq.total} counts={rq.statusCounts} />
 
-        {rq.tab === "inprogress" && <InProgressSubfilter inProg={rq.inProg} onChange={rq.setInProg} />}
-
-        {rq.selectedCount > 0 ? (
-          <BulkActionBar
-            selectedCount={rq.selectedCount}
-            onClearSelection={rq.clearSelection}
-            onExport={rq.bulkExport}
-            onCancel={rq.bulkCancel}
-            onMatch={rq.runBulkMatch}
-          />
+        {rq.loading ? (
+          <div className="m-4 mb-6 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)] sm:mx-6 sm:mb-7.5">
+            Loading requests…
+          </div>
+        ) : rq.error ? (
+          <div className="m-4 mb-6 rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)] sm:mx-6 sm:mb-7.5">
+            {rq.error}
+          </div>
         ) : (
-          <FilterRow
-            fPriority={rq.fPriority}
-            onFPriority={rq.onFPriority}
-            fCategory={rq.fCategory}
-            onFCategory={rq.onFCategory}
-            fDate={rq.fDate}
-            onFDate={rq.onFDate}
-            fType={rq.fType}
-            onFType={rq.onFType}
-            hasActiveFilters={rq.hasActiveFilters}
-            onClearFilters={rq.clearFilters}
-          />
-        )}
+          <>
+            {rq.tab === "inprogress" && <InProgressSubfilter inProg={rq.inProg} onChange={rq.setInProg} />}
 
-        <div className="m-4 mb-6 sm:mx-6 sm:mb-7.5">
-          {rq.filteredTotal > 0 ? (
-            <>
-              <RequestsTable
-                rows={rq.pageItems}
-                sel={rq.sel}
-                allSelected={rq.allSelected}
-                someSelected={rq.someSelected}
-                onToggleSelectAll={rq.toggleSelectAll}
-                onToggleSelect={rq.toggleSelect}
-                openMenuId={rq.openMenuId}
-                onToggleMenu={rq.toggleMenu}
-                onCloseMenu={rq.closeMenu}
-                onRowClick={rq.onRowClick}
-                onVehicleClick={rq.onVehicleClick}
-                onFindMatch={rq.onFindMatch}
-                onView={rq.onView}
-                onEdit={rq.onEdit}
-                onDuplicate={rq.onDuplicate}
-                onCancel={rq.cancelRequest}
+            {rq.selectedCount > 0 ? (
+              <BulkActionBar
+                selectedCount={rq.selectedCount}
+                onClearSelection={rq.clearSelection}
+                onExport={rq.bulkExport}
+                onCancel={rq.bulkCancel}
+                onMatch={rq.runBulkMatch}
               />
-              <div className="mt-3.5">
-                <Pagination
-                  currentPage={rq.currentPage}
-                  totalPages={rq.totalPages}
-                  filteredCount={rq.filteredTotal}
-                  pageSize={rq.pageSize}
-                  onPrev={rq.prevPage}
-                  onNext={rq.nextPage}
-                  onGoTo={rq.goToPage}
-                />
-              </div>
-            </>
-          ) : (
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)]">
-              <EmptyState tab={rq.tab} hasActiveFilters={rq.hasActiveFilters} />
+            ) : (
+              <FilterRow
+                fPriority={rq.fPriority}
+                onFPriority={rq.onFPriority}
+                fCategory={rq.fCategory}
+                onFCategory={rq.onFCategory}
+                fDate={rq.fDate}
+                onFDate={rq.onFDate}
+                fType={rq.fType}
+                onFType={rq.onFType}
+                hasActiveFilters={rq.hasActiveFilters}
+                onClearFilters={rq.clearFilters}
+              />
+            )}
+
+            <div className="m-4 mb-6 sm:mx-6 sm:mb-7.5">
+              {rq.filteredTotal > 0 ? (
+                <>
+                  <RequestsTable
+                    rows={rq.pageItems}
+                    sel={rq.sel}
+                    allSelected={rq.allSelected}
+                    someSelected={rq.someSelected}
+                    onToggleSelectAll={rq.toggleSelectAll}
+                    onToggleSelect={rq.toggleSelect}
+                    openMenuId={rq.openMenuId}
+                    onToggleMenu={rq.toggleMenu}
+                    onCloseMenu={rq.closeMenu}
+                    onRowClick={rq.onRowClick}
+                    onVehicleClick={rq.onVehicleClick}
+                    onFindMatch={rq.onFindMatch}
+                    onView={rq.onView}
+                    onEdit={rq.onEdit}
+                    onDuplicate={rq.onDuplicate}
+                    onCancel={rq.cancelRequest}
+                  />
+                  <div className="mt-3.5">
+                    <Pagination
+                      currentPage={rq.currentPage}
+                      totalPages={rq.totalPages}
+                      filteredCount={rq.filteredTotal}
+                      pageSize={rq.pageSize}
+                      onPrev={rq.prevPage}
+                      onNext={rq.nextPage}
+                      onGoTo={rq.goToPage}
+                    />
+                  </div>
+                </>
+              ) : (
+                <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)]">
+                  <EmptyState tab={rq.tab} hasActiveFilters={rq.hasActiveFilters} />
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          </>
+        )}
       </main>
 
       {rq.bulkModalOpen && (
