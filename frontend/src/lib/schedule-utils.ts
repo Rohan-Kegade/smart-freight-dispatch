@@ -1,5 +1,6 @@
 import type { CurrentStatus, RangeMode, ScheduleBlock, ScheduleVehicle, TimeWindow, ZoomLevel } from "@/types/schedule"
 import type { VehicleType } from "@/types/vehicle"
+import type { TimelineStatusMeta } from "@/types/common"
 
 export const HOUR_MS = 3600000
 export const REF_START_MS = new Date("2026-07-06T21:00:00").getTime()
@@ -77,14 +78,7 @@ export const typeMeta: Record<VehicleType, string> = {
 
 export const groupOrder: VehicleType[] = ["flatbed", "reefer", "container", "mini", "van"]
 
-export interface StatusMeta {
-  label: string
-  c: string
-  bg: string
-  dot: string
-}
-
-export const scheduleStatusMeta: Record<CurrentStatus, StatusMeta> = {
+export const scheduleStatusMeta: Record<CurrentStatus, TimelineStatusMeta> = {
   idle: { label: "Idle", c: "var(--status-green-fg)", bg: "var(--status-green-bg)", dot: "var(--status-green-dot)" },
   scheduled: { label: "Scheduled", c: "var(--status-blue-fg)", bg: "var(--status-blue-bg)", dot: "var(--status-blue-dot)" },
   intransit: { label: "In-Transit", c: "var(--status-blue-deep-fg)", bg: "var(--status-blue-deep-bg)", dot: "var(--status-blue-deep-dot)" },

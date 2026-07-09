@@ -1,11 +1,5 @@
 import type { CargoCategory, InProgFilter, RequestDateFilter, RequestPriority, RequestStatus, RequestTypeFilter, TransportRequest } from "@/types/request"
-
-export interface StatusMeta {
-  label: string
-  color: string
-  bg: string
-  dot: string
-}
+import type { StatusMeta, TagColor } from "@/types/common"
 
 export const requestStatusMeta: Record<RequestStatus, StatusMeta> = {
   draft: { label: "Draft", color: "var(--status-grey-fg)", bg: "var(--status-grey-bg)", dot: "var(--status-grey-dot)" },
@@ -32,12 +26,7 @@ export function statusDotFor(r: Pick<TransportRequest, "status" | "delayed">): s
   return requestStatusMeta[r.status].dot
 }
 
-interface CategoryColor {
-  bg: string
-  color: string
-}
-
-const cargoCategoryColors: Record<CargoCategory, CategoryColor> = {
+const cargoCategoryColors: Record<CargoCategory, TagColor> = {
   Hazmat: { bg: "var(--status-red-bg)", color: "var(--status-red-fg)" },
   Perishable: { bg: "var(--status-cyan-bg)", color: "var(--status-cyan-fg)" },
   ODC: { bg: "var(--status-violet-bg)", color: "var(--status-violet-fg)" },
@@ -46,7 +35,7 @@ const cargoCategoryColors: Record<CargoCategory, CategoryColor> = {
   "Standard Dry": { bg: "var(--status-grey-bg)", color: "var(--status-grey-fg)" },
 }
 
-export function cargoCategoryColor(category: CargoCategory): CategoryColor {
+export function cargoCategoryColor(category: CargoCategory): TagColor {
   return cargoCategoryColors[category] ?? { bg: "var(--status-grey-bg)", color: "var(--status-grey-fg)" }
 }
 

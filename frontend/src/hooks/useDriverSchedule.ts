@@ -33,24 +33,9 @@ import type {
   ScheduleDriver,
 } from "@/types/driver-schedule"
 import type { ZoomLevel } from "@/types/schedule"
+import type { DayBand, HourTick, VLine } from "@/types/timeline"
 
 const POPOVER_WIDTH = 320
-
-export interface HourTick {
-  label: string
-  left: number
-}
-
-export interface DayBand {
-  label: string
-  left: number
-  width: number
-  hasBorder: boolean
-}
-
-export interface VLine {
-  left: number
-}
 
 export type DriverRenderSegment =
   | { kind: "inactive"; left: number; width: number }

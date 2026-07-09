@@ -1,5 +1,6 @@
 import { getComplianceThresholdsSync } from "@/services/settingsService"
 import type { ComplianceStatus, Driver, DriverStatus } from "@/types/driver"
+import type { StatusMeta, TagColor } from "@/types/common"
 
 const TODAY = new Date("2026-07-06")
 
@@ -100,13 +101,6 @@ export function compliancePillForDate(iso: string): CompliancePillMeta | null {
   return compliancePillMeta[complianceStatusForDays(days)]
 }
 
-export interface StatusMeta {
-  label: string
-  color: string
-  bg: string
-  dot: string
-}
-
 export const driverStatusMeta: Record<DriverStatus, StatusMeta> = {
   idle: { label: "Idle", color: "var(--status-green-fg)", bg: "var(--status-green-bg)", dot: "var(--status-green-dot)" },
   onduty: { label: "On-Duty", color: "var(--status-blue-fg)", bg: "var(--status-blue-bg)", dot: "var(--status-blue-dot)" },
@@ -114,12 +108,7 @@ export const driverStatusMeta: Record<DriverStatus, StatusMeta> = {
   inactive: { label: "Inactive", color: "var(--status-red-fg)", bg: "var(--status-red-bg)", dot: "var(--status-red-dot)" },
 }
 
-export interface ClassColor {
-  bg: string
-  color: string
-}
-
-export function classColor(tag: string): ClassColor {
+export function classColor(tag: string): TagColor {
   switch (tag) {
     case "Hazmat":
       return { bg: "var(--status-red-bg)", color: "var(--status-red-fg)" }
@@ -138,7 +127,7 @@ export function classColor(tag: string): ClassColor {
   }
 }
 
-const AVATAR_PALETTE: ClassColor[] = [
+const AVATAR_PALETTE: TagColor[] = [
   { bg: "var(--status-blue-bg)", color: "var(--status-blue-fg)" },
   { bg: "var(--status-green-bg)", color: "var(--status-green-fg)" },
   { bg: "var(--status-violet-bg)", color: "var(--status-violet-fg)" },
@@ -149,7 +138,7 @@ const AVATAR_PALETTE: ClassColor[] = [
   { bg: "#eae7fb", color: "#4f46e5" },
 ]
 
-export function avatarColor(id: string): ClassColor {
+export function avatarColor(id: string): TagColor {
   const n = parseInt(id.replace(/\D/g, ""), 10) || 0
   return AVATAR_PALETTE[n % AVATAR_PALETTE.length]
 }

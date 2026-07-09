@@ -1,14 +1,17 @@
+import type { RequestPriority } from "@/types/request"
+import type { WeightUnit } from "@/types/common"
+
+export type { WeightUnit } from "@/types/common"
+
 export type RequestMode = "ai" | "manual"
 
 export type MicState = "idle" | "recording" | "transcribing"
-
-export type WeightUnit = "kg" | "tons"
 
 export type VolumeUnit = "cbm" | "ft"
 
 export type DeliveryMode = "fixed" | "flexible"
 
-export type Priority = "standard" | "urgent" | "critical"
+export type Priority = RequestPriority
 
 export type RequestFrequency = "daily" | "weekly" | "custom"
 

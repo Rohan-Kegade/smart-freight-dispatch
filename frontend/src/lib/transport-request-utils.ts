@@ -1,4 +1,5 @@
 import type { FieldState, Priority, RequestForm } from "@/types/transport-request"
+import type { TagColor } from "@/types/common"
 
 export function blankRequestForm(): RequestForm {
   return {
@@ -80,12 +81,7 @@ export function clientInitials(name: string): string {
 
 export const cargoCategoryList = ["Perishable / Refrigerated", "Fragile", "Hazmat", "Liquid", "Oversized / ODC", "Standard Dry", "Livestock"]
 
-export interface CargoCategoryColor {
-  bg: string
-  color: string
-}
-
-export function cargoCategoryColor(tag: string): CargoCategoryColor {
+export function cargoCategoryColor(tag: string): TagColor {
   switch (tag) {
     case "Hazmat":
       return { bg: "var(--status-red-bg)", color: "var(--status-red-fg)" }

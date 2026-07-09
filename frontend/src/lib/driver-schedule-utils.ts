@@ -1,6 +1,7 @@
 import { HOUR_MS } from "@/lib/schedule-utils"
 import { getComplianceThresholdsSync } from "@/services/settingsService"
 import type { TimeWindow } from "@/types/schedule"
+import type { TimelineStatusMeta } from "@/types/common"
 import type {
   DriverBlock,
   DriverBlockKind,
@@ -89,14 +90,7 @@ export function dutyHoursToday(d: ScheduleDriver, nowMs: number = NOW_MS): numbe
   return total
 }
 
-export interface DriverStatusMeta {
-  label: string
-  c: string
-  bg: string
-  dot: string
-}
-
-export const driverStatusMeta: Record<DriverCurrentStatus, DriverStatusMeta> = {
+export const driverStatusMeta: Record<DriverCurrentStatus, TimelineStatusMeta> = {
   idle: { label: "Idle", c: "var(--status-green-fg)", bg: "var(--status-green-bg)", dot: "var(--status-green-dot)" },
   scheduled: { label: "Scheduled", c: "var(--status-blue-fg)", bg: "var(--status-blue-bg)", dot: "var(--status-blue-dot)" },
   onduty: { label: "On-Duty", c: "var(--status-blue-deep-fg)", bg: "var(--status-blue-deep-bg)", dot: "var(--status-blue-deep-dot)" },

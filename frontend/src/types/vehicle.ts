@@ -1,3 +1,5 @@
+export type { ComplianceStatus } from "@/types/common"
+
 export type VehicleType = "mini" | "flatbed" | "reefer" | "container" | "van"
 
 export type VehicleStatus = "idle" | "ontrip" | "maintenance" | "inactive"
@@ -5,8 +7,6 @@ export type VehicleStatus = "idle" | "ontrip" | "maintenance" | "inactive"
 export type Ownership = "Owned" | "Leased" | "Contracted"
 
 export type PermitType = "National" | "State" | "Route"
-
-export type ComplianceStatus = "valid" | "soon" | "expired"
 
 export interface MaintenanceRecord {
   date: string

@@ -1,3 +1,7 @@
+import type { WeightUnit } from "@/types/common"
+
+export type { WeightUnit } from "@/types/common"
+
 // Company Profile
 export interface CompanyProfile {
   companyName: string
@@ -161,7 +165,6 @@ export interface IntegrationConfig {
 // General Preferences (per-user)
 export type DateFormatPref = "dd-mm-yyyy" | "mm-dd-yyyy" | "yyyy-mm-dd"
 export type DistanceUnit = "km" | "miles"
-export type WeightUnit = "kg" | "tons"
 export type ThemePref = "light" | "dark" | "system"
 
 export interface UserPreferences {

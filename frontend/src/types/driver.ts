@@ -1,3 +1,5 @@
+export type { ComplianceStatus } from "@/types/common"
+
 export type DriverStatus = "idle" | "onduty" | "onleave" | "inactive"
 
 export type LicenseClass = "LMV" | "HMV"
@@ -5,8 +7,6 @@ export type LicenseClass = "LMV" | "HMV"
 export type EmploymentType = "Full-time" | "Contract" | "Part-time"
 
 export type ShiftPreference = "Day" | "Night" | "Rotating" | "Flexible"
-
-export type ComplianceStatus = "valid" | "soon" | "expired"
 
 export interface LeaveRecord {
   range: string
@@ -62,37 +62,7 @@ export interface Driver {
   stats: DriverStats
 }
 
-export interface DriverForm {
-  id: string | null
-  name: string
-  initials: string
-  empId: string
-  phone: string
-  status: DriverStatus
-  employmentType: EmploymentType
-  depot: string
-  emergency: string
-  address: string
-  doj: string
-  classes: LicenseClass[]
-  licenseNo: string
-  authority: string
-  licenseExpiry: string
-  hazmatExpiry: string
-  refrigeratedExpiry: string
-  oversizedExpiry: string
-  defensiveExpiry: string
-  dutyToday: number
-  dutyWeek: number
-  weekHrs: number[]
-  shiftPref: ShiftPreference
-  assignVehicle: string
-  assignRoute: string
-  rating: number
-  leave: LeaveRecord[]
-  trips: DriverTripRecord[]
-  stats: DriverStats
-}
+export type DriverForm = Omit<Driver, "id"> & { id: string | null }
 
 export type DriverViewMode = "table" | "grid"
 

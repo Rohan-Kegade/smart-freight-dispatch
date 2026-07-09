@@ -1,3 +1,5 @@
+import type { TagColor } from "@/types/common"
+
 export function formatInr(n: number): string {
   return `₹${n.toLocaleString("en-IN")}`
 }
@@ -30,12 +32,7 @@ export function marginMeta(cost: number, quoted: number): MarginMeta {
   return { amount, pct, color, bg, label }
 }
 
-export interface CertColor {
-  bg: string
-  color: string
-}
-
-export function certColor(cert: string): CertColor {
+export function certColor(cert: string): TagColor {
   if (cert === "Hazmat") return { bg: "var(--status-red-bg)", color: "var(--status-red-fg)" }
   if (cert === "Cold-chain") return { bg: "var(--status-cyan-bg)", color: "var(--status-cyan-fg)" }
   return { bg: "var(--status-grey-bg)", color: "var(--text-muted)" }

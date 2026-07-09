@@ -3,7 +3,8 @@ import { ChevronDown, RotateCw } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { VehicleTypeIcon } from "@/components/vehicle-master/VehicleTypeIcon"
 import { blockColors, scheduleStatusMeta } from "@/lib/schedule-utils"
-import type { DayBand, HourTick, RenderSegment, ScheduleGroup, VLine } from "@/hooks/useVehicleSchedule"
+import type { RenderSegment, ScheduleGroup } from "@/hooks/useVehicleSchedule"
+import type { DayBand, HourTick, VLine } from "@/types/timeline"
 
 interface GanttChartProps {
   chartRef: RefObject<HTMLDivElement | null>

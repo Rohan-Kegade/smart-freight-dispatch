@@ -26,24 +26,9 @@ import type { Client } from "@/types/client"
 import type { ScheduledRoute } from "@/types/scheduled-route"
 import type { CurrentStatus, PopoverState, RangeMode, ScheduleBlock, ScheduleVehicle, ZoomLevel } from "@/types/schedule"
 import type { VehicleType } from "@/types/vehicle"
+import type { DayBand, HourTick, VLine } from "@/types/timeline"
 
 const POPOVER_WIDTH = 320
-
-export interface HourTick {
-  label: string
-  left: number
-}
-
-export interface DayBand {
-  label: string
-  left: number
-  width: number
-  hasBorder: boolean
-}
-
-export interface VLine {
-  left: number
-}
 
 export interface ScheduleRow {
   plate: string

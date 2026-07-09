@@ -1,5 +1,6 @@
 import { getComplianceThresholdsSync } from "@/services/settingsService"
 import type { ComplianceStatus, Vehicle, VehicleStatus, VehicleType } from "@/types/vehicle"
+import type { StatusMeta, TagColor } from "@/types/common"
 
 const TODAY = new Date("2026-07-06")
 
@@ -76,13 +77,6 @@ export function compliancePillForDate(iso: string): CompliancePillMeta | null {
   return compliancePillMeta[complianceStatusForDays(days)]
 }
 
-export interface StatusMeta {
-  label: string
-  color: string
-  bg: string
-  dot: string
-}
-
 export const statusMeta: Record<VehicleStatus, StatusMeta> = {
   idle: { label: "Idle", color: "var(--status-green-fg)", bg: "var(--status-green-bg)", dot: "var(--status-green-dot)" },
   ontrip: { label: "On-Trip", color: "var(--status-blue-fg)", bg: "var(--status-blue-bg)", dot: "var(--status-blue-dot)" },
@@ -98,12 +92,7 @@ export const typeLabels: Record<VehicleType, string> = {
   van: "Van",
 }
 
-export interface CargoColor {
-  bg: string
-  color: string
-}
-
-export function cargoColor(tag: string): CargoColor {
+export function cargoColor(tag: string): TagColor {
   switch (tag) {
     case "Hazmat":
       return { bg: "var(--status-red-bg)", color: "var(--status-red-fg)" }

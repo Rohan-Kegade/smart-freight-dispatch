@@ -2,7 +2,8 @@ import type { RefObject } from "react"
 import { ChevronDown, RotateCw } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { driverBlockColors, driverStatusMeta } from "@/lib/driver-schedule-utils"
-import type { DayBand, DriverGroup, DriverRenderSegment, HourTick, VLine } from "@/hooks/useDriverSchedule"
+import type { DriverGroup, DriverRenderSegment } from "@/hooks/useDriverSchedule"
+import type { DayBand, HourTick, VLine } from "@/types/timeline"
 
 interface DriverGanttChartProps {
   chartRef: RefObject<HTMLDivElement | null>
