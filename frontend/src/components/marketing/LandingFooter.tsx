@@ -87,7 +87,7 @@ export function LandingFooter({ onScrollTo, onPlaceholder }: LandingFooterProps)
 
       <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-3 border-t border-[#1a2536] px-5 py-5 text-[12.5px] text-[#8b96a5] sm:px-8">
         <span>© {new Date().getFullYear()} Fleetline Technologies. All rights reserved.</span>
-        <span className="text-[#5c6675]">Made for dispatch teams across India 🇮🇳</span>
+        <span className="text-[#5c6675]">Made for dispatch teams worldwide 🌍</span>
       </div>
     </footer>
   )

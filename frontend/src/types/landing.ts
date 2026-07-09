@@ -28,7 +28,7 @@ export interface StepItem {
   body: string
 }
 
-export type FeatureIcon = "wand" | "target" | "calendar-range" | "shield-check" | "map-pin" | "rupee"
+export type FeatureIcon = "wand" | "target" | "calendar-range" | "shield-check" | "map-pin" | "dollar"
 
 export interface FeatureItem {
   icon: FeatureIcon
@@ -42,17 +42,10 @@ export interface PricingTier {
   description: string
   monthlyPrice: number | null
   annualPrice: number | null
+  vehicleLimit: string
+  userLimit: string
   cta: string
   popular: boolean
-}
-
-export type ComparisonCell = string | boolean
-
-export interface ComparisonRow {
-  feature: string
-  starter: ComparisonCell
-  growth: ComparisonCell
-  enterprise: ComparisonCell
 }
 
 export interface FaqItem {

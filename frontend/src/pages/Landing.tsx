@@ -1,3 +1,4 @@
+import { BookDemoSection } from "@/components/marketing/BookDemoSection"
 import { DifferentiatorSection } from "@/components/marketing/DifferentiatorSection"
 import { FaqSection } from "@/components/marketing/FaqSection"
 import { FeaturesSection } from "@/components/marketing/FeaturesSection"
@@ -27,6 +28,7 @@ export function Landing() {
       <DifferentiatorSection />
       <PricingSection billing={l.billing} onSetBilling={l.setBilling} onCta={l.showToast} />
       <FaqSection openFaqIds={l.openFaqIds} onToggleFaq={l.toggleFaq} />
+      <BookDemoSection onSubmit={l.showToast} />
       <FinalCtaSection onScrollTo={l.scrollToId} />
       <LandingFooter onScrollTo={l.scrollToId} onPlaceholder={l.showToast} />
 

@@ -3,12 +3,11 @@ import { Menu, Truck } from "lucide-react"
 
 const NAV_LINKS = [
   { label: "Product", id: "product" },
-  { label: "Problem", id: "problem" },
   { label: "How It Works", id: "how" },
   { label: "Features", id: "features" },
-  { label: "About", id: "about" },
   { label: "Pricing", id: "pricing" },
   { label: "FAQ", id: "faq" },
+  { label: "Book a Demo", id: "demo" },
 ]
 
 interface LandingNavbarProps {

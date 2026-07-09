@@ -1,4 +1,4 @@
-import { CalendarRange, IndianRupee, MapPin, ShieldCheck, Target, WandSparkles } from "lucide-react"
+import { CalendarRange, DollarSign, MapPin, ShieldCheck, Target, WandSparkles } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { Reveal } from "@/components/marketing/Reveal"
 import { SectionHeading } from "@/components/marketing/SectionHeading"
@@ -11,7 +11,7 @@ const ICONS: Record<FeatureIcon, LucideIcon> = {
   "calendar-range": CalendarRange,
   "shield-check": ShieldCheck,
   "map-pin": MapPin,
-  rupee: IndianRupee,
+  dollar: DollarSign,
 }
 
 const ICON_STYLE: Record<FeatureIcon, string> = {
@@ -20,7 +20,7 @@ const ICON_STYLE: Record<FeatureIcon, string> = {
   "calendar-range": "bg-[#e0e9fb] text-[#1e3a8a]",
   "shield-check": "bg-[#e7f6ec] text-[#15803d]",
   "map-pin": "bg-[#fbf1e0] text-[#b45309]",
-  rupee: "bg-[#f0eafc] text-[#6d28d9]",
+  dollar: "bg-[#f0eafc] text-[#6d28d9]",
 }
 
 export function FeaturesSection() {

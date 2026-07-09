@@ -1,5 +1,7 @@
 import { CirclePlay, Sparkles } from "lucide-react"
+import { Link } from "react-router-dom"
 import { cn } from "@/lib/utils"
+import { Reveal } from "@/components/marketing/Reveal"
 import { heroMatches, trustLogos } from "@/lib/mock-data/landing"
 
 const RING_SIZE = 42
@@ -24,42 +26,42 @@ export function HeroSection({ onScrollTo }: HeroSectionProps) {
 
       <div className="relative mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-11 px-5 py-12 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:px-8 lg:py-[84px]">
         <div className="min-w-0">
-          <div className="mb-5 inline-flex items-center gap-1.5 rounded-[20px] bg-[#e6effd] px-3.5 py-1.5 text-[12.5px] font-bold text-[#1d4ed8]">
+          <Reveal className="mb-5 inline-flex items-center gap-1.5 rounded-[20px] bg-[#e6effd] px-3.5 py-1.5 text-[12.5px] font-bold text-[#1d4ed8]">
             <span className="size-1.5 rounded-full bg-[#16a34a]" />
             AI-assisted dispatch for freight fleets
-          </div>
-          <h1 className="m-0 text-[34px] leading-[1.06] font-extrabold tracking-[-.03em] text-balance text-[#0d1420] sm:text-[42px] lg:text-[50px]">
-            Stop guessing which truck to send. Get the best match in seconds.
-          </h1>
-          <p className="mt-5 max-w-[520px] text-[15.5px] leading-relaxed text-[#667085] sm:text-[17px]">
-            Fleetline replaces manual, experience-dependent dispatch with a transparent matching engine that instantly
-            recommends the right vehicle, driver, and time slot — with full real-time visibility across your fleet.
-          </p>
-          <div className="mt-7.5 flex flex-wrap gap-3">
-            <a
-              href="#pricing"
-              onClick={(e) => {
-                e.preventDefault()
-                onScrollTo("pricing")
-              }}
+          </Reveal>
+          <Reveal delay={90}>
+            <h1 className="m-0 text-[34px] leading-[1.06] font-extrabold tracking-[-.03em] text-balance text-[#0d1420] sm:text-[42px] lg:text-[50px]">
+              The right truck, the right driver — decided in seconds, not guesswork.
+            </h1>
+          </Reveal>
+          <Reveal delay={180}>
+            <p className="mt-5 max-w-[520px] text-[15.5px] leading-relaxed text-[#667085] sm:text-[17px]">
+              Fleetline replaces manual, experience-dependent dispatch with a transparent matching engine that instantly
+              recommends the right vehicle, driver, and time slot — with full real-time visibility across your fleet.
+            </p>
+          </Reveal>
+          <Reveal delay={270} className="mt-7.5 flex flex-wrap gap-3">
+            <Link
+              to="/signup"
               className="inline-flex items-center justify-center rounded-[11px] bg-[#2563eb] px-6 py-3.5 text-[15px] font-bold text-white shadow-[0_4px_14px_rgba(37,99,235,.32)] hover:brightness-110"
             >
               Start free trial
-            </a>
+            </Link>
             <a
-              href="#how"
+              href="#demo"
               onClick={(e) => {
                 e.preventDefault()
-                onScrollTo("how")
+                onScrollTo("demo")
               }}
               className="inline-flex items-center gap-2 rounded-[11px] border border-[#dfe3e8] bg-white px-5.5 py-3.5 text-[15px] font-bold text-[#344054] hover:border-[#c9d0d9] hover:bg-[#eef4ff]"
             >
               <CirclePlay className="size-4" strokeWidth={2} />
               Book a demo
             </a>
-          </div>
-          <div className="mt-10 flex flex-col gap-3">
-            <span className="text-xs font-semibold text-[#98a2b3]">Trusted by fleets across India</span>
+          </Reveal>
+          <Reveal delay={360} className="mt-10 flex flex-col gap-3">
+            <span className="text-xs font-semibold text-[#98a2b3]">Trusted by fleets around the world</span>
             <div className="flex flex-wrap gap-2.5">
               {trustLogos.map((l) => (
                 <div key={l.label} className="rounded-lg bg-[#f1f3f6] px-3.5 py-2 text-[13px] font-bold tracking-[.02em] text-[#b0b7c3]">
@@ -67,10 +69,10 @@ export function HeroSection({ onScrollTo }: HeroSectionProps) {
                 </div>
               ))}
             </div>
-          </div>
+          </Reveal>
         </div>
 
-        <div className="flex min-w-0 justify-center">
+        <Reveal delay={180} className="flex min-w-0 justify-center">
           <div className="w-full max-w-[400px] animate-none rounded-[18px] border border-[#e8ebef] bg-white p-4.5 shadow-[0_24px_60px_rgba(16,24,40,.14)] lg:animate-[floaty_5s_ease-in-out_infinite]">
             <div className="mb-3.5 flex items-center justify-between gap-2.5">
               <span className="text-[11px] font-bold tracking-[.05em] text-[#8b96a5] uppercase">Best matches · REQ-1042</span>
@@ -132,7 +134,7 @@ export function HeroSection({ onScrollTo }: HeroSectionProps) {
               Cold-chain certified, 2 km from pickup, idle from 2pm — no conflicts.
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   )

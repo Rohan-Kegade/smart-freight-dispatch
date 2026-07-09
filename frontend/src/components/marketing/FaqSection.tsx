@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Reveal } from "@/components/marketing/Reveal"
 import { SectionHeading } from "@/components/marketing/SectionHeading"
 import { faqs } from "@/lib/mock-data/landing"
 
@@ -13,11 +14,12 @@ export function FaqSection({ openFaqIds, onToggleFaq }: FaqSectionProps) {
     <section id="faq" className="border-t border-[#f0f2f5] py-14 sm:py-[84px]">
       <div className="mx-auto max-w-[760px] px-5 sm:px-8">
         <SectionHeading kicker="FAQ" title="Pricing questions" />
-        {faqs.map((f) => {
+        {faqs.map((f, i) => {
           const open = openFaqIds.has(f.id)
           return (
-            <div
+            <Reveal
               key={f.id}
+              delay={i * 70}
               className={cn("mb-2.5 overflow-hidden rounded-xl border border-[#e8ebef]", open ? "bg-[#fafbfc]" : "bg-white")}
             >
               <button
@@ -31,7 +33,7 @@ export function FaqSection({ openFaqIds, onToggleFaq }: FaqSectionProps) {
                 />
               </button>
               {open && <div className="px-4.5 pb-4 text-[13.5px] leading-relaxed text-[#667085]">{f.answer}</div>}
-            </div>
+            </Reveal>
           )
         })}
       </div>

@@ -1,5 +1,4 @@
 import type {
-  ComparisonRow,
   FaqItem,
   FeatureItem,
   FooterColumn,
@@ -18,9 +17,9 @@ export const trustLogos: TrustLogo[] = [
 ]
 
 export const heroMatches: HeroMatch[] = [
-  { plate: "MH-14-QR-9900", driver: "Farhan K.", eta: "ETA 20:30", score: 96, top: true },
-  { plate: "MH-14-EG-5050", driver: "Deepak J.", eta: "ETA 22:15", score: 89, top: false },
-  { plate: "MH-14-YZ-8899", driver: "Anil M.", eta: "ETA 21:00", score: 81, top: false },
+  { plate: "FL-4471-QR", driver: "J. Romero", eta: "ETA 20:30", score: 96, top: true },
+  { plate: "FL-5092-EG", driver: "D. Keller", eta: "ETA 22:15", score: 89, top: false },
+  { plate: "FL-8899-YZ", driver: "A. Novak", eta: "ETA 21:00", score: 81, top: false },
 ]
 
 export const problems: ProblemItem[] = [
@@ -91,7 +90,7 @@ export const features: FeatureItem[] = [
     body: "Follow trip milestones live and get alerted on delays, breakdowns or unresponsive drivers.",
   },
   {
-    icon: "rupee",
+    icon: "dollar",
     title: "Transparent pricing per match",
     body: "See estimated cost, client rate and margin on every recommendation — protect profit on each trip.",
   },
@@ -120,18 +119,22 @@ export const pricingTiers: PricingTier[] = [
     id: "starter",
     name: "Starter",
     description: "For small fleets getting off spreadsheets.",
-    monthlyPrice: 9900,
-    annualPrice: 7900,
-    cta: "Start free trial",
+    monthlyPrice: 99,
+    annualPrice: 79,
+    vehicleLimit: "15 vehicles",
+    userLimit: "3 dispatchers",
+    cta: "Get Started",
     popular: false,
   },
   {
     id: "growth",
     name: "Growth",
     description: "For growing operations that dispatch daily.",
-    monthlyPrice: 24900,
-    annualPrice: 19900,
-    cta: "Start free trial",
+    monthlyPrice: 249,
+    annualPrice: 199,
+    vehicleLimit: "60 vehicles",
+    userLimit: "15 dispatchers",
+    cta: "Get Started",
     popular: true,
   },
   {
@@ -140,24 +143,11 @@ export const pricingTiers: PricingTier[] = [
     description: "For large multi-depot fleets with custom needs.",
     monthlyPrice: null,
     annualPrice: null,
+    vehicleLimit: "Unlimited vehicles",
+    userLimit: "Unlimited dispatchers",
     cta: "Contact Sales",
     popular: false,
   },
-]
-
-export const comparisonRows: ComparisonRow[] = [
-  { feature: "Vehicles included", starter: "15", growth: "60", enterprise: "Unlimited" },
-  { feature: "Users / dispatchers", starter: "3", growth: "15", enterprise: "Unlimited" },
-  { feature: "AI request parsing (voice/text)", starter: true, growth: true, enterprise: true },
-  { feature: "Matching engine access", starter: true, growth: true, enterprise: true },
-  { feature: "Gantt scheduling views", starter: true, growth: true, enterprise: true },
-  { feature: "Trip tracking & exceptions", starter: true, growth: true, enterprise: true },
-  { feature: "Scheduled / recurring routes", starter: false, growth: true, enterprise: true },
-  { feature: "Client management", starter: true, growth: true, enterprise: true },
-  { feature: "Reporting & analytics", starter: "Basic", growth: "Advanced", enterprise: "Custom" },
-  { feature: "API access", starter: false, growth: true, enterprise: true },
-  { feature: "Priority support", starter: false, growth: true, enterprise: true },
-  { feature: "SLA guarantee", starter: false, growth: false, enterprise: "99.9%" },
 ]
 
 export const faqs: FaqItem[] = [

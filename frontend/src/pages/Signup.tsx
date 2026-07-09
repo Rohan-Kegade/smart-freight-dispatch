@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { Truck } from "lucide-react"
+import { ArrowLeft, Truck } from "lucide-react"
 import { AuthLayout } from "@/components/auth/AuthLayout"
 import { SignupStepper } from "@/components/auth/SignupStepper"
 import { CompanyDetailsStep } from "@/components/auth/steps/CompanyDetailsStep"
@@ -21,6 +21,14 @@ export function Signup() {
 
   return (
     <AuthLayout>
+      <Link
+        to="/"
+        className="mb-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#64748b] hover:text-[#0f172a]"
+      >
+        <ArrowLeft className="size-3.5" strokeWidth={2.2} />
+        Back to home
+      </Link>
+
       <Link to="/" className="mb-6 flex items-center gap-2.5 lg:hidden">
         <div className="flex size-9 flex-shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#2563eb] to-[#1e40af] shadow-[0_2px_8px_rgba(37,99,235,.35)]">
           <Truck className="size-5 text-white" strokeWidth={2} />

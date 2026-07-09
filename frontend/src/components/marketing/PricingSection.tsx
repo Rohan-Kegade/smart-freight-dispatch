@@ -1,11 +1,12 @@
+import { Check } from "lucide-react"
+import { Link } from "react-router-dom"
 import { Reveal } from "@/components/marketing/Reveal"
 import { SectionHeading } from "@/components/marketing/SectionHeading"
-import { ComparisonTable } from "@/components/marketing/ComparisonTable"
 import { cn } from "@/lib/utils"
 import { pricingTiers } from "@/lib/mock-data/landing"
 import type { BillingCycle } from "@/types/landing"
 
-const inr = (n: number) => "₹" + n.toLocaleString("en-IN")
+const usd = (n: number) => "$" + n.toLocaleString("en-US")
 
 interface PricingSectionProps {
   billing: BillingCycle
@@ -49,7 +50,7 @@ export function PricingSection({ billing, onSetBilling, onCta }: PricingSectionP
 
         <div className="grid grid-cols-1 items-stretch gap-4.5 lg:grid-cols-3">
           {pricingTiers.map((t) => {
-            const price = t.monthlyPrice === null ? "Custom" : inr(annual ? t.annualPrice! : t.monthlyPrice)
+            const price = t.monthlyPrice === null ? "Custom" : usd(annual ? t.annualPrice! : t.monthlyPrice)
             const priceNote = t.monthlyPrice === null ? "Tailored to your fleet" : annual ? "billed annually · 20% off" : "billed monthly"
             return (
               <Reveal
@@ -73,25 +74,45 @@ export function PricingSection({ billing, onSetBilling, onCta }: PricingSectionP
                   {t.monthlyPrice !== null && <span className="text-[13px] font-semibold text-[#98a2b3]">/mo</span>}
                 </div>
                 <div className="min-h-4.5 text-xs text-[#98a2b3]">{priceNote}</div>
-                <button
-                  onClick={() =>
-                    onCta(t.monthlyPrice === null ? "✉ Opening sales contact…" : `▸ Starting your ${t.name} trial…`)
-                  }
-                  className={cn(
-                    "mt-5 block rounded-[10px] p-3 text-center text-sm font-bold",
-                    t.popular
-                      ? "bg-[#2563eb] text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
-                      : "border border-[#d5dae1] text-[#344054] hover:border-[#c3cad4] hover:bg-[#f4f6f8]"
-                  )}
-                >
-                  {t.cta}
-                </button>
+                <div className="mt-4.5 flex flex-col gap-2 border-t border-[#eef1f4] pt-4.5">
+                  <div className="flex items-center gap-2 text-[13px] font-semibold text-[#344054]">
+                    <Check className="size-4 flex-shrink-0 text-[#2563eb]" strokeWidth={2.5} />
+                    {t.vehicleLimit}
+                  </div>
+                  <div className="flex items-center gap-2 text-[13px] font-semibold text-[#344054]">
+                    <Check className="size-4 flex-shrink-0 text-[#2563eb]" strokeWidth={2.5} />
+                    {t.userLimit}
+                  </div>
+                </div>
+                {t.monthlyPrice === null ? (
+                  <button
+                    onClick={() => onCta("✉ Opening sales contact…")}
+                    className={cn(
+                      "mt-5 block rounded-[10px] p-3 text-center text-sm font-bold",
+                      t.popular
+                        ? "bg-[#2563eb] text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
+                        : "border border-[#d5dae1] text-[#344054] hover:border-[#c3cad4] hover:bg-[#f4f6f8]"
+                    )}
+                  >
+                    {t.cta}
+                  </button>
+                ) : (
+                  <Link
+                    to="/signup"
+                    className={cn(
+                      "mt-5 block rounded-[10px] p-3 text-center text-sm font-bold",
+                      t.popular
+                        ? "bg-[#2563eb] text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
+                        : "border border-[#d5dae1] text-[#344054] hover:border-[#c3cad4] hover:bg-[#f4f6f8]"
+                    )}
+                  >
+                    {t.cta}
+                  </Link>
+                )}
               </Reveal>
             )
           })}
         </div>
-
-        <ComparisonTable />
       </div>
     </section>
   )
