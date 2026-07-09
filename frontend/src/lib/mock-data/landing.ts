@@ -187,6 +187,7 @@ export const footerColumns: FooterColumn[] = [
       { label: "Pricing", href: "#pricing" },
       { label: "Dashboard", href: "/dashboard" },
       { label: "Live Tracking", href: "/tracking" },
+      { label: "Driver Portal", href: "/driver-portal" },
     ],
   },
   {

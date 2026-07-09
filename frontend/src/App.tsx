@@ -4,6 +4,7 @@ import { Landing } from "@/pages/Landing"
 import { Login } from "@/pages/Login"
 import { Signup } from "@/pages/Signup"
 import { ForgotPassword } from "@/pages/ForgotPassword"
+import { DriverPortal } from "@/pages/DriverPortal"
 import { Dashboard } from "@/pages/Dashboard"
 import { VehicleMaster } from "@/pages/VehicleMaster"
 import { DriverMaster } from "@/pages/DriverMaster"
@@ -24,6 +25,7 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/driver-portal" element={<DriverPortal />} />
 
       <Route element={<RequireAuth />}>
         <Route path="/dashboard" element={<Dashboard />} />
