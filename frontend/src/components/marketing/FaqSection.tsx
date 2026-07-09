@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { SectionHeading } from "@/components/marketing/SectionHeading"
 import { faqs } from "@/lib/mock-data/landing"
 
 interface FaqSectionProps {
@@ -9,29 +10,31 @@ interface FaqSectionProps {
 
 export function FaqSection({ openFaqIds, onToggleFaq }: FaqSectionProps) {
   return (
-    <div className="mx-auto mt-13 max-w-[760px]">
-      <h3 className="m-0 mb-5.5 text-center text-xl font-extrabold tracking-[-.02em] text-[#0d1420]">Pricing questions</h3>
-      {faqs.map((f) => {
-        const open = openFaqIds.has(f.id)
-        return (
-          <div
-            key={f.id}
-            className={cn("mb-2.5 overflow-hidden rounded-xl border border-[#e8ebef]", open ? "bg-[#fafbfc]" : "bg-white")}
-          >
-            <button
-              onClick={() => onToggleFaq(f.id)}
-              className="flex w-full items-center justify-between gap-3 px-4.5 py-3.75 text-left text-[14.5px] font-bold text-[#14171c]"
+    <section id="faq" className="border-t border-[#f0f2f5] py-14 sm:py-[84px]">
+      <div className="mx-auto max-w-[760px] px-5 sm:px-8">
+        <SectionHeading kicker="FAQ" title="Pricing questions" />
+        {faqs.map((f) => {
+          const open = openFaqIds.has(f.id)
+          return (
+            <div
+              key={f.id}
+              className={cn("mb-2.5 overflow-hidden rounded-xl border border-[#e8ebef]", open ? "bg-[#fafbfc]" : "bg-white")}
             >
-              <span>{f.question}</span>
-              <ChevronDown
-                className={cn("size-4.5 flex-shrink-0 text-[#98a2b3] transition-transform duration-150", open && "rotate-180")}
-                strokeWidth={2.2}
-              />
-            </button>
-            {open && <div className="px-4.5 pb-4 text-[13.5px] leading-relaxed text-[#667085]">{f.answer}</div>}
-          </div>
-        )
-      })}
-    </div>
+              <button
+                onClick={() => onToggleFaq(f.id)}
+                className="flex w-full items-center justify-between gap-3 px-4.5 py-3.75 text-left text-[14.5px] font-bold text-[#14171c]"
+              >
+                <span>{f.question}</span>
+                <ChevronDown
+                  className={cn("size-4.5 flex-shrink-0 text-[#98a2b3] transition-transform duration-150", open && "rotate-180")}
+                  strokeWidth={2.2}
+                />
+              </button>
+              {open && <div className="px-4.5 pb-4 text-[13.5px] leading-relaxed text-[#667085]">{f.answer}</div>}
+            </div>
+          )
+        })}
+      </div>
+    </section>
   )
 }

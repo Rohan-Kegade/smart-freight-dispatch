@@ -1,7 +1,6 @@
 import { Reveal } from "@/components/marketing/Reveal"
 import { SectionHeading } from "@/components/marketing/SectionHeading"
 import { ComparisonTable } from "@/components/marketing/ComparisonTable"
-import { FaqSection } from "@/components/marketing/FaqSection"
 import { cn } from "@/lib/utils"
 import { pricingTiers } from "@/lib/mock-data/landing"
 import type { BillingCycle } from "@/types/landing"
@@ -12,11 +11,9 @@ interface PricingSectionProps {
   billing: BillingCycle
   onSetBilling: (cycle: BillingCycle) => void
   onCta: (message: string) => void
-  openFaqIds: Set<string>
-  onToggleFaq: (id: string) => void
 }
 
-export function PricingSection({ billing, onSetBilling, onCta, openFaqIds, onToggleFaq }: PricingSectionProps) {
+export function PricingSection({ billing, onSetBilling, onCta }: PricingSectionProps) {
   const annual = billing === "annual"
 
   return (
@@ -95,7 +92,6 @@ export function PricingSection({ billing, onSetBilling, onCta, openFaqIds, onTog
         </div>
 
         <ComparisonTable />
-        <FaqSection openFaqIds={openFaqIds} onToggleFaq={onToggleFaq} />
       </div>
     </section>
   )

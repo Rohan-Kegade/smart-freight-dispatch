@@ -16,12 +16,12 @@ export function Login() {
 
   return (
     <AuthLayout>
-      <div className="mb-7 flex items-center gap-2.5 lg:hidden">
+      <Link to="/" className="mb-7 flex items-center gap-2.5 lg:hidden">
         <div className="flex size-9 flex-shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#2563eb] to-[#1e40af] shadow-[0_2px_8px_rgba(37,99,235,.35)]">
           <Truck className="size-5 text-white" strokeWidth={2} />
         </div>
         <span className="text-lg font-extrabold tracking-tight text-[#0f172a]">Fleetline</span>
-      </div>
+      </Link>
 
       <h1 className="m-0 mb-1.5 text-[22px] font-extrabold tracking-tight text-[#0f172a]">Sign in to your account</h1>
       <p className="m-0 mb-6 text-[13.5px] text-[#64748b]">Enter your dispatch team credentials to continue.</p>

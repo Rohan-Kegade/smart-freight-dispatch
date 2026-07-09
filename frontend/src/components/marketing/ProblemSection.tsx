@@ -19,7 +19,7 @@ const ICON_STYLE: Record<ProblemIcon, string> = {
 
 export function ProblemSection() {
   return (
-    <section className="py-14 sm:py-[84px]">
+    <section id="problem" className="py-14 sm:py-[84px]">
       <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
         <SectionHeading
           kicker="The problem"

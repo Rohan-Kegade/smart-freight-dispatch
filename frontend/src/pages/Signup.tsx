@@ -21,12 +21,12 @@ export function Signup() {
 
   return (
     <AuthLayout>
-      <div className="mb-6 flex items-center gap-2.5 lg:hidden">
+      <Link to="/" className="mb-6 flex items-center gap-2.5 lg:hidden">
         <div className="flex size-9 flex-shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#2563eb] to-[#1e40af] shadow-[0_2px_8px_rgba(37,99,235,.35)]">
           <Truck className="size-5 text-white" strokeWidth={2} />
         </div>
         <span className="text-lg font-extrabold tracking-tight text-[#0f172a]">Fleetline</span>
-      </div>
+      </Link>
 
       <SignupStepper current={f.step} />
 

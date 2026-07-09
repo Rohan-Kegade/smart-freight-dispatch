@@ -3,9 +3,12 @@ import { Menu, Truck } from "lucide-react"
 
 const NAV_LINKS = [
   { label: "Product", id: "product" },
+  { label: "Problem", id: "problem" },
+  { label: "How It Works", id: "how" },
   { label: "Features", id: "features" },
-  { label: "Pricing", id: "pricing" },
   { label: "About", id: "about" },
+  { label: "Pricing", id: "pricing" },
+  { label: "FAQ", id: "faq" },
 ]
 
 interface LandingNavbarProps {
@@ -16,7 +19,7 @@ interface LandingNavbarProps {
 
 export function LandingNavbar({ navOpen, onToggleNav, onNavLinkClick }: LandingNavbarProps) {
   return (
-    <nav className="sticky top-0 z-[100] border-b border-[#eef1f4] bg-white/85 backdrop-blur-md">
+    <nav className="fixed inset-x-0 top-0 z-[100] border-b border-[#eef1f4] bg-white/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-5 px-5 py-3 sm:px-8 lg:px-8 lg:py-3.5">
         <a
           href="#top"
