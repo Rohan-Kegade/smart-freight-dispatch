@@ -1,12 +1,13 @@
 import { Clock } from "lucide-react"
-import { delayedCount, onTimeCount } from "@/lib/mock-data/dashboard"
 
 interface RequestsFooterProps {
+  onTimeCount: number
+  delayedCount: number
   onOntime: () => void
   onDelayed: () => void
 }
 
-export function RequestsFooter({ onOntime, onDelayed }: RequestsFooterProps) {
+export function RequestsFooter({ onTimeCount, delayedCount, onOntime, onDelayed }: RequestsFooterProps) {
   return (
     <div className="mt-3 flex items-center gap-2 border-t border-dashed border-[var(--border-subtle)] pt-3 text-xs">
       <span className="font-medium text-[var(--text-subtle)]">In-progress:</span>

@@ -13,11 +13,7 @@ import { useMobileNav } from "@/hooks/useMobileNav"
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useToast } from "@/hooks/useToast"
 import { useAuth } from "@/context/AuthContext"
-import {
-  driverSummary,
-  requestSummary,
-  vehicleSummary,
-} from "@/lib/mock-data/dashboard"
+import { useDashboardSummary } from "@/hooks/useDashboardSummary"
 
 export function Dashboard() {
   const { navOpen, toggleNav, closeNav } = useMobileNav()
@@ -26,6 +22,7 @@ export function Dashboard() {
   const { user } = useAuth()
   const location = useLocation()
   const justSignedUp = !!(location.state as { justSignedUp?: boolean } | null)?.justSignedUp
+  const summary = useDashboardSummary()
 
   return (
     <div className="relative flex min-h-screen bg-[var(--surface-page)]">
@@ -48,32 +45,57 @@ export function Dashboard() {
           {justSignedUp && user && <WelcomeBanner name={user.name} />}
           <AlertStrip onAlertClick={(text) => showToast(`⚠ ${text}`)} />
 
-          <div className="grid grid-cols-1 gap-4.5 min-[900px]:grid-cols-3">
-            <SummaryCard
-              data={vehicleSummary}
-              onStatClick={(label, count) =>
-                showToast(`▸ Vehicles · ${label} (${count})`)
-              }
-            />
-            <SummaryCard
-              data={driverSummary}
-              onStatClick={(label, count) =>
-                showToast(`▸ Drivers · ${label} (${count})`)
-              }
-            />
-            <SummaryCard
-              data={requestSummary}
-              onStatClick={(label, count) =>
-                showToast(`▸ Requests · ${label} (${count})`)
-              }
-              footer={
-                <RequestsFooter
-                  onOntime={() => showToast("▸ Requests · In-Progress · On-time (28)")}
-                  onDelayed={() => showToast("▸ Requests · In-Progress · Delayed (6)")}
+          {summary.loading ? (
+            <div className="grid grid-cols-1 gap-4.5 min-[900px]:grid-cols-3">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="flex h-[172px] items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[13px] text-[var(--text-subtle)]"
+                >
+                  Loading…
+                </div>
+              ))}
+            </div>
+          ) : summary.error ? (
+            <div className="rounded-2xl border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-6 text-center text-[13px] text-[var(--status-red-fg)]">
+              {summary.error}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4.5 min-[900px]:grid-cols-3">
+              {summary.vehicleSummary && (
+                <SummaryCard
+                  data={summary.vehicleSummary}
+                  onStatClick={(label, count) =>
+                    showToast(`▸ Vehicles · ${label} (${count})`)
+                  }
                 />
-              }
-            />
-          </div>
+              )}
+              {summary.driverSummary && (
+                <SummaryCard
+                  data={summary.driverSummary}
+                  onStatClick={(label, count) =>
+                    showToast(`▸ Drivers · ${label} (${count})`)
+                  }
+                />
+              )}
+              {summary.requestSummary && (
+                <SummaryCard
+                  data={summary.requestSummary}
+                  onStatClick={(label, count) =>
+                    showToast(`▸ Requests · ${label} (${count})`)
+                  }
+                  footer={
+                    <RequestsFooter
+                      onTimeCount={summary.onTimeCount}
+                      delayedCount={summary.delayedCount}
+                      onOntime={() => showToast(`▸ Requests · In-Progress · On-time (${summary.onTimeCount})`)}
+                      onDelayed={() => showToast(`▸ Requests · In-Progress · Delayed (${summary.delayedCount})`)}
+                    />
+                  }
+                />
+              )}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 items-stretch gap-4.5 lg:grid-cols-[1.55fr_1fr]">
             <TimelineCard

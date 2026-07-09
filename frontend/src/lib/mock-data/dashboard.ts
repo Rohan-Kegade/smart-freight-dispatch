@@ -1,76 +1,10 @@
-import { Activity, CheckCircle2, Gauge, List, Truck, Users } from "lucide-react"
+import { Activity, CheckCircle2, Gauge } from "lucide-react"
 import type {
   AlertItem,
   FeedItem,
   GanttRow,
   KpiItem,
-  SummaryCardData,
 } from "@/types/dashboard"
-
-export const vehicleSummary: SummaryCardData = {
-  title: "Vehicles",
-  icon: Truck,
-  accent: "blue",
-  value: 42,
-  valueLabel: "total fleet",
-  segments: [
-    { pct: 19, color: "#16a34a", label: "Idle" },
-    { pct: 71.4, color: "#2563eb", label: "On-Trip" },
-    { pct: 9.6, color: "#d97706", label: "Maintenance" },
-  ],
-  stats: [
-    { count: 8, label: "Idle", color: "#16a34a" },
-    { count: 30, label: "On-Trip", color: "#2563eb" },
-    { count: 4, label: "Maintenance", color: "#d97706" },
-  ],
-  highlights: [
-    { label: "due for service", value: "3", tone: "warning" },
-    { label: "compliance alerts", value: "2", tone: "critical" },
-  ],
-}
-
-export const driverSummary: SummaryCardData = {
-  title: "Drivers",
-  icon: Users,
-  accent: "violet",
-  value: 35,
-  valueLabel: "on roster",
-  segments: [
-    { pct: 25.7, color: "#16a34a", label: "Idle" },
-    { pct: 62.9, color: "#2563eb", label: "On-Duty" },
-    { pct: 11.4, color: "#94a3b8", label: "On-Leave" },
-  ],
-  stats: [
-    { count: 9, label: "Idle", color: "#16a34a" },
-    { count: 22, label: "On-Duty", color: "#2563eb" },
-    { count: 4, label: "On-Leave", color: "#94a3b8" },
-  ],
-  highlights: [
-    { label: "avg duty hours today", value: "6.4h", tone: "good" },
-    { label: "duty-hour warnings", value: "1", tone: "warning" },
-  ],
-}
-
-export const requestSummary: SummaryCardData = {
-  title: "Requests",
-  icon: List,
-  accent: "amber",
-  value: 58,
-  valueLabel: "active today",
-  segments: [
-    { pct: 20.7, color: "#d97706", label: "Pending" },
-    { pct: 58.6, color: "#2563eb", label: "In-Progress" },
-    { pct: 20.7, color: "#7c3aed", label: "Scheduled" },
-  ],
-  stats: [
-    { count: 12, label: "Pending", color: "#d97706" },
-    { count: 34, label: "In-Progress", color: "#2563eb" },
-    { count: 12, label: "Scheduled", color: "#7c3aed" },
-  ],
-}
-
-export const onTimeCount = 28
-export const delayedCount = 6
 
 export const alerts: AlertItem[] = [
   { severity: "red", text: "3 requests unmatched > 30 min" },
