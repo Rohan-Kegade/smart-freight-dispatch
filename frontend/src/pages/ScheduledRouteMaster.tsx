@@ -55,6 +55,8 @@ export function ScheduledRouteMaster() {
 
           {sm.loading ? (
             <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">Loading scheduled routes…</div>
+          ) : sm.error ? (
+            <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{sm.error}</div>
           ) : (
             <>
               <ScheduledRouteTable
@@ -84,7 +86,15 @@ export function ScheduledRouteMaster() {
       </main>
 
       <ScheduledRouteDrawer sm={sm} />
-      <NewScheduledRouteModal open={sm.addModalOpen} clients={sm.clients} existingRoutes={sm.routes} onClose={sm.closeAddModal} onCreated={sm.onRouteCreated} />
+      <NewScheduledRouteModal
+        open={sm.addModalOpen}
+        clients={sm.clients}
+        vehicles={sm.vehicles}
+        drivers={sm.drivers}
+        existingRoutes={sm.routes}
+        onClose={sm.closeAddModal}
+        onCreated={sm.onRouteCreated}
+      />
       <Toast message={sm.toast} />
     </div>
   )

@@ -4,12 +4,22 @@ import { errorMessage } from "@/services/apiClient"
 import { getVehicles } from "@/services/vehicleService"
 import { getDrivers } from "@/services/driverService"
 import { getRequests } from "@/services/requestService"
+import { getRoutes } from "@/services/scheduledRouteService"
 import { daysUntil as vehicleDaysUntil, vehicleCompliance } from "@/lib/vehicle-utils"
 import { dutyDayLimit, dutyWeekLimit } from "@/lib/driver-utils"
+import { typeMeta } from "@/lib/schedule-utils"
+import { expandRecurrence } from "@/lib/scheduled-route-utils"
 import type { Vehicle } from "@/types/vehicle"
 import type { Driver } from "@/types/driver"
 import type { TransportRequest } from "@/types/request"
-import type { SummaryCardData } from "@/types/dashboard"
+import type { ScheduledRoute } from "@/types/scheduled-route"
+import type { GanttRow, GanttSegmentType, SummaryCardData } from "@/types/dashboard"
+
+// Matches TimelineCard's display window (6:00 → 24:00) and keeps the dashboard's
+// "snapshot" compact rather than listing the whole fleet.
+const TIMELINE_HOUR_START = 6
+const TIMELINE_HOUR_END = 24
+const TIMELINE_MAX_ROWS = 10
 
 function pct(count: number, total: number): number {
   return total > 0 ? Math.round((count / total) * 1000) / 10 : 0
@@ -122,6 +132,43 @@ function buildRequestSummary(requests: TransportRequest[]): RequestSummaryResult
   return { summary, onTimeCount, delayedCount }
 }
 
+/** Today's slice of each active route's recurring blocks, joined onto the real vehicle
+ *  roster by id — the same underlying data (real ScheduledRoute + Vehicle records) the
+ *  full Vehicle Schedule Gantt uses, just condensed to today's 6am–midnight window. */
+function buildTimelineRows(vehicles: Vehicle[], routes: ScheduledRoute[]): GanttRow[] {
+  const todayStr = new Date().toISOString().slice(0, 10)
+  const segmentsByVehicleId = new Map<string, { type: GanttSegmentType; start: number; end: number }[]>()
+
+  routes
+    .filter((r) => r.status === "active")
+    .forEach((route) => {
+      expandRecurrence(route, todayStr, todayStr).forEach((instance) => {
+        if (instance.status === "cancelled" || !instance.assignedVehicleId || instance.date !== todayStr) return
+        const dep = new Date(`${instance.date}T${instance.departureTime}:00`)
+        const arr = new Date(instance.estimatedArrival)
+        const start = Math.max(TIMELINE_HOUR_START, dep.getHours() + dep.getMinutes() / 60)
+        const rawEnd = arr.getHours() + arr.getMinutes() / 60 + (arr.getDate() !== dep.getDate() ? 24 : 0)
+        const end = Math.min(TIMELINE_HOUR_END, rawEnd)
+        if (end <= start) return
+
+        const type: GanttSegmentType = instance.status === "intransit" ? "transit" : instance.status === "completed" ? "transit" : "assigned"
+        const list = segmentsByVehicleId.get(instance.assignedVehicleId) ?? []
+        list.push({ type, start, end })
+        segmentsByVehicleId.set(instance.assignedVehicleId, list)
+      })
+    })
+
+  return vehicles
+    .filter((v) => v.status !== "inactive")
+    .map((v) => {
+      const segments = (segmentsByVehicleId.get(v.id) ?? []).sort((a, b) => a.start - b.start)
+      if (v.status === "maintenance") segments.push({ type: "maint" as const, start: TIMELINE_HOUR_START, end: TIMELINE_HOUR_END })
+      return { plate: v.regNo, vehicleType: typeMeta[v.type], segments }
+    })
+    .sort((a, b) => b.segments.length - a.segments.length)
+    .slice(0, TIMELINE_MAX_ROWS)
+}
+
 export function useDashboardSummary() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -130,11 +177,12 @@ export function useDashboardSummary() {
   const [requestSummary, setRequestSummary] = useState<SummaryCardData | null>(null)
   const [onTimeCount, setOnTimeCount] = useState(0)
   const [delayedCount, setDelayedCount] = useState(0)
+  const [timelineRows, setTimelineRows] = useState<GanttRow[]>([])
 
   useEffect(() => {
     let alive = true
-    Promise.all([getVehicles(), getDrivers(), getRequests()])
-      .then(([vehicles, drivers, requests]) => {
+    Promise.all([getVehicles(), getDrivers(), getRequests(), getRoutes()])
+      .then(([vehicles, drivers, requests, routes]) => {
         if (!alive) return
         setVehicleSummary(buildVehicleSummary(vehicles))
         setDriverSummary(buildDriverSummary(drivers))
@@ -142,6 +190,7 @@ export function useDashboardSummary() {
         setRequestSummary(result.summary)
         setOnTimeCount(result.onTimeCount)
         setDelayedCount(result.delayedCount)
+        setTimelineRows(buildTimelineRows(vehicles, routes))
         setLoading(false)
       })
       .catch((err) => {
@@ -154,5 +203,5 @@ export function useDashboardSummary() {
     }
   }, [])
 
-  return { loading, error, vehicleSummary, driverSummary, requestSummary, onTimeCount, delayedCount }
+  return { loading, error, vehicleSummary, driverSummary, requestSummary, onTimeCount, delayedCount, timelineRows }
 }

@@ -1,11 +1,9 @@
 import { ChevronRight } from "lucide-react"
 import { Link } from "react-router-dom"
-import {
-  ganttHourSpan,
-  ganttHourStart,
-  ganttRows,
-} from "@/lib/mock-data/dashboard"
-import type { GanttSegmentType } from "@/types/dashboard"
+import type { GanttRow, GanttSegmentType } from "@/types/dashboard"
+
+const ganttHourStart = 6
+const ganttHourSpan = 18
 
 const segColor: Record<GanttSegmentType, string> = {
   idle: "var(--gantt-group-bg)",
@@ -31,10 +29,11 @@ function fmtHour(h: number) {
 const ticks = [6, 9, 12, 15, 18, 21, 24]
 
 interface TimelineCardProps {
+  rows: GanttRow[]
   onRowClick: (plate: string) => void
 }
 
-export function TimelineCard({ onRowClick }: TimelineCardProps) {
+export function TimelineCard({ rows, onRowClick }: TimelineCardProps) {
   return (
     <div className="flex h-full flex-col rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4.5 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -88,7 +87,10 @@ export function TimelineCard({ onRowClick }: TimelineCardProps) {
       </div>
 
       <div className="flex flex-1 flex-col justify-between gap-1.5">
-        {ganttRows.map((row) => (
+        {rows.length === 0 && (
+          <div className="flex flex-1 items-center justify-center text-[12.5px] text-[var(--text-subtle)]">No scheduled activity today</div>
+        )}
+        {rows.map((row) => (
           <div
             key={row.plate}
             onClick={() => onRowClick(row.plate)}

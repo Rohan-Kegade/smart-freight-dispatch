@@ -6,8 +6,6 @@ import { RecurrenceAssignmentTab } from "@/components/scheduled-route/tabs/Recur
 import { RateTab } from "@/components/scheduled-route/tabs/RateTab"
 import { ExceptionsTab } from "@/components/scheduled-route/tabs/ExceptionsTab"
 import { UpcomingInstancesTab } from "@/components/scheduled-route/tabs/UpcomingInstancesTab"
-import { initialVehicles } from "@/lib/mock-data/vehicles"
-import { initialDrivers } from "@/lib/mock-data/drivers"
 import type { UseScheduledRouteMaster } from "@/hooks/useScheduledRouteMaster"
 import type { ScheduledRouteDrawerTab } from "@/types/scheduled-route"
 
@@ -76,8 +74,8 @@ export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
               errors={rf.errors}
               setFormField={rf.setFormField}
               toggleDayOfWeek={rf.toggleDayOfWeek}
-              vehicles={initialVehicles}
-              drivers={initialDrivers}
+              vehicles={sm.vehicles}
+              drivers={sm.drivers}
               conflictWarnings={sm.conflictWarnings}
             />
           )}
@@ -85,8 +83,8 @@ export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
           {sm.activeTab === "exceptions" && (
             <ExceptionsTab
               route={selectedRoute}
-              vehicles={initialVehicles}
-              drivers={initialDrivers}
+              vehicles={sm.vehicles}
+              drivers={sm.drivers}
               onAdd={(exc) => sm.addRouteException(selectedRoute.id, exc)}
               onRemove={(excId) => sm.removeRouteException(selectedRoute.id, excId)}
             />
@@ -107,9 +105,10 @@ export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
               </button>
               <button
                 onClick={sm.saveDrawer}
-                className="rounded-[10px] border-none bg-[var(--status-blue-dot)] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
+                disabled={rf.submitting}
+                className="rounded-[10px] border-none bg-[var(--status-blue-dot)] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Save Changes
+                {rf.submitting ? "Saving…" : "Save Changes"}
               </button>
             </div>
           </div>

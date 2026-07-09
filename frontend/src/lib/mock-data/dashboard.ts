@@ -2,7 +2,6 @@ import { Activity, CheckCircle2, Gauge } from "lucide-react"
 import type {
   AlertItem,
   FeedItem,
-  GanttRow,
   KpiItem,
 } from "@/types/dashboard"
 
@@ -13,55 +12,6 @@ export const alerts: AlertItem[] = [
   { severity: "amber", text: "Driver Ramesh nearing duty-hour limit" },
   { severity: "amber", text: "Reefer MH-14-CD-5678 service due today" },
   { severity: "amber", text: "Container MH-20-EF-9012 fitness cert in 12 days" },
-]
-
-export const ganttHourStart = 6
-export const ganttHourSpan = 18
-
-export const ganttRows: GanttRow[] = [
-  { plate: "MH-12-AB-1234", vehicleType: "Flatbed", segments: [
-    { type: "assigned", start: 6, end: 7.5 }, { type: "transit", start: 7.5, end: 12 },
-    { type: "idle", start: 12, end: 13 }, { type: "transit", start: 13, end: 17.5 },
-    { type: "idle", start: 17.5, end: 24 },
-  ] },
-  { plate: "MH-14-CD-5678", vehicleType: "Reefer", segments: [
-    { type: "maint", start: 6, end: 10 }, { type: "idle", start: 10, end: 11 },
-    { type: "assigned", start: 11, end: 12 }, { type: "transit", start: 12, end: 18 },
-    { type: "idle", start: 18, end: 24 },
-  ] },
-  { plate: "MH-20-EF-9012", vehicleType: "Container", segments: [
-    { type: "transit", start: 6, end: 11 }, { type: "idle", start: 11, end: 12.5 },
-    { type: "assigned", start: 12.5, end: 13.5 }, { type: "transit", start: 13.5, end: 20 },
-    { type: "idle", start: 20, end: 24 },
-  ] },
-  { plate: "MH-04-GH-3344", vehicleType: "Mini truck", segments: [
-    { type: "idle", start: 6, end: 8 }, { type: "assigned", start: 8, end: 9 },
-    { type: "transit", start: 9, end: 13 }, { type: "idle", start: 13, end: 15 },
-    { type: "transit", start: 15, end: 19 }, { type: "idle", start: 19, end: 24 },
-  ] },
-  { plate: "MH-02-JK-7788", vehicleType: "Van", segments: [
-    { type: "transit", start: 6, end: 9 }, { type: "idle", start: 9, end: 10 },
-    { type: "transit", start: 10, end: 14 }, { type: "assigned", start: 14, end: 15 },
-    { type: "transit", start: 15, end: 18 }, { type: "idle", start: 18, end: 24 },
-  ] },
-  { plate: "MH-43-LM-1122", vehicleType: "Flatbed", segments: [
-    { type: "idle", start: 6, end: 7 }, { type: "transit", start: 7, end: 12 },
-    { type: "idle", start: 12, end: 13 }, { type: "maint", start: 13, end: 16 },
-    { type: "idle", start: 16, end: 24 },
-  ] },
-  { plate: "MH-12-NP-5566", vehicleType: "Container", segments: [
-    { type: "assigned", start: 6, end: 7 }, { type: "transit", start: 7, end: 15 },
-    { type: "idle", start: 15, end: 16 }, { type: "transit", start: 16, end: 21 },
-    { type: "idle", start: 21, end: 24 },
-  ] },
-  { plate: "MH-14-QR-9900", vehicleType: "Reefer", segments: [
-    { type: "idle", start: 6, end: 9 }, { type: "assigned", start: 9, end: 10 },
-    { type: "transit", start: 10, end: 16 }, { type: "idle", start: 16, end: 18 },
-    { type: "transit", start: 18, end: 22 }, { type: "idle", start: 22, end: 24 },
-  ] },
-  { plate: "MH-04-ST-2233", vehicleType: "Mini truck", segments: [
-    { type: "transit", start: 6, end: 10 }, { type: "idle", start: 10, end: 24 },
-  ] },
 ]
 
 export const feedItems: FeedItem[] = [

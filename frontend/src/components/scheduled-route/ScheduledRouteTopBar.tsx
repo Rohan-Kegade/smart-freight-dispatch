@@ -22,9 +22,9 @@ export function ScheduledRouteTopBar({ totalCount, activeCount, search, onSearch
           <Menu className="size-5" strokeWidth={2} />
         </button>
         <div className="min-w-0">
-          <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">Recurring Routes</h1>
+          <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">Contracts</h1>
           <div className="mt-[3px] hidden text-[12.5px] font-medium text-[var(--text-subtle)] sm:block">
-            <span className="font-mono font-semibold text-[var(--text-body)]">{totalCount}</span> routes ·{" "}
+            <span className="font-mono font-semibold text-[var(--text-body)]">{totalCount}</span> contracts ·{" "}
             <span className="font-semibold text-[var(--status-green-fg)]">{activeCount}</span> active
           </div>
         </div>

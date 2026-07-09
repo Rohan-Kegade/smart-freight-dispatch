@@ -35,8 +35,8 @@ export function apiPut<T>(path: string, body: unknown): Promise<T> {
   return request<T>(path, { method: "PUT", body: JSON.stringify(body) })
 }
 
-export function apiDelete(path: string): Promise<void> {
-  return request<void>(path, { method: "DELETE" })
+export function apiDelete<T = void>(path: string): Promise<T> {
+  return request<T>(path, { method: "DELETE" })
 }
 
 // Cached for the session — the app has no auth/org context yet (single-tenant demo),
@@ -57,6 +57,26 @@ export function getOrganizationId(): Promise<string> {
       })
   }
   return orgIdPromise
+}
+
+// Same rationale/pattern as getOrganizationId() — no auth context yet, so writes that need a
+// "who did this" id (e.g. ScheduledRoute.createdByUserId) use the one seeded demo user.
+let userIdPromise: Promise<string> | null = null
+
+export function getUserId(): Promise<string> {
+  if (!userIdPromise) {
+    userIdPromise = apiGet<{ items: { id: string; name: string }[] }>("/api/users")
+      .then((res) => {
+        const user = res.items[0]
+        if (!user) throw new Error("No user found")
+        return user.id
+      })
+      .catch((err) => {
+        userIdPromise = null
+        throw err
+      })
+  }
+  return userIdPromise
 }
 
 /** API returns full ISO datetimes; HTML date inputs need exactly "YYYY-MM-DD". */

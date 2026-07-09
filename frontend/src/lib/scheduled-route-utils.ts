@@ -1,5 +1,5 @@
 import { HOUR_MS, REF_START_MS } from "@/lib/schedule-utils"
-import { NOW_MS as DRIVER_NOW_MS } from "@/lib/driver-schedule-utils"
+import { NOW_MS } from "@/lib/now"
 import type { ScheduleBlock } from "@/types/schedule"
 import type { DriverBlock } from "@/types/driver-schedule"
 import type {
@@ -15,10 +15,6 @@ import type {
 } from "@/types/scheduled-route"
 import type { CargoCategory } from "@/types/request"
 import type { VehicleType } from "@/types/vehicle"
-
-// Reuse the exact "now" the Driver Gantt uses so generated instances line up with its
-// now-line and status coloring instead of introducing a third, slightly-different clock.
-export const NOW_MS = DRIVER_NOW_MS
 
 const DOW_INDEX: Record<DayOfWeek, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }
 export const DOW_ORDER: DayOfWeek[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -204,8 +200,8 @@ export function instanceToDriverBlock(instance: RouteInstance, labels: ResolvedI
   const depMs = dateTimeMs(instance.date, instance.departureTime)
   const arrMs = new Date(instance.estimatedArrival).getTime()
   return {
-    s: (depMs - DRIVER_NOW_MS) / HOUR_MS,
-    e: (arrMs - DRIVER_NOW_MS) / HOUR_MS,
+    s: (depMs - NOW_MS) / HOUR_MS,
+    e: (arrMs - NOW_MS) / HOUR_MS,
     kind,
     reqId: instance.id,
     client: labels.client,

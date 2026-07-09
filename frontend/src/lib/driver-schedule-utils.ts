@@ -1,4 +1,5 @@
 import { HOUR_MS } from "@/lib/schedule-utils"
+import { NOW_MS } from "@/lib/now"
 import { getComplianceThresholdsSync } from "@/services/settingsService"
 import type { TimeWindow } from "@/types/schedule"
 import type { TimelineStatusMeta } from "@/types/common"
@@ -11,7 +12,7 @@ import type {
   ScheduleDriver,
 } from "@/types/driver-schedule"
 
-export const NOW_MS = new Date("2026-07-08T14:30:00").getTime()
+export { NOW_MS }
 
 /** Single source of truth: Settings → Compliance & Thresholds. */
 export function maxDutyHours(): number {
@@ -19,7 +20,7 @@ export function maxDutyHours(): number {
 }
 
 export const classOrder: LicenseClass[] = ["LMV", "HMV", "Hazmat", "Refrigerated", "Oversized"]
-export const depotOrder = ["Pune Depot", "Mumbai Hub", "Nashik Yard", "Thane Depot"]
+export const depotOrder = ["Pune Depot", "Mumbai Hub", "Nashik Yard", "Thane Depot", "Nagpur Hub", "Aurangabad Yard"]
 
 export function blockAbsStart(b: DriverBlock): number {
   return NOW_MS + b.s * HOUR_MS

@@ -34,48 +34,60 @@ export function VehicleSchedule() {
           onNewRequest={vs.onNewRequest}
         />
 
-        <FilterBar
-          fTypes={vs.fTypes}
-          onToggleType={vs.toggleType}
-          fStatuses={vs.fStatuses}
-          onToggleStatus={vs.toggleStatus}
-          depot={vs.depot}
-          onDepotChange={vs.setDepot}
-          search={vs.search}
-          onSearchChange={vs.setSearch}
-          zoom={vs.zoom}
-          onZoomChange={vs.setZoom}
-          onToday={vs.onToday}
-          onPrev={vs.onPrev}
-          onNext={vs.onNext}
-          hasCustomRange={vs.hasCustomRange}
-          customStart={vs.customStart}
-          onCustomStartChange={vs.setCustomStart}
-          customEnd={vs.customEnd}
-          onCustomEndChange={vs.setCustomEnd}
-        />
+        {vs.loading ? (
+          <div className="m-3.5 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)] sm:m-[18px] sm:mx-6">
+            Loading vehicle schedule…
+          </div>
+        ) : vs.error ? (
+          <div className="m-3.5 rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)] sm:m-[18px] sm:mx-6">
+            {vs.error}
+          </div>
+        ) : (
+          <>
+            <FilterBar
+              fTypes={vs.fTypes}
+              onToggleType={vs.toggleType}
+              fStatuses={vs.fStatuses}
+              onToggleStatus={vs.toggleStatus}
+              depot={vs.depot}
+              onDepotChange={vs.setDepot}
+              search={vs.search}
+              onSearchChange={vs.setSearch}
+              zoom={vs.zoom}
+              onZoomChange={vs.setZoom}
+              onToday={vs.onToday}
+              onPrev={vs.onPrev}
+              onNext={vs.onNext}
+              hasCustomRange={vs.hasCustomRange}
+              customStart={vs.customStart}
+              onCustomStartChange={vs.setCustomStart}
+              customEnd={vs.customEnd}
+              onCustomEndChange={vs.setCustomEnd}
+            />
 
-        <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-6">
-          <GanttChart
-            chartRef={vs.chartRef}
-            leftW={vs.leftW}
-            timelineW={vs.timelineW}
-            totalW={vs.totalW}
-            axisH={vs.axisH}
-            rowH={vs.rowH}
-            gridPx={vs.gridPx}
-            shownCount={vs.shownCount}
-            dayBands={vs.dayBands}
-            hourTicks={vs.hourTicks}
-            vlines={vs.vlines}
-            nowVisible={vs.nowVisible}
-            nowLeft={vs.nowLeft}
-            nowClock={vs.nowClock}
-            groups={vs.groups}
-          />
+            <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-6">
+              <GanttChart
+                chartRef={vs.chartRef}
+                leftW={vs.leftW}
+                timelineW={vs.timelineW}
+                totalW={vs.totalW}
+                axisH={vs.axisH}
+                rowH={vs.rowH}
+                gridPx={vs.gridPx}
+                shownCount={vs.shownCount}
+                dayBands={vs.dayBands}
+                hourTicks={vs.hourTicks}
+                vlines={vs.vlines}
+                nowVisible={vs.nowVisible}
+                nowLeft={vs.nowLeft}
+                nowClock={vs.nowClock}
+                groups={vs.groups}
+              />
 
-          <SummaryLegendBar summary={vs.summary} />
-        </div>
+              <SummaryLegendBar summary={vs.summary} />
+            </div>
+          </>
+        )}
       </main>
 
       {vs.popover && <BlockPopover popover={vs.popover} onClose={vs.closePopover} />}

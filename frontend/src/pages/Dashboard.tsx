@@ -99,6 +99,7 @@ export function Dashboard() {
 
           <div className="grid grid-cols-1 items-stretch gap-4.5 lg:grid-cols-[1.55fr_1fr]">
             <TimelineCard
+              rows={summary.timelineRows}
               onRowClick={(plate) => showToast(`▸ ${plate} — vehicle schedule`)}
             />
             <NeedsAttentionCard

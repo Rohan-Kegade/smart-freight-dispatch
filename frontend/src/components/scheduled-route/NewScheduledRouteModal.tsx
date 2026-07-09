@@ -2,17 +2,20 @@ import { useEffect, useMemo, useState } from "react"
 import { CalendarCheck, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useScheduledRouteForm } from "@/hooks/useScheduledRouteForm"
+import { errorMessage } from "@/services/apiClient"
 import { RouteInfoTab } from "@/components/scheduled-route/tabs/RouteInfoTab"
 import { RecurrenceAssignmentTab } from "@/components/scheduled-route/tabs/RecurrenceAssignmentTab"
 import { checkAssignmentConflicts, expandRecurrence, formToRoutePayload } from "@/lib/scheduled-route-utils"
-import { initialVehicles } from "@/lib/mock-data/vehicles"
-import { initialDrivers } from "@/lib/mock-data/drivers"
 import type { Client } from "@/types/client"
+import type { Vehicle } from "@/types/vehicle"
+import type { Driver } from "@/types/driver"
 import type { ScheduledRoute } from "@/types/scheduled-route"
 
 interface NewScheduledRouteModalProps {
   open: boolean
   clients: Client[]
+  vehicles: Vehicle[]
+  drivers: Driver[]
   existingRoutes: ScheduledRoute[]
   onClose: () => void
   onCreated: (route: ScheduledRoute) => void
@@ -20,16 +23,18 @@ interface NewScheduledRouteModalProps {
 
 type ModalTab = "info" | "recurrence"
 
-export function NewScheduledRouteModal({ open, clients, existingRoutes, onClose, onCreated }: NewScheduledRouteModalProps) {
+export function NewScheduledRouteModal({ open, clients, vehicles, drivers, existingRoutes, onClose, onCreated }: NewScheduledRouteModalProps) {
   const rf = useScheduledRouteForm()
   const [tab, setTab] = useState<ModalTab>("info")
   const [attempted, setAttempted] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!open) return
     rf.resetForm()
     setTab("info")
     setAttempted(false)
+    setSubmitError(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
@@ -61,9 +66,14 @@ export function NewScheduledRouteModal({ open, clients, existingRoutes, onClose,
 
   const handleCreate = async () => {
     setAttempted(true)
-    const created = await rf.submit()
-    if (!created) return
-    onCreated(created)
+    setSubmitError(null)
+    try {
+      const created = await rf.submit()
+      if (!created) return
+      onCreated(created)
+    } catch (err) {
+      setSubmitError(errorMessage(err))
+    }
   }
 
   return (
@@ -109,8 +119,8 @@ export function NewScheduledRouteModal({ open, clients, existingRoutes, onClose,
               errors={attempted ? rf.errors : {}}
               setFormField={rf.setFormField}
               toggleDayOfWeek={rf.toggleDayOfWeek}
-              vehicles={initialVehicles}
-              drivers={initialDrivers}
+              vehicles={vehicles}
+              drivers={drivers}
               conflictWarnings={conflictWarnings}
             />
           )}
@@ -134,7 +144,9 @@ export function NewScheduledRouteModal({ open, clients, existingRoutes, onClose,
         </div>
 
         <div className="flex flex-shrink-0 items-center justify-between gap-3 border-t border-[var(--border-subtle)] px-[22px] py-3.5">
-          {attempted && hasErrors ? (
+          {submitError ? (
+            <span className="text-xs font-semibold text-[var(--status-red-fg)]">{submitError}</span>
+          ) : attempted && hasErrors ? (
             <span className="text-xs font-semibold text-[var(--status-red-fg)]">{Object.keys(rf.errors).length} field(s) need attention</span>
           ) : (
             <span className="text-xs text-[var(--text-subtle)]">Fields marked * are required</span>

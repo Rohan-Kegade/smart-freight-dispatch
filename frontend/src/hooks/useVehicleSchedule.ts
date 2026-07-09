@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react"
 import { useToast } from "@/hooks/useToast"
 import { useViewportWidth } from "@/hooks/useViewportWidth"
-import { initialScheduleVehicles } from "@/lib/mock-data/schedule"
-import { initialVehicles } from "@/lib/mock-data/vehicles"
-import { initialDrivers } from "@/lib/mock-data/drivers"
+import { errorMessage } from "@/services/apiClient"
+import { getVehicles } from "@/services/vehicleService"
+import { getDrivers } from "@/services/driverService"
 import { getRoutes } from "@/services/scheduledRouteService"
 import { getClients } from "@/services/clientService"
 import { expandRecurrence, instanceToScheduleBlock } from "@/lib/scheduled-route-utils"
+import { TODAY_START_MS } from "@/lib/now"
 import {
   HOUR_MS,
   NOW_MS,
@@ -23,12 +24,28 @@ import {
   typeMeta,
 } from "@/lib/schedule-utils"
 import type { Client } from "@/types/client"
+import type { Driver } from "@/types/driver"
+import type { Vehicle } from "@/types/vehicle"
 import type { ScheduledRoute } from "@/types/scheduled-route"
 import type { CurrentStatus, PopoverState, RangeMode, ScheduleBlock, ScheduleVehicle, ZoomLevel } from "@/types/schedule"
 import type { VehicleType } from "@/types/vehicle"
 import type { DayBand, HourTick, VLine } from "@/types/timeline"
 
 const POPOVER_WIDTH = 320
+
+function toDateInput(ms: number): string {
+  return new Date(ms).toISOString().slice(0, 10)
+}
+
+function mapVehicleToScheduleVehicle(v: Vehicle): ScheduleVehicle {
+  return {
+    plate: v.regNo,
+    type: v.type,
+    depot: v.location,
+    inactive: v.status === "inactive",
+    blocks: [],
+  }
+}
 
 export interface ScheduleRow {
   plate: string
@@ -89,32 +106,45 @@ export function useVehicleSchedule() {
     return () => ro.disconnect()
   }, [])
 
-  const [vehicles] = useState<ScheduleVehicle[]>(initialScheduleVehicles)
+  const [vehicles, setVehicles] = useState<ScheduleVehicle[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
-  // Scheduled Route Management (Recurring Routes) generates trip instances that need to
-  // show up on this Gantt as recurring blocks. There's no shared vehicle id between this
-  // chart's own mock roster and Vehicle Master, so the join key is the registration plate
-  // (both consistently reuse the same plate strings across the app's mock data).
   const [scheduledRoutes, setScheduledRoutes] = useState<ScheduledRoute[]>([])
   const [routeClients, setRouteClients] = useState<Client[]>([])
+  const [routeDrivers, setRouteDrivers] = useState<Driver[]>([])
+  // Raw fetched vehicles (with real `id`) kept alongside the mapped roster — ScheduleVehicle
+  // itself has no `id` field (only `plate`), so route-instance resolution needs this separately.
+  const [rawVehicles, setRawVehicles] = useState<Vehicle[]>([])
   useEffect(() => {
     let alive = true
-    Promise.all([getRoutes(), getClients()]).then(([routes, clients]) => {
-      if (alive) {
+    Promise.all([getVehicles(), getRoutes(), getClients(), getDrivers()])
+      .then(([vs, routes, clients, drivers]) => {
+        if (!alive) return
+        setVehicles(vs.map(mapVehicleToScheduleVehicle))
+        setRawVehicles(vs)
         setScheduledRoutes(routes)
         setRouteClients(clients)
-      }
-    })
+        setRouteDrivers(drivers)
+        setLoading(false)
+      })
+      .catch((err) => {
+        if (!alive) return
+        setError(errorMessage(err))
+        setLoading(false)
+      })
     return () => {
       alive = false
     }
   }, [])
 
+  // regNo is a real, @unique key from the backend on both sides now (roster + route
+  // assignment), so it's a legitimate join key rather than a mock-data coincidence.
   const generatedBlocksByPlate = useMemo(() => {
     const map = new Map<string, ScheduleBlock[]>()
     if (!scheduledRoutes.length) return map
-    const vehicleById = new Map(initialVehicles.map((v) => [v.id, v]))
-    const driverById = new Map(initialDrivers.map((d) => [d.id, d]))
+    const vehicleById = new Map(rawVehicles.map((v) => [v.id, v]))
+    const driverById = new Map(routeDrivers.map((d) => [d.id, d]))
     const clientById = new Map(routeClients.map((c) => [c.id, c]))
     const fromDate = new Date(NOW_MS - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
@@ -142,7 +172,7 @@ export function useVehicleSchedule() {
         })
       })
     return map
-  }, [scheduledRoutes, routeClients])
+  }, [scheduledRoutes, routeClients, routeDrivers, rawVehicles])
 
   const vehiclesWithGenerated = useMemo<ScheduleVehicle[]>(() => {
     if (generatedBlocksByPlate.size === 0) return vehicles
@@ -158,8 +188,8 @@ export function useVehicleSchedule() {
   const [zoom, setZoomState] = useState<ZoomLevel>("hour")
   const [mode, setModeState] = useState<RangeMode>("2day")
   const [shiftMs, setShiftMs] = useState(0)
-  const [customStart, setCustomStartState] = useState("2026-07-06")
-  const [customEnd, setCustomEndState] = useState("2026-07-08")
+  const [customStart, setCustomStartState] = useState(() => toDateInput(TODAY_START_MS - 1 * 24 * HOUR_MS))
+  const [customEnd, setCustomEndState] = useState(() => toDateInput(TODAY_START_MS + 1 * 24 * HOUR_MS))
   const [collapsed, setCollapsed] = useState<Partial<Record<VehicleType, boolean>>>({})
   const [popover, setPopover] = useState<PopoverState | null>(null)
   const [scrollTick, setScrollTick] = useState(0)
@@ -465,6 +495,8 @@ export function useVehicleSchedule() {
   return {
     toast,
     showToast,
+    loading,
+    error,
     isMobile,
     chartRef,
 

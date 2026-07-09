@@ -1,10 +1,13 @@
 import type { CurrentStatus, RangeMode, ScheduleBlock, ScheduleVehicle, TimeWindow, ZoomLevel } from "@/types/schedule"
 import type { VehicleType } from "@/types/vehicle"
 import type { TimelineStatusMeta } from "@/types/common"
+import { HOUR_MS, NOW_MS, TODAY_START_MS } from "@/lib/now"
 
-export const HOUR_MS = 3600000
-export const REF_START_MS = new Date("2026-07-06T21:00:00").getTime()
-export const NOW_MS = new Date("2026-07-07T13:20:00").getTime()
+export { HOUR_MS, NOW_MS }
+// Render-window anchor for vehicle blocks — kept as its own constant (rather than reusing
+// NOW_MS directly) so the render window has a little lookback from "now", same relative
+// offset the original mock anchor had (~3h before today's midnight, i.e. yesterday 9pm).
+export const REF_START_MS = TODAY_START_MS - 3 * HOUR_MS
 
 export function pad(n: number): string {
   return String(n).padStart(2, "0")
@@ -49,9 +52,9 @@ export interface WindowOptions {
 
 export function computeWindow({ mode, shiftMs, customStart, customEnd }: WindowOptions): TimeWindow {
   const bases: Record<Exclude<RangeMode, "custom">, { startMs: number; span: number }> = {
-    today: { startMs: new Date("2026-07-07T00:00:00").getTime(), span: 24 },
+    today: { startMs: TODAY_START_MS, span: 24 },
     "2day": { startMs: REF_START_MS, span: 48 },
-    week: { startMs: new Date("2026-07-06T00:00:00").getTime(), span: 168 },
+    week: { startMs: TODAY_START_MS - 24 * HOUR_MS, span: 168 },
   }
   let base: { startMs: number; span: number }
   if (mode === "custom") {

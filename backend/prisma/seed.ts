@@ -7,6 +7,12 @@ import {
   type VehicleType,
   type DriverStatus,
   type ClientType,
+  type CargoCategory,
+  type RecurrencePattern,
+  type DayOfWeek,
+  type RateBasis,
+  type RouteExceptionType,
+  type RouteStatus,
 } from "@prisma/client"
 
 const prisma = new PrismaClient()
@@ -348,6 +354,274 @@ const clientRows: ClientRow[] = [
   },
 ]
 
+// Maps the placeholder client ids used by the original frontend mock (lib/mock-data/scheduled-routes.ts)
+// to the real seeded client companyNames above — both mock sources share the same CLI-100X numbering.
+const clientNameByMockId: Record<string, string> = {
+  "CLI-1001": "Reliance Retail",
+  "CLI-1002": "Tata Steel",
+  "CLI-1003": "JSW Cement",
+  "CLI-1004": "BigBasket",
+  "CLI-1005": "Amazon Logistics",
+  "CLI-1006": "DMart",
+  "CLI-1007": "Amul Dairy",
+  "CLI-1008": "CONCOR",
+  "CLI-1009": "Blue Star Pharma",
+  "CLI-1010": "Flipkart",
+  "CLI-1011": "Zepto",
+  "CLI-1012": "Swiggy Instamart",
+  "CLI-1013": "Porter",
+  "CLI-1014": "Gateway Distriparks",
+  "CLI-1015": "Nykaa Fashion",
+}
+
+interface RouteExceptionRow {
+  date: string
+  type: RouteExceptionType
+  reason: string
+  newDepartureTime?: string
+  substituteVehicleType?: VehicleType
+}
+
+interface ScheduledRouteRow {
+  routeName: string
+  mockClientId: string
+  status: RouteStatus
+  originAddress: string
+  destAddress: string
+  cargoType: string
+  cargoCategories: CargoCategory[]
+  cargoWeight: number
+  cargoVolume: number
+  specialHandlingNotes?: string
+  recurrencePattern: RecurrencePattern
+  daysOfWeek: DayOfWeek[]
+  recurrenceStartDate: string
+  recurrenceEndDate?: string
+  departureTime: string
+  estimatedDurationMinutes: number
+  fallbackVehicleType: VehicleType
+  rateBasis: RateBasis
+  rate: number
+  generationHorizonDays?: number
+  exceptions?: RouteExceptionRow[]
+  createdAt: string
+}
+
+const scheduledRouteRows: ScheduledRouteRow[] = [
+  {
+    routeName: "Bhiwandi–Pune DC Daily Run",
+    mockClientId: "CLI-1001",
+    status: "active",
+    originAddress: "Bhiwandi Warehouse, Thane",
+    destAddress: "Pune Distribution Center, Wagholi",
+    cargoType: "Packaged FMCG goods",
+    cargoCategories: ["StandardDry"],
+    cargoWeight: 8,
+    cargoVolume: 24,
+    specialHandlingNotes: "Shrink-wrapped pallets",
+    recurrencePattern: "daily",
+    daysOfWeek: [],
+    recurrenceStartDate: "2026-04-01",
+    departureTime: "08:00",
+    estimatedDurationMinutes: 180,
+    fallbackVehicleType: "flatbed",
+    rateBasis: "perTrip",
+    rate: 16500,
+    exceptions: [{ date: "2026-08-15", type: "reschedule", reason: "Independence Day — depot opens late", newDepartureTime: "11:00" }],
+    createdAt: "2026-03-20T09:00:00.000Z",
+  },
+  {
+    routeName: "JNPT–Pune ICD Container Shuttle",
+    mockClientId: "CLI-1008",
+    status: "active",
+    originAddress: "JNPT Terminal, Navi Mumbai",
+    destAddress: "Pune ICD, Dighi",
+    cargoType: "Export/import 40ft container",
+    cargoCategories: ["StandardDry"],
+    cargoWeight: 22,
+    cargoVolume: 68,
+    specialHandlingNotes: "Customs-cleared containers only",
+    recurrencePattern: "weekly",
+    daysOfWeek: ["Mon", "Wed", "Fri"],
+    recurrenceStartDate: "2026-04-15",
+    departureTime: "06:00",
+    estimatedDurationMinutes: 240,
+    fallbackVehicleType: "container",
+    rateBasis: "perTrip",
+    rate: 28000,
+    createdAt: "2026-04-02T09:00:00.000Z",
+  },
+  {
+    routeName: "Nashik–Pune Weekly Restock",
+    mockClientId: "CLI-1006",
+    status: "active",
+    originAddress: "Nashik Fulfillment Center",
+    destAddress: "Pune Retail Hub",
+    cargoType: "Palletized FMCG",
+    cargoCategories: ["StandardDry"],
+    cargoWeight: 14,
+    cargoVolume: 40,
+    specialHandlingNotes: "Tuesday/Friday fixed slots",
+    recurrencePattern: "customDays",
+    daysOfWeek: ["Tue", "Fri"],
+    recurrenceStartDate: "2026-05-01",
+    departureTime: "09:00",
+    estimatedDurationMinutes: 210,
+    fallbackVehicleType: "flatbed",
+    rateBasis: "perTrip",
+    rate: 19800,
+    createdAt: "2026-04-22T09:00:00.000Z",
+  },
+  {
+    routeName: "Mumbai–Pune Cold Chain Daily",
+    mockClientId: "CLI-1007",
+    status: "active",
+    originAddress: "Amul Cold Store, Bhiwandi",
+    destAddress: "Pune Distribution Center",
+    cargoType: "Dairy (chilled)",
+    cargoCategories: ["Perishable"],
+    cargoWeight: 9,
+    cargoVolume: 30,
+    specialHandlingNotes: "−4°C to +4°C cold chain, SLA critical",
+    recurrencePattern: "daily",
+    daysOfWeek: [],
+    recurrenceStartDate: "2026-05-01",
+    departureTime: "05:30",
+    estimatedDurationMinutes: 150,
+    fallbackVehicleType: "reefer",
+    rateBasis: "perTrip",
+    rate: 9000,
+    createdAt: "2026-04-25T09:00:00.000Z",
+  },
+  {
+    routeName: "Nashik–Mumbai Cold-Chain Produce Run",
+    mockClientId: "CLI-1004",
+    status: "active",
+    originAddress: "Nashik Produce Warehouse",
+    destAddress: "Mumbai Dark Store, Andheri",
+    cargoType: "Fresh produce (chilled)",
+    cargoCategories: ["Perishable"],
+    cargoWeight: 7,
+    cargoVolume: 22,
+    recurrencePattern: "daily",
+    daysOfWeek: [],
+    recurrenceStartDate: "2026-04-10",
+    departureTime: "04:00",
+    estimatedDurationMinutes: 200,
+    fallbackVehicleType: "reefer",
+    rateBasis: "perTrip",
+    rate: 9500,
+    exceptions: [{ date: "2026-07-15", type: "skip", reason: "Vehicle scheduled for reefer unit service that morning" }],
+    createdAt: "2026-04-01T09:00:00.000Z",
+  },
+  {
+    routeName: "Pune Local Parcel Circuit",
+    mockClientId: "CLI-1005",
+    status: "active",
+    originAddress: "Pune Sortation Center, Kharadi",
+    destAddress: "Pune Local (multi-stop)",
+    cargoType: "Last-mile parcels",
+    cargoCategories: ["StandardDry"],
+    cargoWeight: 1.2,
+    cargoVolume: 6,
+    recurrencePattern: "daily",
+    daysOfWeek: [],
+    recurrenceStartDate: "2026-04-01",
+    departureTime: "10:00",
+    estimatedDurationMinutes: 90,
+    fallbackVehicleType: "mini",
+    rateBasis: "perKm",
+    rate: 26,
+    exceptions: [{ date: "2026-07-20", type: "substituteVehicle", reason: "Primary vehicle booked for scheduled maintenance", substituteVehicleType: "mini" }],
+    createdAt: "2026-03-25T09:00:00.000Z",
+  },
+  {
+    routeName: "Pune–Kharadi Van Route",
+    mockClientId: "CLI-1005",
+    status: "active",
+    originAddress: "Pune Sortation Center, Kharadi",
+    destAddress: "Kharadi IT Park Cluster",
+    cargoType: "Parcels",
+    cargoCategories: ["StandardDry"],
+    cargoWeight: 0.8,
+    cargoVolume: 4,
+    recurrencePattern: "customDays",
+    daysOfWeek: ["Mon", "Wed", "Fri"],
+    recurrenceStartDate: "2026-05-10",
+    departureTime: "14:00",
+    estimatedDurationMinutes: 60,
+    fallbackVehicleType: "van",
+    rateBasis: "perTrip",
+    rate: 5200,
+    createdAt: "2026-04-28T09:00:00.000Z",
+  },
+  {
+    routeName: "Pune–Nagpur ODC Steel Run",
+    mockClientId: "CLI-1002",
+    status: "active",
+    originAddress: "Tata Steel Yard, Pune",
+    destAddress: "Nagpur Fabrication Unit",
+    cargoType: "Steel coils (ODC)",
+    cargoCategories: ["ODC"],
+    cargoWeight: 19,
+    cargoVolume: 46,
+    specialHandlingNotes: "Escort permit required, 48hr lead time",
+    recurrencePattern: "customDays",
+    daysOfWeek: ["Mon", "Wed", "Fri"],
+    recurrenceStartDate: "2026-05-15",
+    departureTime: "08:30",
+    estimatedDurationMinutes: 360,
+    fallbackVehicleType: "flatbed",
+    rateBasis: "perTrip",
+    rate: 37500,
+    createdAt: "2026-05-02T09:00:00.000Z",
+  },
+  {
+    routeName: "Mumbai–Pune JSW Cement Run",
+    mockClientId: "CLI-1003",
+    status: "paused",
+    originAddress: "JSW Cement Plant, Mumbai",
+    destAddress: "Pune Depot",
+    cargoType: "Bulk cement bags",
+    cargoCategories: ["StandardDry"],
+    cargoWeight: 16,
+    cargoVolume: 38,
+    specialHandlingNotes: "Tarpaulin cover mandatory",
+    recurrencePattern: "customDays",
+    daysOfWeek: ["Mon", "Thu"],
+    recurrenceStartDate: "2026-05-20",
+    departureTime: "07:00",
+    estimatedDurationMinutes: 200,
+    fallbackVehicleType: "flatbed",
+    rateBasis: "perTrip",
+    rate: 15800,
+    generationHorizonDays: 14,
+    createdAt: "2026-05-10T09:00:00.000Z",
+  },
+  {
+    routeName: "Legacy Blue Star Pharma Route",
+    mockClientId: "CLI-1009",
+    status: "ended",
+    originAddress: "Blue Star Pharma Plant, Mumbai",
+    destAddress: "Pune Cold Store",
+    cargoType: "Vaccines (cold chain)",
+    cargoCategories: ["Perishable"],
+    cargoWeight: 5,
+    cargoVolume: 16,
+    specialHandlingNotes: "GPS + temp-logger fitted vehicles only",
+    recurrencePattern: "daily",
+    daysOfWeek: [],
+    recurrenceStartDate: "2026-03-01",
+    recurrenceEndDate: "2026-06-30",
+    departureTime: "06:00",
+    estimatedDurationMinutes: 150,
+    fallbackVehicleType: "reefer",
+    rateBasis: "perTrip",
+    rate: 9800,
+    createdAt: "2026-02-20T09:00:00.000Z",
+  },
+]
+
 async function main() {
   let organization = await prisma.organization.findFirst({ where: { companyName: "Fleetline Demo" } })
   if (!organization) {
@@ -363,6 +637,34 @@ async function main() {
     })
   }
   const organizationId = organization.id
+
+  let role = await prisma.role.findFirst({ where: { organizationId, name: "Super Admin" } })
+  if (!role) {
+    role = await prisma.role.create({
+      data: {
+        organizationId,
+        name: "Super Admin",
+        description: "Full access to all modules",
+        isSystemRole: true,
+        permissions: { all: true },
+      },
+    })
+  }
+
+  let user = await prisma.user.findFirst({ where: { organizationId, email: "priya.deshmukh@fleetline.in" } })
+  if (!user) {
+    user = await prisma.user.create({
+      data: {
+        organizationId,
+        name: "Priya Deshmukh",
+        email: "priya.deshmukh@fleetline.in",
+        passwordHash: "seed-placeholder-not-a-real-hash",
+        roleId: role.id,
+        status: "active",
+      },
+    })
+  }
+  const userId = user.id
 
   const driverIdByName = new Map<string, string>()
 
@@ -404,6 +706,9 @@ async function main() {
     driverIdByName.set(name, driver.id)
   }
 
+  const vehicleIdByRegNo = new Map<string, string>()
+  const vehicleRegNoByType = new Map<VehicleType, string[]>()
+
   for (const row of vehicleRows) {
     const [
       regNo, type, status, make, model, year, ownership, maxWeight, maxVolume, length, width, height, cargo,
@@ -411,7 +716,7 @@ async function main() {
       permitType, permitExpiry, pucExpiry, lastServiceDate, lastOdo, nextServiceDate, nextKm,
     ] = row
 
-    await prisma.vehicle.upsert({
+    const vehicle = await prisma.vehicle.upsert({
       where: { regNo },
       update: {},
       create: {
@@ -447,13 +752,20 @@ async function main() {
         nextKm,
       },
     })
+    vehicleIdByRegNo.set(regNo, vehicle.id)
+    vehicleRegNoByType.set(type, [...(vehicleRegNoByType.get(type) ?? []), regNo])
   }
+
+  const clientIdByName = new Map<string, string>()
 
   for (const row of clientRows) {
     const existing = await prisma.client.findFirst({ where: { organizationId, companyName: row.companyName }, select: { id: true } })
-    if (existing) continue
+    if (existing) {
+      clientIdByName.set(row.companyName, existing.id)
+      continue
+    }
 
-    await prisma.client.create({
+    const client = await prisma.client.create({
       data: {
         organizationId,
         companyName: row.companyName,
@@ -496,9 +808,78 @@ async function main() {
         createdAt: new Date(row.createdAt),
       },
     })
+    clientIdByName.set(row.companyName, client.id)
   }
 
-  console.log(`Seed complete: ${driverRows.length} drivers, ${vehicleRows.length} vehicles, ${clientRows.length} clients`)
+  const driverIds = [...driverIdByName.values()]
+  function pickVehicleId(type: VehicleType, exclude?: string): string | undefined {
+    const candidates = (vehicleRegNoByType.get(type) ?? []).filter((regNo) => regNo !== exclude)
+    const regNo = candidates[0] ?? vehicleRegNoByType.get(type)?.[0]
+    return regNo ? vehicleIdByRegNo.get(regNo) : undefined
+  }
+
+  let routeSeq = 0
+  for (const row of scheduledRouteRows) {
+    const existing = await prisma.scheduledRoute.findFirst({ where: { organizationId, routeName: row.routeName }, select: { id: true } })
+    if (existing) continue
+
+    const clientName = clientNameByMockId[row.mockClientId]
+    const clientId = clientName ? clientIdByName.get(clientName) : undefined
+    if (!clientId) continue
+
+    const defaultVehicleId = pickVehicleId(row.fallbackVehicleType)
+    const defaultDriverId = driverIds[routeSeq % driverIds.length]
+    routeSeq += 1
+
+    await prisma.scheduledRoute.create({
+      data: {
+        organizationId,
+        routeName: row.routeName,
+        clientId,
+        status: row.status,
+        originAddress: row.originAddress,
+        originLat: 0,
+        originLng: 0,
+        destAddress: row.destAddress,
+        destLat: 0,
+        destLng: 0,
+        cargoType: row.cargoType,
+        cargoCategories: row.cargoCategories,
+        cargoWeight: row.cargoWeight,
+        cargoVolume: row.cargoVolume,
+        specialHandlingNotes: toOptional(row.specialHandlingNotes ?? ""),
+        recurrencePattern: row.recurrencePattern,
+        daysOfWeek: row.daysOfWeek,
+        recurrenceStartDate: toDate(row.recurrenceStartDate)!,
+        recurrenceEndDate: toDate(row.recurrenceEndDate ?? ""),
+        departureTime: row.departureTime,
+        estimatedDurationMinutes: row.estimatedDurationMinutes,
+        defaultVehicleId,
+        defaultDriverId,
+        fallbackVehicleType: row.fallbackVehicleType,
+        rateBasis: row.rateBasis,
+        rate: row.rate,
+        generationHorizonDays: row.generationHorizonDays ?? 30,
+        createdByUserId: userId,
+        createdAt: new Date(row.createdAt),
+        exceptions: row.exceptions
+          ? {
+              create: row.exceptions.map((exc) => ({
+                date: toDate(exc.date)!,
+                type: exc.type,
+                reason: toOptional(exc.reason),
+                newDepartureTime: exc.newDepartureTime ? new Date(`${exc.date}T${exc.newDepartureTime}:00`) : undefined,
+                substituteVehicleId: exc.substituteVehicleType ? pickVehicleId(exc.substituteVehicleType, undefined) : undefined,
+              })),
+            }
+          : undefined,
+      },
+    })
+  }
+
+  console.log(
+    `Seed complete: ${driverRows.length} drivers, ${vehicleRows.length} vehicles, ${clientRows.length} clients, ${scheduledRouteRows.length} scheduled routes`
+  )
 }
 
 main()
