@@ -1,4 +1,4 @@
-import { Calendar, CalendarClock, FilePlus2, LayoutGrid, List, MapPin, Repeat, ScanSearch, Truck, User, Users, type LucideIcon } from "lucide-react"
+import { Bell, Calendar, CalendarClock, FilePlus2, LayoutGrid, List, MapPin, Repeat, ScanSearch, Truck, User, Users, type LucideIcon } from "lucide-react"
 
 export interface NavItem {
   label: string
@@ -14,7 +14,10 @@ export interface NavGroup {
 
 export const navGroups: NavGroup[] = [
   {
-    items: [{ label: "Dashboard", icon: LayoutGrid, iconColor: "var(--status-blue-dot)", to: "/dashboard" }],
+    items: [
+      { label: "Dashboard", icon: LayoutGrid, iconColor: "var(--status-blue-dot)", to: "/dashboard" },
+      { label: "Notifications", icon: Bell, iconColor: "var(--status-red-dot)", to: "/notifications" },
+    ],
   },
   {
     heading: "Requests",

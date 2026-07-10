@@ -13,7 +13,9 @@ import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useToast } from "@/hooks/useToast"
 import { useAuth } from "@/context/AuthContext"
 import { useDashboardSummary } from "@/hooks/useDashboardSummary"
-import type { FeedItem } from "@/types/dashboard"
+import { useNotifications } from "@/hooks/useNotifications"
+import { resolveNotificationRoute } from "@/lib/notification-utils"
+import type { FeedItem, NotificationItem } from "@/types/dashboard"
 
 export function Dashboard() {
   const { navOpen, toggleNav, closeNav } = useMobileNav()
@@ -24,21 +26,19 @@ export function Dashboard() {
   const navigate = useNavigate()
   const justSignedUp = !!(location.state as { justSignedUp?: boolean } | null)?.justSignedUp
   const summary = useDashboardSummary()
+  const ntf = useNotifications()
 
   function handleNeedsAttentionAction(item: FeedItem) {
-    if (item.type === "delay" && item.tripId) {
-      navigate("/tracking", { state: { openTripId: item.tripId } })
-    } else if (item.type === "unmatched" && item.requestId) {
-      navigate("/requests", { state: { presetSearch: item.requestId } })
-    } else if (item.type === "doc" && item.vehicleId) {
-      navigate("/fleet", { state: { openVehicleId: item.vehicleId } })
-    } else if (item.type === "doc" && item.driverId) {
-      navigate("/drivers", { state: { openDriverId: item.driverId, tab: "license" } })
-    } else if (item.type === "clock" && item.driverId) {
-      navigate("/drivers", { state: { openDriverId: item.driverId, tab: "duty" } })
-    } else {
-      showToast(`✓ ${item.action} — ${item.title}`)
-    }
+    const route = resolveNotificationRoute(item)
+    if (route) navigate(route.path, { state: route.state })
+    else showToast(`✓ ${item.action} — ${item.title}`)
+  }
+
+  function handleNotificationClick(item: NotificationItem) {
+    ntf.markRead(item.id)
+    const route = resolveNotificationRoute(item)
+    if (route) navigate(route.path, { state: route.state })
+    else showToast(`✓ ${item.action} — ${item.title}`)
   }
 
   return (
@@ -54,8 +54,13 @@ export function Dashboard() {
       <main className="flex min-w-0 flex-1 flex-col">
         <TopBar
           onToggleNav={toggleNav}
-          onBell={() => showToast("🔔 7 new notifications")}
           onNewRequest={() => showToast("＋ Opening New Request form…")}
+          notifications={ntf.items}
+          unreadCount={ntf.unreadCount}
+          isNotificationRead={ntf.isRead}
+          onNotificationClick={handleNotificationClick}
+          onMarkAllNotificationsRead={ntf.markAllRead}
+          onViewAllNotifications={() => navigate("/notifications")}
         />
 
         <div className="flex w-full flex-col gap-4.5 p-4 sm:gap-[18px] sm:p-[22px] sm:px-[26px]">

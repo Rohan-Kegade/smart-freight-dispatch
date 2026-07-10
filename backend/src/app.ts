@@ -10,6 +10,7 @@ import { scheduledRoutesRouter } from "./routes/scheduledRoutes.js"
 import { usersRouter } from "./routes/users.js"
 import { tripsRouter } from "./routes/trips.js"
 import { tripExceptionsRouter } from "./routes/tripExceptions.js"
+import { notificationsRouter } from "./routes/notifications.js"
 
 export function createApp() {
   const app = express()
@@ -30,6 +31,7 @@ export function createApp() {
   app.use("/api/users", usersRouter)
   app.use("/api/trips", tripsRouter)
   app.use("/api/trip-exceptions", tripExceptionsRouter)
+  app.use("/api/notifications", notificationsRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

@@ -64,6 +64,10 @@ export interface FeedItem {
   driverId?: string
 }
 
+export interface NotificationItem extends FeedItem {
+  id: string
+}
+
 export type KpiTone = "good" | "bad" | "neutral"
 
 export interface KpiItem {

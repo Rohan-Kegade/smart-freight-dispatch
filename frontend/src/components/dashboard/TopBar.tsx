@@ -1,16 +1,32 @@
 import { useEffect, useState } from "react"
 import { Bell, Menu, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { bellCount } from "@/lib/mock-data/dashboard"
+import { NotificationsDropdown } from "@/components/dashboard/NotificationsDropdown"
+import type { NotificationItem } from "@/types/dashboard"
 
 interface TopBarProps {
   onToggleNav: () => void
-  onBell: () => void
   onNewRequest: () => void
+  notifications: NotificationItem[]
+  unreadCount: number
+  isNotificationRead: (id: string) => boolean
+  onNotificationClick: (item: NotificationItem) => void
+  onMarkAllNotificationsRead: () => void
+  onViewAllNotifications: () => void
 }
 
-export function TopBar({ onToggleNav, onBell, onNewRequest }: TopBarProps) {
+export function TopBar({
+  onToggleNav,
+  onNewRequest,
+  notifications,
+  unreadCount,
+  isNotificationRead,
+  onNotificationClick,
+  onMarkAllNotificationsRead,
+  onViewAllNotifications,
+}: TopBarProps) {
   const [now, setNow] = useState(() => new Date())
+  const [notifOpen, setNotifOpen] = useState(false)
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 30_000)
@@ -45,15 +61,36 @@ export function TopBar({ onToggleNav, onBell, onNewRequest }: TopBarProps) {
       </div>
 
       <div className="flex flex-shrink-0 items-center gap-2.5">
-        <button
-          onClick={onBell}
-          className="relative flex size-10 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)]"
-        >
-          <Bell className="size-[19px]" strokeWidth={1.8} />
-          <span className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--border-subtle)] bg-[var(--status-red-dot)] px-1 text-[10.5px] font-bold text-white">
-            {bellCount}
-          </span>
-        </button>
+        <div className="relative">
+          <button
+            onClick={() => setNotifOpen((v) => !v)}
+            className="relative flex size-10 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)]"
+          >
+            <Bell className="size-[19px]" strokeWidth={1.8} />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--border-subtle)] bg-[var(--status-red-dot)] px-1 text-[10.5px] font-bold text-white">
+                {unreadCount}
+              </span>
+            )}
+          </button>
+          {notifOpen && (
+            <NotificationsDropdown
+              items={notifications}
+              unreadCount={unreadCount}
+              isRead={isNotificationRead}
+              onItemClick={(item) => {
+                setNotifOpen(false)
+                onNotificationClick(item)
+              }}
+              onMarkAllRead={onMarkAllNotificationsRead}
+              onViewAll={() => {
+                setNotifOpen(false)
+                onViewAllNotifications()
+              }}
+              onClose={() => setNotifOpen(false)}
+            />
+          )}
+        </div>
         <Button
           onClick={onNewRequest}
           className="gap-1.5 rounded-[10px] bg-[var(--status-blue-dot)] px-2.5 text-sm font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:bg-[var(--status-blue-dot)] hover:brightness-110 sm:px-4"

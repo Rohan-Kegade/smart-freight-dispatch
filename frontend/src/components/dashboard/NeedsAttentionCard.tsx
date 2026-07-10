@@ -1,17 +1,6 @@
-import { Check, Clock, FileText, SearchX, TriangleAlert } from "lucide-react"
-import type { FeedItem, FeedItemType, Severity } from "@/types/dashboard"
-
-const severityStyle: Record<Severity, { c: string; bg: string; border: string }> = {
-  red: { c: "var(--status-red-fg)", bg: "var(--status-red-bg)", border: "var(--status-red-bg)" },
-  amber: { c: "var(--status-amber-fg)", bg: "var(--status-amber-bg)", border: "var(--status-amber-bg)" },
-}
-
-const feedIcon: Record<FeedItemType, typeof SearchX> = {
-  unmatched: SearchX,
-  delay: Clock,
-  doc: FileText,
-  clock: TriangleAlert,
-}
+import { Check } from "lucide-react"
+import { feedItemIcon, severityStyle } from "@/lib/notification-utils"
+import type { FeedItem } from "@/types/dashboard"
 
 interface NeedsAttentionCardProps {
   items: FeedItem[]
@@ -40,7 +29,7 @@ export function NeedsAttentionCard({ items: feedItems, onAction }: NeedsAttentio
         <div className="mt-1.5 flex flex-col">
           {feedItems.map((item, i) => {
             const sv = severityStyle[item.severity]
-            const Icon = feedIcon[item.type]
+            const Icon = feedItemIcon[item.type]
             return (
               <div
                 key={i}

@@ -17,6 +17,7 @@ import { TripTracking } from "@/pages/TripTracking"
 import { ClientMaster } from "@/pages/ClientMaster"
 import { ScheduledRouteMaster } from "@/pages/ScheduledRouteMaster"
 import { Settings } from "@/pages/Settings"
+import { Notifications } from "@/pages/Notifications"
 
 function App() {
   return (
@@ -41,6 +42,7 @@ function App() {
         <Route path="/recurring-routes" element={<ScheduledRouteMaster />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/settings/:tab" element={<Settings />} />
+        <Route path="/notifications" element={<Notifications />} />
       </Route>
     </Routes>
   )
