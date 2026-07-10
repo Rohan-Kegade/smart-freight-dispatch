@@ -30,7 +30,6 @@ export const contractSchema = z.object({
 })
 
 export const createClientSchema = z.object({
-  organizationId: z.string().trim().min(1, "Organization is required"),
   companyName: z.string().trim().min(1, "Company name is required"),
   clientType: clientTypeSchema,
   status: clientStatusSchema.default("active"),
@@ -49,7 +48,6 @@ export const createClientSchema = z.object({
 })
 
 export const updateClientSchema = z.object({
-  organizationId: z.string().trim().min(1).optional(),
   companyName: z.string().trim().min(1).optional(),
   clientType: clientTypeSchema.optional(),
   status: clientStatusSchema.optional(),

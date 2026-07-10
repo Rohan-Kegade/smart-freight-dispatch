@@ -18,7 +18,14 @@ export interface CompanyProfile {
 
 // Users & Roles
 export const systemRoleNames = ["Super Admin", "Dispatcher", "Ops Manager", "Viewer"] as const
-export type UserRoleName = (typeof systemRoleNames)[number]
+// A role is no longer restricted to the 4 built-in names — admins with the right
+// permission can create custom roles at runtime, so this widens to `string`. The 4
+// system roles above remain reserved names (see validateNewRole) and Super Admin is
+// the one role whose permissions can never be edited, see SUPER_ADMIN_ROLE_NAME below.
+export type UserRoleName = string
+
+/** The one role nobody — not even another Super Admin — can strip permissions from. Enforced in settingsService and mirrored in the UI. */
+export const SUPER_ADMIN_ROLE_NAME: UserRoleName = "Super Admin"
 
 export type UserAccountStatus = "active" | "inactive" | "invited"
 
@@ -34,7 +41,7 @@ export interface UserAccount {
 export interface NewUserInput {
   name: string
   email: string
-  role: UserRoleName
+  roleId: string
 }
 
 export const permissionModules = [
@@ -68,10 +75,16 @@ export interface ModulePermissions {
 }
 
 export interface RoleDefinition {
+  id: string
   name: UserRoleName
   description: string
   isSystemRole: boolean
   permissions: Record<PermissionModule, ModulePermissions>
+}
+
+export interface NewRoleInput {
+  name: string
+  description: string
 }
 
 // Matching Engine Configuration

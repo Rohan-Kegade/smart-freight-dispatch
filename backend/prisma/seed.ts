@@ -1,5 +1,7 @@
+import bcrypt from "bcryptjs"
 import {
   PrismaClient,
+  type Prisma,
   type Ownership,
   type PermitType,
   type ShiftPreference,
@@ -19,6 +21,34 @@ import {
 } from "@prisma/client"
 
 const prisma = new PrismaClient()
+
+const DEMO_PASSWORD = "fleetline123"
+
+// Mirrors frontend/src/types/settings.ts's PermissionModule union and
+// frontend/src/lib/mock-data/settings.ts's defaultRoles — kept in lockstep by hand since
+// the seed has no import path into the frontend package.
+const PERMISSION_MODULES = ["requests", "matching", "fleet", "drivers", "clients", "scheduledRoutes", "tripTracking", "settings"] as const
+type PermModule = (typeof PERMISSION_MODULES)[number]
+interface ModulePerms {
+  view: boolean
+  create: boolean
+  edit: boolean
+  delete: boolean
+}
+
+function perms(view: boolean, create: boolean, edit: boolean, del: boolean): ModulePerms {
+  return { view, create, edit, delete: del }
+}
+
+function allModules(fn: (m: PermModule) => ModulePerms): Record<PermModule, ModulePerms> {
+  const out = {} as Record<PermModule, ModulePerms>
+  for (const m of PERMISSION_MODULES) out[m] = fn(m)
+  return out
+}
+
+function toJson(matrix: Record<PermModule, ModulePerms>): Prisma.InputJsonValue {
+  return matrix as unknown as Prisma.InputJsonValue
+}
 
 function pad(n: number): string {
   return String(n).padStart(2, "0")
@@ -833,33 +863,79 @@ async function main() {
   }
   const organizationId = organization.id
 
-  let role = await prisma.role.findFirst({ where: { organizationId, name: "Super Admin" } })
-  if (!role) {
-    role = await prisma.role.create({
-      data: {
-        organizationId,
-        name: "Super Admin",
-        description: "Full access to all modules",
-        isSystemRole: true,
-        permissions: { all: true },
-      },
-    })
-  }
+interface RoleRow {
+  name: string
+  description: string
+  permissions: Record<PermModule, ModulePerms>
+}
 
-  let user = await prisma.user.findFirst({ where: { organizationId, email: "priya.deshmukh@fleetline.in" } })
-  if (!user) {
-    user = await prisma.user.create({
-      data: {
-        organizationId,
-        name: "Priya Deshmukh",
-        email: "priya.deshmukh@fleetline.in",
-        passwordHash: "seed-placeholder-not-a-real-hash",
-        roleId: role.id,
-        status: "active",
-      },
-    })
-  }
-  const userId = user.id
+const roleRows: RoleRow[] = [
+  { name: "Super Admin", description: "Full access to every module, including Settings and hard-constraint overrides.", permissions: allModules(() => perms(true, true, true, true)) },
+  {
+    name: "Dispatcher",
+    description: "Day-to-day dispatch operations — requests, matching, tracking. Read-only on Settings.",
+    permissions: allModules((m) => (m === "settings" ? perms(true, false, false, false) : perms(true, true, true, false))),
+  },
+  {
+    name: "Ops Manager",
+    description: "Full operational control including Fleet, Drivers and Clients. Read-only on Settings.",
+    permissions: allModules((m) => (m === "settings" ? perms(true, false, false, false) : perms(true, true, true, true))),
+  },
+  {
+    name: "Viewer",
+    description: "Read-only access across all modules. Cannot create, edit, delete, or open Settings.",
+    permissions: allModules((m) => (m === "settings" ? perms(false, false, false, false) : perms(true, false, false, false))),
+  },
+]
+
+// Roles/users are upserted with `update` always overwriting description/permissions/password
+// (unlike the rest of this script's create-if-missing entities) — this seed is the source of
+// truth for the demo roster's baseline auth state, including fixing up any stale data from
+// before real auth existed (e.g. the placeholder password hash / {all:true} permissions blob
+// this org was originally seeded with).
+const roleIdByName = new Map<string, string>()
+for (const row of roleRows) {
+  const role = await prisma.role.upsert({
+    where: { organizationId_name: { organizationId, name: row.name } },
+    update: { description: row.description, permissions: toJson(row.permissions) },
+    create: { organizationId, name: row.name, description: row.description, isSystemRole: true, permissions: toJson(row.permissions) },
+  })
+  roleIdByName.set(row.name, role.id)
+}
+
+interface UserRow {
+  name: string
+  email: string
+  roleName: string
+  status: "active" | "inactive" | "invited"
+  lastLogin: string | null
+}
+
+const userRows: UserRow[] = [
+  { name: "Priya Deshmukh", email: "priya.deshmukh@fleetline.in", roleName: "Super Admin", status: "active", lastLogin: "2026-07-08T09:12:00" },
+  { name: "Rahul Kagne", email: "rahul.kagne@fleetline.in", roleName: "Dispatcher", status: "active", lastLogin: "2026-07-08T08:45:00" },
+  { name: "Sneha Kulkarni", email: "sneha.kulkarni@fleetline.in", roleName: "Dispatcher", status: "active", lastLogin: "2026-07-07T19:20:00" },
+  { name: "Vikram Oak", email: "vikram.oak@fleetline.in", roleName: "Ops Manager", status: "active", lastLogin: "2026-07-06T11:05:00" },
+  { name: "Ananya Joshi", email: "ananya.joshi@fleetline.in", roleName: "Viewer", status: "inactive", lastLogin: "2026-06-18T14:30:00" },
+  { name: "Kunal Bhosale", email: "kunal.bhosale@fleetline.in", roleName: "Dispatcher", status: "invited", lastLogin: null },
+]
+
+const demoPasswordHash = await bcrypt.hash(DEMO_PASSWORD, 10)
+let userId = ""
+for (const row of userRows) {
+  // Kunal stays "invited" — never a valid bcrypt hash, matching the real invite flow's
+  // placeholder (see INVITE_PLACEHOLDER_HASH in src/routes/users.ts) until he accepts.
+  const passwordHash = row.status === "invited" ? "invite-pending" : demoPasswordHash
+  const roleId = roleIdByName.get(row.roleName)!
+  const lastLogin = row.lastLogin ? new Date(row.lastLogin) : null
+
+  const user = await prisma.user.upsert({
+    where: { email: row.email },
+    update: { name: row.name, passwordHash, roleId, status: row.status, lastLogin },
+    create: { organizationId, name: row.name, email: row.email, passwordHash, roleId, status: row.status, lastLogin },
+  })
+  if (row.email === "priya.deshmukh@fleetline.in") userId = user.id
+}
 
   const driverIdByName = new Map<string, string>()
 

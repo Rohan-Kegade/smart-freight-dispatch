@@ -4,6 +4,7 @@ import { prisma } from "../lib/prisma.js"
 import { asyncHandler } from "../lib/asyncHandler.js"
 import { NotFoundError } from "../middleware/errorHandler.js"
 import { validateBody } from "../middleware/validate.js"
+import { requirePermission } from "../middleware/auth.js"
 import { createVehicleSchema, updateVehicleSchema, vehicleStatusSchema, vehicleTypeSchema } from "../schemas/vehicle.js"
 
 export const vehiclesRouter = Router()
@@ -12,6 +13,7 @@ const vehicleInclude = { driver: { select: { id: true, name: true } }, maintHist
 
 vehiclesRouter.get(
   "/",
+  requirePermission("fleet", "view"),
   asyncHandler(async (req, res) => {
     const page = Math.max(1, Number(req.query.page) || 1)
     const pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize) || 20))
@@ -19,7 +21,7 @@ vehiclesRouter.get(
     const status = vehicleStatusSchema.safeParse(req.query.status)
     const type = vehicleTypeSchema.safeParse(req.query.type)
 
-    const where: Prisma.VehicleWhereInput = {}
+    const where: Prisma.VehicleWhereInput = { organizationId: req.user!.organizationId }
     if (status.success) where.status = status.data
     if (type.success) where.type = type.data
     if (typeof search === "string" && search.trim()) {
@@ -47,9 +49,10 @@ vehiclesRouter.get(
 
 vehiclesRouter.get(
   "/:id",
+  requirePermission("fleet", "view"),
   asyncHandler(async (req, res) => {
-    const vehicle = await prisma.vehicle.findUnique({
-      where: { id: req.params.id },
+    const vehicle = await prisma.vehicle.findFirst({
+      where: { id: req.params.id, organizationId: req.user!.organizationId },
       include: vehicleInclude,
     })
     if (!vehicle) throw new NotFoundError("Vehicle", req.params.id)
@@ -59,18 +62,20 @@ vehiclesRouter.get(
 
 vehiclesRouter.post(
   "/",
+  requirePermission("fleet", "create"),
   validateBody(createVehicleSchema),
   asyncHandler(async (req, res) => {
-    const vehicle = await prisma.vehicle.create({ data: req.body, include: vehicleInclude })
+    const vehicle = await prisma.vehicle.create({ data: { ...req.body, organizationId: req.user!.organizationId }, include: vehicleInclude })
     res.status(201).json(vehicle)
   })
 )
 
 vehiclesRouter.put(
   "/:id",
+  requirePermission("fleet", "edit"),
   validateBody(updateVehicleSchema),
   asyncHandler(async (req, res) => {
-    const exists = await prisma.vehicle.findUnique({ where: { id: req.params.id }, select: { id: true } })
+    const exists = await prisma.vehicle.findFirst({ where: { id: req.params.id, organizationId: req.user!.organizationId }, select: { id: true } })
     if (!exists) throw new NotFoundError("Vehicle", req.params.id)
 
     const vehicle = await prisma.vehicle.update({ where: { id: req.params.id }, data: req.body, include: vehicleInclude })
@@ -80,8 +85,9 @@ vehiclesRouter.put(
 
 vehiclesRouter.delete(
   "/:id",
+  requirePermission("fleet", "delete"),
   asyncHandler(async (req, res) => {
-    const exists = await prisma.vehicle.findUnique({ where: { id: req.params.id }, select: { id: true } })
+    const exists = await prisma.vehicle.findFirst({ where: { id: req.params.id, organizationId: req.user!.organizationId }, select: { id: true } })
     if (!exists) throw new NotFoundError("Vehicle", req.params.id)
 
     await prisma.vehicle.delete({ where: { id: req.params.id } })

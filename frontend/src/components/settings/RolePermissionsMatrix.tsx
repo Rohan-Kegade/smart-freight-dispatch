@@ -1,28 +1,49 @@
-import { permissionModuleLabels, permissionModules } from "@/types/settings"
+import { Lock, Trash2 } from "lucide-react"
+import { SUPER_ADMIN_ROLE_NAME, permissionModuleLabels, permissionModules } from "@/types/settings"
 import type { UseUsersRolesTab } from "@/hooks/useUsersRolesTab"
 import type { ModulePermissions, RoleDefinition } from "@/types/settings"
 
 const permKeys: (keyof ModulePermissions)[] = ["view", "create", "edit", "delete"]
 
 export function RolePermissionsMatrix({ tab, role }: { tab: UseUsersRolesTab; role: RoleDefinition }) {
-  const draft = tab.roleDraft?.[role.name]
+  const draft = tab.roleDraft?.[role.id]
   if (!draft) return null
-  const dirty = tab.roleDirty(role.name)
+  const dirty = tab.roleDirty(role.id)
+  const locked = role.name === SUPER_ADMIN_ROLE_NAME
+  const readOnly = locked || !tab.canEdit
 
   return (
     <div className="rounded-2xl border border-[var(--border-subtle)] p-5">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <div className="text-[14px] font-bold text-[var(--text-heading)]">{role.name}</div>
+          <div className="flex items-center gap-1.5 text-[14px] font-bold text-[var(--text-heading)]">
+            {role.name}
+            {locked && <Lock className="size-3.5 text-[var(--text-subtle)]" strokeWidth={2} />}
+          </div>
           <div className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">{role.description}</div>
         </div>
-        <button
-          onClick={() => tab.saveRolePermissions(role.name)}
-          disabled={!dirty}
-          className="flex-shrink-0 rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] px-3.5 py-2 text-[12.5px] font-bold text-[var(--text-body)] hover:bg-[var(--surface-page)] disabled:pointer-events-none disabled:opacity-30"
-        >
-          Save
-        </button>
+        <div className="flex flex-shrink-0 items-center gap-2">
+          {!role.isSystemRole && tab.canDelete && (
+            <button
+              onClick={() => tab.requestDeleteRole(role)}
+              title="Delete role"
+              className="flex size-[34px] items-center justify-center rounded-[9px] border border-[var(--status-red-bg)] bg-[var(--surface-card)] text-[var(--status-red-fg)] hover:bg-[var(--status-red-bg)]"
+            >
+              <Trash2 className="size-[14px]" strokeWidth={1.8} />
+            </button>
+          )}
+          {locked ? (
+            <span className="rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-page)] px-3.5 py-2 text-[12.5px] font-bold text-[var(--text-subtle)]">Full access — locked</span>
+          ) : (
+            <button
+              onClick={() => tab.saveRolePermissions(role.id)}
+              disabled={!dirty || !tab.canEdit}
+              className="rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] px-3.5 py-2 text-[12.5px] font-bold text-[var(--text-body)] hover:bg-[var(--surface-page)] disabled:pointer-events-none disabled:opacity-30"
+            >
+              Save
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="overflow-x-auto">
@@ -46,8 +67,9 @@ export function RolePermissionsMatrix({ tab, role }: { tab: UseUsersRolesTab; ro
                     <input
                       type="checkbox"
                       checked={draft[m][k]}
-                      onChange={() => tab.toggleRolePermission(role.name, m, k)}
-                      className="size-[15px] accent-[#2563eb]"
+                      disabled={readOnly}
+                      onChange={() => tab.toggleRolePermission(role.id, m, k)}
+                      className="size-[15px] accent-[#2563eb] disabled:opacity-40"
                     />
                   </td>
                 ))}

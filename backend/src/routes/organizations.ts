@@ -1,16 +1,20 @@
 import { Router } from "express"
 import { prisma } from "../lib/prisma.js"
 import { asyncHandler } from "../lib/asyncHandler.js"
+import { requireAuth } from "../middleware/auth.js"
+import { NotFoundError } from "../middleware/errorHandler.js"
 
 export const organizationsRouter = Router()
 
 organizationsRouter.get(
-  "/",
-  asyncHandler(async (_req, res) => {
-    const organizations = await prisma.organization.findMany({
+  "/me",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const organization = await prisma.organization.findUnique({
+      where: { id: req.user!.organizationId },
       select: { id: true, companyName: true },
-      orderBy: { createdAt: "asc" },
     })
-    res.json({ items: organizations })
+    if (!organization) throw new NotFoundError("Organization", req.user!.organizationId)
+    res.json(organization)
   })
 )

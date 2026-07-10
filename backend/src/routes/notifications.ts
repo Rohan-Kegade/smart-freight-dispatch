@@ -69,11 +69,12 @@ const tripInclude = {
 notificationsRouter.get(
   "/",
   asyncHandler(async (req, res) => {
+    const organizationId = req.user!.organizationId
     const [pendingRequests, trips, vehicles, drivers] = await Promise.all([
-      prisma.transportRequest.findMany({ where: { status: "pending" } }),
-      prisma.trip.findMany({ where: { milestone: { not: "delivered" } }, include: tripInclude }),
-      prisma.vehicle.findMany(),
-      prisma.driver.findMany(),
+      prisma.transportRequest.findMany({ where: { status: "pending", organizationId } }),
+      prisma.trip.findMany({ where: { milestone: { not: "delivered" }, organizationId }, include: tripInclude }),
+      prisma.vehicle.findMany({ where: { organizationId } }),
+      prisma.driver.findMany({ where: { organizationId } }),
     ])
 
     const items: NotificationItem[] = []

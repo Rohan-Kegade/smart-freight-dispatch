@@ -1,9 +1,12 @@
 import { Route, Routes } from "react-router-dom"
 import { RequireAuth } from "@/components/auth/RequireAuth"
+import { RequireModuleAccess } from "@/components/auth/RequireModuleAccess"
 import { Landing } from "@/pages/Landing"
 import { Login } from "@/pages/Login"
 import { Signup } from "@/pages/Signup"
 import { ForgotPassword } from "@/pages/ForgotPassword"
+import { AcceptInvite } from "@/pages/AcceptInvite"
+import { ResetPassword } from "@/pages/ResetPassword"
 import { DriverPortal } from "@/pages/DriverPortal"
 import { Dashboard } from "@/pages/Dashboard"
 import { VehicleMaster } from "@/pages/VehicleMaster"
@@ -26,22 +29,24 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/accept-invite" element={<AcceptInvite />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/driver-portal" element={<DriverPortal />} />
 
       <Route element={<RequireAuth />}>
         <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/fleet" element={<VehicleMaster />} />
-        <Route path="/drivers" element={<DriverMaster />} />
-        <Route path="/driver-schedule" element={<DriverSchedule />} />
-        <Route path="/schedule" element={<VehicleSchedule />} />
-        <Route path="/requests" element={<Requests />} />
-        <Route path="/requests/new" element={<NewTransportRequest />} />
-        <Route path="/match" element={<MatchAssign />} />
-        <Route path="/tracking" element={<TripTracking />} />
-        <Route path="/clients" element={<ClientMaster />} />
-        <Route path="/recurring-routes" element={<ScheduledRouteMaster />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/settings/:tab" element={<Settings />} />
+        <Route path="/fleet" element={<RequireModuleAccess module="fleet"><VehicleMaster /></RequireModuleAccess>} />
+        <Route path="/drivers" element={<RequireModuleAccess module="drivers"><DriverMaster /></RequireModuleAccess>} />
+        <Route path="/driver-schedule" element={<RequireModuleAccess module="drivers"><DriverSchedule /></RequireModuleAccess>} />
+        <Route path="/schedule" element={<RequireModuleAccess module="fleet"><VehicleSchedule /></RequireModuleAccess>} />
+        <Route path="/requests" element={<RequireModuleAccess module="requests"><Requests /></RequireModuleAccess>} />
+        <Route path="/requests/new" element={<RequireModuleAccess module="requests" action="create"><NewTransportRequest /></RequireModuleAccess>} />
+        <Route path="/match" element={<RequireModuleAccess module="matching"><MatchAssign /></RequireModuleAccess>} />
+        <Route path="/tracking" element={<RequireModuleAccess module="tripTracking"><TripTracking /></RequireModuleAccess>} />
+        <Route path="/clients" element={<RequireModuleAccess module="clients"><ClientMaster /></RequireModuleAccess>} />
+        <Route path="/recurring-routes" element={<RequireModuleAccess module="scheduledRoutes"><ScheduledRouteMaster /></RequireModuleAccess>} />
+        <Route path="/settings" element={<RequireModuleAccess module="settings"><Settings /></RequireModuleAccess>} />
+        <Route path="/settings/:tab" element={<RequireModuleAccess module="settings"><Settings /></RequireModuleAccess>} />
         <Route path="/notifications" element={<Notifications />} />
       </Route>
     </Routes>

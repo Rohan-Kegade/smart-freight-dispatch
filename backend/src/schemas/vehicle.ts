@@ -8,7 +8,6 @@ export const permitTypeSchema = z.enum(["National", "State", "Route"])
 const isoDate = z.coerce.date().nullish()
 
 export const createVehicleSchema = z.object({
-  organizationId: z.string().trim().min(1, "Organization is required"),
   regNo: z.string().trim().min(1, "Registration number is required"),
   type: vehicleTypeSchema,
   status: vehicleStatusSchema.default("idle"),

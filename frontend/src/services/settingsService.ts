@@ -1,16 +1,5 @@
 import { defaultSettings } from "@/lib/mock-data/settings"
-import type {
-  AppSettings,
-  ComplianceThresholds,
-  IntegrationConfig,
-  MatchingConfig,
-  NewUserInput,
-  NotificationConfig,
-  RoleDefinition,
-  UserAccount,
-  UserAccountStatus,
-  UserRoleName,
-} from "@/types/settings"
+import type { AppSettings, ComplianceThresholds, IntegrationConfig, MatchingConfig, NotificationConfig, RoleDefinition } from "@/types/settings"
 
 // In-memory store standing in for a backend — same shape/pattern as clientService.ts /
 // scheduledRouteService.ts, so swapping for real API calls later is a same-signature diff.
@@ -103,49 +92,6 @@ export async function testIntegrationConnection(key: keyof IntegrationConfig): P
 export interface IntegrationConnectionResult {
   status: IntegrationConfig["aiVoice"]["status"]
   message: string
-}
-
-export async function addUser(input: NewUserInput): Promise<UserAccount> {
-  const user: UserAccount = { id: `U-${Date.now().toString().slice(-6)}`, name: input.name, email: input.email, role: input.role, status: "invited", lastLogin: null }
-  store.users = [user, ...store.users]
-  touch()
-  return settle(clone(store).users[0])
-}
-
-export async function updateUser(id: string, patch: Partial<Pick<UserAccount, "name" | "email" | "role">>): Promise<UserAccount> {
-  let updated: UserAccount | undefined
-  store.users = store.users.map((u) => {
-    if (u.id !== id) return u
-    updated = { ...u, ...patch }
-    return updated
-  })
-  if (!updated) throw new Error(`User ${id} not found`)
-  touch()
-  return settle({ ...updated })
-}
-
-export async function setUserStatus(id: string, status: UserAccountStatus): Promise<UserAccount> {
-  let updated: UserAccount | undefined
-  store.users = store.users.map((u) => {
-    if (u.id !== id) return u
-    updated = { ...u, status }
-    return updated
-  })
-  if (!updated) throw new Error(`User ${id} not found`)
-  touch()
-  return settle({ ...updated })
-}
-
-export async function updateRolePermissions(roleName: UserRoleName, permissions: RoleDefinition["permissions"]): Promise<RoleDefinition> {
-  let updated: RoleDefinition | undefined
-  store.roles = store.roles.map((r) => {
-    if (r.name !== roleName) return r
-    updated = { ...r, permissions }
-    return updated
-  })
-  if (!updated) throw new Error(`Role ${roleName} not found`)
-  touch()
-  return settle({ ...updated, permissions: { ...updated.permissions } })
 }
 
 // --- Synchronous readers -----------------------------------------------------------

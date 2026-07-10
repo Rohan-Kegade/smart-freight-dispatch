@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "@/context/AuthContext"
-import { checkCompanyNameAvailable, checkEmailAvailable, resendVerificationEmail, signUp, verifyEmail } from "@/services/authService"
+import { signUp } from "@/services/authService"
+import { errorMessage } from "@/services/apiClient"
 import { validateConfirmPassword, validateEmail, validateRequired, validateSignupPassword } from "@/lib/auth-utils"
 import type { OrgSize } from "@/types/organization"
 
-export type SignupStep = "company" | "admin" | "confirm" | "verify"
+export type SignupStep = "company" | "admin" | "confirm"
 
 interface CompanyForm {
   companyName: string
@@ -22,8 +23,6 @@ interface AdminForm {
   confirmPassword: string
 }
 
-const RESEND_COOLDOWN_S = 30
-
 export function useSignupWizard() {
   const { setSession } = useAuth()
   const navigate = useNavigate()
@@ -32,13 +31,9 @@ export function useSignupWizard() {
 
   const [company, setCompany] = useState<CompanyForm>({ companyName: "", industry: "Freight & Logistics", size: "", country: "India" })
   const [companyTouched, setCompanyTouched] = useState<{ companyName?: boolean; country?: boolean }>({})
-  const [companyError, setCompanyError] = useState("")
-  const [checkingCompany, setCheckingCompany] = useState(false)
 
   const [admin, setAdmin] = useState<AdminForm>({ fullName: "", email: "", phone: "", password: "", confirmPassword: "" })
   const [adminTouched, setAdminTouched] = useState<{ fullName?: boolean; email?: boolean; password?: boolean; confirmPassword?: boolean }>({})
-  const [adminEmailError, setAdminEmailError] = useState("")
-  const [checkingEmail, setCheckingEmail] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
@@ -48,38 +43,9 @@ export function useSignupWizard() {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState("")
 
-  const [createdEmail, setCreatedEmail] = useState("")
-  const [createdUserId, setCreatedUserId] = useState("")
-  const [resendCooldown, setResendCooldown] = useState(0)
-  const [resendSending, setResendSending] = useState(false)
-  const [verifying, setVerifying] = useState(false)
-
-  const cooldownTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
-
-  useEffect(() => {
-    return () => {
-      if (cooldownTimer.current) clearInterval(cooldownTimer.current)
-    }
-  }, [])
-
-  const startCooldown = useCallback(() => {
-    setResendCooldown(RESEND_COOLDOWN_S)
-    if (cooldownTimer.current) clearInterval(cooldownTimer.current)
-    cooldownTimer.current = setInterval(() => {
-      setResendCooldown((s) => {
-        if (s <= 1) {
-          if (cooldownTimer.current) clearInterval(cooldownTimer.current)
-          return 0
-        }
-        return s - 1
-      })
-    }, 1000)
-  }, [])
-
   // --- Step 1: Company Details ---
   const setCompanyField = useCallback(<K extends keyof CompanyForm>(key: K, value: CompanyForm[K]) => {
     setCompany((c) => ({ ...c, [key]: value }))
-    setCompanyError("")
   }, [])
   const blurCompanyName = useCallback(() => setCompanyTouched((t) => ({ ...t, companyName: true })), [])
   const blurCountry = useCallback(() => setCompanyTouched((t) => ({ ...t, country: true })), [])
@@ -87,28 +53,15 @@ export function useSignupWizard() {
   const companyNameError = companyTouched.companyName ? validateRequired(company.companyName, "Company name") : undefined
   const countryError = companyTouched.country ? validateRequired(company.country, "Country") : undefined
 
-  const continueFromCompany = useCallback(async () => {
+  const continueFromCompany = useCallback(() => {
     setCompanyTouched({ companyName: true, country: true })
     if (validateRequired(company.companyName, "Company name") || validateRequired(company.country, "Country")) return
-
-    setCheckingCompany(true)
-    setCompanyError("")
-    try {
-      const available = await checkCompanyNameAvailable(company.companyName)
-      if (!available) {
-        setCompanyError("An organization with this name is already registered.")
-        return
-      }
-      setStep("admin")
-    } finally {
-      setCheckingCompany(false)
-    }
+    setStep("admin")
   }, [company.companyName, company.country])
 
   // --- Step 2: Admin Account ---
   const setAdminField = useCallback(<K extends keyof AdminForm>(key: K, value: AdminForm[K]) => {
     setAdmin((a) => ({ ...a, [key]: value }))
-    if (key === "email") setAdminEmailError("")
   }, [])
   const blurAdminField = useCallback((key: "fullName" | "email" | "password" | "confirmPassword") => {
     setAdminTouched((t) => ({ ...t, [key]: true }))
@@ -123,7 +76,7 @@ export function useSignupWizard() {
 
   const backToCompany = useCallback(() => setStep("company"), [])
 
-  const continueFromAdmin = useCallback(async () => {
+  const continueFromAdmin = useCallback(() => {
     setAdminTouched({ fullName: true, email: true, password: true, confirmPassword: true })
     const hasErrors = [
       validateRequired(admin.fullName, "Full name"),
@@ -132,25 +85,15 @@ export function useSignupWizard() {
       validateConfirmPassword(admin.password, admin.confirmPassword),
     ].some(Boolean)
     if (hasErrors) return
-
-    setCheckingEmail(true)
-    setAdminEmailError("")
-    try {
-      const available = await checkEmailAvailable(admin.email)
-      if (!available) {
-        setAdminEmailError("An account with this email already exists. Try signing in instead.")
-        return
-      }
-      setStep("confirm")
-    } finally {
-      setCheckingEmail(false)
-    }
+    setStep("confirm")
   }, [admin])
 
   // --- Step 3: Confirm & Terms ---
   const backToAdmin = useCallback(() => setStep("admin"), [])
   const toggleAgreeToTerms = useCallback(() => setAgreeToTerms((v) => !v), [])
 
+  // Signup activates the account immediately (no email service to verify through), so this
+  // logs the new Super Admin straight in rather than routing through a "verify email" step.
   const createAccount = useCallback(async () => {
     setAttemptedConfirm(true)
     if (!agreeToTerms) return
@@ -162,39 +105,14 @@ export function useSignupWizard() {
         { companyName: company.companyName, industry: company.industry, size: company.size, country: company.country },
         { fullName: admin.fullName, email: admin.email, phone: admin.phone, password: admin.password }
       )
-      setCreatedEmail(result.user.email)
-      setCreatedUserId(result.user.id)
-      setStep("verify")
-      startCooldown()
+      setSession(result)
+      navigate("/dashboard", { replace: true, state: { justSignedUp: true } })
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : "Something went wrong. Please try again.")
+      setSubmitError(errorMessage(err))
     } finally {
       setSubmitting(false)
     }
-  }, [agreeToTerms, company, admin, startCooldown])
-
-  // --- Step 4: Verify Email ---
-  const resend = useCallback(async () => {
-    if (resendCooldown > 0 || resendSending) return
-    setResendSending(true)
-    try {
-      await resendVerificationEmail(createdEmail)
-      startCooldown()
-    } finally {
-      setResendSending(false)
-    }
-  }, [resendCooldown, resendSending, createdEmail, startCooldown])
-
-  const simulateVerify = useCallback(async () => {
-    setVerifying(true)
-    try {
-      const result = await verifyEmail(createdUserId)
-      setSession(result)
-      navigate("/dashboard", { replace: true, state: { justSignedUp: true } })
-    } finally {
-      setVerifying(false)
-    }
-  }, [createdUserId, setSession, navigate])
+  }, [agreeToTerms, company, admin, setSession, navigate])
 
   return {
     step,
@@ -203,8 +121,10 @@ export function useSignupWizard() {
     setCompanyField,
     companyNameError,
     countryError,
-    companyError,
-    checkingCompany,
+    // Kept for the step components' existing props — signup no longer pre-checks
+    // availability before the final submit, so these never populate anymore.
+    companyError: "",
+    checkingCompany: false,
     blurCompanyName,
     blurCountry,
     continueFromCompany,
@@ -213,10 +133,10 @@ export function useSignupWizard() {
     setAdminField,
     fullNameError,
     emailFormatError,
-    adminEmailError,
+    adminEmailError: "",
     passwordError,
     confirmPasswordError,
-    checkingEmail,
+    checkingEmail: false,
     showPassword,
     toggleShowPassword,
     showConfirmPassword,
@@ -232,13 +152,6 @@ export function useSignupWizard() {
     submitError,
     backToAdmin,
     createAccount,
-
-    createdEmail,
-    resendCooldown,
-    resendSending,
-    resend,
-    verifying,
-    simulateVerify,
   }
 }
 

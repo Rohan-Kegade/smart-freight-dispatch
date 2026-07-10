@@ -67,6 +67,18 @@ export function validateNewUser(f: { name: string; email: string }): NewUserErro
   return e
 }
 
+export interface NewRoleErrors {
+  name?: string
+}
+
+export function validateNewRole(f: { name: string }, existingNames: string[]): NewRoleErrors {
+  const e: NewRoleErrors = {}
+  const name = f.name.trim()
+  if (!name) e.name = "Role name is required"
+  else if (existingNames.some((n) => n.toLowerCase() === name.toLowerCase())) e.name = "A role with this name already exists"
+  return e
+}
+
 export interface ComplianceErrors {
   documentExpiryWarningDays?: string
   maxDutyHoursPerDay?: string

@@ -28,9 +28,19 @@ export function ForgotPassword() {
             <MailCheck className="size-5 text-[#15803d]" strokeWidth={2} />
           </div>
           <h1 className="m-0 mb-1.5 text-[22px] font-extrabold tracking-tight text-[#0f172a]">Check your email</h1>
-          <p className="m-0 mb-6 text-[13.5px] leading-relaxed text-[#64748b]">
-            If an account exists with <span className="font-semibold text-[#344054]">{f.email}</span>, a reset link has been sent. It may take a few minutes to arrive.
+          <p className="m-0 mb-4 text-[13.5px] leading-relaxed text-[#64748b]">
+            If an account exists with <span className="font-semibold text-[#344054]">{f.email}</span>, a reset link has been generated below.
           </p>
+          {f.resetUrl && (
+            <div className="mb-6 rounded-[10px] border border-[#d9e6fd] bg-[#eef4ff] px-3.5 py-2.5 text-[12px] leading-relaxed text-[#1d4ed8]">
+              No email service is set up yet — copy this link and open it directly:
+              <div className="mt-1.5 break-all font-mono font-semibold">
+                <a href={f.resetUrl} className="hover:underline">
+                  {f.resetUrl}
+                </a>
+              </div>
+            </div>
+          )}
         </>
       ) : (
         <>

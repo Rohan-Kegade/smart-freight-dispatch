@@ -6,7 +6,6 @@ const steps: { key: SignupStep; label: string }[] = [
   { key: "company", label: "Company" },
   { key: "admin", label: "Admin Account" },
   { key: "confirm", label: "Confirm" },
-  { key: "verify", label: "Verify Email" },
 ]
 
 export function SignupStepper({ current }: { current: SignupStep }) {

@@ -4,6 +4,7 @@ import { prisma } from "../lib/prisma.js"
 import { asyncHandler } from "../lib/asyncHandler.js"
 import { NotFoundError } from "../middleware/errorHandler.js"
 import { validateBody } from "../middleware/validate.js"
+import { requirePermission } from "../middleware/auth.js"
 import { createDriverSchema, driverStatusSchema, updateDriverSchema } from "../schemas/driver.js"
 
 export const driversRouter = Router()
@@ -12,13 +13,14 @@ const driverInclude = { vehicles: { select: { regNo: true } }, leave: true }
 
 driversRouter.get(
   "/",
+  requirePermission("drivers", "view"),
   asyncHandler(async (req, res) => {
     const page = Math.max(1, Number(req.query.page) || 1)
     const pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize) || 20))
     const { search } = req.query
     const status = driverStatusSchema.safeParse(req.query.status)
 
-    const where: Prisma.DriverWhereInput = {}
+    const where: Prisma.DriverWhereInput = { organizationId: req.user!.organizationId }
     if (status.success) where.status = status.data
     if (typeof search === "string" && search.trim()) {
       where.OR = [
@@ -45,9 +47,10 @@ driversRouter.get(
 
 driversRouter.get(
   "/:id",
+  requirePermission("drivers", "view"),
   asyncHandler(async (req, res) => {
-    const driver = await prisma.driver.findUnique({
-      where: { id: req.params.id },
+    const driver = await prisma.driver.findFirst({
+      where: { id: req.params.id, organizationId: req.user!.organizationId },
       include: driverInclude,
     })
     if (!driver) throw new NotFoundError("Driver", req.params.id)
@@ -57,18 +60,20 @@ driversRouter.get(
 
 driversRouter.post(
   "/",
+  requirePermission("drivers", "create"),
   validateBody(createDriverSchema),
   asyncHandler(async (req, res) => {
-    const driver = await prisma.driver.create({ data: req.body, include: driverInclude })
+    const driver = await prisma.driver.create({ data: { ...req.body, organizationId: req.user!.organizationId }, include: driverInclude })
     res.status(201).json(driver)
   })
 )
 
 driversRouter.put(
   "/:id",
+  requirePermission("drivers", "edit"),
   validateBody(updateDriverSchema),
   asyncHandler(async (req, res) => {
-    const exists = await prisma.driver.findUnique({ where: { id: req.params.id }, select: { id: true } })
+    const exists = await prisma.driver.findFirst({ where: { id: req.params.id, organizationId: req.user!.organizationId }, select: { id: true } })
     if (!exists) throw new NotFoundError("Driver", req.params.id)
 
     const driver = await prisma.driver.update({ where: { id: req.params.id }, data: req.body, include: driverInclude })
@@ -78,8 +83,9 @@ driversRouter.put(
 
 driversRouter.delete(
   "/:id",
+  requirePermission("drivers", "delete"),
   asyncHandler(async (req, res) => {
-    const exists = await prisma.driver.findUnique({ where: { id: req.params.id }, select: { id: true } })
+    const exists = await prisma.driver.findFirst({ where: { id: req.params.id, organizationId: req.user!.organizationId }, select: { id: true } })
     if (!exists) throw new NotFoundError("Driver", req.params.id)
 
     await prisma.driver.delete({ where: { id: req.params.id } })

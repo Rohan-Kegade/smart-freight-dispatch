@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut, getOrganizationId, toApiDate, toDateInputValue } from "@/services/apiClient"
+import { apiGet, apiPost, apiPut, toApiDate, toDateInputValue } from "@/services/apiClient"
 import type { Driver, DriverForm, DriverStatus, EmploymentType, LicenseClass } from "@/types/driver"
 
 interface ApiLeaveRecord {
@@ -89,9 +89,8 @@ function mapDbDriverToDriver(d: ApiDriver): Driver {
   }
 }
 
-function mapFormToDriverPayload(form: DriverForm, organizationId: string) {
+function mapFormToDriverPayload(form: DriverForm) {
   return {
-    organizationId,
     name: form.name.trim(),
     empId: form.empId,
     phone: form.phone,
@@ -122,15 +121,13 @@ export async function getDrivers(): Promise<Driver[]> {
 }
 
 export async function createDriver(form: DriverForm): Promise<Driver> {
-  const organizationId = await getOrganizationId()
-  const payload = mapFormToDriverPayload(form, organizationId)
+  const payload = mapFormToDriverPayload(form)
   const created = await apiPost<ApiDriver>("/api/drivers", payload)
   return mapDbDriverToDriver(created)
 }
 
 export async function updateDriver(id: string, form: DriverForm): Promise<Driver> {
-  const organizationId = await getOrganizationId()
-  const payload = mapFormToDriverPayload(form, organizationId)
+  const payload = mapFormToDriverPayload(form)
   const updated = await apiPut<ApiDriver>(`/api/drivers/${id}`, payload)
   return mapDbDriverToDriver(updated)
 }

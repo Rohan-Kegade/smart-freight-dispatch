@@ -59,7 +59,6 @@ export const routeExceptionInputSchema = z.object({
 })
 
 export const createScheduledRouteSchema = z.object({
-  organizationId: z.string().trim().min(1, "Organization is required"),
   routeName: z.string().trim().min(1, "Route name is required"),
   clientId: z.string().trim().min(1, "Client is required"),
   status: routeStatusSchema.default("active"),
@@ -70,7 +69,6 @@ export const createScheduledRouteSchema = z.object({
   defaultAssignment: defaultAssignmentSchema,
   rateInfo: rateInfoSchema,
   generationHorizonDays: z.number().int().positive().default(14),
-  createdByUserId: z.string().trim().min(1, "Creator is required"),
 })
 
 export const updateScheduledRouteSchema = z.object({

@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, LogOut, Settings, Truck } from "lucide-react
 import { cn } from "@/lib/utils";
 import { navGroups } from "@/lib/nav";
 import { useAuth } from "@/context/AuthContext";
+import { usePermissions } from "@/context/PermissionsContext";
 import { settingsTabs } from "@/types/settings";
 
 function initials(name: string): string {
@@ -28,6 +29,10 @@ export function Sidebar({
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { can } = usePermissions();
+  const visibleNavGroups = navGroups
+    .map((group) => ({ ...group, items: group.items.filter((item) => !item.module || can(item.module, "view")) }))
+    .filter((group) => group.items.length > 0);
   const labelClass = collapsed ? "sm:hidden" : "sm:inline";
   const labelBlockClass = collapsed ? "sm:hidden" : "sm:block";
   const railJustify = collapsed
@@ -92,7 +97,7 @@ export function Sidebar({
         </div>
 
         <nav className="flex flex-1 flex-col px-3 pb-2">
-          {navGroups.map((group, groupIndex) => (
+          {visibleNavGroups.map((group, groupIndex) => (
             <div key={group.heading ?? `group-${groupIndex}`}>
               {group.heading && (
                 <div className={cn("px-3 pt-4 pb-1.5", collapsed && "sm:px-0")}>
@@ -202,7 +207,7 @@ export function Sidebar({
           </button>
         </div>
 
-        <div className="px-3 pb-3">
+        <div className={cn("px-3 pb-3", !can("settings", "view") && "hidden")}>
           <Link
             to={`/settings/${settingsTabs[0]}`}
             onClick={onClose}

@@ -1,4 +1,4 @@
-import { ApiError, apiGet, apiPost, apiPut, getOrganizationId, toApiDate, toDateInputValue } from "@/services/apiClient"
+import { ApiError, apiGet, apiPost, apiPut, toApiDate, toDateInputValue } from "@/services/apiClient"
 import type { Client, ClientContact, RateCardEntry } from "@/types/client"
 import type { VehicleType } from "@/types/vehicle"
 
@@ -167,8 +167,7 @@ export async function getClientById(id: string): Promise<Client | null> {
 }
 
 export async function createClient(input: Omit<Client, "id" | "createdAt" | "updatedAt">): Promise<Client> {
-  const organizationId = await getOrganizationId()
-  const payload = { organizationId, ...mapClientPatchToApiPayload(input) }
+  const payload = mapClientPatchToApiPayload(input)
   const created = await apiPost<ApiClient>("/api/clients", payload)
   const client = mapDbClientToClient(created)
   upsertCache(client)

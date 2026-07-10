@@ -1,48 +1,96 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react"
-import { login as loginRequest, requestPasswordReset as requestPasswordResetRequest, type LoginResult } from "@/services/authService"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
+import {
+  getMe,
+  login as loginRequest,
+  requestPasswordReset as requestPasswordResetRequest,
+  type ForgotPasswordResult,
+  type LoginResult,
+  type PermissionMatrix,
+} from "@/services/authService"
+import { AUTH_TOKEN_STORAGE_KEY, setUnauthorizedHandler } from "@/services/apiClient"
 import type { AuthUser } from "@/types/auth"
 
 interface AuthContextValue {
   user: AuthUser | null
+  permissions: PermissionMatrix | null
   isAuthenticated: boolean
+  /** True until the mount-time session bootstrap (rehydrating from a stored token) resolves. */
+  loading: boolean
   login: (email: string, password: string) => Promise<void>
   logout: () => void
-  requestPasswordReset: (email: string) => Promise<void>
-  /** Adopts an already-authenticated session (e.g. right after email verification during signup) without re-submitting credentials through `login`. */
+  requestPasswordReset: (email: string) => Promise<ForgotPasswordResult>
+  /** Adopts an already-authenticated session (e.g. right after signup or accepting an invite) without re-submitting credentials through `login`. */
   setSession: (result: LoginResult) => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  // In-memory only, by design — no localStorage/sessionStorage. A refresh logs the user
-  // out until this is backed by a real session (cookie or persisted JWT + refresh flow).
   const [user, setUser] = useState<AuthUser | null>(null)
-  const [token, setToken] = useState<string | null>(null)
+  const [permissions, setPermissions] = useState<PermissionMatrix | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  const clearSession = useCallback(() => {
+    localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY)
+    setUser(null)
+    setPermissions(null)
+  }, [])
+
+  // A 401 from any API call (expired/invalid token) clears the session instead of leaving
+  // the app stuck mid-request with a token that will never work again.
+  useEffect(() => {
+    setUnauthorizedHandler(clearSession)
+    return () => setUnauthorizedHandler(null)
+  }, [clearSession])
+
+  // Session persists across a refresh now — rehydrate from the stored token via /me on mount.
+  useEffect(() => {
+    let alive = true
+    if (!localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)) {
+      setLoading(false)
+      return
+    }
+    getMe()
+      .then((res) => {
+        if (!alive) return
+        setUser(res.user)
+        setPermissions(res.permissions)
+      })
+      .catch(() => {
+        if (alive) localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY)
+      })
+      .finally(() => {
+        if (alive) setLoading(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
 
   const login = useCallback(async (email: string, password: string) => {
     const result = await loginRequest(email, password)
+    localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, result.token)
     setUser(result.user)
-    setToken(result.token)
+    setPermissions(result.permissions)
   }, [])
 
   const logout = useCallback(() => {
-    setUser(null)
-    setToken(null)
-  }, [])
+    clearSession()
+  }, [clearSession])
 
   const requestPasswordReset = useCallback(async (email: string) => {
-    await requestPasswordResetRequest(email)
+    return requestPasswordResetRequest(email)
   }, [])
 
   const setSession = useCallback((result: LoginResult) => {
+    localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, result.token)
     setUser(result.user)
-    setToken(result.token)
+    setPermissions(result.permissions)
   }, [])
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, isAuthenticated: !!user && !!token, login, logout, requestPasswordReset, setSession }),
-    [user, token, login, logout, requestPasswordReset, setSession]
+    () => ({ user, permissions, isAuthenticated: !!user, loading, login, logout, requestPasswordReset, setSession }),
+    [user, permissions, loading, login, logout, requestPasswordReset, setSession]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

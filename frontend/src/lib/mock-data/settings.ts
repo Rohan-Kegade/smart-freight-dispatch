@@ -19,24 +19,28 @@ function allModules(fn: (m: PermissionModule) => ModulePermissions): Record<Perm
 
 export const defaultRoles: RoleDefinition[] = [
   {
+    id: "role-super-admin",
     name: "Super Admin",
     description: "Full access to every module, including Settings and hard-constraint overrides.",
     isSystemRole: true,
     permissions: allModules(() => perms(true, true, true, true)),
   },
   {
+    id: "role-dispatcher",
     name: "Dispatcher",
     description: "Day-to-day dispatch operations — requests, matching, tracking. Read-only on Settings.",
     isSystemRole: true,
     permissions: allModules((m) => (m === "settings" ? perms(true, false, false, false) : perms(true, true, true, false))),
   },
   {
+    id: "role-ops-manager",
     name: "Ops Manager",
     description: "Full operational control including Fleet, Drivers and Clients. Read-only on Settings.",
     isSystemRole: true,
     permissions: allModules((m) => (m === "settings" ? perms(true, false, false, false) : perms(true, true, true, true))),
   },
   {
+    id: "role-viewer",
     name: "Viewer",
     description: "Read-only access across all modules. Cannot create, edit, delete, or open Settings.",
     isSystemRole: true,

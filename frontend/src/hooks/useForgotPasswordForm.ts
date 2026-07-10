@@ -9,6 +9,8 @@ export function useForgotPasswordForm() {
   const [touched, setTouched] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [sent, setSent] = useState(false)
+  // No email service exists yet — surfaced directly in the UI instead of actually emailed.
+  const [resetUrl, setResetUrl] = useState<string | undefined>(undefined)
 
   const emailError = touched ? validateEmail(email) : undefined
 
@@ -20,7 +22,8 @@ export function useForgotPasswordForm() {
 
       setSubmitting(true)
       try {
-        await requestPasswordReset(email)
+        const result = await requestPasswordReset(email)
+        setResetUrl(result.resetUrl)
         setSent(true)
       } finally {
         setSubmitting(false)
@@ -29,7 +32,7 @@ export function useForgotPasswordForm() {
     [email, requestPasswordReset]
   )
 
-  return { email, setEmail, emailError, submitting, sent, submit }
+  return { email, setEmail, emailError, submitting, sent, resetUrl, submit }
 }
 
 export type UseForgotPasswordForm = ReturnType<typeof useForgotPasswordForm>

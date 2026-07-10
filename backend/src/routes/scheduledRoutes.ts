@@ -4,6 +4,7 @@ import { prisma } from "../lib/prisma.js"
 import { asyncHandler } from "../lib/asyncHandler.js"
 import { NotFoundError } from "../middleware/errorHandler.js"
 import { validateBody } from "../middleware/validate.js"
+import { requirePermission } from "../middleware/auth.js"
 import {
   createScheduledRouteSchema,
   recurrencePatternSchema,
@@ -25,9 +26,9 @@ const scheduledRouteInclude = {
   createdBy: { select: { id: true, name: true } },
 } satisfies Prisma.ScheduledRouteInclude
 
-function flattenCreate(body: CreateScheduledRouteInput) {
+function flattenCreate(body: CreateScheduledRouteInput, organizationId: string, createdByUserId: string) {
   return {
-    organizationId: body.organizationId,
+    organizationId,
     routeName: body.routeName,
     clientId: body.clientId,
     status: body.status,
@@ -57,7 +58,7 @@ function flattenCreate(body: CreateScheduledRouteInput) {
     rate: body.rateInfo.rate,
     rateIsOverride: body.rateInfo.isOverride,
     generationHorizonDays: body.generationHorizonDays,
-    createdByUserId: body.createdByUserId,
+    createdByUserId,
   }
 }
 
@@ -112,6 +113,7 @@ function flattenUpdate(body: UpdateScheduledRouteInput): Record<string, unknown>
 
 scheduledRoutesRouter.get(
   "/",
+  requirePermission("scheduledRoutes", "view"),
   asyncHandler(async (req, res) => {
     const page = Math.max(1, Number(req.query.page) || 1)
     const pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize) || 20))
@@ -119,7 +121,7 @@ scheduledRoutesRouter.get(
     const status = routeStatusSchema.safeParse(req.query.status)
     const recurrencePattern = recurrencePatternSchema.safeParse(req.query.recurrencePattern)
 
-    const where: Prisma.ScheduledRouteWhereInput = {}
+    const where: Prisma.ScheduledRouteWhereInput = { organizationId: req.user!.organizationId }
     if (status.success) where.status = status.data
     if (recurrencePattern.success) where.recurrencePattern = recurrencePattern.data
     if (typeof clientId === "string" && clientId.trim()) where.clientId = clientId
@@ -148,9 +150,10 @@ scheduledRoutesRouter.get(
 
 scheduledRoutesRouter.get(
   "/:id",
+  requirePermission("scheduledRoutes", "view"),
   asyncHandler(async (req, res) => {
-    const route = await prisma.scheduledRoute.findUnique({
-      where: { id: req.params.id },
+    const route = await prisma.scheduledRoute.findFirst({
+      where: { id: req.params.id, organizationId: req.user!.organizationId },
       include: scheduledRouteInclude,
     })
     if (!route) throw new NotFoundError("ScheduledRoute", req.params.id)
@@ -160,10 +163,11 @@ scheduledRoutesRouter.get(
 
 scheduledRoutesRouter.post(
   "/",
+  requirePermission("scheduledRoutes", "create"),
   validateBody(createScheduledRouteSchema),
   asyncHandler(async (req, res) => {
     const route = await prisma.scheduledRoute.create({
-      data: flattenCreate(req.body),
+      data: flattenCreate(req.body, req.user!.organizationId, req.user!.id),
       include: scheduledRouteInclude,
     })
     res.status(201).json(route)
@@ -172,10 +176,11 @@ scheduledRoutesRouter.post(
 
 scheduledRoutesRouter.put(
   "/:id",
+  requirePermission("scheduledRoutes", "edit"),
   validateBody(updateScheduledRouteSchema),
   asyncHandler(async (req, res) => {
     const { id } = req.params
-    const exists = await prisma.scheduledRoute.findUnique({ where: { id }, select: { id: true } })
+    const exists = await prisma.scheduledRoute.findFirst({ where: { id, organizationId: req.user!.organizationId }, select: { id: true } })
     if (!exists) throw new NotFoundError("ScheduledRoute", id)
 
     const route = await prisma.scheduledRoute.update({
@@ -189,8 +194,9 @@ scheduledRoutesRouter.put(
 
 scheduledRoutesRouter.delete(
   "/:id",
+  requirePermission("scheduledRoutes", "delete"),
   asyncHandler(async (req, res) => {
-    const exists = await prisma.scheduledRoute.findUnique({ where: { id: req.params.id }, select: { id: true } })
+    const exists = await prisma.scheduledRoute.findFirst({ where: { id: req.params.id, organizationId: req.user!.organizationId }, select: { id: true } })
     if (!exists) throw new NotFoundError("ScheduledRoute", req.params.id)
 
     await prisma.scheduledRoute.delete({ where: { id: req.params.id } })
@@ -200,10 +206,11 @@ scheduledRoutesRouter.delete(
 
 scheduledRoutesRouter.post(
   "/:id/exceptions",
+  requirePermission("scheduledRoutes", "edit"),
   validateBody(routeExceptionInputSchema),
   asyncHandler(async (req, res) => {
     const { id } = req.params
-    const exists = await prisma.scheduledRoute.findUnique({ where: { id }, select: { id: true } })
+    const exists = await prisma.scheduledRoute.findFirst({ where: { id, organizationId: req.user!.organizationId }, select: { id: true } })
     if (!exists) throw new NotFoundError("ScheduledRoute", id)
 
     const body: RouteExceptionInput = req.body
@@ -232,9 +239,13 @@ scheduledRoutesRouter.post(
 
 scheduledRoutesRouter.delete(
   "/:id/exceptions/:exceptionId",
+  requirePermission("scheduledRoutes", "edit"),
   asyncHandler(async (req, res) => {
     const { id, exceptionId } = req.params
-    const exists = await prisma.routeException.findFirst({ where: { id: exceptionId, scheduledRouteId: id }, select: { id: true } })
+    const exists = await prisma.routeException.findFirst({
+      where: { id: exceptionId, scheduledRouteId: id, scheduledRoute: { organizationId: req.user!.organizationId } },
+      select: { id: true },
+    })
     if (!exists) throw new NotFoundError("RouteException", exceptionId)
 
     await prisma.routeException.delete({ where: { id: exceptionId } })

@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut, getOrganizationId, toApiDate, toDateInputValue } from "@/services/apiClient"
+import { apiGet, apiPost, apiPut, toApiDate, toDateInputValue } from "@/services/apiClient"
 import type { Vehicle, VehicleForm, VehicleStatus } from "@/types/vehicle"
 
 interface ApiMaintenanceRecord {
@@ -102,9 +102,8 @@ function mapDbVehicleToVehicle(v: ApiVehicle): Vehicle {
   }
 }
 
-function mapFormToVehiclePayload(form: VehicleForm, organizationId: string) {
+function mapFormToVehiclePayload(form: VehicleForm) {
   return {
-    organizationId,
     regNo: form.regNo.trim(),
     type: form.type,
     status: form.status,
@@ -143,15 +142,13 @@ export async function getVehicles(): Promise<Vehicle[]> {
 }
 
 export async function createVehicle(form: VehicleForm): Promise<Vehicle> {
-  const organizationId = await getOrganizationId()
-  const payload = mapFormToVehiclePayload(form, organizationId)
+  const payload = mapFormToVehiclePayload(form)
   const created = await apiPost<ApiVehicle>("/api/vehicles", payload)
   return mapDbVehicleToVehicle(created)
 }
 
 export async function updateVehicle(id: string, form: VehicleForm): Promise<Vehicle> {
-  const organizationId = await getOrganizationId()
-  const payload = mapFormToVehiclePayload(form, organizationId)
+  const payload = mapFormToVehiclePayload(form)
   const updated = await apiPut<ApiVehicle>(`/api/vehicles/${id}`, payload)
   return mapDbVehicleToVehicle(updated)
 }

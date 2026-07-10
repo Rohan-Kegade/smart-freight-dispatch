@@ -2,6 +2,7 @@ import { Router } from "express"
 import type { Prisma } from "@prisma/client"
 import { prisma } from "../lib/prisma.js"
 import { asyncHandler } from "../lib/asyncHandler.js"
+import { requirePermission } from "../middleware/auth.js"
 import { cargoCategorySchema, requestPrioritySchema, requestStatusSchema } from "../schemas/request.js"
 
 export const requestsRouter = Router()
@@ -14,6 +15,7 @@ const requestInclude = {
 
 requestsRouter.get(
   "/",
+  requirePermission("requests", "view"),
   asyncHandler(async (req, res) => {
     const page = Math.max(1, Number(req.query.page) || 1)
     const pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize) || 20))
@@ -22,7 +24,7 @@ requestsRouter.get(
     const priority = requestPrioritySchema.safeParse(req.query.priority)
     const category = cargoCategorySchema.safeParse(req.query.category)
 
-    const where: Prisma.TransportRequestWhereInput = {}
+    const where: Prisma.TransportRequestWhereInput = { organizationId: req.user!.organizationId }
     if (status.success) where.status = status.data
     if (priority.success) where.priority = priority.data
     if (category.success) where.category = category.data
@@ -50,7 +52,7 @@ requestsRouter.get(
         take: pageSize,
       }),
       prisma.transportRequest.count({ where }),
-      prisma.transportRequest.groupBy({ by: ["status"], _count: { _all: true } }),
+      prisma.transportRequest.groupBy({ by: ["status"], where: { organizationId: req.user!.organizationId }, _count: { _all: true } }),
     ])
 
     const statusCounts = Object.fromEntries(statusGroups.map((g) => [g.status, g._count._all]))

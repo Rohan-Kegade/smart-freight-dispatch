@@ -1,23 +1,32 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useToast } from "@/hooks/useToast"
-import { addUser, getSettings, setUserStatus, updateRolePermissions, updateUser } from "@/services/settingsService"
-import { togglePermission, validateNewUser, type NewUserErrors } from "@/lib/settings-utils"
-import type { ModulePermissions, NewUserInput, PermissionModule, RoleDefinition, UserAccount, UserRoleName } from "@/types/settings"
+import { usePermissions } from "@/context/PermissionsContext"
+import { errorMessage } from "@/services/apiClient"
+import { getRoles, createRole, deleteRole, updateRolePermissions } from "@/services/roleService"
+import { getUsers, inviteUser, setUserStatus, updateUser } from "@/services/userService"
+import { togglePermission, validateNewRole, validateNewUser, type NewRoleErrors, type NewUserErrors } from "@/lib/settings-utils"
+import { SUPER_ADMIN_ROLE_NAME } from "@/types/settings"
+import type { ModulePermissions, NewRoleInput, NewUserInput, PermissionModule, RoleDefinition, UserAccount } from "@/types/settings"
 
 type UserModalMode = "add" | "edit"
 
 export function useUsersRolesTab() {
   const { toast, showToast } = useToast()
+  const { can } = usePermissions()
+  const canManage = can("settings", "create") // add users / add roles
+  const canEdit = can("settings", "edit") // edit users, deactivate, edit role permissions
+  const canDelete = can("settings", "delete") // delete roles
+
   const [users, setUsers] = useState<UserAccount[]>([])
   const [roles, setRoles] = useState<RoleDefinition[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let alive = true
-    getSettings().then((s) => {
+    Promise.all([getUsers(), getRoles()]).then(([u, r]) => {
       if (!alive) return
-      setUsers(s.users)
-      setRoles(s.roles)
+      setUsers(u)
+      setRoles(r)
       setLoading(false)
     })
     return () => {
@@ -29,25 +38,33 @@ export function useUsersRolesTab() {
   const [modalMode, setModalMode] = useState<UserModalMode>("add")
   const [modalOpen, setModalOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [userForm, setUserForm] = useState<NewUserInput>({ name: "", email: "", role: "Dispatcher" })
+  const [userForm, setUserForm] = useState<NewUserInput>({ name: "", email: "", roleId: "" })
   const [attempted, setAttempted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  // No email service exists yet — surfaced directly in the UI after a successful invite
+  // instead of actually emailed. Cleared whenever the modal is (re)opened.
+  const [inviteResult, setInviteResult] = useState<{ email: string; inviteUrl: string } | null>(null)
 
   const openAddModal = useCallback(() => {
     setModalMode("add")
     setEditingId(null)
-    setUserForm({ name: "", email: "", role: "Dispatcher" })
+    setUserForm({ name: "", email: "", roleId: roles.find((r) => r.name !== SUPER_ADMIN_ROLE_NAME)?.id ?? roles[0]?.id ?? "" })
     setAttempted(false)
+    setInviteResult(null)
     setModalOpen(true)
-  }, [])
+  }, [roles])
 
-  const openEditModal = useCallback((u: UserAccount) => {
-    setModalMode("edit")
-    setEditingId(u.id)
-    setUserForm({ name: u.name, email: u.email, role: u.role })
-    setAttempted(false)
-    setModalOpen(true)
-  }, [])
+  const openEditModal = useCallback(
+    (u: UserAccount) => {
+      setModalMode("edit")
+      setEditingId(u.id)
+      setUserForm({ name: u.name, email: u.email, roleId: roles.find((r) => r.name === u.role)?.id ?? "" })
+      setAttempted(false)
+      setInviteResult(null)
+      setModalOpen(true)
+    },
+    [roles]
+  )
 
   const closeModal = useCallback(() => setModalOpen(false), [])
 
@@ -66,15 +83,18 @@ export function useUsersRolesTab() {
     setSubmitting(true)
     try {
       if (modalMode === "add") {
-        const created = await addUser(userForm)
+        const { user: created, inviteUrl } = await inviteUser(userForm)
         setUsers((u) => [created, ...u])
-        showToast(`✓ Invite sent to ${created.email}`)
+        setInviteResult({ email: created.email, inviteUrl })
+        showToast(`✓ Invite created for ${created.email}`)
       } else if (editingId) {
         const updated = await updateUser(editingId, userForm)
         setUsers((u) => u.map((x) => (x.id === updated.id ? updated : x)))
         showToast(`✓ ${updated.name} updated`)
+        setModalOpen(false)
       }
-      setModalOpen(false)
+    } catch (err) {
+      showToast(`⚠ ${errorMessage(err)}`)
     } finally {
       setSubmitting(false)
     }
@@ -89,42 +109,122 @@ export function useUsersRolesTab() {
   const confirmDeactivate = useCallback(async () => {
     if (!confirmTarget) return
     const nextStatus = confirmTarget.status === "active" ? "inactive" : "active"
-    const updated = await setUserStatus(confirmTarget.id, nextStatus)
-    setUsers((u) => u.map((x) => (x.id === updated.id ? updated : x)))
-    showToast(nextStatus === "inactive" ? `✖ ${updated.name} deactivated` : `✓ ${updated.name} reactivated`)
-    setConfirmTarget(null)
+    try {
+      const updated = await setUserStatus(confirmTarget.id, nextStatus)
+      setUsers((u) => u.map((x) => (x.id === updated.id ? updated : x)))
+      showToast(nextStatus === "inactive" ? `✖ ${updated.name} deactivated` : `✓ ${updated.name} reactivated`)
+    } catch (err) {
+      showToast(`⚠ ${errorMessage(err)}`)
+    } finally {
+      setConfirmTarget(null)
+    }
   }, [confirmTarget, showToast])
 
-  // --- Role permission matrix ---
-  const [roleDraft, setRoleDraft] = useState<Record<UserRoleName, RoleDefinition["permissions"]> | null>(null)
+  // --- Role permission matrix (keyed by role id — name is only unique per-org, not stable
+  // enough to key React state off since custom roles can theoretically collide across a
+  // rename-free lifetime, and the backend addresses roles by id everywhere) ---
+  const [roleDraft, setRoleDraft] = useState<Record<string, RoleDefinition["permissions"]> | null>(null)
 
   useEffect(() => {
     if (roles.length && !roleDraft) {
-      setRoleDraft(Object.fromEntries(roles.map((r) => [r.name, r.permissions])) as Record<UserRoleName, RoleDefinition["permissions"]>)
+      setRoleDraft(Object.fromEntries(roles.map((r) => [r.id, r.permissions])))
     }
   }, [roles, roleDraft])
 
-  const toggleRolePermission = useCallback((roleName: UserRoleName, module: PermissionModule, key: keyof ModulePermissions) => {
-    setRoleDraft((d) => (d ? { ...d, [roleName]: togglePermission(d[roleName], module, key) } : d))
-  }, [])
+  const toggleRolePermission = useCallback(
+    (roleId: string, module: PermissionModule, key: keyof ModulePermissions) => {
+      if (roles.find((r) => r.id === roleId)?.name === SUPER_ADMIN_ROLE_NAME) return
+      setRoleDraft((d) => (d ? { ...d, [roleId]: togglePermission(d[roleId], module, key) } : d))
+    },
+    [roles]
+  )
 
   const roleDirty = useCallback(
-    (roleName: UserRoleName) => {
-      const original = roles.find((r) => r.name === roleName)?.permissions
-      return !!roleDraft && !!original && JSON.stringify(roleDraft[roleName]) !== JSON.stringify(original)
+    (roleId: string) => {
+      const original = roles.find((r) => r.id === roleId)?.permissions
+      return !!roleDraft && !!original && JSON.stringify(roleDraft[roleId]) !== JSON.stringify(original)
     },
     [roles, roleDraft]
   )
 
   const saveRolePermissions = useCallback(
-    async (roleName: UserRoleName) => {
+    async (roleId: string) => {
       if (!roleDraft) return
-      const updated = await updateRolePermissions(roleName, roleDraft[roleName])
-      setRoles((rs) => rs.map((r) => (r.name === updated.name ? updated : r)))
-      showToast(`✓ ${roleName} permissions saved`)
+      const roleName = roles.find((r) => r.id === roleId)?.name ?? "Role"
+      try {
+        const updated = await updateRolePermissions(roleId, roleDraft[roleId])
+        setRoles((rs) => rs.map((r) => (r.id === updated.id ? updated : r)))
+        showToast(`✓ ${roleName} permissions saved`)
+      } catch (err) {
+        showToast(`⚠ ${errorMessage(err)}`)
+      }
     },
-    [roleDraft, showToast]
+    [roleDraft, roles, showToast]
   )
+
+  // --- Add role modal ---
+  const [roleModalOpen, setRoleModalOpen] = useState(false)
+  const [roleForm, setRoleForm] = useState<NewRoleInput>({ name: "", description: "" })
+  const [roleAttempted, setRoleAttempted] = useState(false)
+  const [submittingRole, setSubmittingRole] = useState(false)
+
+  const openAddRoleModal = useCallback(() => {
+    setRoleForm({ name: "", description: "" })
+    setRoleAttempted(false)
+    setRoleModalOpen(true)
+  }, [])
+
+  const closeRoleModal = useCallback(() => setRoleModalOpen(false), [])
+
+  const setRoleFormField = useCallback(<K extends keyof NewRoleInput>(key: K, value: NewRoleInput[K]) => {
+    setRoleForm((f) => ({ ...f, [key]: value }))
+  }, [])
+
+  const roleFormErrors: NewRoleErrors = validateNewRole(roleForm, roles.map((r) => r.name))
+
+  const submitRoleForm = useCallback(async () => {
+    setRoleAttempted(true)
+    if (Object.keys(validateNewRole(roleForm, roles.map((r) => r.name))).length > 0) {
+      showToast("⚠ Please fix the highlighted fields")
+      return
+    }
+    setSubmittingRole(true)
+    try {
+      const created = await createRole(roleForm)
+      setRoles((rs) => [...rs, created])
+      setRoleDraft((d) => (d ? { ...d, [created.id]: created.permissions } : d))
+      showToast(`✓ Role "${created.name}" created`)
+      setRoleModalOpen(false)
+    } catch (err) {
+      showToast(`⚠ ${errorMessage(err)}`)
+    } finally {
+      setSubmittingRole(false)
+    }
+  }, [roleForm, roles, showToast])
+
+  // --- Delete role (confirmed) ---
+  const [deleteRoleTarget, setDeleteRoleTarget] = useState<RoleDefinition | null>(null)
+
+  const requestDeleteRole = useCallback((r: RoleDefinition) => setDeleteRoleTarget(r), [])
+  const cancelDeleteRole = useCallback(() => setDeleteRoleTarget(null), [])
+
+  const confirmDeleteRole = useCallback(async () => {
+    if (!deleteRoleTarget) return
+    try {
+      await deleteRole(deleteRoleTarget.id)
+      setRoles((rs) => rs.filter((r) => r.id !== deleteRoleTarget.id))
+      setRoleDraft((d) => {
+        if (!d) return d
+        const { [deleteRoleTarget.id]: _removed, ...rest } = d
+        return rest
+      })
+      showToast(`✖ Role "${deleteRoleTarget.name}" deleted`)
+    } catch (err) {
+      showToast(`⚠ ${errorMessage(err)}`)
+    } finally {
+      setDeleteRoleTarget(null)
+    }
+  }, [deleteRoleTarget, showToast])
 
   const activeCount = useMemo(() => users.filter((u) => u.status === "active").length, [users])
 
@@ -134,12 +234,16 @@ export function useUsersRolesTab() {
     users,
     activeCount,
     roles,
+    canManage,
+    canEdit,
+    canDelete,
 
     modalOpen,
     modalMode,
     userForm,
     userFormErrors: attempted ? userFormErrors : {},
     submitting,
+    inviteResult,
     openAddModal,
     openEditModal,
     closeModal,
@@ -155,6 +259,20 @@ export function useUsersRolesTab() {
     toggleRolePermission,
     roleDirty,
     saveRolePermissions,
+
+    roleModalOpen,
+    roleForm,
+    roleFormErrors: roleAttempted ? roleFormErrors : {},
+    submittingRole,
+    openAddRoleModal,
+    closeRoleModal,
+    setRoleFormField,
+    submitRoleForm,
+
+    deleteRoleTarget,
+    requestDeleteRole,
+    cancelDeleteRole,
+    confirmDeleteRole,
   }
 }
 

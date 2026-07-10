@@ -1,5 +1,7 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:4000"
 
+export const AUTH_TOKEN_STORAGE_KEY = "sfd_auth_token"
+
 export class ApiError extends Error {
   status: number
   constructor(status: number, message: string) {
@@ -9,13 +11,28 @@ export class ApiError extends Error {
   }
 }
 
+// Registered by AuthContext so a 401 from anywhere (an expired/invalid token) clears the
+// session instead of leaving the app stuck mid-request. apiClient has no router/context
+// access itself, so this is a one-way callback rather than a direct import.
+let unauthorizedHandler: (() => void) | null = null
+
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  unauthorizedHandler = handler
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
-    headers: { "Content-Type": "application/json", ...options.headers },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
+    },
   })
 
   if (!res.ok) {
+    if (res.status === 401) unauthorizedHandler?.()
     const body = await res.json().catch(() => null)
     throw new ApiError(res.status, body?.message ?? `Request failed with status ${res.status}`)
   }
@@ -35,48 +52,12 @@ export function apiPut<T>(path: string, body: unknown): Promise<T> {
   return request<T>(path, { method: "PUT", body: JSON.stringify(body) })
 }
 
+export function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  return request<T>(path, { method: "PATCH", body: JSON.stringify(body) })
+}
+
 export function apiDelete<T = void>(path: string): Promise<T> {
   return request<T>(path, { method: "DELETE" })
-}
-
-// Cached for the session — the app has no auth/org context yet (single-tenant demo),
-// so every write just needs the one seeded organization's id.
-let orgIdPromise: Promise<string> | null = null
-
-export function getOrganizationId(): Promise<string> {
-  if (!orgIdPromise) {
-    orgIdPromise = apiGet<{ items: { id: string; companyName: string }[] }>("/api/organizations")
-      .then((res) => {
-        const org = res.items[0]
-        if (!org) throw new Error("No organization found")
-        return org.id
-      })
-      .catch((err) => {
-        orgIdPromise = null
-        throw err
-      })
-  }
-  return orgIdPromise
-}
-
-// Same rationale/pattern as getOrganizationId() — no auth context yet, so writes that need a
-// "who did this" id (e.g. ScheduledRoute.createdByUserId) use the one seeded demo user.
-let userIdPromise: Promise<string> | null = null
-
-export function getUserId(): Promise<string> {
-  if (!userIdPromise) {
-    userIdPromise = apiGet<{ items: { id: string; name: string }[] }>("/api/users")
-      .then((res) => {
-        const user = res.items[0]
-        if (!user) throw new Error("No user found")
-        return user.id
-      })
-      .catch((err) => {
-        userIdPromise = null
-        throw err
-      })
-  }
-  return userIdPromise
 }
 
 /** API returns full ISO datetimes; HTML date inputs need exactly "YYYY-MM-DD". */

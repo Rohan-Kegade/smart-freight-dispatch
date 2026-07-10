@@ -1,6 +1,9 @@
 import cors from "cors"
 import express from "express"
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js"
+import { requireAuth } from "./middleware/auth.js"
+import { authRouter } from "./routes/auth.js"
+import { rolesRouter } from "./routes/roles.js"
 import { vehiclesRouter } from "./routes/vehicles.js"
 import { driversRouter } from "./routes/drivers.js"
 import { clientsRouter } from "./routes/clients.js"
@@ -22,16 +25,21 @@ export function createApp() {
     res.json({ status: "ok" })
   })
 
-  app.use("/api/vehicles", vehiclesRouter)
-  app.use("/api/drivers", driversRouter)
-  app.use("/api/clients", clientsRouter)
-  app.use("/api/organizations", organizationsRouter)
-  app.use("/api/requests", requestsRouter)
-  app.use("/api/scheduled-routes", scheduledRoutesRouter)
+  // Public — individual routes inside decide what needs a session (e.g. GET /me does).
+  app.use("/api/auth", authRouter)
+  // Individual routes inside already apply requireAuth/requirePermission themselves.
   app.use("/api/users", usersRouter)
-  app.use("/api/trips", tripsRouter)
-  app.use("/api/trip-exceptions", tripExceptionsRouter)
-  app.use("/api/notifications", notificationsRouter)
+  app.use("/api/roles", rolesRouter)
+  app.use("/api/organizations", organizationsRouter)
+
+  app.use("/api/vehicles", requireAuth, vehiclesRouter)
+  app.use("/api/drivers", requireAuth, driversRouter)
+  app.use("/api/clients", requireAuth, clientsRouter)
+  app.use("/api/requests", requireAuth, requestsRouter)
+  app.use("/api/scheduled-routes", requireAuth, scheduledRoutesRouter)
+  app.use("/api/trips", requireAuth, tripsRouter)
+  app.use("/api/trip-exceptions", requireAuth, tripExceptionsRouter)
+  app.use("/api/notifications", requireAuth, notificationsRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

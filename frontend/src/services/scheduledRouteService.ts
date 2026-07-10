@@ -1,4 +1,4 @@
-import { apiDelete, apiGet, apiPost, apiPut, getOrganizationId, getUserId, toDateInputValue } from "@/services/apiClient"
+import { apiDelete, apiGet, apiPost, apiPut, toDateInputValue } from "@/services/apiClient"
 import type {
   CargoDetails,
   DayOfWeek,
@@ -207,10 +207,7 @@ export async function getRouteById(id: string): Promise<ScheduledRoute | null> {
 export async function createRoute(
   input: Omit<ScheduledRoute, "id" | "createdAt" | "updatedAt" | "exceptions" | "createdBy"> & { createdBy?: string }
 ): Promise<ScheduledRoute> {
-  const [organizationId, createdByUserId] = await Promise.all([getOrganizationId(), getUserId()])
   const payload = {
-    organizationId,
-    createdByUserId,
     routeName: input.routeName,
     clientId: input.clientId,
     status: input.status,
