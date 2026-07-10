@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom"
 import { Bell, Calendar, Home, LogOut, Truck, User, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { UseDriverPortal } from "@/hooks/useDriverPortal"
@@ -23,12 +24,12 @@ interface PortalSidebarProps {
 export function PortalSidebar({ dp }: PortalSidebarProps) {
   return (
     <aside className="sticky top-0 hidden h-screen w-[240px] flex-shrink-0 flex-col bg-[#101725] text-[#cbd3e0] min-[900px]:flex">
-      <div className="flex items-center gap-2.75 px-[18px] py-[22px] text-white">
+      <Link to="/" className="flex items-center gap-2.75 px-[18px] py-[22px] text-white">
         <div className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#2563eb] to-[#1e40af]">
           <Truck className="size-[18px] text-white" strokeWidth={2} />
         </div>
         <span className="text-[17px] font-extrabold tracking-tight">Fleetline</span>
-      </div>
+      </Link>
 
       <div className="flex flex-1 flex-col gap-1 px-3 py-2">
         {NAV_DEFS.map((n) => {

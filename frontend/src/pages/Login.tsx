@@ -107,6 +107,12 @@ export function Login() {
           Create an account
         </Link>
       </p>
+      <p className="m-0 mt-2 text-center text-[12.5px] text-[#64748b]">
+        Driver?{" "}
+        <Link to="/driver-portal" className="font-semibold text-[#2563eb] hover:underline">
+          Go to Driver Portal
+        </Link>
+      </p>
     </AuthLayout>
   )
 }

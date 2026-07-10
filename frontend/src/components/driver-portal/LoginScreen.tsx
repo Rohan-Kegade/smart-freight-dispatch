@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom"
 import { Truck } from "lucide-react"
 import type { UseDriverPortal } from "@/hooks/useDriverPortal"
 
@@ -10,9 +11,9 @@ export function LoginScreen({ dp }: LoginScreenProps) {
     <div className="flex min-h-screen flex-col items-center justify-center bg-[linear-gradient(180deg,#101725,#1b2740)] p-6">
       <div className="w-full max-w-[380px] rounded-[20px] bg-white p-7 shadow-[0_20px_50px_rgba(8,12,20,.35)]">
         <div className="mb-6.5 text-center">
-          <div className="mb-3.5 inline-flex size-13 items-center justify-center rounded-[14px] bg-gradient-to-br from-[#2563eb] to-[#1e40af] shadow-[0_6px_16px_rgba(37,99,235,.4)]">
+          <Link to="/" className="mb-3.5 inline-flex size-13 items-center justify-center rounded-[14px] bg-gradient-to-br from-[#2563eb] to-[#1e40af] shadow-[0_6px_16px_rgba(37,99,235,.4)]">
             <Truck className="size-6.5 text-white" strokeWidth={2} />
-          </div>
+          </Link>
           <div className="text-[22px] font-extrabold tracking-tight text-[#14171c]">Fleetline</div>
           <div className="mt-1 text-[13.5px] text-[#98a2b3]">Driver Portal</div>
         </div>
@@ -52,6 +53,9 @@ export function LoginScreen({ dp }: LoginScreenProps) {
         </a>
       </div>
       <div className="mt-6 text-xs text-white/50">Fleetline Technologies · West Zone</div>
+      <Link to="/login" className="mt-3 text-[13px] font-semibold text-white/70 hover:text-white">
+        Go to Main Portal →
+      </Link>
     </div>
   )
 }
