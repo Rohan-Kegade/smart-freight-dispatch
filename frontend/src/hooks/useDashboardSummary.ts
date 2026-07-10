@@ -5,15 +5,19 @@ import { getVehicles } from "@/services/vehicleService"
 import { getDrivers } from "@/services/driverService"
 import { getRequests } from "@/services/requestService"
 import { getRoutes } from "@/services/scheduledRouteService"
-import { daysUntil as vehicleDaysUntil, vehicleCompliance } from "@/lib/vehicle-utils"
+import { getTrips } from "@/services/tripService"
+import { getComplianceThresholdsSync } from "@/services/settingsService"
+import { daysUntil as vehicleDaysUntil, vehicleCompliance, typeLabels } from "@/lib/vehicle-utils"
 import { dutyDayLimit, dutyWeekLimit } from "@/lib/driver-utils"
 import { typeMeta } from "@/lib/schedule-utils"
 import { expandRecurrence } from "@/lib/scheduled-route-utils"
+import { isDelayed } from "@/lib/trip-tracking-utils"
 import type { Vehicle } from "@/types/vehicle"
 import type { Driver } from "@/types/driver"
 import type { TransportRequest } from "@/types/request"
 import type { ScheduledRoute } from "@/types/scheduled-route"
-import type { GanttRow, GanttSegmentType, SummaryCardData } from "@/types/dashboard"
+import type { Trip } from "@/types/trip-tracking"
+import type { FeedItem, GanttRow, GanttSegmentType, SummaryCardData } from "@/types/dashboard"
 
 // Matches TimelineCard's display window (6:00 → 24:00) and keeps the dashboard's
 // "snapshot" compact rather than listing the whole fleet.
@@ -169,6 +173,116 @@ function buildTimelineRows(vehicles: Vehicle[], routes: ScheduledRoute[]): Gantt
     .slice(0, TIMELINE_MAX_ROWS)
 }
 
+function daysLabel(days: number): string {
+  return days < 0 ? `expired ${Math.abs(days)}d ago` : `expires in ${days} day${days === 1 ? "" : "s"}`
+}
+
+function soonestExpiry(pairs: [string, string][]): { days: number; label: string } | null {
+  let best: { days: number; label: string } | null = null
+  for (const [label, iso] of pairs) {
+    const days = vehicleDaysUntil(iso)
+    if (days === null) continue
+    if (!best || days < best.days) best = { days, label }
+  }
+  return best
+}
+
+/** Composes the dashboard's "Needs Attention" feed from data every other card already
+ *  fetches (vehicles/drivers/requests) plus real Trips — no dedicated backend endpoint,
+ *  matching how every other card on this page derives its numbers client-side. Reuses the
+ *  same compliance/duty thresholds Vehicle/Driver Master already use (Settings → Compliance). */
+function buildNeedsAttentionFeed(vehicles: Vehicle[], drivers: Driver[], requests: TransportRequest[], trips: Trip[]): FeedItem[] {
+  const items: FeedItem[] = []
+  const warningDays = getComplianceThresholdsSync().documentExpiryWarningDays
+  const dayLimit = dutyDayLimit()
+  const weekLimit = dutyWeekLimit()
+
+  requests
+    .filter((r) => r.status === "pending")
+    .forEach((r) => {
+      const time = r.pickup.match(/(\d{2}:\d{2})$/)?.[1] ?? "—"
+      items.push({
+        severity: r.ageMin > 30 ? "red" : "amber",
+        type: "unmatched",
+        title: `Unmatched request ${r.id}`,
+        sub: `${r.origin} → ${r.dest} · ${r.category} · waiting ${r.ageMin} min`,
+        time,
+        action: "Assign now",
+        requestId: r.id,
+      })
+    })
+
+  trips
+    .filter((t) => t.milestone !== "delivered" && isDelayed(t))
+    .forEach((t) => {
+      items.push({
+        severity: t.deltaMin > 45 ? "red" : "amber",
+        type: "delay",
+        title: `Trip ${t.id} delayed`,
+        sub: `${t.origin} → ${t.dest} · ${t.deltaMin} min behind schedule`,
+        time: t.curEta,
+        action: "View",
+        tripId: t.id,
+      })
+    })
+
+  vehicles.forEach((v) => {
+    const found = soonestExpiry([
+      ["RC", v.rcExpiry],
+      ["Insurance", v.insExpiry],
+      ["Fitness cert", v.fitnessExpiry],
+      ["Permit", v.permitExpiry],
+      ["PUC cert", v.pucExpiry],
+    ])
+    if (!found || found.days >= warningDays) return
+    items.push({
+      severity: found.days < 0 ? "red" : "amber",
+      type: "doc",
+      title: `${found.label} expiring — ${v.regNo}`,
+      sub: `${typeLabels[v.type]} · ${daysLabel(found.days)}`,
+      time: "—",
+      action: "Renew",
+      vehicleId: v.id,
+    })
+  })
+
+  drivers.forEach((d) => {
+    const found = soonestExpiry([
+      ["License", d.licenseExpiry],
+      ["Hazmat cert", d.hazmatExpiry],
+      ["Refrigerated cert", d.refrigeratedExpiry],
+      ["Oversized cert", d.oversizedExpiry],
+      ["Defensive cert", d.defensiveExpiry],
+    ])
+    if (!found || found.days >= warningDays) return
+    items.push({
+      severity: found.days < 0 ? "red" : "amber",
+      type: "doc",
+      title: `${found.label} expiring — ${d.name}`,
+      sub: daysLabel(found.days),
+      time: "—",
+      action: "Renew",
+      driverId: d.id,
+    })
+  })
+
+  drivers.forEach((d) => {
+    const ratio = Math.max(d.dutyToday / dayLimit, d.dutyWeek / weekLimit)
+    if (ratio < 0.85) return
+    items.push({
+      severity: ratio >= 0.98 ? "red" : "amber",
+      type: "clock",
+      title: `Duty-hour warning — ${d.name}`,
+      sub: `${d.dutyToday.toFixed(1)}h of ${dayLimit}h daily limit reached`,
+      time: "now",
+      action: "Reassign",
+      driverId: d.id,
+    })
+  })
+
+  return items.sort((a, b) => (a.severity === b.severity ? 0 : a.severity === "red" ? -1 : 1)).slice(0, 8)
+}
+
 export function useDashboardSummary() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -178,11 +292,12 @@ export function useDashboardSummary() {
   const [onTimeCount, setOnTimeCount] = useState(0)
   const [delayedCount, setDelayedCount] = useState(0)
   const [timelineRows, setTimelineRows] = useState<GanttRow[]>([])
+  const [feedItems, setFeedItems] = useState<FeedItem[]>([])
 
   useEffect(() => {
     let alive = true
-    Promise.all([getVehicles(), getDrivers(), getRequests(), getRoutes()])
-      .then(([vehicles, drivers, requests, routes]) => {
+    Promise.all([getVehicles(), getDrivers(), getRequests(), getRoutes(), getTrips()])
+      .then(([vehicles, drivers, requests, routes, trips]) => {
         if (!alive) return
         setVehicleSummary(buildVehicleSummary(vehicles))
         setDriverSummary(buildDriverSummary(drivers))
@@ -191,6 +306,7 @@ export function useDashboardSummary() {
         setOnTimeCount(result.onTimeCount)
         setDelayedCount(result.delayedCount)
         setTimelineRows(buildTimelineRows(vehicles, routes))
+        setFeedItems(buildNeedsAttentionFeed(vehicles, drivers, requests, trips))
         setLoading(false)
       })
       .catch((err) => {
@@ -203,5 +319,5 @@ export function useDashboardSummary() {
     }
   }, [])
 
-  return { loading, error, vehicleSummary, driverSummary, requestSummary, onTimeCount, delayedCount, timelineRows }
+  return { loading, error, vehicleSummary, driverSummary, requestSummary, onTimeCount, delayedCount, timelineRows, feedItems }
 }

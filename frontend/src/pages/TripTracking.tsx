@@ -1,3 +1,5 @@
+import { useEffect } from "react"
+import { useLocation } from "react-router-dom"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { TripTrackingTopBar } from "@/components/trip-tracking/TripTrackingTopBar"
@@ -18,6 +20,13 @@ export function TripTracking() {
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const tt = useTripTracking()
+  const location = useLocation()
+
+  useEffect(() => {
+    const openTripId = (location.state as { openTripId?: string } | null)?.openTripId
+    if (openTripId) tt.onRowClick(openTripId)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const updateModalTrip = tt.updateModal ? tt.trips.find((t) => t.id === tt.updateModal!.tripId) : undefined
   const flagModalTrip = tt.flagModal ? tt.trips.find((t) => t.id === tt.flagModal!.tripId) : undefined

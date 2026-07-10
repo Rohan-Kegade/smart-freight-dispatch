@@ -63,6 +63,10 @@ export interface FeedItem {
   sub: string
   time: string
   action: string
+  tripId?: string
+  requestId?: string
+  vehicleId?: string
+  driverId?: string
 }
 
 export type KpiTone = "good" | "bad" | "neutral"

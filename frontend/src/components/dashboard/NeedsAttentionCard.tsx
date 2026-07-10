@@ -1,6 +1,5 @@
 import { Check, Clock, FileText, SearchX, TriangleAlert } from "lucide-react"
-import { feedItems } from "@/lib/mock-data/dashboard"
-import type { FeedItemType, Severity } from "@/types/dashboard"
+import type { FeedItem, FeedItemType, Severity } from "@/types/dashboard"
 
 const severityStyle: Record<Severity, { c: string; bg: string; border: string }> = {
   red: { c: "var(--status-red-fg)", bg: "var(--status-red-bg)", border: "var(--status-red-bg)" },
@@ -15,10 +14,11 @@ const feedIcon: Record<FeedItemType, typeof SearchX> = {
 }
 
 interface NeedsAttentionCardProps {
-  onAction: (label: string, title: string) => void
+  items: FeedItem[]
+  onAction: (item: FeedItem) => void
 }
 
-export function NeedsAttentionCard({ onAction }: NeedsAttentionCardProps) {
+export function NeedsAttentionCard({ items: feedItems, onAction }: NeedsAttentionCardProps) {
   return (
     <div className="flex flex-col rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4.5 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
       <div className="flex items-center justify-between">
@@ -65,7 +65,7 @@ export function NeedsAttentionCard({ onAction }: NeedsAttentionCardProps) {
                     {item.sub}
                   </div>
                   <button
-                    onClick={() => onAction(item.action, item.title)}
+                    onClick={() => onAction(item)}
                     className="mt-[9px] rounded-lg border px-3 py-[5px] text-xs font-bold transition-colors"
                     style={{ borderColor: sv.border, background: "var(--surface-card)", color: sv.c }}
                     onMouseEnter={(e) => {

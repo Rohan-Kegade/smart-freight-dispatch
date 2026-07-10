@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react"
+import { useLocation } from "react-router-dom"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { VehicleTopBar } from "@/components/vehicle-master/VehicleTopBar"
@@ -15,6 +17,19 @@ export function VehicleMaster() {
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const vm = useVehicleMaster()
+  const location = useLocation()
+  const handledOpenId = useRef<string | null>(null)
+
+  useEffect(() => {
+    const openVehicleId = (location.state as { openVehicleId?: string } | null)?.openVehicleId
+    if (!openVehicleId || handledOpenId.current === openVehicleId || vm.vehicles.length === 0) return
+    const vehicle = vm.vehicles.find((v) => v.id === openVehicleId)
+    if (!vehicle) return
+    handledOpenId.current = openVehicleId
+    vm.openVehicle(vehicle)
+    vm.setActiveTab("compliance")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vm.vehicles])
 
   return (
     <div className="relative flex min-h-screen bg-[var(--surface-page)]">

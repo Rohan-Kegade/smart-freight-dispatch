@@ -1,3 +1,5 @@
+import { useEffect } from "react"
+import { useLocation } from "react-router-dom"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { RequestsTopBar } from "@/components/requests/RequestsTopBar"
@@ -17,6 +19,13 @@ export function Requests() {
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const rq = useRequests()
+  const location = useLocation()
+
+  useEffect(() => {
+    const presetSearch = (location.state as { presetSearch?: string } | null)?.presetSearch
+    if (presetSearch) rq.onSearchChange(presetSearch)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <div className="relative flex min-h-screen bg-[var(--surface-page)]">

@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { TopBar } from "@/components/dashboard/TopBar"
@@ -14,6 +14,7 @@ import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useToast } from "@/hooks/useToast"
 import { useAuth } from "@/context/AuthContext"
 import { useDashboardSummary } from "@/hooks/useDashboardSummary"
+import type { FeedItem } from "@/types/dashboard"
 
 export function Dashboard() {
   const { navOpen, toggleNav, closeNav } = useMobileNav()
@@ -21,8 +22,25 @@ export function Dashboard() {
   const { toast, showToast } = useToast()
   const { user } = useAuth()
   const location = useLocation()
+  const navigate = useNavigate()
   const justSignedUp = !!(location.state as { justSignedUp?: boolean } | null)?.justSignedUp
   const summary = useDashboardSummary()
+
+  function handleNeedsAttentionAction(item: FeedItem) {
+    if (item.type === "delay" && item.tripId) {
+      navigate("/tracking", { state: { openTripId: item.tripId } })
+    } else if (item.type === "unmatched" && item.requestId) {
+      navigate("/requests", { state: { presetSearch: item.requestId } })
+    } else if (item.type === "doc" && item.vehicleId) {
+      navigate("/fleet", { state: { openVehicleId: item.vehicleId } })
+    } else if (item.type === "doc" && item.driverId) {
+      navigate("/drivers", { state: { openDriverId: item.driverId, tab: "license" } })
+    } else if (item.type === "clock" && item.driverId) {
+      navigate("/drivers", { state: { openDriverId: item.driverId, tab: "duty" } })
+    } else {
+      showToast(`✓ ${item.action} — ${item.title}`)
+    }
+  }
 
   return (
     <div className="relative flex min-h-screen bg-[var(--surface-page)]">
@@ -102,9 +120,7 @@ export function Dashboard() {
               rows={summary.timelineRows}
               onRowClick={(plate) => showToast(`▸ ${plate} — vehicle schedule`)}
             />
-            <NeedsAttentionCard
-              onAction={(action, title) => showToast(`✓ ${action} — ${title}`)}
-            />
+            <NeedsAttentionCard items={summary.feedItems} onAction={handleNeedsAttentionAction} />
           </div>
 
           <KpiStrip />

@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react"
+import { useLocation } from "react-router-dom"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { DriverTopBar } from "@/components/driver-master/DriverTopBar"
@@ -10,11 +12,26 @@ import { DriverDrawer } from "@/components/driver-master/DriverDrawer"
 import { useMobileNav } from "@/hooks/useMobileNav"
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useDriverMaster } from "@/hooks/useDriverMaster"
+import type { DriverDrawerTab } from "@/types/driver"
 
 export function DriverMaster() {
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const dm = useDriverMaster()
+  const location = useLocation()
+  const handledOpenId = useRef<string | null>(null)
+
+  useEffect(() => {
+    const state = location.state as { openDriverId?: string; tab?: DriverDrawerTab } | null
+    const openDriverId = state?.openDriverId
+    if (!openDriverId || handledOpenId.current === openDriverId || dm.drivers.length === 0) return
+    const driver = dm.drivers.find((d) => d.id === openDriverId)
+    if (!driver) return
+    handledOpenId.current = openDriverId
+    dm.openDriver(driver)
+    if (state?.tab) dm.setActiveTab(state.tab)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dm.drivers])
 
   return (
     <div className="relative flex min-h-screen bg-[var(--surface-page)]">
