@@ -1,19 +1,21 @@
-import { Check } from "lucide-react"
+import { Check, ChevronRight } from "lucide-react"
+import { Link } from "react-router-dom"
 import { feedItemIcon, severityStyle } from "@/lib/notification-utils"
 import type { FeedItem } from "@/types/dashboard"
 
 interface NeedsAttentionCardProps {
   items: FeedItem[]
+  totalCount: number
   onAction: (item: FeedItem) => void
 }
 
-export function NeedsAttentionCard({ items: feedItems, onAction }: NeedsAttentionCardProps) {
+export function NeedsAttentionCard({ items: feedItems, totalCount, onAction }: NeedsAttentionCardProps) {
   return (
     <div className="flex flex-col rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4.5 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
       <div className="flex items-center justify-between">
         <h2 className="m-0 text-[15px] font-bold tracking-tight">Needs Attention</h2>
         <span className="rounded-full bg-[var(--status-red-bg)] px-2.5 py-[3px] text-[11.5px] font-bold whitespace-nowrap text-[var(--status-red-fg)]">
-          {feedItems.length} open
+          {totalCount} open
         </span>
       </div>
 
@@ -26,55 +28,52 @@ export function NeedsAttentionCard({ items: feedItems, onAction }: NeedsAttentio
           <div className="mt-[3px] text-[12.5px] text-[var(--text-subtle)]">No pending actions right now.</div>
         </div>
       ) : (
-        <div className="mt-1.5 flex flex-col">
+        <div className="mt-1 flex flex-col">
           {feedItems.map((item, i) => {
             const sv = severityStyle[item.severity]
             const Icon = feedItemIcon[item.type]
             return (
               <div
                 key={i}
-                className="flex items-start gap-2.5 rounded-[9px] p-2.5 hover:bg-[var(--gantt-row-hover)]"
+                onClick={() => onAction(item)}
+                className="flex cursor-pointer items-start gap-2.5 rounded-[9px] p-2 hover:bg-[var(--gantt-row-hover)]"
               >
                 <div
-                  className="flex size-[34px] flex-shrink-0 items-center justify-center rounded-[9px]"
+                  className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-[9px]"
                   style={{ background: sv.bg, color: sv.c }}
                 >
-                  <Icon className="size-4" strokeWidth={2} />
+                  <Icon className="size-3.5" strokeWidth={2} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-[13px] leading-tight font-semibold text-[var(--text-heading)]">
+                    <span className="truncate text-[12.5px] leading-tight font-semibold text-[var(--text-heading)]">
                       {item.title}
                     </span>
-                    <span className="flex-shrink-0 font-mono text-[10.5px] text-[var(--text-subtle)]">
+                    <span className="flex-shrink-0 font-mono text-[10px] text-[var(--text-subtle)]">
                       {item.time}
                     </span>
                   </div>
-                  <div className="mt-0.5 text-[11.5px] leading-snug text-[var(--text-subtle)]">
-                    {item.sub}
+                  <div className="mt-0.5 flex items-baseline justify-between gap-2">
+                    <span className="truncate text-[11px] leading-snug text-[var(--text-subtle)]">{item.sub}</span>
+                    <span className="flex-shrink-0 text-[11px] font-bold whitespace-nowrap" style={{ color: sv.c }}>
+                      {item.action}
+                    </span>
                   </div>
-                  <button
-                    onClick={() => onAction(item)}
-                    className="mt-[9px] rounded-lg border px-3 py-[5px] text-xs font-bold transition-colors"
-                    style={{ borderColor: sv.border, background: "var(--surface-card)", color: sv.c }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = sv.c
-                      e.currentTarget.style.borderColor = sv.c
-                      e.currentTarget.style.color = "#fff"
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "var(--surface-card)"
-                      e.currentTarget.style.borderColor = sv.border
-                      e.currentTarget.style.color = sv.c
-                    }}
-                  >
-                    {item.action}
-                  </button>
                 </div>
               </div>
             )
           })}
         </div>
+      )}
+
+      {totalCount > feedItems.length && (
+        <Link
+          to="/notifications"
+          className="mt-1.5 inline-flex items-center justify-center gap-1 rounded-lg py-2 text-[12.5px] font-bold text-[var(--status-blue-fg)] hover:bg-[var(--gantt-row-hover)]"
+        >
+          View all {totalCount}
+          <ChevronRight className="size-[13px]" strokeWidth={2.2} />
+        </Link>
       )}
     </div>
   )

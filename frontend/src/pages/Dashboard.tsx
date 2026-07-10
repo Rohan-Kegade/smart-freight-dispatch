@@ -63,11 +63,11 @@ export function Dashboard() {
           onViewAllNotifications={() => navigate("/notifications")}
         />
 
-        <div className="flex w-full flex-col gap-4.5 p-4 sm:gap-[18px] sm:p-[22px] sm:px-[26px]">
+        <div className="flex w-full flex-col gap-3 p-4 sm:gap-3 sm:p-[18px] sm:px-[26px]">
           {justSignedUp && user && <WelcomeBanner name={user.name} />}
 
           {summary.loading ? (
-            <div className="grid grid-cols-1 gap-4.5 min-[900px]:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 min-[900px]:grid-cols-3">
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
@@ -82,10 +82,11 @@ export function Dashboard() {
               {summary.error}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4.5 min-[900px]:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 min-[900px]:grid-cols-3">
               {summary.vehicleSummary && (
                 <SummaryCard
                   data={summary.vehicleSummary}
+                  to="/fleet"
                   onStatClick={(label, count) =>
                     showToast(`▸ Vehicles · ${label} (${count})`)
                   }
@@ -94,6 +95,7 @@ export function Dashboard() {
               {summary.driverSummary && (
                 <SummaryCard
                   data={summary.driverSummary}
+                  to="/drivers"
                   onStatClick={(label, count) =>
                     showToast(`▸ Drivers · ${label} (${count})`)
                   }
@@ -102,6 +104,7 @@ export function Dashboard() {
               {summary.requestSummary && (
                 <SummaryCard
                   data={summary.requestSummary}
+                  to="/requests"
                   onStatClick={(label, count) =>
                     showToast(`▸ Requests · ${label} (${count})`)
                   }
@@ -118,12 +121,12 @@ export function Dashboard() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 items-stretch gap-4.5 lg:grid-cols-[1.55fr_1fr]">
+          <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-[1.55fr_1fr]">
             <TimelineCard
               rows={summary.timelineRows}
               onRowClick={(plate) => showToast(`▸ ${plate} — vehicle schedule`)}
             />
-            <NeedsAttentionCard items={summary.feedItems} onAction={handleNeedsAttentionAction} />
+            <NeedsAttentionCard items={summary.feedItems} totalCount={summary.feedItemsTotal} onAction={handleNeedsAttentionAction} />
           </div>
 
           <KpiStrip items={summary.kpis} />

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom"
 import type { KpiItem } from "@/types/dashboard"
 
 const deltaColor = {
@@ -41,17 +42,22 @@ export function KpiStrip({ items: kpis }: KpiStripProps) {
       {kpis.map((kpi) => {
         const Icon = kpi.icon
         return (
-          <div
+          <Link
             key={kpi.label}
-            className="flex items-center gap-3.5 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[0_1px_2px_rgba(16,24,40,.04)]"
+            to={kpi.to}
+            className="group relative flex items-center gap-3.5 overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[0_1px_2px_rgba(16,24,40,.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(16,24,40,.1)]"
           >
             <div
-              className="flex size-[38px] flex-shrink-0 items-center justify-center rounded-[10px]"
+              className="pointer-events-none absolute -top-14 -right-14 size-40 rounded-full opacity-[0.08] blur-2xl transition-opacity duration-200 group-hover:opacity-[0.14]"
+              style={{ background: kpi.color }}
+            />
+            <div
+              className="relative flex size-[38px] flex-shrink-0 items-center justify-center rounded-[10px]"
               style={{ background: kpi.bg, color: kpi.color }}
             >
               <Icon className="size-[19px]" strokeWidth={2} />
             </div>
-            <div className="min-w-0">
+            <div className="relative min-w-0">
               <div className="flex items-baseline gap-1.5">
                 <span className="font-mono text-[22px] leading-none font-semibold tracking-tight">
                   {kpi.value}
@@ -65,8 +71,10 @@ export function KpiStrip({ items: kpis }: KpiStripProps) {
               </div>
               <div className="mt-1 text-[11.5px] whitespace-nowrap text-[var(--text-subtle)]">{kpi.label}</div>
             </div>
-            <Sparkline points={kpi.trend} color={kpi.color} />
-          </div>
+            <div className="relative ml-auto flex-shrink-0">
+              <Sparkline points={kpi.trend} color={kpi.color} />
+            </div>
+          </Link>
         )
       })}
     </div>

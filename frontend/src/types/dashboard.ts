@@ -79,4 +79,5 @@ export interface KpiItem {
   color: string
   bg: string
   trend: number[]
+  to: string
 }

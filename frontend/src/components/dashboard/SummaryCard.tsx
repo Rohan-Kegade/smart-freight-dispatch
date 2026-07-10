@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Link } from "react-router-dom"
 import type { HighlightTone, SummaryAccent, SummaryCardData } from "@/types/dashboard"
 
 const ACCENT: Record<SummaryAccent, { from: string; to: string }> = {
@@ -16,16 +17,19 @@ const TONE: Record<HighlightTone, { fg: string; bg: string }> = {
 
 interface SummaryCardProps {
   data: SummaryCardData
+  to: string
   onStatClick: (label: string, count: number) => void
   footer?: ReactNode
 }
 
-export function SummaryCard({ data, onStatClick, footer }: SummaryCardProps) {
+export function SummaryCard({ data, to, onStatClick, footer }: SummaryCardProps) {
   const Icon = data.icon
   const accent = ACCENT[data.accent]
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3.5 shadow-[0_1px_2px_rgba(16,24,40,.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(16,24,40,.1)]">
+    <Link
+      to={to}
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3.5 shadow-[0_1px_2px_rgba(16,24,40,.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(16,24,40,.1)]">
       <div
         className="pointer-events-none absolute -top-14 -right-14 size-40 rounded-full opacity-[0.08] blur-2xl transition-opacity duration-200 group-hover:opacity-[0.14]"
         style={{ background: accent.from }}
@@ -73,7 +77,11 @@ export function SummaryCard({ data, onStatClick, footer }: SummaryCardProps) {
         {data.stats.map((stat) => (
           <button
             key={stat.label}
-            onClick={() => onStatClick(stat.label, stat.count)}
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              onStatClick(stat.label, stat.count)
+            }}
             className="flex flex-col items-start rounded-[10px] border border-transparent p-1 text-left transition-colors hover:border-[var(--border-subtle)] hover:bg-[var(--gantt-row-hover)]"
           >
             <div className="flex items-center gap-1.5">
@@ -109,6 +117,6 @@ export function SummaryCard({ data, onStatClick, footer }: SummaryCardProps) {
       )}
 
       {footer}
-    </div>
+    </Link>
   )
 }

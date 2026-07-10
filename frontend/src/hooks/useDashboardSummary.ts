@@ -24,6 +24,10 @@ import type { FeedItem, GanttRow, GanttSegmentType, KpiItem, SummaryCardData } f
 const TIMELINE_HOUR_START = 6
 const TIMELINE_HOUR_END = 24
 const TIMELINE_MAX_ROWS = 10
+// Keeps the two side-by-side dashboard cards short enough that the whole page fits one
+// screen without scrolling — the true count still shows in the card's badge (see
+// feedItemsTotal below), and "View all" links to the uncapped /notifications page.
+const NEEDS_ATTENTION_MAX_ROWS = 9
 
 function pct(count: number, total: number): number {
   return total > 0 ? Math.round((count / total) * 1000) / 10 : 0
@@ -280,7 +284,7 @@ function buildNeedsAttentionFeed(vehicles: Vehicle[], drivers: Driver[], request
     })
   })
 
-  return items.sort((a, b) => (a.severity === b.severity ? 0 : a.severity === "red" ? -1 : 1)).slice(0, 8)
+  return items.sort((a, b) => (a.severity === b.severity ? 0 : a.severity === "red" ? -1 : 1))
 }
 
 /** The KPI strip has no historical time-series backing it (no analytics store exists),
@@ -308,6 +312,7 @@ function buildKpis(vehicles: Vehicle[], trips: Trip[]): KpiItem[] {
       color: "#16a34a",
       bg: "#e7f6ec",
       trend: [deliveredCount, deliveredCount],
+      to: "/tracking",
     },
     {
       icon: Gauge,
@@ -318,6 +323,7 @@ function buildKpis(vehicles: Vehicle[], trips: Trip[]): KpiItem[] {
       color: "#2563eb",
       bg: "#e6effd",
       trend: [onTimeRate, onTimeRate],
+      to: "/tracking",
     },
     {
       icon: Activity,
@@ -328,6 +334,7 @@ function buildKpis(vehicles: Vehicle[], trips: Trip[]): KpiItem[] {
       color: "#7c3aed",
       bg: "#f0eafc",
       trend: [utilization, utilization],
+      to: "/schedule",
     },
   ]
 }
@@ -342,6 +349,7 @@ export function useDashboardSummary() {
   const [delayedCount, setDelayedCount] = useState(0)
   const [timelineRows, setTimelineRows] = useState<GanttRow[]>([])
   const [feedItems, setFeedItems] = useState<FeedItem[]>([])
+  const [feedItemsTotal, setFeedItemsTotal] = useState(0)
   const [kpis, setKpis] = useState<KpiItem[]>([])
 
   useEffect(() => {
@@ -356,7 +364,9 @@ export function useDashboardSummary() {
         setOnTimeCount(result.onTimeCount)
         setDelayedCount(result.delayedCount)
         setTimelineRows(buildTimelineRows(vehicles, routes))
-        setFeedItems(buildNeedsAttentionFeed(vehicles, drivers, requests, trips))
+        const feed = buildNeedsAttentionFeed(vehicles, drivers, requests, trips)
+        setFeedItems(feed.slice(0, NEEDS_ATTENTION_MAX_ROWS))
+        setFeedItemsTotal(feed.length)
         setKpis(buildKpis(vehicles, trips))
         setLoading(false)
       })
@@ -370,5 +380,5 @@ export function useDashboardSummary() {
     }
   }, [])
 
-  return { loading, error, vehicleSummary, driverSummary, requestSummary, onTimeCount, delayedCount, timelineRows, feedItems, kpis }
+  return { loading, error, vehicleSummary, driverSummary, requestSummary, onTimeCount, delayedCount, timelineRows, feedItems, feedItemsTotal, kpis }
 }

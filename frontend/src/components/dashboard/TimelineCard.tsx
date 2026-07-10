@@ -86,7 +86,7 @@ export function TimelineCard({ rows, onRowClick }: TimelineCardProps) {
         ))}
       </div>
 
-      <div className="flex flex-1 flex-col justify-between gap-1.5">
+      <div className="flex flex-1 flex-col justify-between gap-1">
         {rows.length === 0 && (
           <div className="flex flex-1 items-center justify-center text-[12.5px] text-[var(--text-subtle)]">No scheduled activity today</div>
         )}
@@ -103,7 +103,7 @@ export function TimelineCard({ rows, onRowClick }: TimelineCardProps) {
               <div className="truncate text-[10px] text-[var(--text-subtle)]">{row.vehicleType}</div>
             </div>
             <div
-              className="relative h-[26px] flex-1 overflow-hidden rounded-[5px] bg-[var(--surface-page)]"
+              className="relative h-[22px] flex-1 overflow-hidden rounded-[5px] bg-[var(--surface-page)]"
               style={{
                 backgroundImage: "linear-gradient(90deg,#e6e9ee 1px,transparent 1px)",
                 backgroundSize: "16.6667% 100%",
