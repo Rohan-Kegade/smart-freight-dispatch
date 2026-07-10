@@ -35,11 +35,6 @@ export interface SummaryCardData {
   highlights?: SummaryHighlight[]
 }
 
-export interface AlertItem {
-  severity: Severity
-  text: string
-}
-
 export type GanttSegmentType = "idle" | "assigned" | "transit" | "maint"
 
 export interface GanttSegment {

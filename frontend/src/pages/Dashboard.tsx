@@ -2,7 +2,6 @@ import { useLocation, useNavigate } from "react-router-dom"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { TopBar } from "@/components/dashboard/TopBar"
-import { AlertStrip } from "@/components/dashboard/AlertStrip"
 import { WelcomeBanner } from "@/components/dashboard/WelcomeBanner"
 import { SummaryCard } from "@/components/dashboard/SummaryCard"
 import { RequestsFooter } from "@/components/dashboard/RequestsFooter"
@@ -61,7 +60,6 @@ export function Dashboard() {
 
         <div className="flex w-full flex-col gap-4.5 p-4 sm:gap-[18px] sm:p-[22px] sm:px-[26px]">
           {justSignedUp && user && <WelcomeBanner name={user.name} />}
-          <AlertStrip onAlertClick={(text) => showToast(`⚠ ${text}`)} />
 
           {summary.loading ? (
             <div className="grid grid-cols-1 gap-4.5 min-[900px]:grid-cols-3">
