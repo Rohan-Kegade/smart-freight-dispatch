@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { List, Truck, Users } from "lucide-react"
+import { Activity, CheckCircle2, Gauge, List, Truck, Users } from "lucide-react"
 import { errorMessage } from "@/services/apiClient"
 import { getVehicles } from "@/services/vehicleService"
 import { getDrivers } from "@/services/driverService"
@@ -17,7 +17,7 @@ import type { Driver } from "@/types/driver"
 import type { TransportRequest } from "@/types/request"
 import type { ScheduledRoute } from "@/types/scheduled-route"
 import type { Trip } from "@/types/trip-tracking"
-import type { FeedItem, GanttRow, GanttSegmentType, SummaryCardData } from "@/types/dashboard"
+import type { FeedItem, GanttRow, GanttSegmentType, KpiItem, SummaryCardData } from "@/types/dashboard"
 
 // Matches TimelineCard's display window (6:00 → 24:00) and keeps the dashboard's
 // "snapshot" compact rather than listing the whole fleet.
@@ -283,6 +283,55 @@ function buildNeedsAttentionFeed(vehicles: Vehicle[], drivers: Driver[], request
   return items.sort((a, b) => (a.severity === b.severity ? 0 : a.severity === "red" ? -1 : 1)).slice(0, 8)
 }
 
+/** The KPI strip has no historical time-series backing it (no analytics store exists),
+ *  so `trend` is a flat 2-point line at the current value rather than an invented history —
+ *  same "don't fabricate data" rule as everywhere else this dashboard was wired to real APIs. */
+function buildKpis(vehicles: Vehicle[], trips: Trip[]): KpiItem[] {
+  const deliveredCount = trips.filter((t) => t.milestone === "delivered").length
+  const activeCount = trips.length - deliveredCount
+
+  const onTimeCount = trips.filter((t) => !isDelayed(t)).length
+  const delayedCount = trips.length - onTimeCount
+  const onTimeRate = trips.length > 0 ? Math.round((onTimeCount / trips.length) * 100) : 100
+
+  const fleetInUse = vehicles.filter((v) => v.status !== "inactive")
+  const onTripCount = fleetInUse.filter((v) => v.status === "ontrip").length
+  const utilization = fleetInUse.length > 0 ? Math.round((onTripCount / fleetInUse.length) * 100) : 0
+
+  return [
+    {
+      icon: CheckCircle2,
+      value: String(deliveredCount),
+      delta: `${activeCount} active`,
+      deltaTone: "neutral",
+      label: "Completed trips today",
+      color: "#16a34a",
+      bg: "#e7f6ec",
+      trend: [deliveredCount, deliveredCount],
+    },
+    {
+      icon: Gauge,
+      value: `${onTimeRate}%`,
+      delta: `${delayedCount} delayed`,
+      deltaTone: delayedCount > 0 ? "bad" : "neutral",
+      label: "On-time delivery rate",
+      color: "#2563eb",
+      bg: "#e6effd",
+      trend: [onTimeRate, onTimeRate],
+    },
+    {
+      icon: Activity,
+      value: `${utilization}%`,
+      delta: `${onTripCount} / ${fleetInUse.length} active`,
+      deltaTone: "neutral",
+      label: "Fleet utilization",
+      color: "#7c3aed",
+      bg: "#f0eafc",
+      trend: [utilization, utilization],
+    },
+  ]
+}
+
 export function useDashboardSummary() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -293,6 +342,7 @@ export function useDashboardSummary() {
   const [delayedCount, setDelayedCount] = useState(0)
   const [timelineRows, setTimelineRows] = useState<GanttRow[]>([])
   const [feedItems, setFeedItems] = useState<FeedItem[]>([])
+  const [kpis, setKpis] = useState<KpiItem[]>([])
 
   useEffect(() => {
     let alive = true
@@ -307,6 +357,7 @@ export function useDashboardSummary() {
         setDelayedCount(result.delayedCount)
         setTimelineRows(buildTimelineRows(vehicles, routes))
         setFeedItems(buildNeedsAttentionFeed(vehicles, drivers, requests, trips))
+        setKpis(buildKpis(vehicles, trips))
         setLoading(false)
       })
       .catch((err) => {
@@ -319,5 +370,5 @@ export function useDashboardSummary() {
     }
   }, [])
 
-  return { loading, error, vehicleSummary, driverSummary, requestSummary, onTimeCount, delayedCount, timelineRows, feedItems }
+  return { loading, error, vehicleSummary, driverSummary, requestSummary, onTimeCount, delayedCount, timelineRows, feedItems, kpis }
 }

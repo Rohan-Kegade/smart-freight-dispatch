@@ -1,4 +1,4 @@
-import { kpis } from "@/lib/mock-data/dashboard"
+import type { KpiItem } from "@/types/dashboard"
 
 const deltaColor = {
   good: "var(--status-green-fg)",
@@ -31,7 +31,11 @@ function Sparkline({ points, color }: { points: number[]; color: string }) {
   )
 }
 
-export function KpiStrip() {
+interface KpiStripProps {
+  items: KpiItem[]
+}
+
+export function KpiStrip({ items: kpis }: KpiStripProps) {
   return (
     <div className="grid grid-cols-1 gap-4.5 sm:grid-cols-3">
       {kpis.map((kpi) => {

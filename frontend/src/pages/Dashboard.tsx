@@ -123,7 +123,7 @@ export function Dashboard() {
             <NeedsAttentionCard items={summary.feedItems} onAction={handleNeedsAttentionAction} />
           </div>
 
-          <KpiStrip />
+          <KpiStrip items={summary.kpis} />
         </div>
       </main>
 
