@@ -13,6 +13,9 @@ import {
   type RateBasis,
   type RouteExceptionType,
   type RouteStatus,
+  type TripMilestone,
+  type TripExceptionType,
+  type TripExceptionSeverity,
 } from "@prisma/client"
 
 const prisma = new PrismaClient()
@@ -622,6 +625,198 @@ const scheduledRouteRows: ScheduledRouteRow[] = [
   },
 ]
 
+function todayAt(hh: number, mm: number): Date {
+  const d = new Date()
+  d.setHours(hh, mm, 0, 0)
+  return d
+}
+
+interface TripExceptionRow {
+  type: TripExceptionType
+  severity: TripExceptionSeverity
+  description: string
+  suggestion: string
+  raisedMin: number
+  resolvedMin?: number
+}
+
+interface TripRow {
+  clientName: string
+  vehicleRegNo: string
+  driverName: string
+  contactPerson: string
+  phone: string
+  category: CargoCategory
+  cargoDesc: string
+  weight: number
+  origin: string
+  dest: string
+  milestone: TripMilestone
+  plannedHH: number
+  plannedMM: number
+  deltaMin: number
+  lastUpdateMin: number
+  exception?: TripExceptionRow
+}
+
+const tripRows: TripRow[] = [
+  {
+    clientName: "Tata Steel",
+    vehicleRegNo: "MH-12-AB-1234",
+    driverName: "Ramesh Kumar",
+    contactPerson: "Vikram Malhotra",
+    phone: "+91 98230 67890",
+    category: "ODC",
+    cargoDesc: "Steel coils (ODC)",
+    weight: 19,
+    origin: "Tata Steel Yard, Pune",
+    dest: "Nagpur Fabrication Unit",
+    milestone: "transit",
+    plannedHH: 14,
+    plannedMM: 0,
+    deltaMin: 25,
+    lastUpdateMin: 12,
+  },
+  {
+    clientName: "CONCOR",
+    vehicleRegNo: "MH-20-EF-9012",
+    driverName: "Suresh Patil",
+    contactPerson: "Karan Shah",
+    phone: "+91 98880 66778",
+    category: "StandardDry",
+    cargoDesc: "Export 40ft container",
+    weight: 22,
+    origin: "Pune ICD, Dighi",
+    dest: "JNPT Terminal, Navi Mumbai",
+    milestone: "transit",
+    plannedHH: 15,
+    plannedMM: 0,
+    deltaMin: 5,
+    lastUpdateMin: 6,
+    exception: {
+      type: "deviation",
+      severity: "warning",
+      description: "Vehicle deviated ~4 km from the optimal route near Chembur — likely avoiding a road closure.",
+      suggestion: "Minor deviation, ETA impact negligible. Monitor; no action required.",
+      raisedMin: 120,
+      resolvedMin: 78,
+    },
+  },
+  {
+    clientName: "Amazon Logistics",
+    vehicleRegNo: "MH-02-JK-7788",
+    driverName: "Imran Shaikh",
+    contactPerson: "Deepa Krishnan",
+    phone: "+91 98550 33445",
+    category: "StandardDry",
+    cargoDesc: "Last-mile parcels",
+    weight: 0.8,
+    origin: "Pune Sortation Center, Kharadi",
+    dest: "Kharadi IT Park Cluster",
+    milestone: "drop",
+    plannedHH: 13,
+    plannedMM: 15,
+    deltaMin: -5,
+    lastUpdateMin: 2,
+  },
+  {
+    clientName: "Gateway Distriparks",
+    vehicleRegNo: "MH-12-NP-5566",
+    driverName: "Vijay Rao",
+    contactPerson: "Sameer Joshi",
+    phone: "+91 99445 22334",
+    category: "Hazmat",
+    cargoDesc: "Hazmat container (Class 3)",
+    weight: 28,
+    origin: "Thane",
+    dest: "Surat",
+    milestone: "pickup",
+    plannedHH: 17,
+    plannedMM: 30,
+    deltaMin: 0,
+    lastUpdateMin: 5,
+    exception: {
+      type: "delay",
+      severity: "warning",
+      description: "Hazmat container trip slipping behind schedule after a mandatory inspection stop at the state border.",
+      suggestion: "Delay is within tolerance for this lane. Send an automated ETA update to the client; no action needed unless it worsens.",
+      raisedMin: 47,
+    },
+  },
+  {
+    clientName: "Zepto",
+    vehicleRegNo: "MH-14-QR-9900",
+    driverName: "Anil More",
+    contactPerson: "Ishita Kulkarni",
+    phone: "+91 99112 99001",
+    category: "Perishable",
+    cargoDesc: "Frozen foods",
+    weight: 11,
+    origin: "Pune",
+    dest: "Mumbai",
+    milestone: "pickup",
+    plannedHH: 12,
+    plannedMM: 0,
+    deltaMin: 20,
+    lastUpdateMin: 6,
+    exception: {
+      type: "unresponsive",
+      severity: "warning",
+      description: "No GPS ping or status update from the driver in 35 minutes. Last known location was on-route near Kalyan.",
+      suggestion: "Attempt to call the driver. If unreachable within 15 min, escalate to the depot supervisor and consider a welfare check.",
+      raisedMin: 22,
+    },
+  },
+  {
+    clientName: "JSW Cement",
+    vehicleRegNo: "MH-12-DF-4040",
+    driverName: "Farhan Khan",
+    contactPerson: "Rajesh Menon",
+    phone: "+91 98330 11223",
+    category: "StandardDry",
+    cargoDesc: "Bulk cement bags",
+    weight: 22,
+    origin: "JSW Cement Plant, Mumbai",
+    dest: "Pune Depot",
+    milestone: "transit",
+    plannedHH: 17,
+    plannedMM: 0,
+    deltaMin: 130,
+    lastUpdateMin: 63,
+    exception: {
+      type: "breakdown",
+      severity: "critical",
+      description: "Driver reported a flat tyre near Panvel toll plaza. Awaiting roadside assistance; ETA delayed by ~1.5 hrs. Cargo unaffected.",
+      suggestion: "Consider notifying client of revised ETA now. If delay exceeds 2 hrs, reassign a nearby idle vehicle to protect the delivery window.",
+      raisedMin: 63,
+    },
+  },
+  {
+    clientName: "Blue Star Pharma",
+    vehicleRegNo: "MH-14-EG-5050",
+    driverName: "Deepak Jadhav",
+    contactPerson: "Pooja Agarwal",
+    phone: "+91 98990 77889",
+    category: "Perishable",
+    cargoDesc: "Vaccines (cold chain)",
+    weight: 10,
+    origin: "Mumbai",
+    dest: "Pune",
+    milestone: "transit",
+    plannedHH: 13,
+    plannedMM: 0,
+    deltaMin: 90,
+    lastUpdateMin: 4,
+    exception: {
+      type: "delay",
+      severity: "critical",
+      description: "Cold-chain shipment running 90 min late due to heavy congestion on the Expressway. Temperature holding within range, but delivery SLA at risk.",
+      suggestion: "Notify the client proactively — pharma SLAs are strict. Reefer temp is stable, so no reassignment needed unless delay grows past 2 hrs.",
+      raisedMin: 34,
+    },
+  },
+]
+
 async function main() {
   let organization = await prisma.organization.findFirst({ where: { companyName: "Fleetline Demo" } })
   if (!organization) {
@@ -877,8 +1072,80 @@ async function main() {
     })
   }
 
+  let tripsCreated = 0
+  let tripExceptionsCreated = 0
+  const existingTripCount = await prisma.trip.count({ where: { organizationId } })
+  if (existingTripCount === 0) {
+    for (const row of tripRows) {
+      const clientId = clientIdByName.get(row.clientName)
+      const vehicleId = vehicleIdByRegNo.get(row.vehicleRegNo)
+      const driverId = driverIdByName.get(row.driverName)
+      if (!clientId || !vehicleId || !driverId) continue
+
+      const plannedEta = todayAt(row.plannedHH, row.plannedMM)
+      const currentEta = new Date(plannedEta.getTime() + row.deltaMin * 60000)
+      const pickup = new Date(plannedEta.getTime() - 3 * 60 * 60000)
+
+      const request = await prisma.transportRequest.create({
+        data: {
+          organizationId,
+          status: "inprogress",
+          priority: "standard",
+          clientId,
+          clientName: row.clientName,
+          contactPerson: row.contactPerson,
+          phone: row.phone,
+          category: row.category,
+          cargoDesc: row.cargoDesc,
+          weight: row.weight,
+          weightUnit: "tons",
+          origin: row.origin,
+          dest: row.dest,
+          pickup,
+          deliveryMode: "fixed",
+          vehicleId,
+          driverId,
+          recurring: false,
+          delayed: row.deltaMin > 10,
+        },
+      })
+
+      const trip = await prisma.trip.create({
+        data: {
+          organizationId,
+          sourceType: "request",
+          sourceRequestId: request.id,
+          vehicleId,
+          driverId,
+          milestone: row.milestone,
+          plannedEta,
+          currentEta,
+          etaDeltaMin: row.deltaMin,
+          lastUpdateMin: row.lastUpdateMin,
+        },
+      })
+      tripsCreated += 1
+
+      if (row.exception) {
+        await prisma.tripException.create({
+          data: {
+            tripId: trip.id,
+            type: row.exception.type,
+            severity: row.exception.severity,
+            description: row.exception.description,
+            suggestion: row.exception.suggestion,
+            raisedMin: row.exception.raisedMin,
+            status: row.exception.resolvedMin !== undefined ? "resolved" : "open",
+            resolvedMin: row.exception.resolvedMin,
+          },
+        })
+        tripExceptionsCreated += 1
+      }
+    }
+  }
+
   console.log(
-    `Seed complete: ${driverRows.length} drivers, ${vehicleRows.length} vehicles, ${clientRows.length} clients, ${scheduledRouteRows.length} scheduled routes`
+    `Seed complete: ${driverRows.length} drivers, ${vehicleRows.length} vehicles, ${clientRows.length} clients, ${scheduledRouteRows.length} scheduled routes, ${tripsCreated} trips, ${tripExceptionsCreated} trip exceptions`
   )
 }
 

@@ -54,17 +54,31 @@ export function TripTracking() {
           <TabRow tab={tt.tab} onTabChange={tt.setTab} activeCount={tt.activeCount} openExcCount={tt.openExcCount} />
 
           {tt.tab === "active" ? (
-            <>
-              <ActiveFilterRow
-                fMilestone={tt.fMilestone}
-                onFMilestone={tt.setFMilestone}
-                fPunct={tt.fPunct}
-                onFPunct={tt.setFPunct}
-                fType={tt.fType}
-                onFType={tt.setFType}
-              />
-              <TripsTable trips={tt.shownTrips} onRowClick={tt.onRowClick} onUpdate={tt.openUpdate} onCall={tt.onCall} onMap={tt.onMap} onFlag={tt.openFlag} />
-            </>
+            tt.loading ? (
+              <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">
+                Loading trips…
+              </div>
+            ) : tt.error ? (
+              <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{tt.error}</div>
+            ) : (
+              <>
+                <ActiveFilterRow
+                  fMilestone={tt.fMilestone}
+                  onFMilestone={tt.setFMilestone}
+                  fPunct={tt.fPunct}
+                  onFPunct={tt.setFPunct}
+                  fType={tt.fType}
+                  onFType={tt.setFType}
+                />
+                <TripsTable trips={tt.shownTrips} onRowClick={tt.onRowClick} onUpdate={tt.openUpdate} onCall={tt.onCall} onMap={tt.onMap} onFlag={tt.openFlag} />
+              </>
+            )
+          ) : tt.excLoading ? (
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">
+              Loading exceptions…
+            </div>
+          ) : tt.excError ? (
+            <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{tt.excError}</div>
           ) : (
             <>
               <ExceptionFilterRow

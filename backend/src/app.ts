@@ -8,6 +8,8 @@ import { organizationsRouter } from "./routes/organizations.js"
 import { requestsRouter } from "./routes/requests.js"
 import { scheduledRoutesRouter } from "./routes/scheduledRoutes.js"
 import { usersRouter } from "./routes/users.js"
+import { tripsRouter } from "./routes/trips.js"
+import { tripExceptionsRouter } from "./routes/tripExceptions.js"
 
 export function createApp() {
   const app = express()
@@ -26,6 +28,8 @@ export function createApp() {
   app.use("/api/requests", requestsRouter)
   app.use("/api/scheduled-routes", scheduledRoutesRouter)
   app.use("/api/users", usersRouter)
+  app.use("/api/trips", tripsRouter)
+  app.use("/api/trip-exceptions", tripExceptionsRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

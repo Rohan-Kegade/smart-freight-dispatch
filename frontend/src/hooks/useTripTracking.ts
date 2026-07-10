@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useToast } from "@/hooks/useToast"
-import { initialExceptions, initialTrips } from "@/lib/mock-data/trip-tracking"
+import { errorMessage } from "@/services/apiClient"
+import { getTrips, updateTripMilestone } from "@/services/tripService"
+import { createTripException, getTripExceptions, resolveTripException } from "@/services/tripExceptionService"
 import { isDelayed, nextMilestone } from "@/lib/trip-tracking-utils"
 import type {
   ExceptionSeverity,
@@ -27,8 +29,12 @@ function nowTimestampLocal(): string {
 export function useTripTracking() {
   const { toast, showToast } = useToast()
 
-  const [trips, setTrips] = useState<Trip[]>(initialTrips)
-  const [exceptions, setExceptions] = useState<TripException[]>(initialExceptions)
+  const [trips, setTrips] = useState<Trip[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [exceptions, setExceptions] = useState<TripException[]>([])
+  const [excLoading, setExcLoading] = useState(true)
+  const [excError, setExcError] = useState<string | null>(null)
   const [tab, setTab] = useState<TrackingTab>("active")
 
   const [search, setSearch] = useState("")
@@ -47,9 +53,44 @@ export function useTripTracking() {
   const [updateModal, setUpdateModal] = useState<UpdateModalState | null>(null)
   const [flagModal, setFlagModal] = useState<FlagModalState | null>(null)
 
-  const excSeq = useRef(100)
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  const fetchTrips = useCallback(() => {
+    return getTrips().then((ts) => {
+      setTrips(ts)
+      setLastUpdatedSec(0)
+    })
+  }, [])
+
+  useEffect(() => {
+    let alive = true
+    fetchTrips()
+      .catch((err) => {
+        if (alive) setError(errorMessage(err))
+      })
+      .finally(() => {
+        if (alive) setLoading(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [fetchTrips])
+
+  const fetchExceptions = useCallback(() => {
+    return getTripExceptions().then((es) => setExceptions(es))
+  }, [])
+
+  useEffect(() => {
+    let alive = true
+    fetchExceptions()
+      .catch((err) => {
+        if (alive) setExcError(errorMessage(err))
+      })
+      .finally(() => {
+        if (alive) setExcLoading(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [fetchExceptions])
 
   useEffect(() => {
     const t = setInterval(() => setLastUpdatedSec((s) => s + 5), 5000)
@@ -60,19 +101,17 @@ export function useTripTracking() {
 
   const onRefresh = useCallback(() => {
     setRefreshing(true)
-    setLastUpdatedSec(0)
-    const t = setTimeout(() => {
-      setRefreshing(false)
-      showToast("↻ Trip data refreshed")
-    }, 800)
-    timers.current.push(t)
-  }, [showToast])
+    Promise.all([fetchTrips(), fetchExceptions()])
+      .then(() => showToast("↻ Trip data refreshed"))
+      .catch((err) => showToast(`⚠ ${errorMessage(err)}`))
+      .finally(() => setRefreshing(false))
+  }, [fetchTrips, fetchExceptions, showToast])
 
   // ---- active trips ----
   const activeTrips = useMemo(() => trips.filter((t) => t.milestone !== "delivered"), [trips])
   const onTimeCount = useMemo(() => activeTrips.filter((t) => !isDelayed(t)).length, [activeTrips])
   const delayedCount = activeTrips.length - onTimeCount
-  const completedToday = 7 + trips.filter((t) => t.milestone === "delivered").length
+  const completedToday = trips.filter((t) => t.milestone === "delivered").length
 
   const shownTrips = useMemo(() => {
     return activeTrips.filter((t) => {
@@ -134,16 +173,14 @@ export function useTripTracking() {
   const saveUpdate = useCallback(() => {
     if (!updateModal) return
     const { tripId, target } = updateModal
-    setTrips((ts) =>
-      ts.map((t) => {
-        if (t.id !== tripId) return t
-        const deltaMin = target === "delivered" ? t.deltaMin : Math.max(0, t.deltaMin - 10)
-        return { ...t, milestone: target, updateMin: 0, deltaMin }
-      })
-    )
     setUpdateModal(null)
-    if (target === "delivered") showToast(`✓ ${tripId} marked Delivered — trip completed`)
-    else showToast(`✓ ${tripId} advanced to ${target === "pickup" ? "At Pickup" : target === "transit" ? "In-Transit" : "At Drop"}`)
+    updateTripMilestone(tripId, target)
+      .then((updated) => {
+        setTrips((ts) => ts.map((t) => (t.id === tripId ? updated : t)))
+        if (target === "delivered") showToast(`✓ ${tripId} marked Delivered — trip completed`)
+        else showToast(`✓ ${tripId} advanced to ${target === "pickup" ? "At Pickup" : target === "transit" ? "In-Transit" : "At Drop"}`)
+      })
+      .catch((err) => showToast(`⚠ ${errorMessage(err)}`))
   }, [updateModal, showToast])
 
   // ---- flag modal ----
@@ -164,31 +201,24 @@ export function useTripTracking() {
       showToast("⚠ Add a description first")
       return
     }
-    excSeq.current += 1
-    const newId = `EX-${excSeq.current + 107}`
-    const exc: TripException = {
-      id: newId,
-      tripId: t.id,
-      client: t.client,
-      vehicle: t.vehicle,
-      driver: t.driver,
-      type: flagModal.type,
-      sev: flagModal.sev,
-      description: flagModal.desc,
-      suggestion: "Review the flagged issue and choose whether to notify the client or reassign a vehicle.",
-      raisedMin: 0,
-      status: "open",
-    }
-    setExceptions((es) => [exc, ...es])
-    setFlagModal(null)
-    setTab("exceptions")
-    showToast(`⚑ Exception ${newId} created for ${t.id}`)
+    createTripException(flagModal.tripId, flagModal.type, flagModal.sev, flagModal.desc)
+      .then((exc) => {
+        setExceptions((es) => [exc, ...es])
+        setFlagModal(null)
+        setTab("exceptions")
+        showToast(`⚑ Exception ${exc.id} created for ${t.id}`)
+      })
+      .catch((err) => showToast(`⚠ ${errorMessage(err)}`))
   }, [flagModal, trips, showToast])
 
   const resolveException = useCallback(
     (id: string) => {
-      setExceptions((es) => es.map((e) => (e.id === id ? { ...e, status: "resolved", resolvedMin: 0 } : e)))
-      showToast(`✓ Exception ${id} marked resolved`)
+      resolveTripException(id)
+        .then((updated) => {
+          setExceptions((es) => es.map((e) => (e.id === id ? updated : e)))
+          showToast(`✓ Exception ${id} marked resolved`)
+        })
+        .catch((err) => showToast(`⚠ ${errorMessage(err)}`))
     },
     [showToast]
   )
@@ -212,6 +242,8 @@ export function useTripTracking() {
 
     // active trips
     trips,
+    loading,
+    error,
     activeCount: activeTrips.length,
     onTimeCount,
     delayedCount,
@@ -228,6 +260,8 @@ export function useTripTracking() {
 
     // exceptions
     exceptions,
+    excLoading,
+    excError,
     openExcCount,
     eType,
     setEType,
