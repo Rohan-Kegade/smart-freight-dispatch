@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { blankRequestForm, mockParse, mockTranscript } from "@/lib/transport-request-utils"
 import { getClientRate, getClients } from "@/services/clientService"
 import { clientTypeMeta } from "@/lib/client-utils"
@@ -21,6 +22,7 @@ import type {
 
 export function useTransportRequest() {
   const navigate = useNavigate()
+  const { t } = useTranslation("requests")
   const [mode, setMode] = useState<RequestMode>("ai")
   const [aiText, setAiTextState] = useState("")
   const [mic, setMic] = useState<MicState>("idle")
@@ -126,11 +128,11 @@ export function useTransportRequest() {
 
   const onParse = useCallback(() => {
     if (!aiText.trim()) {
-      showToast("⚠ Enter or dictate the request first")
+      showToast(t("⚠ Enter or dictate the request first"))
       return
     }
     setParsing(true)
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       const m = mockParse()
       setParsing(false)
       setParsed(true)
@@ -138,10 +140,10 @@ export function useTransportRequest() {
       setAi(m.ai)
       setVerify(m.verify)
       setShowOriginal(false)
-      showToast("✨ Parsed — please review the highlighted fields")
+      showToast(t("✨ Parsed — please review the highlighted fields"))
     }, 1600)
-    timers.current.push(t)
-  }, [aiText, showToast])
+    timers.current.push(timer)
+  }, [aiText, showToast, t])
 
   const onMic = useCallback(() => {
     const finish = () => {
@@ -154,8 +156,8 @@ export function useTransportRequest() {
     }
     setMic((current) => {
       if (current === "idle") {
-        const t = setTimeout(finish, 2400)
-        timers.current.push(t)
+        const recTimer = setTimeout(finish, 2400)
+        timers.current.push(recTimer)
         return "recording"
       }
       if (current === "recording") {
@@ -170,8 +172,8 @@ export function useTransportRequest() {
 
   const onClientFocus = useCallback(() => setClientFocus(true), [])
   const onClientBlur = useCallback(() => {
-    const t = setTimeout(() => setClientFocus(false), 150)
-    timers.current.push(t)
+    const blurTimer = setTimeout(() => setClientFocus(false), 150)
+    timers.current.push(blurTimer)
   }, [])
 
   const clientMatches = useMemo(() => {
@@ -221,9 +223,9 @@ export function useTransportRequest() {
       if (client.primaryContact.phone) setField("phone", client.primaryContact.phone)
       setSelectedClient(client)
       setQuickAddOpen(false)
-      showToast(`＋ New client "${client.companyName}" added to Client Master`)
+      showToast(t('＋ New client "{{name}}" added to Client Master', { name: client.companyName }))
     },
-    [setField, showToast]
+    [setField, showToast, t]
   )
 
   // Auto-fill the budget from the client's contracted rate card once both the client
@@ -234,7 +236,7 @@ export function useTransportRequest() {
     const rate = getClientRate(selectedClient.id, form.prefVehicle as VehicleType)
     if (rate !== null) {
       setField("budget", String(rate))
-      showToast(`💰 Rate auto-filled from ${selectedClient.companyName}'s contract`)
+      showToast(t("💰 Rate auto-filled from {{name}}'s contract", { name: selectedClient.companyName }))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedClient, form.prefVehicle])
@@ -246,7 +248,7 @@ export function useTransportRequest() {
   const persistRequest = useCallback(
     async (status: "draft" | "pending") => {
       if (!selectedClient) {
-        showToast("⚠ Pick a client from the list (or add a new one) before saving")
+        showToast(t("⚠ Pick a client from the list (or add a new one) before saving"))
         return null
       }
       const payload = mapFormToRequestPayload(form, selectedClient.id, status)
@@ -256,20 +258,20 @@ export function useTransportRequest() {
       savedRequestId.current = saved.id
       return saved
     },
-    [form, selectedClient, showToast]
+    [form, selectedClient, showToast, t]
   )
 
   const onSaveDraft = useCallback(async () => {
     setSaving(true)
     try {
       const saved = await persistRequest("draft")
-      if (saved) showToast(`📝 Draft saved — request ${shortId(saved.id)} kept as draft`)
+      if (saved) showToast(t("📝 Draft saved — request {{id}} kept as draft", { id: shortId(saved.id) }))
     } catch (err) {
       showToast(`⚠ ${errorMessage(err)}`)
     } finally {
       setSaving(false)
     }
-  }, [persistRequest, showToast])
+  }, [persistRequest, showToast, t])
 
   const onSaveLater = useCallback(async () => {
     setSaving(true)
@@ -280,32 +282,32 @@ export function useTransportRequest() {
       savedRequestId.current = null
       setSavedCount((c) => c + 1)
       clearForm()
-      showToast(`Request ${shortId(saved.id)} saved as Pending Match. Ready for next request.`, "Undo")
+      showToast(t("Request {{id}} saved as Pending Match. Ready for next request.", { id: shortId(saved.id) }), t("Undo"))
     } catch (err) {
       showToast(`⚠ ${errorMessage(err)}`)
     } finally {
       setSaving(false)
     }
-  }, [persistRequest, form, clearForm, showToast])
+  }, [persistRequest, form, clearForm, showToast, t])
 
   const onSaveMatch = useCallback(async () => {
     setSaving(true)
     try {
       const saved = await persistRequest("pending")
       if (!saved) return
-      showToast(`Request ${shortId(saved.id)} saved — redirecting to matching…`)
+      showToast(t("Request {{id}} saved — redirecting to matching…", { id: shortId(saved.id) }))
       navigate(`/match/${saved.id}`)
     } catch (err) {
       showToast(`⚠ ${errorMessage(err)}`)
     } finally {
       setSaving(false)
     }
-  }, [persistRequest, showToast, navigate])
+  }, [persistRequest, showToast, navigate, t])
 
   const onViewAll = useCallback(() => navigate("/requests"), [navigate])
 
   const onToastAction = useCallback(() => {
-    if (toastAction === "Undo" && undoSnapshot.current) {
+    if (toastAction === t("Undo") && undoSnapshot.current) {
       const { form: restoredForm, savedId } = undoSnapshot.current
       setForm(restoredForm)
       setSavedCount((c) => Math.max(0, c - 1))
@@ -313,13 +315,13 @@ export function useTransportRequest() {
       setToast("")
       setToastAction("")
       deleteRequest(savedId).catch(() => undefined)
-      showToast("↩ Request restored")
+      showToast(t("↩ Request restored"))
     } else if (toastAction === "Cancel") {
-      showToast("✖ Redirect cancelled")
+      showToast(t("✖ Redirect cancelled"))
     } else {
-      showToast("▸ Opening…")
+      showToast(t("▸ Opening…"))
     }
-  }, [toastAction, showToast])
+  }, [toastAction, showToast, t])
 
   const filledCount = Object.keys(ai).length
   const verifyCount = Object.keys(verify).length

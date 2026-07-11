@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { MatchTopBar } from "@/components/match-assign/MatchTopBar"
@@ -13,6 +14,7 @@ import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useMatchAssign } from "@/hooks/useMatchAssign"
 
 export function MatchAssign() {
+  const { t } = useTranslation("matchAssign")
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const ma = useMatchAssign()
@@ -22,7 +24,7 @@ export function MatchAssign() {
       <Sidebar
         navOpen={navOpen}
         onClose={closeNav}
-        onPlaceholderClick={() => ma.showToast("▸ Navigating…")}
+        onPlaceholderClick={() => ma.showToast(t("▸ Navigating…"))}
         collapsed={collapsed}
         onToggleCollapsed={toggleCollapsed}
       />
@@ -33,7 +35,7 @@ export function MatchAssign() {
         <div className="flex w-full flex-col gap-4 p-4 sm:p-5 sm:px-6 sm:pb-10">
           {ma.loading ? (
             <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">
-              Loading request and running the matching engine…
+              {t("Loading request and running the matching engine…")}
             </div>
           ) : ma.error ? (
             <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">
@@ -50,7 +52,7 @@ export function MatchAssign() {
 
                     {ma.recs.length === 0 && (
                       <div className="rounded-[14px] border border-dashed border-[var(--border-default)] bg-[var(--surface-card)] p-8 text-center text-[13px] text-[var(--text-subtle)]">
-                        No available vehicle/driver pair matched this request — check the exclusions panel or search manually below.
+                        {t("No available vehicle/driver pair matched this request — check the exclusions panel or search manually below.")}
                       </div>
                     )}
 

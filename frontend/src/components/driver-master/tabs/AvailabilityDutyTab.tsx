@@ -1,4 +1,5 @@
 import { CalendarOff, CheckCircle2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { shiftOptions } from "@/lib/mock-data/drivers"
 import { dutyColor, dutyDayLimit, dutyWeekLimit } from "@/lib/driver-utils"
@@ -16,6 +17,8 @@ const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 const inputClass = "w-full rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] px-[11px] py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none"
 
 export function AvailabilityDutyTab({ form, setFormField, setShiftPref, onMarkLeave, onMarkAvailable }: AvailabilityDutyTabProps) {
+  const { t } = useTranslation("drivers")
+  const { t: tc } = useTranslation("common")
   const onLeaveNow = form.status === "onleave"
   const isIdleNow = form.status === "idle"
   const dayLimit = dutyDayLimit()
@@ -34,7 +37,7 @@ export function AvailabilityDutyTab({ form, setFormField, setShiftPref, onMarkLe
           )}
         >
           <CalendarOff className="size-[15px]" strokeWidth={1.9} />
-          Mark On Leave
+          {t("Mark On Leave")}
         </button>
         <button
           onClick={onMarkAvailable}
@@ -44,14 +47,14 @@ export function AvailabilityDutyTab({ form, setFormField, setShiftPref, onMarkLe
           )}
         >
           <CheckCircle2 className="size-[15px]" strokeWidth={1.9} />
-          Mark Available
+          {t("Mark Available")}
         </button>
       </div>
 
       <div className="mb-2.5 flex items-end justify-between gap-2.5">
-        <div className="text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">Duty Hours — Last 7 Days</div>
+        <div className="text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">{t("Duty Hours — Last 7 Days")}</div>
         <div className="text-[11px] text-[var(--text-subtle)]">
-          Legal limit <span className="font-bold text-[var(--status-red-fg)]">{dayLimit}h</span>/day
+          {t("Legal limit")} <span className="font-bold text-[var(--status-red-fg)]">{dayLimit}h</span>/{t("day")}
         </div>
       </div>
       <div className="rounded-xl border border-[var(--border-subtle)] px-4 pt-4 pb-2.5">
@@ -79,7 +82,7 @@ export function AvailabilityDutyTab({ form, setFormField, setShiftPref, onMarkLe
         <div className="mt-2 flex gap-2.5">
           {form.weekHrs.map((_, i) => (
             <span key={i} className="flex-1 text-center text-[10.5px] font-semibold text-[var(--text-subtle)]">
-              {i === form.weekHrs.length - 1 ? "Today" : dayNames[i % 7]}
+              {i === form.weekHrs.length - 1 ? t("Today") : t(dayNames[i % 7])}
             </span>
           ))}
         </div>
@@ -87,7 +90,7 @@ export function AvailabilityDutyTab({ form, setFormField, setShiftPref, onMarkLe
 
       <div className="mt-5 grid grid-cols-1 gap-3.5 min-[500px]:grid-cols-2">
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Shift Preference</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Shift Preference")}</label>
           <select
             value={form.shiftPref}
             onChange={(e) => setShiftPref(e.target.value as ShiftPreference)}
@@ -95,21 +98,21 @@ export function AvailabilityDutyTab({ form, setFormField, setShiftPref, onMarkLe
           >
             {shiftOptions.map((o) => (
               <option key={o.v} value={o.v}>
-                {o.l}
+                {t(o.l)}
               </option>
             ))}
           </select>
         </div>
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Duty This Week</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Duty This Week")}</label>
           <div className={cn(inputClass, "flex items-center justify-between")}>
             <span className="font-mono font-semibold">{form.dutyWeek}h</span>
-            <span className="text-[11px] text-[var(--text-subtle)]">of {weekLimit}h</span>
+            <span className="text-[11px] text-[var(--text-subtle)]">{tc("of")} {weekLimit}h</span>
           </div>
         </div>
       </div>
 
-      <div className="mt-[22px] mb-2.5 text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">Upcoming & Recent Leave</div>
+      <div className="mt-[22px] mb-2.5 text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">{t("Upcoming & Recent Leave")}</div>
       {form.leave.length > 0 ? (
         <div className="flex flex-col gap-2">
           {form.leave.map((l, i) => (
@@ -132,14 +135,14 @@ export function AvailabilityDutyTab({ form, setFormField, setShiftPref, onMarkLe
                   l.current ? "bg-[var(--status-amber-bg)] text-[var(--status-amber-fg)]" : "bg-[var(--border-subtle)] text-[var(--text-muted)]"
                 )}
               >
-                {l.current ? "Active" : "Upcoming"}
+                {l.current ? t("Active") : t("Upcoming")}
               </span>
             </div>
           ))}
         </div>
       ) : (
         <div className="rounded-[11px] border border-dashed border-[var(--border-subtle)] p-6 text-center text-[12.5px] text-[var(--text-subtle)]">
-          No leave records.
+          {t("No leave records.")}
         </div>
       )}
     </>

@@ -1,4 +1,5 @@
 import { Check } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { FieldLabel } from "@/components/transport-request/FieldLabel"
 import { cargoCategoryColor, cargoCategoryList, fieldStateClass } from "@/lib/transport-request-utils"
@@ -16,30 +17,31 @@ const unitBtn = (active: boolean) =>
 
 export function CargoDetailsSection({ tr }: CargoDetailsSectionProps) {
   const { form, ai, verify } = tr
+  const { t } = useTranslation("requests")
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-1 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 shadow-[0_1px_2px_rgba(16,24,40,.04)] duration-200">
       <div className="mb-1.5 flex items-center gap-[11px]">
         <span className="flex size-[26px] flex-shrink-0 items-center justify-center rounded-lg bg-[var(--border-subtle)] text-[12.5px] font-extrabold text-[var(--text-body)]">B</span>
         <div>
-          <div className="text-[15px] font-extrabold tracking-tight">Cargo Details</div>
-          <div className="mt-px text-xs text-[var(--text-subtle)]">Drives vehicle compatibility matching</div>
+          <div className="text-[15px] font-extrabold tracking-tight">{t("Cargo Details")}</div>
+          <div className="mt-px text-xs text-[var(--text-subtle)]">{t("Drives vehicle compatibility matching")}</div>
         </div>
       </div>
 
       <div className="mt-1 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <div className="col-span-full">
-          <FieldLabel label="Cargo description" aiFilled={!!ai.cargoDesc} />
+          <FieldLabel label={t("Cargo description")} aiFilled={!!ai.cargoDesc} />
           <input
             value={form.cargoDesc}
             onChange={(e) => tr.setField("cargoDesc", e.target.value)}
-            placeholder="e.g. 20 pallets of packaged FMCG goods"
+            placeholder={t("e.g. 20 pallets of packaged FMCG goods")}
             className={cn("w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none", fieldStateClass(ai.cargoDesc ? "ai" : "normal"))}
           />
         </div>
 
         <div className="col-span-full">
-          <FieldLabel label="Cargo category" aiFilled={!!ai.categories} />
+          <FieldLabel label={t("Cargo category")} aiFilled={!!ai.categories} />
           <div className="flex flex-wrap gap-[7px]">
             {cargoCategoryList.map((tag) => {
               const active = form.categories.includes(tag)
@@ -56,7 +58,7 @@ export function CargoDetailsSection({ tr }: CargoDetailsSectionProps) {
                   }}
                 >
                   {active && <Check className="size-3" strokeWidth={3} />}
-                  {tag}
+                  {t(tag)}
                 </button>
               )
             })}
@@ -64,7 +66,7 @@ export function CargoDetailsSection({ tr }: CargoDetailsSectionProps) {
         </div>
 
         <div>
-          <FieldLabel label="Weight" aiFilled={!!ai.weight} />
+          <FieldLabel label={t("Weight")} aiFilled={!!ai.weight} />
           <div className="flex gap-2">
             <input
               type="number"
@@ -75,17 +77,17 @@ export function CargoDetailsSection({ tr }: CargoDetailsSectionProps) {
             />
             <div className="flex flex-shrink-0 gap-0.5 rounded-[9px] bg-[var(--border-subtle)] p-[3px]">
               <button onClick={() => tr.setWeightUnit("kg")} className={unitBtn(form.weightUnit === "kg")}>
-                kg
+                {t("kg")}
               </button>
               <button onClick={() => tr.setWeightUnit("tons")} className={unitBtn(form.weightUnit === "tons")}>
-                tons
+                {t("tons")}
               </button>
             </div>
           </div>
         </div>
 
         <div>
-          <FieldLabel label="Volume" optional needsVerify={!!verify.volume} />
+          <FieldLabel label={t("Volume")} optional needsVerify={!!verify.volume} />
           <div className="flex gap-2">
             <input
               type="number"
@@ -96,21 +98,21 @@ export function CargoDetailsSection({ tr }: CargoDetailsSectionProps) {
             />
             <div className="flex flex-shrink-0 gap-0.5 rounded-[9px] bg-[var(--border-subtle)] p-[3px]">
               <button onClick={() => tr.setVolumeUnit("cbm")} className={unitBtn(form.volumeUnit === "cbm")}>
-                m³
+                {t("m³")}
               </button>
               <button onClick={() => tr.setVolumeUnit("ft")} className={unitBtn(form.volumeUnit === "ft")}>
-                ft³
+                {t("ft³")}
               </button>
             </div>
           </div>
         </div>
 
         <div className="col-span-full">
-          <FieldLabel label="Special handling notes" optional />
+          <FieldLabel label={t("Special handling notes")} optional />
           <textarea
             value={form.specialNotes}
             onChange={(e) => tr.setField("specialNotes", e.target.value)}
-            placeholder="e.g. keep upright, temperature-sensitive, requires tail lift…"
+            placeholder={t("e.g. keep upright, temperature-sensitive, requires tail lift…")}
             className="min-h-16 w-full rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-3 py-2.5 text-[13.5px] leading-normal text-[var(--text-heading)] outline-none"
           />
         </div>

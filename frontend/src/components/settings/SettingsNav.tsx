@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom"
 import { Building2, Bell, Plug, ShieldCheck, SlidersHorizontal, UsersRound, Wrench } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import type { SettingsTabKey } from "@/types/settings"
 
@@ -25,6 +26,7 @@ interface SettingsNavProps {
 }
 
 export function SettingsNav({ active }: SettingsNavProps) {
+  const { t } = useTranslation("settings")
   return (
     <nav className="flex flex-shrink-0 gap-1 overflow-x-auto lg:w-[248px] lg:flex-col lg:overflow-visible">
       {items.map((item) => {
@@ -43,7 +45,7 @@ export function SettingsNav({ active }: SettingsNavProps) {
               strokeWidth={1.8}
               style={{ color: item.iconColor }}
             />
-            {item.label}
+            {t(item.label)}
           </Link>
         )
       })}

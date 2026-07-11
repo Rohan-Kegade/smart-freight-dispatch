@@ -1,4 +1,5 @@
 import { ArrowRight, Eye, MoreVertical, Repeat } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { ageSeverity, ageText, cargoCategoryColor, requestPriorityMeta, requestStatusMeta, statusDotFor, statusLabelFor } from "@/lib/request-utils"
 import type { TransportRequest } from "@/types/request"
@@ -43,6 +44,8 @@ export function RequestsTable({
   onDuplicate,
   onCancel,
 }: RequestsTableProps) {
+  const { t } = useTranslation("requests")
+  const { t: tc } = useTranslation("common")
   return (
     <div className="overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)]">
       {openMenuId && <div className="fixed inset-0 z-[90]" onClick={onCloseMenu} />}
@@ -66,16 +69,16 @@ export function RequestsTable({
                   {someSelected && !allSelected && <span className="h-0.5 w-[9px] rounded-sm bg-[var(--surface-card)]" />}
                 </span>
               </th>
-              <th className={th}>Request</th>
-              <th className={th}>Client</th>
-              <th className={th}>Cargo</th>
-              <th className={th}>Route</th>
-              <th className={th}>Pickup</th>
-              <th className={th}>Priority</th>
-              <th className={th}>Status</th>
-              <th className={th}>Vehicle / Driver</th>
-              <th className={`${th} text-right`}>Rate</th>
-              <th className={th}>Age</th>
+              <th className={th}>{t("Request")}</th>
+              <th className={th}>{t("Client")}</th>
+              <th className={th}>{t("Cargo")}</th>
+              <th className={th}>{t("Route")}</th>
+              <th className={th}>{t("Pickup")}</th>
+              <th className={th}>{t("Priority")}</th>
+              <th className={th}>{tc("status")}</th>
+              <th className={th}>{t("Vehicle / Driver")}</th>
+              <th className={`${th} text-right`}>{t("Rate")}</th>
+              <th className={th}>{t("Age")}</th>
               <th className={cn(th, "w-[130px] text-right")}></th>
             </tr>
           </thead>
@@ -119,7 +122,7 @@ export function RequestsTable({
                     <div className="flex items-center gap-1.5">
                       <span className="font-mono text-[12.5px] font-semibold text-[var(--text-heading)]">{r.id}</span>
                       {r.recurring && (
-                        <span title="Recurring route" className="inline-flex flex-shrink-0 text-[var(--status-violet-fg)]">
+                        <span title={t("Recurring route")} className="inline-flex flex-shrink-0 text-[var(--status-violet-fg)]">
                           <Repeat className="size-[11px]" strokeWidth={2.6} />
                         </span>
                       )}
@@ -133,7 +136,7 @@ export function RequestsTable({
                       className="inline-block rounded-full px-2 py-[3px] text-[11px] font-bold whitespace-nowrap"
                       style={{ background: cc.bg, color: cc.color }}
                     >
-                      {r.category}
+                      {t(r.category)}
                     </span>
                   </td>
                   <td className={td}>
@@ -152,7 +155,7 @@ export function RequestsTable({
                       style={{ background: pm.bg, color: pm.color }}
                     >
                       <span className="size-1.5 flex-shrink-0 rounded-full" style={{ background: pm.dot }} />
-                      {pm.label}
+                      {t(pm.label)}
                     </span>
                   </td>
                   <td className={td}>
@@ -164,7 +167,7 @@ export function RequestsTable({
                       style={{ background: requestStatusMeta[r.status].bg, color: requestStatusMeta[r.status].color }}
                     >
                       <span className="size-1.5 flex-shrink-0 rounded-full" style={{ background: statusDotFor(r) }} />
-                      {statusLabelFor(r)}
+                      {t(statusLabelFor(r))}
                     </span>
                   </td>
                   <td className={td}>
@@ -209,19 +212,19 @@ export function RequestsTable({
                           onClick={() => onFindMatch(r.id)}
                           className="rounded-lg border border-[var(--status-blue-dot)] bg-[var(--status-blue-bg)] px-[11px] py-1.5 text-xs font-bold whitespace-nowrap text-[var(--status-blue-fg)]"
                         >
-                          Find match
+                          {t("Find match")}
                         </button>
                       )}
                       <button
                         onClick={() => onView(r.id)}
-                        title="View"
+                        title={tc("view")}
                         className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-muted)] hover:bg-[var(--surface-page)]"
                       >
                         <Eye className="size-[15px]" strokeWidth={1.9} />
                       </button>
                       <button
                         onClick={() => onToggleMenu(r.id)}
-                        title="More"
+                        title={t("More")}
                         className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-muted)] hover:bg-[var(--surface-page)]"
                       >
                         <MoreVertical className="size-[15px]" strokeWidth={2.4} />
@@ -232,19 +235,19 @@ export function RequestsTable({
                             onClick={() => onEdit(r.id)}
                             className="block w-full rounded-[7px] px-[13px] py-[9px] text-left text-[13px] font-semibold whitespace-nowrap text-[var(--text-body)] hover:bg-[var(--surface-page)]"
                           >
-                            Edit request
+                            {t("Edit request")}
                           </button>
                           <button
                             onClick={() => onDuplicate(r.id)}
                             className="block w-full rounded-[7px] px-[13px] py-[9px] text-left text-[13px] font-semibold whitespace-nowrap text-[var(--text-body)] hover:bg-[var(--surface-page)]"
                           >
-                            Duplicate
+                            {t("Duplicate")}
                           </button>
                           <button
                             onClick={() => onCancel(r.id)}
                             className="block w-full rounded-[7px] px-[13px] py-[9px] text-left text-[13px] font-semibold whitespace-nowrap text-[var(--status-red-fg)] hover:bg-[var(--surface-page)]"
                           >
-                            Cancel request
+                            {t("Cancel request")}
                           </button>
                         </div>
                       )}

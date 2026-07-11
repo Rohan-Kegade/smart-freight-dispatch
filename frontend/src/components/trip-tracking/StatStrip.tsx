@@ -1,4 +1,5 @@
 import { Check, CircleCheck, Flag, Route, TriangleAlert } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 
 interface StatStripProps {
@@ -10,6 +11,7 @@ interface StatStripProps {
 }
 
 export function StatStrip({ activeCount, onTimeCount, delayedCount, openExcCount, completedToday }: StatStripProps) {
+  const { t } = useTranslation("tripTracking")
   const stats = [
     { label: "Active trips", value: activeCount, icon: Route, accent: "var(--status-blue-dot)", iconBg: "var(--status-blue-bg)", iconColor: "var(--status-blue-fg)", valueColor: "var(--text-heading)", highlight: false },
     { label: "On-time", value: onTimeCount, icon: Check, accent: "var(--status-green-dot)", iconBg: "var(--status-green-bg)", iconColor: "var(--status-green-fg)", valueColor: "var(--status-green-fg)", highlight: false },
@@ -30,7 +32,7 @@ export function StatStrip({ activeCount, onTimeCount, delayedCount, openExcCount
             <span className="flex size-[26px] flex-shrink-0 items-center justify-center rounded-lg" style={{ background: s.iconBg, color: s.iconColor }}>
               <s.icon className="size-3.5" strokeWidth={2.4} />
             </span>
-            <span className="text-xs font-semibold text-[var(--text-muted)]">{s.label}</span>
+            <span className="text-xs font-semibold text-[var(--text-muted)]">{t(s.label)}</span>
           </div>
           <div className="font-mono text-[26px] leading-none font-extrabold tracking-tight" style={{ color: s.valueColor }}>
             {s.value}

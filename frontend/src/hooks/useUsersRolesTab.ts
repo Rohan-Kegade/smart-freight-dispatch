@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
+import i18n from "@/i18n"
 import { useToast } from "@/hooks/useToast"
 import { usePermissions } from "@/context/PermissionsContext"
 import { errorMessage } from "@/services/apiClient"
@@ -77,7 +78,7 @@ export function useUsersRolesTab() {
   const submitUserForm = useCallback(async () => {
     setAttempted(true)
     if (Object.keys(validateNewUser(userForm)).length > 0) {
-      showToast("⚠ Please fix the highlighted fields")
+      showToast(i18n.t("⚠ Please fix the highlighted fields", { ns: "settings" }))
       return
     }
     setSubmitting(true)
@@ -86,15 +87,15 @@ export function useUsersRolesTab() {
         const { user: created, inviteUrl } = await inviteUser(userForm)
         setUsers((u) => [created, ...u])
         setInviteResult({ email: created.email, inviteUrl })
-        showToast(`✓ Invite created for ${created.email}`)
+        showToast(i18n.t("✓ Invite created for {{email}}", { ns: "settings", email: created.email }))
       } else if (editingId) {
         const updated = await updateUser(editingId, userForm)
         setUsers((u) => u.map((x) => (x.id === updated.id ? updated : x)))
-        showToast(`✓ ${updated.name} updated`)
+        showToast(i18n.t("✓ {{name}} updated", { ns: "settings", name: updated.name }))
         setModalOpen(false)
       }
     } catch (err) {
-      showToast(`⚠ ${errorMessage(err)}`)
+      showToast(i18n.t("⚠ {{message}}", { ns: "settings", message: errorMessage(err) }))
     } finally {
       setSubmitting(false)
     }
@@ -112,9 +113,13 @@ export function useUsersRolesTab() {
     try {
       const updated = await setUserStatus(confirmTarget.id, nextStatus)
       setUsers((u) => u.map((x) => (x.id === updated.id ? updated : x)))
-      showToast(nextStatus === "inactive" ? `✖ ${updated.name} deactivated` : `✓ ${updated.name} reactivated`)
+      showToast(
+        nextStatus === "inactive"
+          ? i18n.t("✖ {{name}} deactivated", { ns: "settings", name: updated.name })
+          : i18n.t("✓ {{name}} reactivated", { ns: "settings", name: updated.name })
+      )
     } catch (err) {
-      showToast(`⚠ ${errorMessage(err)}`)
+      showToast(i18n.t("⚠ {{message}}", { ns: "settings", message: errorMessage(err) }))
     } finally {
       setConfirmTarget(null)
     }
@@ -150,13 +155,13 @@ export function useUsersRolesTab() {
   const saveRolePermissions = useCallback(
     async (roleId: string) => {
       if (!roleDraft) return
-      const roleName = roles.find((r) => r.id === roleId)?.name ?? "Role"
+      const roleName = roles.find((r) => r.id === roleId)?.name ?? i18n.t("Role", { ns: "settings" })
       try {
         const updated = await updateRolePermissions(roleId, roleDraft[roleId])
         setRoles((rs) => rs.map((r) => (r.id === updated.id ? updated : r)))
-        showToast(`✓ ${roleName} permissions saved`)
+        showToast(i18n.t("✓ {{roleName}} permissions saved", { ns: "settings", roleName }))
       } catch (err) {
-        showToast(`⚠ ${errorMessage(err)}`)
+        showToast(i18n.t("⚠ {{message}}", { ns: "settings", message: errorMessage(err) }))
       }
     },
     [roleDraft, roles, showToast]
@@ -185,7 +190,7 @@ export function useUsersRolesTab() {
   const submitRoleForm = useCallback(async () => {
     setRoleAttempted(true)
     if (Object.keys(validateNewRole(roleForm, roles.map((r) => r.name))).length > 0) {
-      showToast("⚠ Please fix the highlighted fields")
+      showToast(i18n.t("⚠ Please fix the highlighted fields", { ns: "settings" }))
       return
     }
     setSubmittingRole(true)
@@ -193,10 +198,10 @@ export function useUsersRolesTab() {
       const created = await createRole(roleForm)
       setRoles((rs) => [...rs, created])
       setRoleDraft((d) => (d ? { ...d, [created.id]: created.permissions } : d))
-      showToast(`✓ Role "${created.name}" created`)
+      showToast(i18n.t('✓ Role "{{name}}" created', { ns: "settings", name: created.name }))
       setRoleModalOpen(false)
     } catch (err) {
-      showToast(`⚠ ${errorMessage(err)}`)
+      showToast(i18n.t("⚠ {{message}}", { ns: "settings", message: errorMessage(err) }))
     } finally {
       setSubmittingRole(false)
     }
@@ -218,9 +223,9 @@ export function useUsersRolesTab() {
         const { [deleteRoleTarget.id]: _removed, ...rest } = d
         return rest
       })
-      showToast(`✖ Role "${deleteRoleTarget.name}" deleted`)
+      showToast(i18n.t('✖ Role "{{name}}" deleted', { ns: "settings", name: deleteRoleTarget.name }))
     } catch (err) {
-      showToast(`⚠ ${errorMessage(err)}`)
+      showToast(i18n.t("⚠ {{message}}", { ns: "settings", message: errorMessage(err) }))
     } finally {
       setDeleteRoleTarget(null)
     }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react"
+import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { useViewportWidth } from "@/hooks/useViewportWidth"
 import { errorMessage } from "@/services/apiClient"
@@ -89,6 +90,8 @@ export interface ScheduleGroup {
 }
 
 export function useVehicleSchedule() {
+  const { t } = useTranslation("fleet")
+  const { t: tc } = useTranslation("common")
   const { toast, showToast } = useToast()
   const vw = useViewportWidth()
   const isMobile = vw < 640
@@ -197,19 +200,19 @@ export function useVehicleSchedule() {
   const setMode = useCallback((next: RangeMode) => {
     setModeState(next)
     setShiftMs(0)
-    setScrollTick((t) => t + 1)
+    setScrollTick((n) => n + 1)
   }, [])
   const setZoom = useCallback((next: ZoomLevel) => {
     setZoomState(next)
-    setScrollTick((t) => t + 1)
+    setScrollTick((n) => n + 1)
   }, [])
   const setCustomStart = useCallback((value: string) => {
     setCustomStartState(value)
-    setScrollTick((t) => t + 1)
+    setScrollTick((n) => n + 1)
   }, [])
   const setCustomEnd = useCallback((value: string) => {
     setCustomEndState(value)
-    setScrollTick((t) => t + 1)
+    setScrollTick((n) => n + 1)
   }, [])
 
   const win = useMemo(() => computeWindow({ mode, shiftMs, customStart, customEnd }), [mode, shiftMs, customStart, customEnd])
@@ -217,7 +220,7 @@ export function useVehicleSchedule() {
   const onToday = useCallback(() => {
     setModeState((m) => (m === "custom" ? "2day" : m))
     setShiftMs(0)
-    setScrollTick((t) => t + 1)
+    setScrollTick((n) => n + 1)
   }, [])
   const onPrev = useCallback(() => setShiftMs((s) => s - win.span * HOUR_MS), [win.span])
   const onNext = useCallback(() => setShiftMs((s) => s + win.span * HOUR_MS), [win.span])
@@ -347,12 +350,12 @@ export function useVehicleSchedule() {
               const status = currentStatus(v)
               const cur = v.blocks.find((b) => blockAbsStart(b) <= NOW_MS && NOW_MS < blockAbsEnd(b))
               let sub: string
-              if (v.inactive) sub = "Inactive"
-              else if (cur && cur.kind === "maint") sub = "In maintenance"
+              if (v.inactive) sub = t("Inactive")
+              else if (cur && cur.kind === "maint") sub = t("In maintenance")
               else if (cur) sub = cur.client
               else {
                 const nx = v.blocks.filter((b) => blockAbsStart(b) > NOW_MS).sort((a, z) => blockAbsStart(a) - blockAbsStart(z))[0]
-                sub = nx ? `Next: ${nx.client} ${clockLabel(blockAbsStart(nx))}` : "Idle"
+                sub = nx ? t("Next: {{client}} {{time}}", { client: nx.client, time: clockLabel(blockAbsStart(nx)) }) : t("Idle")
               }
               const geoms = buildRowSegments(v, renderWin, pph, timelineW)
               const segments: RenderSegment[] = geoms.map((g) => {
@@ -362,7 +365,10 @@ export function useVehicleSchedule() {
                     kind: "idle",
                     left: g.left,
                     width: g.width,
-                    title: `Idle · ${clockLabel(g.gapStartMs)}–${clockLabel(g.gapEndMs)} — click to create request`,
+                    title: t("Idle · {{start}}–{{end}} — click to create request", {
+                      start: clockLabel(g.gapStartMs),
+                      end: clockLabel(g.gapEndMs),
+                    }),
                     showPlus: g.width > 34,
                     onClick: (e: MouseEvent) => openCreatePopover(v, g.gapStartMs, g.gapEndMs, e),
                   }
@@ -370,9 +376,9 @@ export function useVehicleSchedule() {
                 const b = g.block
                 const progressPct =
                   b.kind === "transit" ? Math.max(0, Math.min(1, (NOW_MS - blockAbsStart(b)) / (blockAbsEnd(b) - blockAbsStart(b)))) * 100 : null
-                const label = b.kind === "maint" ? "Maintenance" : b.kind === "completed" ? `${b.client} ✓` : b.client
+                const label = b.kind === "maint" ? t("Maintenance") : b.kind === "completed" ? t("{{client}} ✓", { client: b.client }) : b.client
                 const title =
-                  (b.kind === "maint" ? "Maintenance" : `${b.client} · ${b.origin} → ${b.dest}`) +
+                  (b.kind === "maint" ? t("Maintenance") : `${b.client} · ${b.origin} → ${b.dest}`) +
                   `  ·  ${clockLabel(blockAbsStart(b))}–${clockLabel(blockAbsEnd(b))}`
                 return {
                   kind: "busy",
@@ -393,7 +399,7 @@ export function useVehicleSchedule() {
           : []
         return {
           type,
-          label: typeMeta[type],
+          label: t(typeMeta[type]),
           count: list.length,
           open,
           toggle: () => toggleGroupCollapse(type),
@@ -402,7 +408,7 @@ export function useVehicleSchedule() {
       })
       .filter((g): g is ScheduleGroup => g !== null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown, collapsed, renderWin, pph, timelineW, openBlockPopover, openCreatePopover, toggleGroupCollapse])
+  }, [shown, collapsed, renderWin, pph, timelineW, openBlockPopover, openCreatePopover, toggleGroupCollapse, t])
 
   const shownCount = shown.length
 
@@ -441,7 +447,7 @@ export function useVehicleSchedule() {
       const aE = blockAbsEnd(b)
       const sk: CurrentStatus =
         b.kind === "maint" ? "maintenance" : b.kind === "completed" ? "idle" : aS <= now && now < aE ? "intransit" : "scheduled"
-      const label = b.kind === "completed" ? "Completed" : scheduleStatusMeta[sk].label
+      const label = b.kind === "completed" ? t("Completed") : t(scheduleStatusMeta[sk].label)
       const meta = b.kind === "completed" ? { c: "var(--text-body)", bg: "var(--status-grey-bg)", dot: "var(--status-grey-dot)" } : scheduleStatusMeta[sk]
       const reqNum = 2000 + (v.plate.charCodeAt(3) % 90) + Math.round(b.s)
       return {
@@ -449,29 +455,29 @@ export function useVehicleSchedule() {
         x: popover.x,
         y: popover.y,
         reqId: b.kind === "maint" ? `MNT-${reqNum}` : `REQ-${reqNum}`,
-        client: b.kind === "maint" ? "Scheduled Maintenance" : b.client,
-        origin: b.kind === "maint" ? "Workshop" : b.origin,
-        dest: b.kind === "maint" ? "Depot bay" : b.dest,
+        client: b.kind === "maint" ? t("Scheduled Maintenance") : b.client,
+        origin: b.kind === "maint" ? t("Workshop") : b.origin,
+        dest: b.kind === "maint" ? t("Depot bay") : b.dest,
         recurring: b.recurring,
-        statusLabel: b.delayed ? "Delayed" : label,
+        statusLabel: b.delayed ? t("Delayed") : label,
         statusColor: b.delayed ? "var(--status-red-fg)" : meta.c,
         statusBg: b.delayed ? "var(--status-red-bg)" : meta.bg,
         statusDot: b.delayed ? "var(--status-red-dot)" : meta.dot,
         fields: [
-          { label: "Vehicle", value: v.plate },
-          { label: "Driver", value: b.driver || "—" },
-          { label: "Cargo", value: b.cargo || "—" },
-          { label: "Window", value: `${clockLabel(aS)}–${clockLabel(aE)}` },
-          { label: "Date", value: new Date(aS).toLocaleDateString("en-GB", { day: "2-digit", month: "short" }) },
-          { label: "Depot", value: v.depot },
+          { label: t("Vehicle"), value: v.plate },
+          { label: t("Driver"), value: b.driver || "—" },
+          { label: t("Cargo"), value: b.cargo || "—" },
+          { label: t("Window"), value: `${clockLabel(aS)}–${clockLabel(aE)}` },
+          { label: tc("date"), value: new Date(aS).toLocaleDateString("en-GB", { day: "2-digit", month: "short" }) },
+          { label: t("Depot"), value: v.depot },
         ],
         onReassign: () => {
           setPopover(null)
-          showToast(`↦ Reassign — ${v.plate} · drag support coming soon`)
+          showToast(t("↦ Reassign — {{plate}} · drag support coming soon", { plate: v.plate }))
         },
         onViewTrip: () => {
           setPopover(null)
-          showToast(`▸ Opening trip ${b.kind === "maint" ? "MNT" : "REQ"}-${reqNum}`)
+          showToast(t("▸ Opening trip {{tripId}}", { tripId: `${b.kind === "maint" ? "MNT" : "REQ"}-${reqNum}` }))
         },
       }
     }
@@ -484,13 +490,14 @@ export function useVehicleSchedule() {
       slotLabel: `${clockLabel(popover.gapStartMs)}–${clockLabel(popover.gapEndMs)} · ${dayLabel(popover.gapStartMs)}`,
       onCreate: () => {
         setPopover(null)
-        showToast(`＋ New request pre-filled — ${v.plate} @ ${clockLabel(popover.gapStartMs)}`)
+        showToast(t("＋ New request pre-filled — {{plate}} @ {{time}}", { plate: v.plate, time: clockLabel(popover.gapStartMs) }))
       },
     }
-  }, [popover, showToast])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [popover, showToast, t, tc])
 
-  const onExport = useCallback(() => showToast("⬇ Exporting schedule (PDF)…"), [showToast])
-  const onNewRequest = useCallback(() => showToast("＋ Opening New Request form…"), [showToast])
+  const onExport = useCallback(() => showToast(t("⬇ Exporting schedule (PDF)…")), [showToast, t])
+  const onNewRequest = useCallback(() => showToast(t("＋ Opening New Request form…")), [showToast, t])
 
   return {
     toast,

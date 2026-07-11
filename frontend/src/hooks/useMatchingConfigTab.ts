@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
+import i18n from "@/i18n"
 import { useToast } from "@/hooks/useToast"
 import { getSettings, updateMatchingConfig } from "@/services/settingsService"
 import { defaultSettings } from "@/lib/mock-data/settings"
@@ -61,7 +62,7 @@ export function useMatchingConfigTab() {
 
   const resetToDefault = useCallback(() => {
     setForm({ weights: { ...defaultSettings.matching.weights }, hardConstraints: { ...defaultSettings.matching.hardConstraints }, recommendationCount: defaultSettings.matching.recommendationCount })
-    showToast("↺ Reset to default weights")
+    showToast(i18n.t("↺ Reset to default weights", { ns: "settings" }))
   }, [showToast])
 
   const sum = form ? weightsSum(form.weights) : 100
@@ -71,7 +72,7 @@ export function useMatchingConfigTab() {
   const save = useCallback(async () => {
     if (!form) return
     if (weightsSum(form.weights) !== 100) {
-      showToast("⚠ Weights must sum to 100% — use Normalize or adjust manually")
+      showToast(i18n.t("⚠ Weights must sum to 100% — use Normalize or adjust manually", { ns: "settings" }))
       return
     }
     setSaving(true)
@@ -79,7 +80,7 @@ export function useMatchingConfigTab() {
       const updated = await updateMatchingConfig(form)
       setSaved(updated)
       setForm(updated)
-      showToast("✓ Matching configuration saved")
+      showToast(i18n.t("✓ Matching configuration saved", { ns: "settings" }))
     } finally {
       setSaving(false)
     }

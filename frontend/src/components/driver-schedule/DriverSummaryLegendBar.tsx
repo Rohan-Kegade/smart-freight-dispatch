@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react"
 import { RotateCw } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import type { UseDriverSchedule } from "@/hooks/useDriverSchedule"
 
 interface DriverSummaryLegendBarProps {
@@ -27,6 +28,7 @@ const summaryColors: Record<string, string> = {
 }
 
 export function DriverSummaryLegendBar({ summary }: DriverSummaryLegendBarProps) {
+  const { t } = useTranslation("drivers")
   const items: { value: string; label: string }[] = [
     { value: String(summary.driversShown), label: "Drivers shown" },
     { value: String(summary.idleNow), label: "Idle now" },
@@ -39,13 +41,13 @@ export function DriverSummaryLegendBar({ summary }: DriverSummaryLegendBarProps)
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3">
       <div className="flex flex-wrap items-center gap-3.5">
-        <span className="text-[10.5px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">Legend</span>
+        <span className="text-[10.5px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">{t("Legend")}</span>
         {legend.map((l) => (
           <div key={l.label} className="flex items-center gap-1.5">
             <span className="relative flex h-[13px] w-[22px] flex-shrink-0 items-center justify-end rounded pr-0.5" style={l.swatch}>
               {l.icon && <RotateCw className="size-[9px] text-white" strokeWidth={2.8} />}
             </span>
-            <span className="text-[11.5px] font-semibold whitespace-nowrap text-[var(--text-muted)]">{l.label}</span>
+            <span className="text-[11.5px] font-semibold whitespace-nowrap text-[var(--text-muted)]">{t(l.label)}</span>
           </div>
         ))}
       </div>
@@ -55,7 +57,7 @@ export function DriverSummaryLegendBar({ summary }: DriverSummaryLegendBarProps)
             <span className="font-mono text-[19px] leading-none font-semibold" style={{ color: summaryColors[s.label] }}>
               {s.value}
             </span>
-            <span className="text-[11px] font-semibold whitespace-nowrap text-[var(--text-subtle)]">{s.label}</span>
+            <span className="text-[11px] font-semibold whitespace-nowrap text-[var(--text-subtle)]">{t(s.label)}</span>
           </div>
         ))}
       </div>

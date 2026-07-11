@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { ToggleSwitch } from "@/components/vehicle-master/ToggleSwitch"
 import type { VehicleForm } from "@/types/vehicle"
@@ -13,6 +14,8 @@ const miniTh = "px-3 py-[9px] text-left text-[10.5px] font-bold tracking-[.04em]
 const miniTd = "px-3 py-[9px] align-top text-[12.5px] text-[var(--text-body)]"
 
 export function MaintenanceTab({ form, setFormField, toggleMaintenanceStatus }: MaintenanceTabProps) {
+  const { t } = useTranslation("fleet")
+  const { t: tc } = useTranslation("common")
   const maintOn = form.status === "maintenance"
 
   return (
@@ -24,15 +27,15 @@ export function MaintenanceTab({ form, setFormField, toggleMaintenanceStatus }: 
         )}
       >
         <div>
-          <div className="text-[13.5px] font-bold text-[var(--text-heading)]">Under Maintenance</div>
-          <div className="mt-0.5 text-xs text-[var(--text-subtle)]">Removes vehicle from the matching pool immediately.</div>
+          <div className="text-[13.5px] font-bold text-[var(--text-heading)]">{t("Under Maintenance")}</div>
+          <div className="mt-0.5 text-xs text-[var(--text-subtle)]">{t("Removes vehicle from the matching pool immediately.")}</div>
         </div>
         <ToggleSwitch on={maintOn} onToggle={toggleMaintenanceStatus} />
       </div>
 
       <div className="mt-[18px] grid grid-cols-1 gap-3.5 min-[500px]:grid-cols-2">
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Last Service Date</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Last Service Date")}</label>
           <input
             type="date"
             value={form.lastServiceDate}
@@ -41,7 +44,7 @@ export function MaintenanceTab({ form, setFormField, toggleMaintenanceStatus }: 
           />
         </div>
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Odometer at Service (km)</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Odometer at Service (km)")}</label>
           <input
             type="number"
             value={form.lastOdo}
@@ -50,7 +53,7 @@ export function MaintenanceTab({ form, setFormField, toggleMaintenanceStatus }: 
           />
         </div>
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Next Service Due (date)</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Next Service Due (date)")}</label>
           <input
             type="date"
             value={form.nextServiceDate}
@@ -59,7 +62,7 @@ export function MaintenanceTab({ form, setFormField, toggleMaintenanceStatus }: 
           />
         </div>
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Next Service Due (km)</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Next Service Due (km)")}</label>
           <input
             type="number"
             value={form.nextKm}
@@ -69,15 +72,15 @@ export function MaintenanceTab({ form, setFormField, toggleMaintenanceStatus }: 
         </div>
       </div>
 
-      <div className="my-[22px] text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">Maintenance History</div>
+      <div className="my-[22px] text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">{t("Maintenance History")}</div>
       {form.maintHistory.length > 0 ? (
         <div className="overflow-hidden rounded-[11px] border border-[var(--border-subtle)]">
           <table className="w-full border-collapse">
             <thead>
               <tr className="bg-[var(--surface-sidebar)]">
-                <th className={miniTh}>Date</th>
-                <th className={miniTh}>Service</th>
-                <th className={`${miniTh} text-right`}>Cost</th>
+                <th className={miniTh}>{tc("date")}</th>
+                <th className={miniTh}>{t("Service")}</th>
+                <th className={`${miniTh} text-right`}>{t("Cost")}</th>
               </tr>
             </thead>
             <tbody>
@@ -96,7 +99,7 @@ export function MaintenanceTab({ form, setFormField, toggleMaintenanceStatus }: 
         </div>
       ) : (
         <div className="rounded-[11px] border border-dashed border-[var(--border-subtle)] p-6 text-center text-[12.5px] text-[var(--text-subtle)]">
-          No maintenance history yet.
+          {t("No maintenance history yet.")}
         </div>
       )}
     </>

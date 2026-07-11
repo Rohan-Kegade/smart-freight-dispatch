@@ -1,4 +1,5 @@
 import type { WeightUnit } from "@/types/common"
+import type { LanguageCode } from "@/i18n/languages"
 
 export type { WeightUnit } from "@/types/common"
 
@@ -186,6 +187,7 @@ export interface UserPreferences {
   weightUnit: WeightUnit
   defaultLandingPage: string
   theme: ThemePref
+  language: LanguageCode
 }
 
 // Aggregate

@@ -1,4 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, LogOut, Settings, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { navGroups } from "@/lib/nav";
@@ -30,6 +31,7 @@ export function Sidebar({
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { can } = usePermissions();
+  const { t } = useTranslation("nav");
   const visibleNavGroups = navGroups
     .map((group) => ({ ...group, items: group.items.filter((item) => !item.module || can(item.module, "view")) }))
     .filter((group) => group.items.length > 0);
@@ -82,7 +84,7 @@ export function Sidebar({
 
           <button
             onClick={onToggleCollapsed}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? t("expandSidebar") : t("collapseSidebar")}
             className={cn(
               "hidden size-6 flex-shrink-0 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-muted)] shadow-sm transition-colors hover:border-[var(--status-blue-dot)] hover:text-[var(--status-blue-dot)] sm:flex",
               !collapsed && "ml-auto",
@@ -98,8 +100,8 @@ export function Sidebar({
 
         <nav className="flex flex-1 flex-col px-3 pb-2">
           {visibleNavGroups.map((group, groupIndex) => (
-            <div key={group.heading ?? `group-${groupIndex}`}>
-              {group.heading && (
+            <div key={group.headingKey ?? `group-${groupIndex}`}>
+              {group.headingKey && (
                 <div className={cn("px-3 pt-4 pb-1.5", collapsed && "sm:px-0")}>
                   <span
                     className={cn(
@@ -107,7 +109,7 @@ export function Sidebar({
                       labelClass,
                     )}
                   >
-                    {group.heading}
+                    {t(group.headingKey)}
                   </span>
                   <div
                     className={cn(
@@ -136,17 +138,19 @@ export function Sidebar({
                     />
                   );
 
+                  const label = t(item.labelKey);
+
                   if (item.to) {
                     return (
                       <Link
-                        key={item.label}
+                        key={item.labelKey}
                         to={item.to}
                         onClick={onClose}
                         className={itemClassName}
                       >
                         {icon}
                         <span className={cn("truncate text-sm", labelClass)}>
-                          {item.label}
+                          {label}
                         </span>
                       </Link>
                     );
@@ -154,18 +158,18 @@ export function Sidebar({
 
                   return (
                     <a
-                      key={item.label}
+                      key={item.labelKey}
                       href="#"
                       onClick={(e) => {
                         e.preventDefault();
-                        onPlaceholderClick(item.label);
+                        onPlaceholderClick(label);
                         onClose();
                       }}
                       className={itemClassName}
                     >
                       {icon}
                       <span className={cn("truncate text-sm", labelClass)}>
-                        {item.label}
+                        {label}
                       </span>
                     </a>
                   );
@@ -186,7 +190,7 @@ export function Sidebar({
           </div>
           <div className={cn("min-w-0 flex-1", labelBlockClass)}>
             <div className="truncate text-[13px] leading-tight font-semibold text-[var(--text-heading)]">
-              {user?.name ?? "Signed out"}
+              {user?.name ?? t("signedOut")}
             </div>
             <div className="truncate text-[11px] leading-tight text-[var(--text-muted)]">
               {user?.role ?? ""}
@@ -197,7 +201,7 @@ export function Sidebar({
               logout();
               navigate("/login", { replace: true });
             }}
-            title="Log out"
+            title={t("logOut")}
             className={cn(
               "flex size-7 flex-shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)]",
               collapsed && "sm:hidden",
@@ -223,7 +227,7 @@ export function Sidebar({
               className="size-[18px] flex-shrink-0"
               strokeWidth={1.8}
             />
-            <span className={cn("truncate text-sm", labelClass)}>Settings</span>
+            <span className={cn("truncate text-sm", labelClass)}>{t("settings")}</span>
           </Link>
         </div>
       </aside>

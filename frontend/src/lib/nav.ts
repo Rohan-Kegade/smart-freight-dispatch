@@ -2,7 +2,8 @@ import { Bell, Calendar, CalendarClock, FilePlus2, LayoutGrid, List, MapPin, Rep
 import type { PermissionModule } from "@/types/settings"
 
 export interface NavItem {
-  label: string
+  /** Translation key in the "nav" namespace — render with t(labelKey, { ns: "nav" }). */
+  labelKey: string
   icon: LucideIcon
   iconColor: string
   to?: string
@@ -11,42 +12,42 @@ export interface NavItem {
 }
 
 export interface NavGroup {
-  heading?: string
+  headingKey?: string
   items: NavItem[]
 }
 
 export const navGroups: NavGroup[] = [
   {
     items: [
-      { label: "Dashboard", icon: LayoutGrid, iconColor: "var(--status-blue-dot)", to: "/dashboard" },
-      { label: "Notifications", icon: Bell, iconColor: "var(--status-red-dot)", to: "/notifications" },
+      { labelKey: "dashboard", icon: LayoutGrid, iconColor: "var(--status-blue-dot)", to: "/dashboard" },
+      { labelKey: "notifications", icon: Bell, iconColor: "var(--status-red-dot)", to: "/notifications" },
     ],
   },
   {
-    heading: "Requests",
+    headingKey: "sectionRequests",
     items: [
-      { label: "New Request", icon: FilePlus2, iconColor: "var(--status-amber-dot)", to: "/requests/new", module: "requests" },
-      { label: "Requests", icon: List, iconColor: "var(--status-amber-dot)", to: "/requests", module: "requests" },
+      { labelKey: "newRequest", icon: FilePlus2, iconColor: "var(--status-amber-dot)", to: "/requests/new", module: "requests" },
+      { labelKey: "requests", icon: List, iconColor: "var(--status-amber-dot)", to: "/requests", module: "requests" },
     ],
   },
   {
-    heading: "Operations",
-    items: [{ label: "Trip Tracking", icon: MapPin, iconColor: "#0891b2", to: "/tracking", module: "tripTracking" }],
+    headingKey: "sectionOperations",
+    items: [{ labelKey: "tripTracking", icon: MapPin, iconColor: "#0891b2", to: "/tracking", module: "tripTracking" }],
   },
   {
-    heading: "Master Data",
+    headingKey: "sectionMasterData",
     items: [
-      { label: "Fleet", icon: Truck, iconColor: "#059669", to: "/fleet", module: "fleet" },
-      { label: "Drivers", icon: User, iconColor: "#7c3aed", to: "/drivers", module: "drivers" },
-      { label: "Clients", icon: Users, iconColor: "#ea580c", to: "/clients", module: "clients" },
-      { label: "Contracts", icon: Repeat, iconColor: "#0369a1", to: "/recurring-routes", module: "scheduledRoutes" },
+      { labelKey: "fleet", icon: Truck, iconColor: "#059669", to: "/fleet", module: "fleet" },
+      { labelKey: "drivers", icon: User, iconColor: "#7c3aed", to: "/drivers", module: "drivers" },
+      { labelKey: "clients", icon: Users, iconColor: "#ea580c", to: "/clients", module: "clients" },
+      { labelKey: "contracts", icon: Repeat, iconColor: "#0369a1", to: "/recurring-routes", module: "scheduledRoutes" },
     ],
   },
   {
-    heading: "Charts",
+    headingKey: "sectionCharts",
     items: [
-      { label: "Driver", icon: CalendarClock, iconColor: "#0d9488", to: "/driver-schedule", module: "drivers" },
-      { label: "Vehicle", icon: Calendar, iconColor: "#e11d48", to: "/schedule", module: "fleet" },
+      { labelKey: "driverChart", icon: CalendarClock, iconColor: "#0d9488", to: "/driver-schedule", module: "drivers" },
+      { labelKey: "vehicleChart", icon: Calendar, iconColor: "#e11d48", to: "/schedule", module: "fleet" },
     ],
   },
 ]

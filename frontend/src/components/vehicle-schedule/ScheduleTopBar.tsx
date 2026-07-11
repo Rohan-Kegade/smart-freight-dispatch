@@ -1,4 +1,5 @@
 import { Menu, Plus, Printer } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import type { RangeMode } from "@/types/schedule"
@@ -20,6 +21,7 @@ const rangeDefs: { v: RangeMode; l: string }[] = [
 ]
 
 export function ScheduleTopBar({ windowLabel, mode, onModeChange, onToggleNav, onExport, onNewRequest }: ScheduleTopBarProps) {
+  const { t } = useTranslation("fleet")
   return (
     <header className="sticky top-0 z-50 flex items-center justify-between gap-3.5 border-b border-[var(--border-subtle)] bg-[var(--surface-page)]/[.92] px-4 py-3 backdrop-blur-md sm:px-6 sm:py-3">
       <div className="flex min-w-0 items-center gap-3.5">
@@ -30,9 +32,9 @@ export function ScheduleTopBar({ windowLabel, mode, onModeChange, onToggleNav, o
           <Menu className="size-5" strokeWidth={2} />
         </button>
         <div className="min-w-0">
-          <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">Vehicle Schedule</h1>
+          <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">{t("Vehicle Schedule")}</h1>
           <div className="mt-[3px] hidden text-[12.5px] font-medium text-[var(--text-subtle)] sm:block">
-            Timeline allocation · <span className="font-mono font-semibold text-[var(--text-body)]">{windowLabel}</span>
+            {t("Timeline allocation")} · <span className="font-mono font-semibold text-[var(--text-body)]">{windowLabel}</span>
           </div>
         </div>
       </div>
@@ -48,13 +50,13 @@ export function ScheduleTopBar({ windowLabel, mode, onModeChange, onToggleNav, o
                 mode === r.v ? "bg-[var(--surface-card)] text-[var(--text-heading)] shadow-[0_1px_2px_rgba(16,24,40,.12)]" : "bg-transparent text-[var(--text-subtle)]"
               )}
             >
-              {r.l}
+              {t(r.l)}
             </button>
           ))}
         </div>
         <button
           onClick={onExport}
-          title="Export / print"
+          title={t("Export / print")}
           className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)]"
         >
           <Printer className="size-[18px]" strokeWidth={1.8} />
@@ -64,7 +66,7 @@ export function ScheduleTopBar({ windowLabel, mode, onModeChange, onToggleNav, o
           className="gap-1.5 rounded-[10px] bg-[var(--status-blue-dot)] px-2.5 text-sm font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:bg-[var(--status-blue-dot)] hover:brightness-110 sm:px-4"
         >
           <Plus className="size-[17px]" strokeWidth={2.4} />
-          <span className="hidden min-[900px]:inline">New Request</span>
+          <span className="hidden min-[900px]:inline">{t("New Request")}</span>
         </Button>
       </div>
     </header>

@@ -1,0 +1,18 @@
+{
+  "Notifications": "Notifications",
+  "{{count}} unread": "{{count}} unread",
+  "Mark all read": "Mark all read",
+  "Loading notifications…": "Loading notifications…",
+  "▸ Navigating…": "▸ Navigating…",
+  "Unread": "Unread",
+  "All severity": "All severity",
+  "Critical": "Critical",
+  "Warning": "Warning",
+  "All types": "All types",
+  "Unmatched": "Unmatched",
+  "Delay": "Delay",
+  "Document": "Document",
+  "Duty hours": "Duty hours",
+  "All clear": "All clear",
+  "Nothing matches these filters.": "Nothing matches these filters."
+}

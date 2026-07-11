@@ -1,4 +1,5 @@
 import { AlertTriangle } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 
 interface ConfirmDialogProps {
@@ -11,7 +12,8 @@ interface ConfirmDialogProps {
   onCancel: () => void
 }
 
-export function ConfirmDialog({ open, title, message, confirmLabel = "Confirm", tone = "warning", onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, title, message, confirmLabel, tone = "warning", onConfirm, onCancel }: ConfirmDialogProps) {
+  const { t: tCommon } = useTranslation("common")
   if (!open) return null
 
   const toneColor = tone === "danger" ? "var(--status-red-fg)" : "var(--status-amber-fg)"
@@ -28,14 +30,14 @@ export function ConfirmDialog({ open, title, message, confirmLabel = "Confirm", 
         <p className="m-0 mb-5 text-[13.5px] leading-relaxed text-[var(--text-muted)]">{message}</p>
         <div className="flex justify-end gap-2.5">
           <button onClick={onCancel} className="rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]">
-            Cancel
+            {tCommon("cancel")}
           </button>
           <button
             onClick={onConfirm}
             className="rounded-[10px] border-none px-4 py-2.5 text-[13.5px] font-bold text-white shadow-sm hover:brightness-110"
             style={{ background: toneColor }}
           >
-            {confirmLabel}
+            {confirmLabel ?? tCommon("confirm")}
           </button>
         </div>
       </div>

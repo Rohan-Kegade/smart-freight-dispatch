@@ -1,0 +1,22 @@
+{
+  "dashboard": "لوحة التحكم",
+  "notifications": "الإشعارات",
+  "sectionRequests": "الطلبات",
+  "newRequest": "طلب جديد",
+  "requests": "الطلبات",
+  "sectionOperations": "العمليات",
+  "tripTracking": "تتبع الرحلات",
+  "sectionMasterData": "البيانات الأساسية",
+  "fleet": "الأسطول",
+  "drivers": "السائقون",
+  "clients": "العملاء",
+  "contracts": "العقود",
+  "sectionCharts": "المخططات الزمنية",
+  "driverChart": "السائق",
+  "vehicleChart": "المركبة",
+  "settings": "الإعدادات",
+  "logOut": "تسجيل الخروج",
+  "signedOut": "تم تسجيل الخروج",
+  "expandSidebar": "توسيع الشريط الجانبي",
+  "collapseSidebar": "طي الشريط الجانبي"
+}

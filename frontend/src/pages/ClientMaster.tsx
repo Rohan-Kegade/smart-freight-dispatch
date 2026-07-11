@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { ClientTopBar } from "@/components/client-master/ClientTopBar"
@@ -11,6 +12,7 @@ import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useClientMaster } from "@/hooks/useClientMaster"
 
 export function ClientMaster() {
+  const { t } = useTranslation("clients")
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const cm = useClientMaster()
@@ -20,7 +22,7 @@ export function ClientMaster() {
       <Sidebar
         navOpen={navOpen}
         onClose={closeNav}
-        onPlaceholderClick={() => cm.showToast("▸ Navigating…")}
+        onPlaceholderClick={() => cm.showToast(t("▸ Navigating…"))}
         collapsed={collapsed}
         onToggleCollapsed={toggleCollapsed}
       />
@@ -49,7 +51,7 @@ export function ClientMaster() {
           />
 
           {cm.loading ? (
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">Loading clients…</div>
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">{t("Loading clients…")}</div>
           ) : cm.error ? (
             <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{cm.error}</div>
           ) : (

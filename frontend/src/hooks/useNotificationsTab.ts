@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
+import i18n from "@/i18n"
 import { useToast } from "@/hooks/useToast"
 import { getSettings, updateNotificationConfig } from "@/services/settingsService"
 import type { NotificationChannel, NotificationConfig, NotificationEventKey } from "@/types/settings"
@@ -61,7 +62,7 @@ export function useNotificationsTab() {
       const updated = await updateNotificationConfig(form)
       setSaved(updated)
       setForm(updated)
-      showToast("✓ Notification settings saved")
+      showToast(i18n.t("✓ Notification settings saved", { ns: "settings" }))
     } finally {
       setSaving(false)
     }

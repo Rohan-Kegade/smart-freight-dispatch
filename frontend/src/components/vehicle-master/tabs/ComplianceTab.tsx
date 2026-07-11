@@ -1,4 +1,5 @@
 import { Upload } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { permitOptions } from "@/lib/mock-data/vehicles"
 import { compliancePillForDate } from "@/lib/vehicle-utils"
@@ -27,6 +28,7 @@ interface FieldBoxProps {
 }
 
 function FieldBox({ label, pillIso, error, children }: FieldBoxProps) {
+  const { t } = useTranslation("fleet")
   const pill = pillIso ? compliancePillForDate(pillIso) : null
   return (
     <div className="rounded-[11px] border border-[var(--border-subtle)] px-3.5 py-[13px]">
@@ -34,7 +36,7 @@ function FieldBox({ label, pillIso, error, children }: FieldBoxProps) {
         <label className="text-[12.5px] font-bold text-[var(--text-body)]">{label}</label>
         {pill && (
           <span className="rounded-md px-2 py-0.5 text-[10.5px] font-bold" style={{ background: pill.bg, color: pill.color }}>
-            {pill.label}
+            {t(pill.label)}
           </span>
         )}
       </div>
@@ -45,25 +47,26 @@ function FieldBox({ label, pillIso, error, children }: FieldBoxProps) {
 }
 
 export function ComplianceTab({ form, errors, setFormField, onUpload }: ComplianceTabProps) {
+  const { t } = useTranslation("fleet")
   const uploadBtnClass =
     "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[9px] border border-dashed border-[var(--border-default)] bg-[var(--surface-sidebar)] px-3 py-[9px] text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)]"
 
   return (
     <div className="flex flex-col gap-3.5">
-      <FieldBox label="Registration Certificate (RC) Expiry" pillIso={form.rcExpiry}>
+      <FieldBox label={t("Registration Certificate (RC) Expiry")} pillIso={form.rcExpiry}>
         <input
           type="date"
           value={form.rcExpiry}
           onChange={(e) => setFormField("rcExpiry", e.target.value)}
           className={inputClass(false, true)}
         />
-        <button onClick={() => onUpload("Registration Certificate (RC) Expiry")} className={uploadBtnClass}>
+        <button onClick={() => onUpload(t("Registration Certificate (RC) Expiry"))} className={uploadBtnClass}>
           <Upload className="size-3.5" strokeWidth={1.9} />
-          Attach
+          {t("Attach")}
         </button>
       </FieldBox>
 
-      <FieldBox label="Insurance Policy Number">
+      <FieldBox label={t("Insurance Policy Number")}>
         <input
           value={form.insPolicy}
           onChange={(e) => setFormField("insPolicy", e.target.value)}
@@ -72,33 +75,33 @@ export function ComplianceTab({ form, errors, setFormField, onUpload }: Complian
         />
       </FieldBox>
 
-      <FieldBox label="Insurance Expiry *" pillIso={form.insExpiry} error={errors.insExpiry}>
+      <FieldBox label={t("Insurance Expiry *")} pillIso={form.insExpiry} error={errors.insExpiry}>
         <input
           type="date"
           value={form.insExpiry}
           onChange={(e) => setFormField("insExpiry", e.target.value)}
           className={inputClass(!!errors.insExpiry, true)}
         />
-        <button onClick={() => onUpload("Insurance Expiry")} className={uploadBtnClass}>
+        <button onClick={() => onUpload(t("Insurance Expiry"))} className={uploadBtnClass}>
           <Upload className="size-3.5" strokeWidth={1.9} />
-          Attach
+          {t("Attach")}
         </button>
       </FieldBox>
 
-      <FieldBox label="Fitness Certificate Expiry" pillIso={form.fitnessExpiry}>
+      <FieldBox label={t("Fitness Certificate Expiry")} pillIso={form.fitnessExpiry}>
         <input
           type="date"
           value={form.fitnessExpiry}
           onChange={(e) => setFormField("fitnessExpiry", e.target.value)}
           className={inputClass(false, true)}
         />
-        <button onClick={() => onUpload("Fitness Certificate Expiry")} className={uploadBtnClass}>
+        <button onClick={() => onUpload(t("Fitness Certificate Expiry"))} className={uploadBtnClass}>
           <Upload className="size-3.5" strokeWidth={1.9} />
-          Attach
+          {t("Attach")}
         </button>
       </FieldBox>
 
-      <FieldBox label="Permit Type">
+      <FieldBox label={t("Permit Type")}>
         <select
           value={form.permitType}
           onChange={(e) => setFormField("permitType", e.target.value as VehicleForm["permitType"])}
@@ -112,29 +115,29 @@ export function ComplianceTab({ form, errors, setFormField, onUpload }: Complian
         </select>
       </FieldBox>
 
-      <FieldBox label="Permit Expiry" pillIso={form.permitExpiry}>
+      <FieldBox label={t("Permit Expiry")} pillIso={form.permitExpiry}>
         <input
           type="date"
           value={form.permitExpiry}
           onChange={(e) => setFormField("permitExpiry", e.target.value)}
           className={inputClass(false, true)}
         />
-        <button onClick={() => onUpload("Permit Expiry")} className={uploadBtnClass}>
+        <button onClick={() => onUpload(t("Permit Expiry"))} className={uploadBtnClass}>
           <Upload className="size-3.5" strokeWidth={1.9} />
-          Attach
+          {t("Attach")}
         </button>
       </FieldBox>
 
-      <FieldBox label="PUC (Pollution) Expiry" pillIso={form.pucExpiry}>
+      <FieldBox label={t("PUC (Pollution) Expiry")} pillIso={form.pucExpiry}>
         <input
           type="date"
           value={form.pucExpiry}
           onChange={(e) => setFormField("pucExpiry", e.target.value)}
           className={inputClass(false, true)}
         />
-        <button onClick={() => onUpload("PUC (Pollution) Expiry")} className={uploadBtnClass}>
+        <button onClick={() => onUpload(t("PUC (Pollution) Expiry"))} className={uploadBtnClass}>
           <Upload className="size-3.5" strokeWidth={1.9} />
-          Attach
+          {t("Attach")}
         </button>
       </FieldBox>
     </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import type { RequestStatus } from "@/types/request"
 
@@ -19,6 +20,7 @@ const TAB_DEFS: [RequestStatus | "all", string][] = [
 ]
 
 export function StatusTabs({ tab, onTabChange, total, counts }: StatusTabsProps) {
+  const { t } = useTranslation("requests")
   const countFor = (k: RequestStatus | "all") => (k === "all" ? total : counts[k])
 
   return (
@@ -34,7 +36,7 @@ export function StatusTabs({ tab, onTabChange, total, counts }: StatusTabsProps)
               on ? "bg-[var(--surface-card)] text-[var(--text-heading)] shadow-[0_1px_3px_rgba(16,24,40,.12)]" : "bg-transparent text-[var(--text-subtle)]"
             )}
           >
-            {label}
+            {t(label)}
             <span
               className={cn(
                 "min-w-5 rounded-full px-[7px] py-px text-center text-[11px] font-bold",

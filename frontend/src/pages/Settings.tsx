@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { Navigate, useParams } from "react-router-dom"
 import { Menu } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { SettingsNav } from "@/components/settings/SettingsNav"
@@ -24,6 +25,8 @@ import { settingsTabs } from "@/types/settings"
 import type { SettingsTabKey } from "@/types/settings"
 
 export function Settings() {
+  const { t } = useTranslation("settings")
+  const { t: tCommon } = useTranslation("common")
   const { tab: tabParam } = useParams<{ tab: string }>()
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
@@ -64,8 +67,8 @@ export function Settings() {
             <Menu className="size-5" strokeWidth={2} />
           </button>
           <div>
-            <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight text-[var(--text-heading)]">Settings</h1>
-            <p className="m-0 mt-0.5 text-[12.5px] text-[var(--text-muted)]">Organization-wide configuration for admins and dispatch leads.</p>
+            <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight text-[var(--text-heading)]">{tCommon("settings")}</h1>
+            <p className="m-0 mt-0.5 text-[12.5px] text-[var(--text-muted)]">{t("Organization-wide configuration for admins and dispatch leads.")}</p>
           </div>
         </header>
 

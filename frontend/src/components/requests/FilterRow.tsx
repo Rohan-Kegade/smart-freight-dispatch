@@ -1,4 +1,5 @@
 import { ChevronDown, X } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import type { CargoCategory, RequestDateFilter, RequestPriority, RequestTypeFilter } from "@/types/request"
 
 interface FilterRowProps {
@@ -23,6 +24,7 @@ function FilterSelect<T extends string>({
   onChange: (value: T) => void
   options: { value: T; label: string }[]
 }) {
+  const { t } = useTranslation("requests")
   return (
     <div className="relative inline-flex">
       <select
@@ -32,7 +34,7 @@ function FilterSelect<T extends string>({
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
-            {o.label}
+            {t(o.label)}
           </option>
         ))}
       </select>
@@ -53,6 +55,7 @@ export function FilterRow({
   hasActiveFilters,
   onClearFilters,
 }: FilterRowProps) {
+  const { t: tc } = useTranslation("common")
   return (
     <div className="flex flex-wrap items-center gap-2 px-4 pt-3.5 sm:px-6">
       <FilterSelect
@@ -100,7 +103,7 @@ export function FilterRow({
       {hasActiveFilters && (
         <button onClick={onClearFilters} className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[var(--status-red-dot)]">
           <X className="size-[13px]" strokeWidth={2.2} />
-          Clear filters
+          {tc("clearFilters")}
         </button>
       )}
     </div>

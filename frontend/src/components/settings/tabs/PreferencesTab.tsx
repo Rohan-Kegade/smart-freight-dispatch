@@ -1,8 +1,11 @@
 import { Monitor, Moon, Sun } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { SettingsSaveBar } from "@/components/settings/SettingsSaveBar"
 import { navItems } from "@/lib/nav"
 import { useTheme, type ThemeSetting } from "@/context/ThemeContext"
+import { useLanguage } from "@/context/LanguageContext"
+import { supportedLanguages, type LanguageCode } from "@/i18n/languages"
 import type { UsePreferencesTab } from "@/hooks/usePreferencesTab"
 import type { DateFormatPref, DistanceUnit, WeightUnit } from "@/types/settings"
 
@@ -20,19 +23,23 @@ const themeOptions: { value: ThemeSetting; label: string; icon: typeof Sun }[] =
 
 export function PreferencesTab({ tab }: { tab: UsePreferencesTab }) {
   const { themeSetting, setTheme } = useTheme()
-  if (tab.loading || !tab.form) return <div className="text-[13px] text-[var(--text-subtle)]">Loading…</div>
+  const { language, setLanguage } = useLanguage()
+  const { t: tNav } = useTranslation("nav")
+  const { t } = useTranslation("settings")
+  const { t: tCommon } = useTranslation("common")
+  if (tab.loading || !tab.form) return <div className="text-[13px] text-[var(--text-subtle)]">{tCommon("loading")}</div>
   const { form, setField } = tab
 
   return (
     <div className="flex flex-col gap-7">
       <div>
-        <h2 className="m-0 mb-1 text-[15px] font-bold text-[var(--text-heading)]">General Preferences</h2>
-        <p className="m-0 text-[13px] text-[var(--text-muted)]">Personal display preferences for your account.</p>
+        <h2 className="m-0 mb-1 text-[15px] font-bold text-[var(--text-heading)]">{t("General Preferences")}</h2>
+        <p className="m-0 text-[13px] text-[var(--text-muted)]">{t("Personal display preferences for your account.")}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-5 min-[560px]:grid-cols-2">
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Date Format</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Date Format")}</label>
           <select value={form.dateFormat} onChange={(e) => setField("dateFormat", e.target.value as DateFormatPref)} className={selectClass}>
             {dateFormats.map((f) => (
               <option key={f} value={f}>
@@ -43,7 +50,7 @@ export function PreferencesTab({ tab }: { tab: UsePreferencesTab }) {
         </div>
 
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Distance Unit</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Distance Unit")}</label>
           <select value={form.distanceUnit} onChange={(e) => setField("distanceUnit", e.target.value as DistanceUnit)} className={selectClass}>
             {distanceUnits.map((u) => (
               <option key={u} value={u}>
@@ -54,7 +61,7 @@ export function PreferencesTab({ tab }: { tab: UsePreferencesTab }) {
         </div>
 
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Weight Unit</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Weight Unit")}</label>
           <select value={form.weightUnit} onChange={(e) => setField("weightUnit", e.target.value as WeightUnit)} className={selectClass}>
             {weightUnits.map((u) => (
               <option key={u} value={u}>
@@ -65,20 +72,32 @@ export function PreferencesTab({ tab }: { tab: UsePreferencesTab }) {
         </div>
 
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Default Landing Page</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Default Landing Page")}</label>
           <select value={form.defaultLandingPage} onChange={(e) => setField("defaultLandingPage", e.target.value)} className={selectClass}>
             {navItems
               .filter((item): item is typeof item & { to: string } => !!item.to)
               .map((item) => (
                 <option key={item.to} value={item.to}>
-                  {item.label}
+                  {tNav(item.labelKey)}
                 </option>
               ))}
           </select>
         </div>
 
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Theme</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Language")}</label>
+          <select value={language} onChange={(e) => setLanguage(e.target.value as LanguageCode)} className={selectClass}>
+            {supportedLanguages.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.label} ({l.englishLabel})
+              </option>
+            ))}
+          </select>
+          <p className="mt-[5px] text-[11.5px] text-[var(--text-subtle)]">{t("Applies immediately — no need to save.")}</p>
+        </div>
+
+        <div>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Theme")}</label>
           <div className="inline-flex rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] p-1">
             {themeOptions.map((opt) => {
               const active = themeSetting === opt.value
@@ -93,12 +112,12 @@ export function PreferencesTab({ tab }: { tab: UsePreferencesTab }) {
                   )}
                 >
                   <opt.icon className="size-[14px]" strokeWidth={2} />
-                  {opt.label}
+                  {t(opt.label)}
                 </button>
               )
             })}
           </div>
-          <p className="mt-[5px] text-[11.5px] text-[var(--text-subtle)]">Applies immediately — no need to save.</p>
+          <p className="mt-[5px] text-[11.5px] text-[var(--text-subtle)]">{t("Applies immediately — no need to save.")}</p>
         </div>
       </div>
 

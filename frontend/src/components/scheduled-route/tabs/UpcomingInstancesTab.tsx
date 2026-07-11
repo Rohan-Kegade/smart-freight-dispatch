@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { instanceStatusMeta } from "@/lib/scheduled-route-utils"
 import type { RouteInstance } from "@/types/scheduled-route"
 import type { Vehicle } from "@/types/vehicle"
@@ -13,11 +14,13 @@ const th = "px-3 py-[9px] text-left text-[10.5px] font-bold tracking-[.04em] tex
 const td = "px-3 py-[10px] align-middle text-[12.5px]"
 
 export function UpcomingInstancesTab({ instances, vehicleById, driverById }: UpcomingInstancesTabProps) {
+  const { t } = useTranslation("contracts")
+  const { t: tc } = useTranslation("common")
   if (instances.length === 0) {
     return (
       <div className="rounded-[11px] border border-dashed border-[var(--border-subtle)] p-8 text-center">
-        <div className="text-sm font-bold text-[var(--text-muted)]">No upcoming occurrences</div>
-        <div className="mt-1 text-[12.5px] text-[var(--text-subtle)]">This route won't generate any trips in its current window — check the recurrence dates.</div>
+        <div className="text-sm font-bold text-[var(--text-muted)]">{t("No upcoming occurrences")}</div>
+        <div className="mt-1 text-[12.5px] text-[var(--text-subtle)]">{t("This route won't generate any trips in its current window — check the recurrence dates.")}</div>
       </div>
     )
   }
@@ -25,19 +28,18 @@ export function UpcomingInstancesTab({ instances, vehicleById, driverById }: Upc
   return (
     <div className="flex flex-col gap-3">
       <div className="text-[12.5px] text-[var(--text-subtle)]">
-        Preview of what the recurrence rule actually produces — <span className="font-semibold text-[var(--text-body)]">{instances.length} occurrences</span> in the
-        generation window.
+        {t("Preview of what the recurrence rule actually produces —")} <span className="font-semibold text-[var(--text-body)]">{t("{{count}} occurrences", { count: instances.length })}</span> {t("in the generation window.")}
       </div>
       <div className="overflow-hidden rounded-[11px] border border-[var(--border-subtle)]">
         <div className="max-h-[420px] overflow-y-auto">
           <table className="w-full min-w-[520px] border-collapse">
             <thead>
               <tr className="sticky top-0 bg-[var(--surface-sidebar)]">
-                <th className={th}>Date</th>
-                <th className={th}>Departure</th>
-                <th className={th}>Vehicle</th>
-                <th className={th}>Driver</th>
-                <th className={th}>Status</th>
+                <th className={th}>{tc("date")}</th>
+                <th className={th}>{t("Departure")}</th>
+                <th className={th}>{t("Vehicle")}</th>
+                <th className={th}>{t("Driver")}</th>
+                <th className={th}>{tc("status")}</th>
               </tr>
             </thead>
             <tbody>
@@ -57,8 +59,8 @@ export function UpcomingInstancesTab({ instances, vehicleById, driverById }: Upc
                         style={{ background: meta.bg, color: meta.color }}
                       >
                         <span className="size-1.5 flex-shrink-0 rounded-full" style={{ background: meta.dot }} />
-                        {meta.label}
-                        {i.appliedException && !["skip"].includes(i.appliedException.type) ? " · exception" : ""}
+                        {t(meta.label)}
+                        {i.appliedException && !["skip"].includes(i.appliedException.type) ? t(" · exception") : ""}
                       </span>
                     </td>
                   </tr>

@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 
 interface PaginationProps {
@@ -20,6 +21,7 @@ export function Pagination({
   onNext,
   onGoTo,
 }: PaginationProps) {
+  const { t } = useTranslation("common")
   if (filteredCount === 0) return null
 
   const start = (currentPage - 1) * pageSize
@@ -30,7 +32,7 @@ export function Pagination({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <span className="text-[12.5px] text-[var(--text-subtle)]">
-        Showing <span className="font-semibold text-[var(--text-body)]">{rangeText}</span> of{" "}
+        {t("showing")} <span className="font-semibold text-[var(--text-body)]">{rangeText}</span> {t("of")}{" "}
         <span className="font-semibold text-[var(--text-body)]">{filteredCount}</span>
       </span>
       <div className="flex items-center gap-[5px]">

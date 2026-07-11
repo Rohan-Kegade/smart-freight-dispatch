@@ -1,0 +1,22 @@
+{
+  "dashboard": "ダッシュボード",
+  "notifications": "通知",
+  "sectionRequests": "依頼",
+  "newRequest": "新規依頼",
+  "requests": "依頼一覧",
+  "sectionOperations": "運行管理",
+  "tripTracking": "配送追跡",
+  "sectionMasterData": "マスタデータ",
+  "fleet": "車両",
+  "drivers": "ドライバー",
+  "clients": "顧客",
+  "contracts": "契約",
+  "sectionCharts": "チャート",
+  "driverChart": "ドライバー",
+  "vehicleChart": "車両",
+  "settings": "設定",
+  "logOut": "ログアウト",
+  "signedOut": "ログアウトしました",
+  "expandSidebar": "サイドバーを展開",
+  "collapseSidebar": "サイドバーを折りたたむ"
+}

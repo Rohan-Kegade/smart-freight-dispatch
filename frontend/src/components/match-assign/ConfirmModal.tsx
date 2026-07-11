@@ -1,5 +1,6 @@
 import { Check, LayoutGrid, TriangleAlert, X } from "lucide-react"
 import { Link } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import type { ModalStage, SelectedAssignment } from "@/types/match-assign"
 
@@ -51,10 +52,12 @@ export function ConfirmModal({
   onClose,
   onConfirm,
 }: ConfirmModalProps) {
+  const { t } = useTranslation("matchAssign")
+  const { t: tCommon } = useTranslation("common")
   const notifiedBits: string[] = []
-  if (notifyDriver) notifiedBits.push("Driver notified")
-  if (notifyClient) notifiedBits.push("client emailed")
-  const notifiedNote = notifiedBits.length ? `✓ ${notifiedBits.join(" · ")}` : "No notifications sent"
+  if (notifyDriver) notifiedBits.push(t("Driver notified"))
+  if (notifyClient) notifiedBits.push(t("client emailed"))
+  const notifiedNote = notifiedBits.length ? `✓ ${notifiedBits.join(" · ")}` : t("No notifications sent")
 
   return (
     <>
@@ -64,8 +67,8 @@ export function ConfirmModal({
           <>
             <div className="mb-3.5 flex items-start justify-between gap-2.5">
               <div>
-                <div className="text-[17px] font-extrabold tracking-tight">Confirm assignment</div>
-                <div className="mt-0.5 text-[12.5px] text-[var(--text-subtle)]">Review before assigning {reqId}</div>
+                <div className="text-[17px] font-extrabold tracking-tight">{t("Confirm assignment")}</div>
+                <div className="mt-0.5 text-[12.5px] text-[var(--text-subtle)]">{t("Review before assigning {{reqId}}", { reqId })}</div>
               </div>
               <button onClick={onClose} className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg border-none bg-[var(--surface-page)] text-[var(--text-muted)]">
                 <X className="size-[18px]" strokeWidth={2} />
@@ -74,27 +77,27 @@ export function ConfirmModal({
 
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3.5">
               <div className="flex justify-between gap-3 border-b border-[var(--border-subtle)] py-2.5">
-                <span className="flex-shrink-0 text-[12.5px] font-semibold text-[var(--text-subtle)]">Vehicle</span>
+                <span className="flex-shrink-0 text-[12.5px] font-semibold text-[var(--text-subtle)]">{t("Vehicle")}</span>
                 <span className="text-right text-[13px] font-bold text-[var(--text-heading)]">
                   {sel.plate} · {sel.typeName}
                 </span>
               </div>
               <div className="flex justify-between gap-3 border-b border-[var(--border-subtle)] py-2.5">
-                <span className="flex-shrink-0 text-[12.5px] font-semibold text-[var(--text-subtle)]">Driver</span>
+                <span className="flex-shrink-0 text-[12.5px] font-semibold text-[var(--text-subtle)]">{t("Driver")}</span>
                 <span className="text-right text-[13px] font-bold text-[var(--text-heading)]">{sel.driver}</span>
               </div>
               <div className="flex justify-between gap-3 border-b border-[var(--border-subtle)] py-2.5">
-                <span className="flex-shrink-0 text-[12.5px] font-semibold text-[var(--text-subtle)]">Slot</span>
+                <span className="flex-shrink-0 text-[12.5px] font-semibold text-[var(--text-subtle)]">{t("Slot")}</span>
                 <span className="text-right text-[13px] font-bold text-[var(--text-heading)]">{sel.slot}</span>
               </div>
               <div className="flex justify-between gap-3 border-b border-[var(--border-subtle)] py-2.5">
-                <span className="flex-shrink-0 text-[12.5px] font-semibold text-[var(--text-subtle)]">Route</span>
+                <span className="flex-shrink-0 text-[12.5px] font-semibold text-[var(--text-subtle)]">{t("Route")}</span>
                 <span className="text-right text-[13px] font-bold text-[var(--text-heading)]">
                   {pickup} → {drop}
                 </span>
               </div>
               <div className="flex justify-between gap-3 py-2.5">
-                <span className="flex-shrink-0 text-[12.5px] font-semibold text-[var(--text-subtle)]">Est. cost / margin</span>
+                <span className="flex-shrink-0 text-[12.5px] font-semibold text-[var(--text-subtle)]">{t("Est. cost / margin")}</span>
                 <span className="text-right text-[13px] font-bold text-[var(--text-heading)]">
                   {sel.cost} · <span style={{ color: sel.marginColor, fontWeight: 800 }}>{sel.margin}</span>
                 </span>
@@ -104,29 +107,29 @@ export function ConfirmModal({
             {sel.isOverride && (
               <div className="mt-3 flex items-center gap-[7px] rounded-[9px] bg-[var(--status-amber-bg)] px-3 py-2.5 text-xs font-semibold text-[var(--status-amber-fg)]">
                 <TriangleAlert className="size-3.5 flex-shrink-0" strokeWidth={2} />
-                Manual override — reason: <strong>{sel.overrideReason}</strong>
+                {t("Manual override — reason:")} <strong>{sel.overrideReason}</strong>
               </div>
             )}
 
             <div className="my-4 flex flex-col gap-2.5">
-              <CheckboxRow checked={notifyDriver} onToggle={onToggleNotifyDriver} title="Notify driver" subtitle={`Sends assignment to ${sel.driver}'s app`} />
+              <CheckboxRow checked={notifyDriver} onToggle={onToggleNotifyDriver} title={t("Notify driver")} subtitle={t("Sends assignment to {{driver}}'s app", { driver: sel.driver })} />
               <CheckboxRow
                 checked={notifyClient}
                 onToggle={onToggleNotifyClient}
-                title="Notify client with confirmation"
-                subtitle={`Emails ${clientName} the booking confirmation`}
+                title={t("Notify client with confirmation")}
+                subtitle={t("Emails {{clientName}} the booking confirmation", { clientName })}
               />
             </div>
 
             <div className="flex gap-2.5">
               <button onClick={onClose} className="flex-1 rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] py-2.5 text-[13.5px] font-bold text-[var(--text-body)]">
-                Cancel
+                {tCommon("cancel")}
               </button>
               <button
                 onClick={onConfirm}
                 className="flex-[2] rounded-[10px] border-none bg-[var(--status-blue-dot)] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
               >
-                Confirm assignment
+                {t("Confirm assignment")}
               </button>
             </div>
           </>
@@ -135,24 +138,24 @@ export function ConfirmModal({
             <div className="animate-in zoom-in-50 mx-auto flex size-[62px] items-center justify-center rounded-full bg-[var(--status-green-dot)] shadow-[0_6px_18px_rgba(22,163,74,.35)] duration-300">
               <Check className="size-[34px] text-white" strokeWidth={2.6} />
             </div>
-            <div className="mt-4 text-lg font-extrabold tracking-tight">Assigned!</div>
+            <div className="mt-4 text-lg font-extrabold tracking-tight">{t("Assigned!")}</div>
             <div className="mt-1.5 text-[13.5px] leading-[1.5] text-[var(--text-muted)]">
-              Request <span className="font-mono font-bold text-[var(--text-body)]">{reqId}</span> is now{" "}
-              <span className="font-bold text-[var(--status-green-fg)]">Scheduled</span>.
+              {t("Request")} <span className="font-mono font-bold text-[var(--text-body)]">{reqId}</span> {t("is now")}{" "}
+              <span className="font-bold text-[var(--status-green-fg)]">{t("Scheduled")}</span>.
               <br />
               {sel.plate} · {sel.driver} · {sel.slot}
             </div>
             <div className="mt-3 inline-block rounded-[9px] bg-[var(--status-green-bg)] px-3 py-2 text-xs font-semibold text-[var(--status-green-fg)]">{notifiedNote}</div>
             <div className="mt-5 flex gap-2.5">
               <button onClick={onClose} className="flex-1 rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] py-2.5 text-[13.5px] font-bold text-[var(--text-body)]">
-                Close
+                {tCommon("close")}
               </button>
               <Link
                 to="/tracking"
                 className="flex flex-[2] items-center justify-center gap-[7px] rounded-[10px] border-none bg-[var(--status-blue-dot)] py-2.5 text-[13.5px] font-bold text-white no-underline shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
               >
                 <LayoutGrid className="size-4" strokeWidth={2} />
-                View in Trip Tracking
+                {t("View in Trip Tracking")}
               </Link>
             </div>
           </div>

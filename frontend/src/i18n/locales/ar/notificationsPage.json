@@ -1,0 +1,18 @@
+{
+  "Notifications": "الإشعارات",
+  "{{count}} unread": "{{count}} غير مقروء",
+  "Mark all read": "تعليم الكل كمقروء",
+  "Loading notifications…": "جارٍ تحميل الإشعارات…",
+  "▸ Navigating…": "▸ جارٍ الانتقال…",
+  "Unread": "غير مقروء",
+  "All severity": "كل درجات الخطورة",
+  "Critical": "حرج",
+  "Warning": "تحذير",
+  "All types": "كل الأنواع",
+  "Unmatched": "غير مطابَق",
+  "Delay": "تأخير",
+  "Document": "مستند",
+  "Duty hours": "ساعات العمل",
+  "All clear": "لا توجد مشكلات",
+  "Nothing matches these filters.": "لا توجد نتائج مطابقة لعوامل التصفية هذه."
+}

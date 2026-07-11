@@ -1,0 +1,18 @@
+{
+  "Notifications": "सूचनाएं",
+  "{{count}} unread": "{{count}} अपठित",
+  "Mark all read": "सभी को पढ़ा हुआ चिह्नित करें",
+  "Loading notifications…": "सूचनाएं लोड हो रही हैं…",
+  "▸ Navigating…": "▸ नेविगेट हो रहा है…",
+  "Unread": "अपठित",
+  "All severity": "सभी गंभीरता",
+  "Critical": "गंभीर",
+  "Warning": "चेतावनी",
+  "All types": "सभी प्रकार",
+  "Unmatched": "बेमेल",
+  "Delay": "देरी",
+  "Document": "दस्तावेज़",
+  "Duty hours": "ड्यूटी घंटे",
+  "All clear": "सब ठीक है",
+  "Nothing matches these filters.": "इन फ़िल्टर से कुछ भी मेल नहीं खाता।"
+}

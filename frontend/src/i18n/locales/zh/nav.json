@@ -1,0 +1,22 @@
+{
+  "dashboard": "仪表盘",
+  "notifications": "通知",
+  "sectionRequests": "请求",
+  "newRequest": "新建请求",
+  "requests": "请求",
+  "sectionOperations": "运营",
+  "tripTracking": "行程跟踪",
+  "sectionMasterData": "主数据",
+  "fleet": "车队",
+  "drivers": "司机",
+  "clients": "客户",
+  "contracts": "合同",
+  "sectionCharts": "图表",
+  "driverChart": "司机",
+  "vehicleChart": "车辆",
+  "settings": "设置",
+  "logOut": "退出登录",
+  "signedOut": "已退出登录",
+  "expandSidebar": "展开侧边栏",
+  "collapseSidebar": "收起侧边栏"
+}

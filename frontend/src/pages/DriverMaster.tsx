@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react"
 import { useLocation } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { DriverTopBar } from "@/components/driver-master/DriverTopBar"
@@ -15,6 +16,7 @@ import { useDriverMaster } from "@/hooks/useDriverMaster"
 import type { DriverDrawerTab } from "@/types/driver"
 
 export function DriverMaster() {
+  const { t } = useTranslation("drivers")
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const dm = useDriverMaster()
@@ -38,7 +40,7 @@ export function DriverMaster() {
       <Sidebar
         navOpen={navOpen}
         onClose={closeNav}
-        onPlaceholderClick={() => dm.showToast("▸ Navigating…")}
+        onPlaceholderClick={() => dm.showToast(t("▸ Navigating…"))}
         collapsed={collapsed}
         onToggleCollapsed={toggleCollapsed}
       />
@@ -72,7 +74,7 @@ export function DriverMaster() {
           />
 
           {dm.loading ? (
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">Loading drivers…</div>
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">{t("Loading drivers…")}</div>
           ) : dm.error ? (
             <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{dm.error}</div>
           ) : (
@@ -80,9 +82,9 @@ export function DriverMaster() {
               {dm.selCount > 0 && (
                 <BulkActionBar
                   selCount={dm.selCount}
-                  onSetIdle={() => dm.bulkSetStatus("idle", "Idle")}
-                  onSetLeave={() => dm.bulkSetStatus("onleave", "On-Leave")}
-                  onSetInactive={() => dm.bulkSetStatus("inactive", "Inactive")}
+                  onSetIdle={() => dm.bulkSetStatus("idle", t("Idle"))}
+                  onSetLeave={() => dm.bulkSetStatus("onleave", t("On-Leave"))}
+                  onSetInactive={() => dm.bulkSetStatus("inactive", t("Inactive"))}
                   onExport={dm.bulkExport}
                   onClear={dm.clearSelection}
                 />

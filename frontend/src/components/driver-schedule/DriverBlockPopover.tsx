@@ -1,4 +1,5 @@
 import { ArrowRight, Plus, RotateCw } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import type { UseDriverSchedule } from "@/hooks/useDriverSchedule"
 
 interface DriverBlockPopoverProps {
@@ -7,6 +8,7 @@ interface DriverBlockPopoverProps {
 }
 
 export function DriverBlockPopover({ popover, onClose }: DriverBlockPopoverProps) {
+  const { t } = useTranslation("drivers")
   const isBlock = popover.kind === "block"
 
   return (
@@ -28,7 +30,7 @@ export function DriverBlockPopover({ popover, onClose }: DriverBlockPopoverProps
                 {popover.recurring && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-[var(--status-violet-bg)] px-2 py-[3px] text-[10.5px] font-bold text-[var(--status-violet-fg)]">
                     <RotateCw className="size-[11px]" strokeWidth={2.6} />
-                    Recurring
+                    {t("Recurring")}
                   </span>
                 )}
                 <span
@@ -43,13 +45,13 @@ export function DriverBlockPopover({ popover, onClose }: DriverBlockPopoverProps
             {popover.isLeave || popover.isRest ? (
               <>
                 <div className="mb-3 flex items-center justify-between gap-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2.5">
-                  <span className="text-xs font-semibold text-[var(--text-subtle)]">{popover.isLeave ? "Period" : "Window"}</span>
+                  <span className="text-xs font-semibold text-[var(--text-subtle)]">{popover.isLeave ? t("Period") : t("Window")}</span>
                   <span className="font-mono text-[13px] font-semibold text-[var(--text-heading)]">{popover.isLeave ? popover.periodLabel : popover.windowLabel}</span>
                 </div>
                 <p className="text-[12.5px] leading-[1.55] text-[var(--text-muted)]">
                   {popover.isLeave
-                    ? "Driver is on leave for this period and cannot be booked or reassigned."
-                    : "Mandatory rest period, automatically scheduled after a duty block to satisfy duty-hour rules."}
+                    ? t("Driver is on leave for this period and cannot be booked or reassigned.")
+                    : t("Mandatory rest period, automatically scheduled after a duty block to satisfy duty-hour rules.")}
                 </p>
               </>
             ) : (
@@ -73,7 +75,7 @@ export function DriverBlockPopover({ popover, onClose }: DriverBlockPopoverProps
 
             <div className="mt-3.5 border-t border-[var(--border-subtle)] pt-3">
               <div className="mb-1.5 flex items-center justify-between text-[11.5px] font-semibold text-[var(--text-muted)]">
-                <span>Duty hours today</span>
+                <span>{t("Duty hours today")}</span>
                 <span className="font-mono">{popover.dutyHours.toFixed(1)} / 10 h</span>
               </div>
               <div className="h-[5px] overflow-hidden rounded-full bg-[var(--border-subtle)]">
@@ -88,14 +90,14 @@ export function DriverBlockPopover({ popover, onClose }: DriverBlockPopoverProps
                     onClick={popover.onReassign}
                     className="flex-1 rounded-[9px] border-none bg-[var(--status-blue-dot)] py-2.5 text-[13px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
                   >
-                    Reassign vehicle
+                    {t("Reassign vehicle")}
                   </button>
                 )}
                 <button
                   onClick={popover.onViewTrip}
                   className="flex-1 rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] py-2.5 text-[13px] font-bold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
                 >
-                  View trip
+                  {t("View trip")}
                 </button>
               </div>
             )}
@@ -107,18 +109,18 @@ export function DriverBlockPopover({ popover, onClose }: DriverBlockPopoverProps
                 <Plus className="size-[18px]" strokeWidth={2.2} />
               </div>
               <div>
-                <div className="text-[15px] font-extrabold tracking-tight">Create request</div>
-                <div className="text-xs text-[var(--text-subtle)]">Driver is idle in this window</div>
+                <div className="text-[15px] font-extrabold tracking-tight">{t("Create request")}</div>
+                <div className="text-xs text-[var(--text-subtle)]">{t("Driver is idle in this window")}</div>
               </div>
             </div>
 
             <div className="mb-3.5 flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2.5 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2.5">
-                <span className="text-xs font-semibold text-[var(--text-subtle)]">Driver</span>
+                <span className="text-xs font-semibold text-[var(--text-subtle)]">{t("Driver")}</span>
                 <span className="text-[13px] font-semibold text-[var(--text-heading)]">{popover.driverName}</span>
               </div>
               <div className="flex items-center justify-between gap-2.5 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2.5">
-                <span className="text-xs font-semibold text-[var(--text-subtle)]">Slot</span>
+                <span className="text-xs font-semibold text-[var(--text-subtle)]">{t("Slot")}</span>
                 <span className="text-[13px] font-semibold text-[var(--text-heading)]">{popover.slotLabel}</span>
               </div>
             </div>
@@ -127,7 +129,7 @@ export function DriverBlockPopover({ popover, onClose }: DriverBlockPopoverProps
               onClick={popover.onCreate}
               className="w-full rounded-[10px] border-none bg-[var(--status-blue-dot)] py-[11px] text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
             >
-              Pre-fill new request →
+              {t("Pre-fill new request →")}
             </button>
           </>
         )}

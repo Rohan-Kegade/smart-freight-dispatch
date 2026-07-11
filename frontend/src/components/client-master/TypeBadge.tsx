@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { clientTypeMeta } from "@/lib/client-utils"
 import type { ClientType } from "@/types/client"
 
@@ -6,6 +7,7 @@ interface TypeBadgeProps {
 }
 
 export function TypeBadge({ type }: TypeBadgeProps) {
+  const { t } = useTranslation("clients")
   const meta = clientTypeMeta[type]
   return (
     <span
@@ -13,7 +15,7 @@ export function TypeBadge({ type }: TypeBadgeProps) {
       style={{ background: meta.bg, color: meta.color }}
     >
       <span className="size-1.5 rounded-full" style={{ background: meta.dot }} />
-      {meta.label}
+      {t(meta.label)}
     </span>
   )
 }

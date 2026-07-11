@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { ChevronDown, ChevronLeft, ChevronRight, Search } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { scheduleDepotOptions } from "@/lib/mock-data/schedule"
 import { scheduleStatusMeta, typeMeta } from "@/lib/schedule-utils"
@@ -69,13 +70,15 @@ export function FilterBar({
   customEnd,
   onCustomEndChange,
 }: FilterBarProps) {
+  const { t } = useTranslation("fleet")
+  const { t: tc } = useTranslation("common")
   return (
     <div className="sticky top-[60px] z-40 flex flex-wrap items-center gap-2.5 border-b border-[var(--border-subtle)] bg-[var(--surface-page)]/[.94] px-4 py-2.5 backdrop-blur-md sm:top-[61px] sm:px-6">
       <div className="flex flex-wrap items-center gap-[7px]">
-        <span className="text-[10.5px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">Type</span>
-        {typeOrder.map((t) => (
-          <Chip key={t} active={!!fTypes[t]} onClick={() => onToggleType(t)}>
-            {typeMeta[t]}
+        <span className="text-[10.5px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">{t("Type")}</span>
+        {typeOrder.map((ty) => (
+          <Chip key={ty} active={!!fTypes[ty]} onClick={() => onToggleType(ty)}>
+            {t(typeMeta[ty])}
           </Chip>
         ))}
       </div>
@@ -83,11 +86,11 @@ export function FilterBar({
       <span className="hidden h-[22px] w-px bg-[var(--border-subtle)] min-[1100px]:block" />
 
       <div className="flex flex-wrap items-center gap-[7px]">
-        <span className="text-[10.5px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">Status</span>
+        <span className="text-[10.5px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">{tc("status")}</span>
         {statusOrder.map((s) => (
           <Chip key={s} active={!!fStatuses[s]} onClick={() => onToggleStatus(s)}>
             <span className="size-[7px] flex-shrink-0 rounded-full" style={{ background: scheduleStatusMeta[s].dot }} />
-            {scheduleStatusMeta[s].label}
+            {t(scheduleStatusMeta[s].label)}
           </Chip>
         ))}
       </div>
@@ -114,7 +117,7 @@ export function FilterBar({
         <input
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Vehicle no.…"
+          placeholder={t("Vehicle no.…")}
           className="w-full border-none bg-transparent text-[13px] text-[var(--text-heading)] outline-none"
         />
       </div>
@@ -129,26 +132,26 @@ export function FilterBar({
               zoom === z.v ? "bg-[var(--surface-card)] text-[var(--text-heading)] shadow-[0_1px_2px_rgba(16,24,40,.12)]" : "bg-transparent text-[var(--text-subtle)]"
             )}
           >
-            {z.l}
+            {t(z.l)}
           </button>
         ))}
       </div>
 
       <div className="inline-flex items-center gap-1.5">
         <button onClick={onToday} className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-[13px] py-2 text-[12.5px] font-bold text-[var(--text-body)] hover:bg-[var(--surface-page)]">
-          Today
+          {t("Today")}
         </button>
         <div className="inline-flex gap-0.5">
           <button
             onClick={onPrev}
-            title="Earlier"
+            title={t("Earlier")}
             className="flex size-[34px] items-center justify-center rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:bg-[var(--surface-page)]"
           >
             <ChevronLeft className="size-4" strokeWidth={2.2} />
           </button>
           <button
             onClick={onNext}
-            title="Later"
+            title={t("Later")}
             className="flex size-[34px] items-center justify-center rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:bg-[var(--surface-page)]"
           >
             <ChevronRight className="size-4" strokeWidth={2.2} />

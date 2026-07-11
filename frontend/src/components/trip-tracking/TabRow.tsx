@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import type { TrackingTab } from "@/types/trip-tracking"
 
@@ -9,6 +10,7 @@ interface TabRowProps {
 }
 
 export function TabRow({ tab, onTabChange, activeCount, openExcCount }: TabRowProps) {
+  const { t } = useTranslation("tripTracking")
   const tabBtn = (on: boolean) =>
     cn(
       "inline-flex items-center gap-1.5 rounded-[9px] px-4 py-2.5 text-[13.5px] font-bold whitespace-nowrap",
@@ -24,10 +26,10 @@ export function TabRow({ tab, onTabChange, activeCount, openExcCount }: TabRowPr
     <div className="flex">
       <div className="inline-flex gap-1 rounded-xl bg-[var(--border-subtle)] p-1">
         <button onClick={() => onTabChange("active")} className={tabBtn(tab === "active")}>
-          Active Trips <span className={badge(tab === "active", false)}>{activeCount}</span>
+          {t("Active Trips")} <span className={badge(tab === "active", false)}>{activeCount}</span>
         </button>
         <button onClick={() => onTabChange("exceptions")} className={tabBtn(tab === "exceptions")}>
-          Exceptions <span className={badge(tab === "exceptions", openExcCount > 0)}>{openExcCount}</span>
+          {t("Exceptions")} <span className={badge(tab === "exceptions", openExcCount > 0)}>{openExcCount}</span>
         </button>
       </div>
     </div>

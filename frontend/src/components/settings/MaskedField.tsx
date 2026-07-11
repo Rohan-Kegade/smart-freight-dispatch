@@ -1,4 +1,5 @@
 import { Eye, EyeOff } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 interface MaskedFieldProps {
   label: string
@@ -10,6 +11,7 @@ interface MaskedFieldProps {
 }
 
 export function MaskedField({ label, value, revealed, onToggleReveal, onChange, placeholder }: MaskedFieldProps) {
+  const { t } = useTranslation("settings")
   return (
     <div>
       <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{label}</label>
@@ -21,7 +23,7 @@ export function MaskedField({ label, value, revealed, onToggleReveal, onChange, 
           placeholder={placeholder}
           className="w-full min-w-0 border-none bg-transparent font-mono text-[13px] text-[var(--text-heading)] outline-none"
         />
-        <button onClick={onToggleReveal} className="flex-shrink-0 text-[var(--text-subtle)] hover:text-[var(--text-body)]" title={revealed ? "Hide" : "Show"} type="button">
+        <button onClick={onToggleReveal} className="flex-shrink-0 text-[var(--text-subtle)] hover:text-[var(--text-body)]" title={revealed ? t("Hide") : t("Show")} type="button">
           {revealed ? <EyeOff className="size-4" strokeWidth={1.8} /> : <Eye className="size-4" strokeWidth={1.8} />}
         </button>
       </div>

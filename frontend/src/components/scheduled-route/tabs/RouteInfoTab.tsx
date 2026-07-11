@@ -1,4 +1,5 @@
 import { Check } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { cargoCategoryOptions } from "@/lib/scheduled-route-utils"
 import type { ScheduledRouteFormErrors } from "@/lib/scheduled-route-utils"
@@ -19,77 +20,79 @@ const inputClass = (hasError = false) =>
   cn("w-full rounded-[9px] border px-[11px] py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none", hasError ? "border-[var(--status-red-dot)] bg-[var(--status-red-bg)]" : "border-[var(--border-default)] bg-[var(--surface-card)]")
 
 export function RouteInfoTab({ form, errors, setFormField, toggleCategory, clients, onOpenClient }: RouteInfoTabProps) {
+  const { t } = useTranslation("contracts")
+  const { t: tc } = useTranslation("common")
   const selectedClient = clients.find((c) => c.id === form.clientId)
 
   return (
     <div className="grid grid-cols-1 gap-3.5 min-[500px]:grid-cols-2">
       <div className="col-span-full">
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Route Name *</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Route Name *")}</label>
         <input
           value={form.routeName}
           onChange={(e) => setFormField("routeName", e.target.value)}
-          placeholder="e.g. Andheri–Pune Daily Run"
+          placeholder={t("e.g. Andheri–Pune Daily Run")}
           className={inputClass(!!errors.routeName)}
         />
-        {errors.routeName && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.routeName}</div>}
+        {errors.routeName && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.routeName)}</div>}
       </div>
 
       <div className="col-span-full">
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Client *</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Client *")}</label>
         <select value={form.clientId} onChange={(e) => setFormField("clientId", e.target.value)} className={cn(inputClass(!!errors.clientId), "appearance-none")}>
-          <option value="">Select a client…</option>
+          <option value="">{t("Select a client…")}</option>
           {clients.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.companyName} {c.clientType === "contracted" ? "· Contracted" : "· Ad-hoc"}
+              {c.companyName} {c.clientType === "contracted" ? t("· Contracted") : t("· Ad-hoc")}
             </option>
           ))}
         </select>
-        {errors.clientId && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.clientId}</div>}
+        {errors.clientId && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.clientId)}</div>}
         {selectedClient && onOpenClient && (
           <button onClick={() => onOpenClient(selectedClient.id)} className="mt-1.5 text-[11.5px] font-bold text-[var(--status-blue-dot)]">
-            View {selectedClient.companyName} in Client Master →
+            {t("View {{clientName}} in Client Master →", { clientName: selectedClient.companyName })}
           </button>
         )}
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Status</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{tc("status")}</label>
         <select value={form.status} onChange={(e) => setFormField("status", e.target.value as ScheduledRouteForm["status"])} className={cn(inputClass(false), "appearance-none")}>
-          <option value="active">Active</option>
-          <option value="paused">Paused</option>
-          <option value="ended">Ended</option>
+          <option value="active">{t("Active")}</option>
+          <option value="paused">{t("Paused")}</option>
+          <option value="ended">{t("Ended")}</option>
         </select>
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Origin *</label>
-        <input value={form.originAddress} onChange={(e) => setFormField("originAddress", e.target.value)} placeholder="Pickup address / hub" className={inputClass(!!errors.originAddress)} />
-        {errors.originAddress && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.originAddress}</div>}
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Origin *")}</label>
+        <input value={form.originAddress} onChange={(e) => setFormField("originAddress", e.target.value)} placeholder={t("Pickup address / hub")} className={inputClass(!!errors.originAddress)} />
+        {errors.originAddress && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.originAddress)}</div>}
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Destination *</label>
-        <input value={form.destAddress} onChange={(e) => setFormField("destAddress", e.target.value)} placeholder="Drop address / hub" className={inputClass(!!errors.destAddress)} />
-        {errors.destAddress && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.destAddress}</div>}
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Destination *")}</label>
+        <input value={form.destAddress} onChange={(e) => setFormField("destAddress", e.target.value)} placeholder={t("Drop address / hub")} className={inputClass(!!errors.destAddress)} />
+        {errors.destAddress && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.destAddress)}</div>}
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Cargo Type</label>
-        <input value={form.cargoType} onChange={(e) => setFormField("cargoType", e.target.value)} placeholder="e.g. Packaged FMCG goods" className={inputClass(false)} />
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Cargo Type")}</label>
+        <input value={form.cargoType} onChange={(e) => setFormField("cargoType", e.target.value)} placeholder={t("e.g. Packaged FMCG goods")} className={inputClass(false)} />
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Weight (tons)</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Weight (tons)")}</label>
         <input type="number" value={form.weight} onChange={(e) => setFormField("weight", e.target.value)} placeholder="0" className={inputClass(false)} />
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Volume (cbm)</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Volume (cbm)")}</label>
         <input type="number" value={form.volume} onChange={(e) => setFormField("volume", e.target.value)} placeholder="0" className={inputClass(false)} />
       </div>
 
       <div className="col-span-full">
-        <label className="mb-2 block text-xs font-semibold text-[var(--text-body)]">Cargo Category</label>
+        <label className="mb-2 block text-xs font-semibold text-[var(--text-body)]">{t("Cargo Category")}</label>
         <div className="flex flex-wrap gap-[7px]">
           {cargoCategoryOptions.map((tag) => {
             const active = form.categories.includes(tag)
@@ -103,7 +106,7 @@ export function RouteInfoTab({ form, errors, setFormField, toggleCategory, clien
                 )}
               >
                 {active && <Check className="size-[13px]" strokeWidth={3} />}
-                {tag}
+                {t(tag)}
               </button>
             )
           })}
@@ -111,11 +114,11 @@ export function RouteInfoTab({ form, errors, setFormField, toggleCategory, clien
       </div>
 
       <div className="col-span-full">
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Special Handling Notes</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Special Handling Notes")}</label>
         <textarea
           value={form.specialHandlingNotes}
           onChange={(e) => setFormField("specialHandlingNotes", e.target.value)}
-          placeholder="e.g. keep upright, temperature-sensitive, requires tail lift…"
+          placeholder={t("e.g. keep upright, temperature-sensitive, requires tail lift…")}
           rows={3}
           className={cn(inputClass(false), "resize-vertical")}
         />

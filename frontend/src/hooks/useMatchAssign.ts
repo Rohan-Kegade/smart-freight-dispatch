@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { overrideReasonOptions } from "@/lib/mock-data/match-assign"
 import { marginMeta, marginPct } from "@/lib/match-utils"
@@ -18,6 +19,7 @@ function blankOverride(): OverrideForm {
 }
 
 export function useMatchAssign() {
+  const { t } = useTranslation("matchAssign")
   const { requestId } = useParams<{ requestId: string }>()
   const navigate = useNavigate()
   const { toast, showToast } = useToast()
@@ -81,16 +83,16 @@ export function useMatchAssign() {
   }, [load])
 
   const toggleSummary = useCallback(() => setSummaryOpen((v) => !v), [])
-  const onEditReq = useCallback(() => showToast("▸ Editing an existing request isn't supported yet"), [showToast])
+  const onEditReq = useCallback(() => showToast(t("▸ Editing an existing request isn't supported yet")), [showToast, t])
 
   const onRerun = useCallback(() => {
     if (rerunning) return
     setRerunning(true)
     load().finally(() => {
       setRerunning(false)
-      showToast("✨ Matching re-run against current fleet availability")
+      showToast(t("✨ Matching re-run against current fleet availability"))
     })
-  }, [rerunning, load, showToast])
+  }, [rerunning, load, showToast, t])
 
   const toggleBreakdown = useCallback((id: string) => {
     setBreakdowns((b) => {
@@ -138,11 +140,11 @@ export function useMatchAssign() {
 
   const onOverrideConfirm = useCallback(() => {
     if (!ov.reason) {
-      showToast("⚠ Select a reason for the manual override first")
+      showToast(t("⚠ Select a reason for the manual override first"))
       return
     }
     if (!ov.vehicle || !ov.driver) {
-      showToast("⚠ Pick a specific vehicle and driver for a manual override")
+      showToast(t("⚠ Pick a specific vehicle and driver for a manual override"))
       return
     }
     const vehicle = vehicleOptions.find((v) => v.id === ov.vehicle)
@@ -185,7 +187,7 @@ export function useMatchAssign() {
       plate: vehicle.label.split(" · ")[0],
       typeName: typeLabels[vehicle.type as keyof typeof typeLabels],
       driver: driver.label,
-      slot: "Manually selected — confirm availability directly",
+      slot: t("Manually selected — confirm availability directly"),
       cost: `₹${cost.toLocaleString("en-IN")}`,
       margin: m.label,
       marginColor: m.color,
@@ -193,7 +195,7 @@ export function useMatchAssign() {
       overrideReason: ov.reason,
       typeIcon: vehicle.type as MatchRecommendation["type"],
     })
-  }, [ov, vehicleOptions, driverOptions, candidates, openModal, showToast])
+  }, [ov, vehicleOptions, driverOptions, candidates, openModal, showToast, t])
 
   const openDrawer = useCallback((id: string) => setDrawerId(id), [])
   const closeDrawer = useCallback(() => setDrawerId(null), [])
@@ -225,11 +227,11 @@ export function useMatchAssign() {
       })
       setModalStage("done")
     } catch (err) {
-      showToast(`⚠ ${errorMessage(err)}`)
+      showToast(t("⚠ {{error}}", { error: errorMessage(err) }))
     } finally {
       setConfirming(false)
     }
-  }, [requestId, modalSel, showToast])
+  }, [requestId, modalSel, showToast, t])
 
   // Score comes from the Matching Engine's configured weights (Settings → Matching Engine
   // Configuration) applied to each candidate's per-factor scores, not a hardcoded number.

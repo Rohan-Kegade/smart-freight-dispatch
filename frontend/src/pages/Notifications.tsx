@@ -1,5 +1,6 @@
 import { Menu } from "lucide-react"
 import { useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { NotificationFilterRow } from "@/components/notifications/NotificationFilterRow"
@@ -12,6 +13,8 @@ import { resolveNotificationRoute } from "@/lib/notification-utils"
 import type { NotificationItem } from "@/types/dashboard"
 
 export function Notifications() {
+  const { t } = useTranslation("notificationsPage")
+  const { t: tDashboard } = useTranslation("dashboard")
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const { toast, showToast } = useToast()
@@ -22,7 +25,7 @@ export function Notifications() {
     ntf.markRead(item.id)
     const route = resolveNotificationRoute(item)
     if (route) navigate(route.path, { state: route.state })
-    else showToast(`✓ ${item.action} — ${item.title}`)
+    else showToast(`✓ ${tDashboard(item.action)} — ${item.title}`)
   }
 
   return (
@@ -30,7 +33,7 @@ export function Notifications() {
       <Sidebar
         navOpen={navOpen}
         onClose={closeNav}
-        onPlaceholderClick={() => showToast("▸ Navigating…")}
+        onPlaceholderClick={() => showToast(t("▸ Navigating…"))}
         collapsed={collapsed}
         onToggleCollapsed={toggleCollapsed}
       />
@@ -45,15 +48,15 @@ export function Notifications() {
               <Menu className="size-5" strokeWidth={2} />
             </button>
             <div className="min-w-0">
-              <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">Notifications</h1>
-              <div className="mt-[3px] text-[12.5px] font-medium text-[var(--text-subtle)]">{ntf.unreadCount} unread</div>
+              <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">{t("Notifications")}</h1>
+              <div className="mt-[3px] text-[12.5px] font-medium text-[var(--text-subtle)]">{t("{{count}} unread", { count: ntf.unreadCount })}</div>
             </div>
           </div>
           <button
             onClick={ntf.markAllRead}
             className="flex-shrink-0 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 py-2 text-[13px] font-bold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
           >
-            Mark all read
+            {t("Mark all read")}
           </button>
         </header>
 
@@ -69,7 +72,7 @@ export function Notifications() {
 
           {ntf.loading ? (
             <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">
-              Loading notifications…
+              {t("Loading notifications…")}
             </div>
           ) : ntf.error ? (
             <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{ntf.error}</div>

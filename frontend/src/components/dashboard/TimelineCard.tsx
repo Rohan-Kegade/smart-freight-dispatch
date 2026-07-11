@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react"
 import { Link } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import type { GanttRow, GanttSegmentType } from "@/types/dashboard"
 
 const ganttHourStart = 6
@@ -34,22 +35,23 @@ interface TimelineCardProps {
 }
 
 export function TimelineCard({ rows, onRowClick }: TimelineCardProps) {
+  const { t } = useTranslation("dashboard")
   return (
     <div className="flex h-full flex-col rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4.5 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="m-0 text-[15px] font-bold tracking-tight">
-            Today's Timeline Snapshot
+            {t("Today's Timeline Snapshot")}
           </h2>
           <p className="mt-[3px] mb-0 text-[12.5px] text-[var(--text-subtle)]">
-            Fleet utilization · next 18 hours
+            {t("Fleet utilization · next 18 hours")}
           </p>
         </div>
         <Link
           to="/schedule"
           className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-[var(--status-blue-dot)]"
         >
-          View Full Gantt
+          {t("View Full Gantt")}
           <ChevronRight className="size-[13px]" strokeWidth={2.2} />
         </Link>
       </div>
@@ -61,7 +63,7 @@ export function TimelineCard({ rows, onRowClick }: TimelineCardProps) {
               className="h-[9px] w-3 rounded-sm"
               style={{ background: segColor[type] }}
             />
-            {segName[type]}
+            {t(segName[type])}
           </div>
         ))}
       </div>
@@ -88,7 +90,7 @@ export function TimelineCard({ rows, onRowClick }: TimelineCardProps) {
 
       <div className="flex flex-1 flex-col justify-between gap-1">
         {rows.length === 0 && (
-          <div className="flex flex-1 items-center justify-center text-[12.5px] text-[var(--text-subtle)]">No scheduled activity today</div>
+          <div className="flex flex-1 items-center justify-center text-[12.5px] text-[var(--text-subtle)]">{t("No scheduled activity today")}</div>
         )}
         {rows.map((row) => (
           <div
@@ -115,7 +117,7 @@ export function TimelineCard({ rows, onRowClick }: TimelineCardProps) {
                 return (
                   <div
                     key={i}
-                    title={`${segName[seg.type]}  ${fmtHour(seg.start)}–${fmtHour(seg.end)}`}
+                    title={`${t(segName[seg.type])}  ${fmtHour(seg.start)}–${fmtHour(seg.end)}`}
                     className="absolute top-[3px] bottom-[3px] rounded-[3px]"
                     style={{
                       left: `${left}%`,

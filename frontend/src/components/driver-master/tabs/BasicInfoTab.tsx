@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { employmentOptions, depotOptions, statusOptions } from "@/lib/mock-data/drivers"
 import type { FormErrors } from "@/hooks/useDriverMaster"
@@ -16,10 +17,12 @@ const inputClass = (hasError: boolean) =>
   )
 
 export function BasicInfoTab({ form, errors, setFormField }: BasicInfoTabProps) {
+  const { t } = useTranslation("drivers")
+  const { t: tc } = useTranslation("common")
   return (
     <div className="grid grid-cols-1 gap-3.5 min-[500px]:grid-cols-2">
       <div className="col-span-full">
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Full Name *</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Full Name *")}</label>
         <input
           value={form.name}
           onChange={(e) => setFormField("name", e.target.value)}
@@ -30,7 +33,7 @@ export function BasicInfoTab({ form, errors, setFormField }: BasicInfoTabProps) 
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Employee ID</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Employee ID")}</label>
         <input
           value={form.empId}
           onChange={(e) => setFormField("empId", e.target.value)}
@@ -40,7 +43,7 @@ export function BasicInfoTab({ form, errors, setFormField }: BasicInfoTabProps) 
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Phone *</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Phone *")}</label>
         <input
           value={form.phone}
           onChange={(e) => setFormField("phone", e.target.value)}
@@ -51,7 +54,7 @@ export function BasicInfoTab({ form, errors, setFormField }: BasicInfoTabProps) 
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Status</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{tc("status")}</label>
         <select
           value={form.status}
           onChange={(e) => setFormField("status", e.target.value as DriverForm["status"])}
@@ -59,14 +62,14 @@ export function BasicInfoTab({ form, errors, setFormField }: BasicInfoTabProps) 
         >
           {statusOptions.map((o) => (
             <option key={o.v} value={o.v}>
-              {o.l}
+              {t(o.l)}
             </option>
           ))}
         </select>
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Employment Type</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Employment Type")}</label>
         <select
           value={form.employmentType}
           onChange={(e) => setFormField("employmentType", e.target.value as DriverForm["employmentType"])}
@@ -74,14 +77,14 @@ export function BasicInfoTab({ form, errors, setFormField }: BasicInfoTabProps) 
         >
           {employmentOptions.map((o) => (
             <option key={o.v} value={o.v}>
-              {o.l}
+              {t(o.l)}
             </option>
           ))}
         </select>
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Base Depot</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Base Depot")}</label>
         <select
           value={form.depot}
           onChange={(e) => setFormField("depot", e.target.value)}
@@ -96,26 +99,26 @@ export function BasicInfoTab({ form, errors, setFormField }: BasicInfoTabProps) 
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Date of Joining</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Date of Joining")}</label>
         <input type="date" value={form.doj} onChange={(e) => setFormField("doj", e.target.value)} className={inputClass(false)} />
       </div>
 
       <div className="col-span-full">
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Emergency Contact</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Emergency Contact")}</label>
         <input
           value={form.emergency}
           onChange={(e) => setFormField("emergency", e.target.value)}
-          placeholder="Name · phone"
+          placeholder={t("Name · phone")}
           className={inputClass(false)}
         />
       </div>
 
       <div className="col-span-full">
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Address</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Address")}</label>
         <input
           value={form.address}
           onChange={(e) => setFormField("address", e.target.value)}
-          placeholder="Street, area, city"
+          placeholder={t("Street, area, city")}
           className={inputClass(false)}
         />
       </div>

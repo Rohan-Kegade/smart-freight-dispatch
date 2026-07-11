@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { formatInr } from "@/lib/client-utils"
 import type { ClientStats } from "@/types/client"
 
@@ -6,11 +7,12 @@ interface StatsTabProps {
 }
 
 export function StatsTab({ stats }: StatsTabProps) {
+  const { t } = useTranslation("clients")
   const cards = [
-    { label: "Total Requests", value: String(stats.totalRequestsCount), color: "var(--text-heading)" },
-    { label: "Completed Trips", value: String(stats.totalCompletedTrips), color: "var(--status-green-fg)" },
-    { label: "Total Revenue", value: formatInr(stats.totalRevenue), color: "var(--status-blue-fg)" },
-    { label: "Avg. Requests / Month", value: String(stats.avgRequestsPerMonth), color: "var(--status-violet-fg)" },
+    { label: t("Total Requests"), value: String(stats.totalRequestsCount), color: "var(--text-heading)" },
+    { label: t("Completed Trips"), value: String(stats.totalCompletedTrips), color: "var(--status-green-fg)" },
+    { label: t("Total Revenue"), value: formatInr(stats.totalRevenue), color: "var(--status-blue-fg)" },
+    { label: t("Avg. Requests / Month"), value: String(stats.avgRequestsPerMonth), color: "var(--status-violet-fg)" },
   ]
 
   return (
@@ -26,7 +28,7 @@ export function StatsTab({ stats }: StatsTabProps) {
         ))}
       </div>
       <div className="rounded-[11px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 py-3 text-[12.5px] text-[var(--text-muted)]">
-        Last request: <span className="font-semibold text-[var(--text-body)]">{stats.lastRequestDate ?? "No requests yet"}</span>
+        {t("Last request:")} <span className="font-semibold text-[var(--text-body)]">{stats.lastRequestDate ?? t("No requests yet")}</span>
       </div>
     </div>
   )

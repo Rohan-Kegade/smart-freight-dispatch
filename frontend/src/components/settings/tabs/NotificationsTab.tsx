@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { SettingsSaveBar } from "@/components/settings/SettingsSaveBar"
 import { ToggleSwitch } from "@/components/vehicle-master/ToggleSwitch"
@@ -8,14 +9,16 @@ const channelLabels: Record<NotificationChannel, string> = { sms: "SMS", whatsap
 const channels: NotificationChannel[] = ["inApp", "email", "sms", "whatsapp"]
 
 export function NotificationsTab({ tab }: { tab: UseNotificationsTab }) {
-  if (tab.loading || !tab.form) return <div className="text-[13px] text-[var(--text-subtle)]">Loading…</div>
+  const { t } = useTranslation("settings")
+  const { t: tCommon } = useTranslation("common")
+  if (tab.loading || !tab.form) return <div className="text-[13px] text-[var(--text-subtle)]">{tCommon("loading")}</div>
   const { form } = tab
 
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h2 className="m-0 mb-1 text-[15px] font-bold text-[var(--text-heading)]">Notifications & Templates</h2>
-        <p className="m-0 text-[13px] text-[var(--text-muted)]">Which events notify who, over which channel, and the message they receive.</p>
+        <h2 className="m-0 mb-1 text-[15px] font-bold text-[var(--text-heading)]">{t("Notifications & Templates")}</h2>
+        <p className="m-0 text-[13px] text-[var(--text-muted)]">{t("Which events notify who, over which channel, and the message they receive.")}</p>
       </div>
 
       <div className="flex flex-col gap-4">
@@ -31,7 +34,7 @@ export function NotificationsTab({ tab }: { tab: UseNotificationsTab }) {
 
             <div className={cn("flex flex-col gap-3", !event.enabled && "pointer-events-none opacity-40")}>
               <div>
-                <div className="mb-1.5 text-[11px] font-bold tracking-[.04em] text-[var(--text-subtle)] uppercase">Channels</div>
+                <div className="mb-1.5 text-[11px] font-bold tracking-[.04em] text-[var(--text-subtle)] uppercase">{t("Channels")}</div>
                 <div className="flex flex-wrap gap-2">
                   {channels.map((c) => {
                     const active = event.channels.includes(c)
@@ -44,7 +47,7 @@ export function NotificationsTab({ tab }: { tab: UseNotificationsTab }) {
                           active ? "border-[var(--status-blue-dot)] bg-[var(--status-blue-bg)] text-[var(--status-blue-fg)]" : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-body)]"
                         )}
                       >
-                        {channelLabels[c]}
+                        {t(channelLabels[c])}
                       </button>
                     )
                   })}
@@ -52,7 +55,7 @@ export function NotificationsTab({ tab }: { tab: UseNotificationsTab }) {
               </div>
 
               <div>
-                <div className="mb-1.5 text-[11px] font-bold tracking-[.04em] text-[var(--text-subtle)] uppercase">Message Template</div>
+                <div className="mb-1.5 text-[11px] font-bold tracking-[.04em] text-[var(--text-subtle)] uppercase">{t("Message Template")}</div>
                 <textarea
                   rows={2}
                   value={event.template}
@@ -74,7 +77,7 @@ export function NotificationsTab({ tab }: { tab: UseNotificationsTab }) {
 
       <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
         <div>
-          <label className="mb-[6px] block text-xs font-semibold text-[var(--text-body)]">Notify this many days before document expiry</label>
+          <label className="mb-[6px] block text-xs font-semibold text-[var(--text-body)]">{t("Notify this many days before document expiry")}</label>
           <input
             type="number"
             min={1}
@@ -84,7 +87,7 @@ export function NotificationsTab({ tab }: { tab: UseNotificationsTab }) {
           />
         </div>
         <div>
-          <label className="mb-[6px] block text-xs font-semibold text-[var(--text-body)]">Notify this many hours before duty-hour limit</label>
+          <label className="mb-[6px] block text-xs font-semibold text-[var(--text-body)]">{t("Notify this many hours before duty-hour limit")}</label>
           <input
             type="number"
             min={0}

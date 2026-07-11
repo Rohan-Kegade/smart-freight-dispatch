@@ -1,6 +1,7 @@
 import { apiGet, apiPost } from "@/services/apiClient"
 import { getRequest, formatPickup } from "@/services/requestService"
 import { typeLabels } from "@/lib/vehicle-utils"
+import i18n from "@/i18n"
 import type { ExcludedCandidate, MatchFactorScores, MatchRecommendation, MatchWarning, RequestSummary } from "@/types/match-assign"
 import type { VehicleType } from "@/types/vehicle"
 
@@ -102,21 +103,23 @@ function explanationFor(vehicle: ApiVehicle, driver: ApiDriver, factors: MatchFa
 }
 
 function breakdownFor(vehicle: ApiVehicle, distanceKm: number, cost: number): [string, string][] {
-  const rows: [string, string][] = [[`Distance · ${distanceKm} km (estimated)`, `≈ ₹${Math.round(cost * 0.7).toLocaleString("en-IN")}`]]
-  if (vehicle.type === "reefer") rows.push(["Reefer unit surcharge", "included"])
-  rows.push(["Driver cost & overheads", `≈ ₹${Math.round(cost * 0.3).toLocaleString("en-IN")}`])
+  const t = (key: string, opts?: Record<string, unknown>) => i18n.t(key, { ns: "matchAssign", ...opts })
+  const rows: [string, string][] = [[t("Distance · {{km}} km (estimated)", { km: distanceKm }), `≈ ₹${Math.round(cost * 0.7).toLocaleString("en-IN")}`]]
+  if (vehicle.type === "reefer") rows.push([t("Reefer unit surcharge"), t("included")])
+  rows.push([t("Driver cost & overheads"), `≈ ₹${Math.round(cost * 0.3).toLocaleString("en-IN")}`])
   return rows
 }
 
 function specsFor(vehicle: ApiVehicle): [string, string][] {
+  const t = (key: string, opts?: Record<string, unknown>) => i18n.t(key, { ns: "matchAssign", ...opts })
   const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : "—")
   return [
-    ["Reg. expiry", fmt(vehicle.rcExpiry)],
-    ["Permit", `${vehicle.permitType} · ${fmt(vehicle.permitExpiry)}`],
-    ["Fitness", `Valid to ${fmt(vehicle.fitnessExpiry)}`],
-    ["Odometer", vehicle.lastOdo != null ? `${vehicle.lastOdo.toLocaleString("en-IN")} km` : "—"],
-    ...(vehicle.tempRange ? ([["Reefer temp", vehicle.tempRange]] as [string, string][]) : []),
-    ["GPS", vehicle.gps ? "Live" : "Not fitted"],
+    [t("Reg. expiry"), fmt(vehicle.rcExpiry)],
+    [t("Permit"), `${vehicle.permitType} · ${fmt(vehicle.permitExpiry)}`],
+    [t("Fitness"), t("Valid to {{date}}", { date: fmt(vehicle.fitnessExpiry) })],
+    [t("Odometer"), vehicle.lastOdo != null ? `${vehicle.lastOdo.toLocaleString("en-IN")} km` : "—"],
+    ...(vehicle.tempRange ? ([[t("Reefer temp"), vehicle.tempRange]] as [string, string][]) : []),
+    [t("GPS"), vehicle.gps ? t("Live") : t("Not fitted")],
   ]
 }
 
@@ -143,7 +146,9 @@ function mapCandidate(c: ApiCandidate, quoted: number, pickupIso: string, rank: 
     breakdown: breakdownFor(c.vehicle, c.distanceKm, c.cost),
     warnings: c.warnings,
     driverMeta: c.driver.phone,
-    confidenceNote: c.warnings.length ? "Some caveats — review before assigning" : "Strong on all criteria",
+    confidenceNote: c.warnings.length
+      ? i18n.t("Some caveats — review before assigning", { ns: "matchAssign" })
+      : i18n.t("Strong on all criteria", { ns: "matchAssign" }),
     slotNote: `Estimated ${c.distanceKm} km trip at ~${AVG_SPEED_KMPH} km/h average speed (heuristic — no live telemetry).`,
     specs: specsFor(c.vehicle),
   }
@@ -165,7 +170,7 @@ export async function getRequestSummary(requestId: string): Promise<RequestSumma
     drop: r.dest,
     distance: `~${ASSUMED_TRIP_DISTANCE_KM} km (estimated)`,
     pickupTime: formatPickup(r.pickup),
-    deliverBy: r.deliveryDT ? formatPickup(r.deliveryDT) : (r.deliveryWindow ?? "Flexible"),
+    deliverBy: r.deliveryDT ? formatPickup(r.deliveryDT) : (r.deliveryWindow ?? i18n.t("Flexible", { ns: "matchAssign" })),
     quoted: quoted != null ? `₹${quoted.toLocaleString("en-IN")}` : "—",
     notes: r.specialNotes || "—",
     categories: r.categories,

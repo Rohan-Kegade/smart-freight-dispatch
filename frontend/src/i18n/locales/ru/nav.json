@@ -1,0 +1,22 @@
+{
+  "dashboard": "Панель управления",
+  "notifications": "Уведомления",
+  "sectionRequests": "Заявки",
+  "newRequest": "Новая заявка",
+  "requests": "Заявки",
+  "sectionOperations": "Операции",
+  "tripTracking": "Отслеживание рейсов",
+  "sectionMasterData": "Справочники",
+  "fleet": "Автопарк",
+  "drivers": "Водители",
+  "clients": "Клиенты",
+  "contracts": "Контракты",
+  "sectionCharts": "Графики",
+  "driverChart": "Водитель",
+  "vehicleChart": "Транспорт",
+  "settings": "Настройки",
+  "logOut": "Выйти",
+  "signedOut": "Вы вышли из системы",
+  "expandSidebar": "Развернуть боковую панель",
+  "collapseSidebar": "Свернуть боковую панель"
+}

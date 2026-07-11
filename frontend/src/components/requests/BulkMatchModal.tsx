@@ -1,5 +1,6 @@
 import { Check, X } from "lucide-react"
 import { Link } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import type { BulkMatchResult } from "@/types/request"
 
 interface BulkMatchModalProps {
@@ -12,11 +13,16 @@ interface BulkMatchModalProps {
 }
 
 export function BulkMatchModal({ stage, n, results, onBackdropClick, onClose, onReviewManually }: BulkMatchModalProps) {
+  const { t } = useTranslation("requests")
+  const { t: tc } = useTranslation("common")
   const okCount = results.filter((r) => r.ok).length
   const reviewCount = results.length - okCount
   const allOk = stage === "done" && reviewCount === 0
   const hasReview = stage === "done" && reviewCount > 0
-  const title = reviewCount === 0 ? `${okCount} of ${okCount} matched successfully` : `${okCount} matched, ${reviewCount} need manual review`
+  const title =
+    reviewCount === 0
+      ? t("{{ok}} of {{ok}} matched successfully", { ok: okCount })
+      : t("{{ok}} matched, {{review}} need manual review", { ok: okCount, review: reviewCount })
 
   return (
     <>
@@ -25,8 +31,8 @@ export function BulkMatchModal({ stage, n, results, onBackdropClick, onClose, on
         {stage === "run" && (
           <div className="px-1.5 pt-3.5 text-center">
             <div className="mx-auto size-[46px] animate-spin rounded-full border-4 border-[var(--border-subtle)] border-t-[#2563eb]" />
-            <div className="mt-[18px] text-base font-extrabold tracking-tight">Finding matches for {n} requests…</div>
-            <div className="mt-1.5 text-[13px] text-[var(--text-subtle)]">Running the matching engine against available fleet</div>
+            <div className="mt-[18px] text-base font-extrabold tracking-tight">{t("Finding matches for {{n}} requests…", { n })}</div>
+            <div className="mt-1.5 text-[13px] text-[var(--text-subtle)]">{t("Running the matching engine against available fleet")}</div>
             <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-[var(--border-subtle)]">
               <div className="h-full w-[70%] rounded-full bg-[var(--status-blue-dot)] transition-[width] duration-300" />
             </div>
@@ -45,7 +51,7 @@ export function BulkMatchModal({ stage, n, results, onBackdropClick, onClose, on
                 </div>
                 <div>
                   <div className="text-base font-extrabold tracking-tight">{title}</div>
-                  <div className="text-[12.5px] text-[var(--text-subtle)]">Batch matching complete</div>
+                  <div className="text-[12.5px] text-[var(--text-subtle)]">{t("Batch matching complete")}</div>
                 </div>
               </div>
               <button
@@ -75,7 +81,7 @@ export function BulkMatchModal({ stage, n, results, onBackdropClick, onClose, on
                       <span className="text-xs text-[var(--text-subtle)]">{r.client}</span>
                     </div>
                     <div className="mt-0.5 text-xs font-semibold" style={{ color: r.ok ? "var(--status-green-fg)" : "var(--status-amber-fg)" }}>
-                      {r.ok ? "Matched — top recommendation at 90%+ confidence" : "No confident match — needs manual review"}
+                      {r.ok ? t("Matched — top recommendation at 90%+ confidence") : t("No confident match — needs manual review")}
                     </div>
                   </div>
                 </div>
@@ -84,11 +90,11 @@ export function BulkMatchModal({ stage, n, results, onBackdropClick, onClose, on
 
             <div className="mt-[18px] flex gap-[9px]">
               <button onClick={onClose} className="flex-1 rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] p-[11px] text-[13.5px] font-bold text-[var(--text-body)]">
-                Close
+                {tc("close")}
               </button>
               {hasReview && (
                 <button onClick={onReviewManually} className="flex-[2] rounded-[10px] border-none bg-[var(--status-amber-dot)] p-[11px] text-[13.5px] font-bold text-white">
-                  Review {reviewCount} manually
+                  {t("Review {{count}} manually", { count: reviewCount })}
                 </button>
               )}
               {allOk && (
@@ -96,7 +102,7 @@ export function BulkMatchModal({ stage, n, results, onBackdropClick, onClose, on
                   to="/schedule"
                   className="flex flex-[2] items-center justify-center rounded-[10px] border-none bg-[var(--status-blue-dot)] p-[11px] text-[13.5px] font-bold text-white no-underline"
                 >
-                  View on Gantt
+                  {t("View on Gantt")}
                 </Link>
               )}
             </div>

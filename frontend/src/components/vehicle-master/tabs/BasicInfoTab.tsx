@@ -1,4 +1,5 @@
 import { Check } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { ToggleSwitch } from "@/components/vehicle-master/ToggleSwitch"
 import { cn } from "@/lib/utils"
 import { cargoOptionsAll, depotOptions, ownershipOptions, typeOptions } from "@/lib/mock-data/vehicles"
@@ -21,11 +22,12 @@ const inputClass = (hasError: boolean) =>
   )
 
 export function BasicInfoTab({ form, errors, setFormField, toggleCargo, toggleTailLift, toggleGps }: BasicInfoTabProps) {
+  const { t } = useTranslation("fleet")
   return (
     <>
       <div className="grid grid-cols-1 gap-3.5 min-[500px]:grid-cols-2">
         <div className="col-span-full">
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Registration Number *</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Registration Number *")}</label>
           <input
             value={form.regNo}
             onChange={(e) => setFormField("regNo", e.target.value)}
@@ -36,7 +38,7 @@ export function BasicInfoTab({ form, errors, setFormField, toggleCargo, toggleTa
         </div>
 
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Vehicle Type *</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Vehicle Type *")}</label>
           <select
             value={form.type}
             onChange={(e) => setFormField("type", e.target.value as VehicleForm["type"])}
@@ -51,7 +53,7 @@ export function BasicInfoTab({ form, errors, setFormField, toggleCargo, toggleTa
         </div>
 
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Ownership</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Ownership")}</label>
           <select
             value={form.ownership}
             onChange={(e) => setFormField("ownership", e.target.value as VehicleForm["ownership"])}
@@ -66,12 +68,12 @@ export function BasicInfoTab({ form, errors, setFormField, toggleCargo, toggleTa
         </div>
 
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Make</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Make")}</label>
           <input value={form.make} onChange={(e) => setFormField("make", e.target.value)} placeholder="Tata" className={inputClass(false)} />
         </div>
 
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Model</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Model")}</label>
           <input
             value={form.model}
             onChange={(e) => setFormField("model", e.target.value)}
@@ -81,7 +83,7 @@ export function BasicInfoTab({ form, errors, setFormField, toggleCargo, toggleTa
         </div>
 
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Year</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Year")}</label>
           <input
             type="number"
             value={form.year}
@@ -93,7 +95,7 @@ export function BasicInfoTab({ form, errors, setFormField, toggleCargo, toggleTa
         </div>
 
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Base Depot</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Base Depot")}</label>
           <select
             value={form.location}
             onChange={(e) => setFormField("location", e.target.value)}
@@ -108,7 +110,7 @@ export function BasicInfoTab({ form, errors, setFormField, toggleCargo, toggleTa
         </div>
 
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Max Weight (tons) *</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Max Weight (tons) *")}</label>
           <input
             type="number"
             value={form.maxWeight}
@@ -120,7 +122,7 @@ export function BasicInfoTab({ form, errors, setFormField, toggleCargo, toggleTa
         </div>
 
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Max Volume (cbm)</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Max Volume (cbm)")}</label>
           <input
             type="number"
             value={form.maxVolume}
@@ -132,24 +134,24 @@ export function BasicInfoTab({ form, errors, setFormField, toggleCargo, toggleTa
         </div>
 
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Cargo L (m)</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Cargo L (m)")}</label>
           <input type="number" value={form.l} onChange={(e) => setFormField("l", e.target.value)} placeholder="6.1" className={inputClass(false)} />
         </div>
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Cargo W (m)</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Cargo W (m)")}</label>
           <input type="number" value={form.w} onChange={(e) => setFormField("w", e.target.value)} placeholder="2.4" className={inputClass(false)} />
         </div>
         <div>
-          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Cargo H (m)</label>
+          <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Cargo H (m)")}</label>
           <input type="number" value={form.h} onChange={(e) => setFormField("h", e.target.value)} placeholder="2.6" className={inputClass(false)} />
         </div>
       </div>
 
       <div className="mt-[22px]">
         <div className="mb-2.5 text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">
-          Cargo Compatibility{" "}
+          {t("Cargo Compatibility")}{" "}
           <span className="text-[13px] font-medium tracking-normal text-[var(--text-subtle)] normal-case">
-            — used by matching engine
+            {t("— used by matching engine")}
           </span>
         </div>
         <div className="flex flex-wrap gap-[7px]">
@@ -173,19 +175,19 @@ export function BasicInfoTab({ form, errors, setFormField, toggleCargo, toggleTa
       </div>
 
       <div className="mt-[22px]">
-        <div className="mb-3 text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">Special Equipment</div>
+        <div className="mb-3 text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">{t("Special Equipment")}</div>
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-[13.5px] text-[var(--text-body)]">Tail lift fitted</span>
+            <span className="text-[13.5px] text-[var(--text-body)]">{t("Tail lift fitted")}</span>
             <ToggleSwitch on={form.tailLift} onToggle={toggleTailLift} />
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-[13.5px] text-[var(--text-body)]">GPS tracker fitted</span>
+            <span className="text-[13.5px] text-[var(--text-body)]">{t("GPS tracker fitted")}</span>
             <ToggleSwitch on={form.gps} onToggle={toggleGps} />
           </div>
           {form.type === "reefer" && (
             <div>
-              <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Temperature control range</label>
+              <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Temperature control range")}</label>
               <input
                 value={form.tempRange}
                 onChange={(e) => setFormField("tempRange", e.target.value)}

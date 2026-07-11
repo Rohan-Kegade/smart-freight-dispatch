@@ -1,4 +1,5 @@
 import { ChevronDown, Clock, Sparkles, Star, TriangleAlert } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { ScoreRing } from "@/components/match-assign/ScoreRing"
 import { VehicleTypeIcon } from "@/components/vehicle-master/VehicleTypeIcon"
@@ -15,6 +16,7 @@ interface RecommendationCardProps {
 }
 
 export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdown, onConfirm, onDetails }: RecommendationCardProps) {
+  const { t } = useTranslation("matchAssign")
   const m = marginMeta(rec.cost, rec.quoted)
 
   return (
@@ -27,7 +29,7 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
       {isTop && (
         <div className="absolute -top-[11px] left-[18px] inline-flex items-center gap-[5px] rounded-full bg-[var(--status-blue-dot)] px-[11px] py-1 text-[11px] font-bold tracking-[.02em] text-white shadow-[0_2px_8px_rgba(37,99,235,.35)]">
           <Star className="size-3 fill-current" strokeWidth={0} />
-          Recommended
+          {t("Recommended")}
         </div>
       )}
 
@@ -37,7 +39,7 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
             <div className="relative flex-shrink-0">
               <ScoreRing score={rec.score}>
                 <span className="text-[15px] font-extrabold text-[var(--text-heading)]">{rec.score}</span>
-                <span className="text-[8px] font-bold tracking-[.03em] text-[var(--text-subtle)]">MATCH</span>
+                <span className="text-[8px] font-bold tracking-[.03em] text-[var(--text-subtle)]">{t("MATCH")}</span>
               </ScoreRing>
               <div className="absolute -top-1 -left-1 flex size-5 items-center justify-center rounded-full border-2 border-white bg-[var(--pill-dark-bg)] text-[11px] font-bold text-white">
                 {rec.rank}
@@ -85,17 +87,17 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
             <div
               className="absolute top-[3px] bottom-[3px] rounded-[4px] bg-[var(--border-subtle)]"
               style={{ left: "4%", width: `${rec.slotFit[0] * 100 - 4}%` }}
-              title="Earlier committed trip"
+              title={t("Earlier committed trip")}
             />
             <div
               className="absolute top-[3px] bottom-[3px] rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,.15)]"
               style={{ left: `${rec.slotFit[1] * 100}%`, width: `${(rec.slotFit[2] - rec.slotFit[1]) * 100}%`, background: "var(--gantt-block-scheduled-bg)" }}
-              title="This proposed slot"
+              title={t("This proposed slot")}
             />
             <div
               className="absolute top-[3px] bottom-[3px] rounded-[4px] bg-[var(--border-subtle)]"
               style={{ left: `${rec.slotFit[3] * 100}%`, right: "4%" }}
-              title="Next committed trip"
+              title={t("Next committed trip")}
             />
             <div className="absolute top-0 bottom-0 w-0.5 bg-[rgba(220,38,38,.6)]" style={{ left: `${rec.slotFit[1] * 100 - 2}%` }} />
           </div>
@@ -126,15 +128,15 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3.5">
           <div className="flex flex-wrap items-end gap-5">
             <div>
-              <div className="mb-[3px] text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Est. cost</div>
+              <div className="mb-[3px] text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Est. cost")}</div>
               <div className="font-mono text-[19px] font-extrabold tracking-[-.01em] text-[var(--text-heading)]">{formatInr(rec.cost)}</div>
             </div>
             <div>
-              <div className="mb-[3px] text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Quoted</div>
+              <div className="mb-[3px] text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Quoted")}</div>
               <div className="font-mono text-sm font-semibold text-[var(--text-muted)]">{formatInr(rec.quoted)}</div>
             </div>
             <div>
-              <div className="mb-[3px] text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Margin</div>
+              <div className="mb-[3px] text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Margin")}</div>
               <div className="inline-flex items-center rounded-[7px] px-2.5 py-0.5 font-mono text-[15px] font-extrabold" style={{ color: m.color, background: m.bg }}>
                 {m.label}
               </div>
@@ -148,7 +150,7 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
               className="inline-flex items-center gap-1 text-xs font-bold text-[var(--text-muted)]"
             >
               <ChevronDown className={cn("size-[13px] transition-transform", breakdownOpen && "rotate-180")} strokeWidth={2.2} />
-              Cost breakdown
+              {t("Cost breakdown")}
             </a>
           </div>
         </div>
@@ -175,13 +177,13 @@ export function RecommendationCard({ rec, isTop, breakdownOpen, onToggleBreakdow
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
               <polyline points="4 12 10 18 20 6" />
             </svg>
-            Confirm this match
+            {t("Confirm this match")}
           </button>
           <button
             onClick={onDetails}
             className="flex-1 rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-[18px] py-2.5 text-[13.5px] font-bold text-[var(--text-body)] hover:bg-[var(--surface-page)] sm:flex-none"
           >
-            Full details
+            {t("Full details")}
           </button>
         </div>
       </div>

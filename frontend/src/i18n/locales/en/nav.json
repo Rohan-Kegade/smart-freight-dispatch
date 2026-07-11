@@ -1,0 +1,22 @@
+{
+  "dashboard": "Dashboard",
+  "notifications": "Notifications",
+  "sectionRequests": "Requests",
+  "newRequest": "New Request",
+  "requests": "Requests",
+  "sectionOperations": "Operations",
+  "tripTracking": "Trip Tracking",
+  "sectionMasterData": "Master Data",
+  "fleet": "Fleet",
+  "drivers": "Drivers",
+  "clients": "Clients",
+  "contracts": "Contracts",
+  "sectionCharts": "Charts",
+  "driverChart": "Driver",
+  "vehicleChart": "Vehicle",
+  "settings": "Settings",
+  "logOut": "Log out",
+  "signedOut": "Signed out",
+  "expandSidebar": "Expand sidebar",
+  "collapseSidebar": "Collapse sidebar"
+}

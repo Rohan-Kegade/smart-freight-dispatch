@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom"
 import { useAuth } from "@/context/AuthContext"
 import { ThemeProvider } from "@/context/ThemeContext"
+import { LanguageProvider } from "@/context/LanguageContext"
 import { PermissionsProvider } from "@/context/PermissionsContext"
 
 export function RequireAuth() {
@@ -17,9 +18,11 @@ export function RequireAuth() {
 
   return (
     <ThemeProvider>
-      <PermissionsProvider>
-        <Outlet />
-      </PermissionsProvider>
+      <LanguageProvider>
+        <PermissionsProvider>
+          <Outlet />
+        </PermissionsProvider>
+      </LanguageProvider>
     </ThemeProvider>
   )
 }

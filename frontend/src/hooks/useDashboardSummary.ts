@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { Activity, CheckCircle2, Gauge, List, Truck, Users } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { errorMessage } from "@/services/apiClient"
 import { getVehicles } from "@/services/vehicleService"
 import { getDrivers } from "@/services/driverService"
@@ -29,11 +30,13 @@ const TIMELINE_MAX_ROWS = 10
 // feedItemsTotal below), and "View all" links to the uncapped /notifications page.
 const NEEDS_ATTENTION_MAX_ROWS = 9
 
+type Translate = (key: string, options?: Record<string, unknown>) => string
+
 function pct(count: number, total: number): number {
   return total > 0 ? Math.round((count / total) * 1000) / 10 : 0
 }
 
-function buildVehicleSummary(vehicles: Vehicle[]): SummaryCardData {
+function buildVehicleSummary(translate: Translate, vehicles: Vehicle[]): SummaryCardData {
   const idle = vehicles.filter((v) => v.status === "idle").length
   const ontrip = vehicles.filter((v) => v.status === "ontrip").length
   const maintenance = vehicles.filter((v) => v.status === "maintenance").length
@@ -46,29 +49,29 @@ function buildVehicleSummary(vehicles: Vehicle[]): SummaryCardData {
   const complianceAlerts = vehicles.filter((v) => vehicleCompliance(v) !== "valid").length
 
   return {
-    title: "Vehicles",
+    title: translate("Vehicles"),
     icon: Truck,
     accent: "blue",
     value,
-    valueLabel: "total fleet",
+    valueLabel: translate("total fleet"),
     segments: [
-      { pct: pct(idle, value), color: "#16a34a", label: "Idle" },
-      { pct: pct(ontrip, value), color: "#2563eb", label: "On-Trip" },
-      { pct: pct(maintenance, value), color: "#d97706", label: "Maintenance" },
+      { pct: pct(idle, value), color: "#16a34a", label: translate("Idle") },
+      { pct: pct(ontrip, value), color: "#2563eb", label: translate("On-Trip") },
+      { pct: pct(maintenance, value), color: "#d97706", label: translate("Maintenance") },
     ],
     stats: [
-      { count: idle, label: "Idle", color: "#16a34a" },
-      { count: ontrip, label: "On-Trip", color: "#2563eb" },
-      { count: maintenance, label: "Maintenance", color: "#d97706" },
+      { count: idle, label: translate("Idle"), color: "#16a34a" },
+      { count: ontrip, label: translate("On-Trip"), color: "#2563eb" },
+      { count: maintenance, label: translate("Maintenance"), color: "#d97706" },
     ],
     highlights: [
-      { label: "due for service", value: String(dueForService), tone: dueForService > 0 ? "warning" : "good" },
-      { label: "compliance alerts", value: String(complianceAlerts), tone: complianceAlerts > 0 ? "critical" : "good" },
+      { label: translate("due for service"), value: String(dueForService), tone: dueForService > 0 ? "warning" : "good" },
+      { label: translate("compliance alerts"), value: String(complianceAlerts), tone: complianceAlerts > 0 ? "critical" : "good" },
     ],
   }
 }
 
-function buildDriverSummary(drivers: Driver[]): SummaryCardData {
+function buildDriverSummary(translate: Translate, drivers: Driver[]): SummaryCardData {
   const idle = drivers.filter((d) => d.status === "idle").length
   const onduty = drivers.filter((d) => d.status === "onduty").length
   const onleave = drivers.filter((d) => d.status === "onleave").length
@@ -81,24 +84,24 @@ function buildDriverSummary(drivers: Driver[]): SummaryCardData {
   const dutyWarnings = drivers.filter((d) => d.dutyToday / dayLimit >= 0.85 || d.dutyWeek / weekLimit >= 0.85).length
 
   return {
-    title: "Drivers",
+    title: translate("Drivers"),
     icon: Users,
     accent: "violet",
     value,
-    valueLabel: "on roster",
+    valueLabel: translate("on roster"),
     segments: [
-      { pct: pct(idle, value), color: "#16a34a", label: "Idle" },
-      { pct: pct(onduty, value), color: "#2563eb", label: "On-Duty" },
-      { pct: pct(onleave, value), color: "#94a3b8", label: "On-Leave" },
+      { pct: pct(idle, value), color: "#16a34a", label: translate("Idle") },
+      { pct: pct(onduty, value), color: "#2563eb", label: translate("On-Duty") },
+      { pct: pct(onleave, value), color: "#94a3b8", label: translate("On-Leave") },
     ],
     stats: [
-      { count: idle, label: "Idle", color: "#16a34a" },
-      { count: onduty, label: "On-Duty", color: "#2563eb" },
-      { count: onleave, label: "On-Leave", color: "#94a3b8" },
+      { count: idle, label: translate("Idle"), color: "#16a34a" },
+      { count: onduty, label: translate("On-Duty"), color: "#2563eb" },
+      { count: onleave, label: translate("On-Leave"), color: "#94a3b8" },
     ],
     highlights: [
-      { label: "avg duty hours today", value: `${avgDutyToday.toFixed(1)}h`, tone: "good" },
-      { label: "duty-hour warnings", value: String(dutyWarnings), tone: dutyWarnings > 0 ? "warning" : "good" },
+      { label: translate("avg duty hours today"), value: `${avgDutyToday.toFixed(1)}h`, tone: "good" },
+      { label: translate("duty-hour warnings"), value: String(dutyWarnings), tone: dutyWarnings > 0 ? "warning" : "good" },
     ],
   }
 }
@@ -109,7 +112,7 @@ interface RequestSummaryResult {
   delayedCount: number
 }
 
-function buildRequestSummary(requests: TransportRequest[]): RequestSummaryResult {
+function buildRequestSummary(translate: Translate, requests: TransportRequest[]): RequestSummaryResult {
   const pending = requests.filter((r) => r.status === "pending").length
   const inprogress = requests.filter((r) => r.status === "inprogress").length
   const scheduled = requests.filter((r) => r.status === "scheduled").length
@@ -120,20 +123,20 @@ function buildRequestSummary(requests: TransportRequest[]): RequestSummaryResult
   const onTimeCount = inProgressRequests.length - delayedCount
 
   const summary: SummaryCardData = {
-    title: "Requests",
+    title: translate("Requests"),
     icon: List,
     accent: "amber",
     value,
-    valueLabel: "active today",
+    valueLabel: translate("active today"),
     segments: [
-      { pct: pct(pending, value), color: "#d97706", label: "Pending" },
-      { pct: pct(inprogress, value), color: "#2563eb", label: "In-Progress" },
-      { pct: pct(scheduled, value), color: "#7c3aed", label: "Scheduled" },
+      { pct: pct(pending, value), color: "#d97706", label: translate("Pending") },
+      { pct: pct(inprogress, value), color: "#2563eb", label: translate("In-Progress") },
+      { pct: pct(scheduled, value), color: "#7c3aed", label: translate("Scheduled") },
     ],
     stats: [
-      { count: pending, label: "Pending", color: "#d97706" },
-      { count: inprogress, label: "In-Progress", color: "#2563eb" },
-      { count: scheduled, label: "Scheduled", color: "#7c3aed" },
+      { count: pending, label: translate("Pending"), color: "#d97706" },
+      { count: inprogress, label: translate("In-Progress"), color: "#2563eb" },
+      { count: scheduled, label: translate("Scheduled"), color: "#7c3aed" },
     ],
   }
 
@@ -143,7 +146,7 @@ function buildRequestSummary(requests: TransportRequest[]): RequestSummaryResult
 /** Today's slice of each active route's recurring blocks, joined onto the real vehicle
  *  roster by id — the same underlying data (real ScheduledRoute + Vehicle records) the
  *  full Vehicle Schedule Gantt uses, just condensed to today's 6am–midnight window. */
-function buildTimelineRows(vehicles: Vehicle[], routes: ScheduledRoute[]): GanttRow[] {
+function buildTimelineRows(translate: Translate, vehicles: Vehicle[], routes: ScheduledRoute[]): GanttRow[] {
   const todayStr = new Date().toISOString().slice(0, 10)
   const segmentsByVehicleId = new Map<string, { type: GanttSegmentType; start: number; end: number }[]>()
 
@@ -171,14 +174,17 @@ function buildTimelineRows(vehicles: Vehicle[], routes: ScheduledRoute[]): Gantt
     .map((v) => {
       const segments = (segmentsByVehicleId.get(v.id) ?? []).sort((a, b) => a.start - b.start)
       if (v.status === "maintenance") segments.push({ type: "maint" as const, start: TIMELINE_HOUR_START, end: TIMELINE_HOUR_END })
-      return { plate: v.regNo, vehicleType: typeMeta[v.type], segments }
+      return { plate: v.regNo, vehicleType: translate(typeMeta[v.type]), segments }
     })
     .sort((a, b) => b.segments.length - a.segments.length)
     .slice(0, TIMELINE_MAX_ROWS)
 }
 
-function daysLabel(days: number): string {
-  return days < 0 ? `expired ${Math.abs(days)}d ago` : `expires in ${days} day${days === 1 ? "" : "s"}`
+function daysLabel(translate: Translate, days: number): string {
+  if (days < 0) return translate("expired {{count}}d ago", { count: Math.abs(days) })
+  return days === 1
+    ? translate("expires in {{count}} day", { count: days })
+    : translate("expires in {{count}} days", { count: days })
 }
 
 function soonestExpiry(pairs: [string, string][]): { days: number; label: string } | null {
@@ -195,7 +201,7 @@ function soonestExpiry(pairs: [string, string][]): { days: number; label: string
  *  fetches (vehicles/drivers/requests) plus real Trips — no dedicated backend endpoint,
  *  matching how every other card on this page derives its numbers client-side. Reuses the
  *  same compliance/duty thresholds Vehicle/Driver Master already use (Settings → Compliance). */
-function buildNeedsAttentionFeed(vehicles: Vehicle[], drivers: Driver[], requests: TransportRequest[], trips: Trip[]): FeedItem[] {
+function buildNeedsAttentionFeed(translate: Translate, vehicles: Vehicle[], drivers: Driver[], requests: TransportRequest[], trips: Trip[]): FeedItem[] {
   const items: FeedItem[] = []
   const warningDays = getComplianceThresholdsSync().documentExpiryWarningDays
   const dayLimit = dutyDayLimit()
@@ -208,10 +214,15 @@ function buildNeedsAttentionFeed(vehicles: Vehicle[], drivers: Driver[], request
       items.push({
         severity: r.ageMin > 30 ? "red" : "amber",
         type: "unmatched",
-        title: `Unmatched request ${r.id}`,
-        sub: `${r.origin} → ${r.dest} · ${r.category} · waiting ${r.ageMin} min`,
+        title: translate("Unmatched request {{id}}", { id: r.id }),
+        sub: translate("{{origin}} → {{dest}} · {{category}} · waiting {{ageMin}} min", {
+          origin: r.origin,
+          dest: r.dest,
+          category: translate(r.category),
+          ageMin: r.ageMin,
+        }),
         time,
-        action: "Assign now",
+        action: translate("Assign now"),
         requestId: r.id,
       })
     })
@@ -222,10 +233,14 @@ function buildNeedsAttentionFeed(vehicles: Vehicle[], drivers: Driver[], request
       items.push({
         severity: t.deltaMin > 45 ? "red" : "amber",
         type: "delay",
-        title: `Trip ${t.id} delayed`,
-        sub: `${t.origin} → ${t.dest} · ${t.deltaMin} min behind schedule`,
+        title: translate("Trip {{id}} delayed", { id: t.id }),
+        sub: translate("{{origin}} → {{dest}} · {{deltaMin}} min behind schedule", {
+          origin: t.origin,
+          dest: t.dest,
+          deltaMin: t.deltaMin,
+        }),
         time: t.curEta,
-        action: "View",
+        action: translate("View"),
         tripId: t.id,
       })
     })
@@ -242,10 +257,10 @@ function buildNeedsAttentionFeed(vehicles: Vehicle[], drivers: Driver[], request
     items.push({
       severity: found.days < 0 ? "red" : "amber",
       type: "doc",
-      title: `${found.label} expiring — ${v.regNo}`,
-      sub: `${typeLabels[v.type]} · ${daysLabel(found.days)}`,
+      title: translate("{{label}} expiring — {{regNo}}", { label: translate(found.label), regNo: v.regNo }),
+      sub: `${translate(typeLabels[v.type])} · ${daysLabel(translate, found.days)}`,
       time: "—",
-      action: "Renew",
+      action: translate("Renew"),
       vehicleId: v.id,
     })
   })
@@ -262,10 +277,10 @@ function buildNeedsAttentionFeed(vehicles: Vehicle[], drivers: Driver[], request
     items.push({
       severity: found.days < 0 ? "red" : "amber",
       type: "doc",
-      title: `${found.label} expiring — ${d.name}`,
-      sub: daysLabel(found.days),
+      title: translate("{{label}} expiring — {{name}}", { label: translate(found.label), name: d.name }),
+      sub: daysLabel(translate, found.days),
       time: "—",
-      action: "Renew",
+      action: translate("Renew"),
       driverId: d.id,
     })
   })
@@ -276,10 +291,10 @@ function buildNeedsAttentionFeed(vehicles: Vehicle[], drivers: Driver[], request
     items.push({
       severity: ratio >= 0.98 ? "red" : "amber",
       type: "clock",
-      title: `Duty-hour warning — ${d.name}`,
-      sub: `${d.dutyToday.toFixed(1)}h of ${dayLimit}h daily limit reached`,
-      time: "now",
-      action: "Reassign",
+      title: translate("Duty-hour warning — {{name}}", { name: d.name }),
+      sub: translate("{{dutyToday}}h of {{dayLimit}}h daily limit reached", { dutyToday: d.dutyToday.toFixed(1), dayLimit }),
+      time: translate("now"),
+      action: translate("Reassign"),
       driverId: d.id,
     })
   })
@@ -290,7 +305,7 @@ function buildNeedsAttentionFeed(vehicles: Vehicle[], drivers: Driver[], request
 /** The KPI strip has no historical time-series backing it (no analytics store exists),
  *  so `trend` is a flat 2-point line at the current value rather than an invented history —
  *  same "don't fabricate data" rule as everywhere else this dashboard was wired to real APIs. */
-function buildKpis(vehicles: Vehicle[], trips: Trip[]): KpiItem[] {
+function buildKpis(translate: Translate, vehicles: Vehicle[], trips: Trip[]): KpiItem[] {
   const deliveredCount = trips.filter((t) => t.milestone === "delivered").length
   const activeCount = trips.length - deliveredCount
 
@@ -306,9 +321,9 @@ function buildKpis(vehicles: Vehicle[], trips: Trip[]): KpiItem[] {
     {
       icon: CheckCircle2,
       value: String(deliveredCount),
-      delta: `${activeCount} active`,
+      delta: translate("{{count}} active", { count: activeCount }),
       deltaTone: "neutral",
-      label: "Completed trips today",
+      label: translate("Completed trips today"),
       color: "#16a34a",
       bg: "#e7f6ec",
       trend: [deliveredCount, deliveredCount],
@@ -317,9 +332,9 @@ function buildKpis(vehicles: Vehicle[], trips: Trip[]): KpiItem[] {
     {
       icon: Gauge,
       value: `${onTimeRate}%`,
-      delta: `${delayedCount} delayed`,
+      delta: translate("{{count}} delayed", { count: delayedCount }),
       deltaTone: delayedCount > 0 ? "bad" : "neutral",
-      label: "On-time delivery rate",
+      label: translate("On-time delivery rate"),
       color: "#2563eb",
       bg: "#e6effd",
       trend: [onTimeRate, onTimeRate],
@@ -328,9 +343,9 @@ function buildKpis(vehicles: Vehicle[], trips: Trip[]): KpiItem[] {
     {
       icon: Activity,
       value: `${utilization}%`,
-      delta: `${onTripCount} / ${fleetInUse.length} active`,
+      delta: translate("{{onTripCount}} / {{total}} active", { onTripCount, total: fleetInUse.length }),
       deltaTone: "neutral",
-      label: "Fleet utilization",
+      label: translate("Fleet utilization"),
       color: "#7c3aed",
       bg: "#f0eafc",
       trend: [utilization, utilization],
@@ -340,6 +355,7 @@ function buildKpis(vehicles: Vehicle[], trips: Trip[]): KpiItem[] {
 }
 
 export function useDashboardSummary() {
+  const { t } = useTranslation("dashboard")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [vehicleSummary, setVehicleSummary] = useState<SummaryCardData | null>(null)
@@ -357,17 +373,17 @@ export function useDashboardSummary() {
     Promise.all([getVehicles(), getDrivers(), getRequests(), getRoutes(), getTrips()])
       .then(([vehicles, drivers, requests, routes, trips]) => {
         if (!alive) return
-        setVehicleSummary(buildVehicleSummary(vehicles))
-        setDriverSummary(buildDriverSummary(drivers))
-        const result = buildRequestSummary(requests)
+        setVehicleSummary(buildVehicleSummary(t, vehicles))
+        setDriverSummary(buildDriverSummary(t, drivers))
+        const result = buildRequestSummary(t, requests)
         setRequestSummary(result.summary)
         setOnTimeCount(result.onTimeCount)
         setDelayedCount(result.delayedCount)
-        setTimelineRows(buildTimelineRows(vehicles, routes))
-        const feed = buildNeedsAttentionFeed(vehicles, drivers, requests, trips)
+        setTimelineRows(buildTimelineRows(t, vehicles, routes))
+        const feed = buildNeedsAttentionFeed(t, vehicles, drivers, requests, trips)
         setFeedItems(feed.slice(0, NEEDS_ATTENTION_MAX_ROWS))
         setFeedItemsTotal(feed.length)
-        setKpis(buildKpis(vehicles, trips))
+        setKpis(buildKpis(t, vehicles, trips))
         setLoading(false)
       })
       .catch((err) => {
@@ -378,7 +394,7 @@ export function useDashboardSummary() {
     return () => {
       alive = false
     }
-  }, [])
+  }, [t])
 
   return { loading, error, vehicleSummary, driverSummary, requestSummary, onTimeCount, delayedCount, timelineRows, feedItems, feedItemsTotal, kpis }
 }

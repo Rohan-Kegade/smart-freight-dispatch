@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import { useLocation } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { TripTrackingTopBar } from "@/components/trip-tracking/TripTrackingTopBar"
@@ -17,6 +18,7 @@ import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useTripTracking } from "@/hooks/useTripTracking"
 
 export function TripTracking() {
+  const { t } = useTranslation("tripTracking")
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const tt = useTripTracking()
@@ -36,7 +38,7 @@ export function TripTracking() {
       <Sidebar
         navOpen={navOpen}
         onClose={closeNav}
-        onPlaceholderClick={() => tt.showToast("▸ Navigating…")}
+        onPlaceholderClick={() => tt.showToast(t("▸ Navigating…"))}
         collapsed={collapsed}
         onToggleCollapsed={toggleCollapsed}
       />
@@ -65,7 +67,7 @@ export function TripTracking() {
           {tt.tab === "active" ? (
             tt.loading ? (
               <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">
-                Loading trips…
+                {t("Loading trips…")}
               </div>
             ) : tt.error ? (
               <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{tt.error}</div>
@@ -84,7 +86,7 @@ export function TripTracking() {
             )
           ) : tt.excLoading ? (
             <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">
-              Loading exceptions…
+              {t("Loading exceptions…")}
             </div>
           ) : tt.excError ? (
             <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{tt.excError}</div>

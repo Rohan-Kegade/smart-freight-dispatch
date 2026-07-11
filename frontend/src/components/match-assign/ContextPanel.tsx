@@ -1,4 +1,5 @@
 import { X } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import type { ExcludedCandidate, PanelTab } from "@/types/match-assign"
 
@@ -17,15 +18,17 @@ interface MapPin {
   big?: boolean
 }
 
-const mapPins: MapPin[] = [
-  { color: "var(--status-green-dot)", x: "18%", y: "62%", glyph: "P", label: "Pickup" },
-  { color: "var(--status-red-dot)", x: "76%", y: "30%", glyph: "D", label: "Drop" },
-  { color: "var(--status-blue-dot)", x: "26%", y: "55%", glyph: "1", label: "QR-9900 · 2.1km", big: true },
-  { color: "#60a5fa", x: "34%", y: "72%", glyph: "2", label: "EG-5050 · 9km" },
-  { color: "#60a5fa", x: "12%", y: "40%", glyph: "3", label: "YZ-8899 · 4km" },
-]
-
 export function ContextPanel({ tab, onTabChange, excluded }: ContextPanelProps) {
+  const { t } = useTranslation("matchAssign")
+
+  const mapPins: MapPin[] = [
+    { color: "var(--status-green-dot)", x: "18%", y: "62%", glyph: "P", label: t("Pickup") },
+    { color: "var(--status-red-dot)", x: "76%", y: "30%", glyph: "D", label: t("Drop") },
+    { color: "var(--status-blue-dot)", x: "26%", y: "55%", glyph: "1", label: "QR-9900 · 2.1km", big: true },
+    { color: "#60a5fa", x: "34%", y: "72%", glyph: "2", label: "EG-5050 · 9km" },
+    { color: "#60a5fa", x: "12%", y: "40%", glyph: "3", label: "YZ-8899 · 4km" },
+  ]
+
   return (
     <div className="overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[0_1px_2px_rgba(16,24,40,.04)]">
       <div className="flex gap-1 border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)] p-1.5">
@@ -36,7 +39,7 @@ export function ContextPanel({ tab, onTabChange, excluded }: ContextPanelProps) 
             tab === "map" ? "bg-[var(--surface-card)] text-[var(--text-heading)] shadow-[0_1px_2px_rgba(16,24,40,.1)]" : "bg-transparent text-[var(--text-subtle)]"
           )}
         >
-          Alternatives map
+          {t("Alternatives map")}
         </button>
         <button
           onClick={() => onTabChange("why")}
@@ -45,7 +48,7 @@ export function ContextPanel({ tab, onTabChange, excluded }: ContextPanelProps) 
             tab === "why" ? "bg-[var(--surface-card)] text-[var(--text-heading)] shadow-[0_1px_2px_rgba(16,24,40,.1)]" : "bg-transparent text-[var(--text-subtle)]"
           )}
         >
-          Why not others?
+          {t("Why not others?")}
         </button>
       </div>
 
@@ -86,24 +89,26 @@ export function ContextPanel({ tab, onTabChange, excluded }: ContextPanelProps) 
           <div className="mt-3 flex flex-wrap gap-3.5">
             <div className="flex items-center gap-1.5">
               <span className="size-[9px] rounded-full bg-[var(--status-green-dot)]" />
-              <span className="text-[11px] font-semibold text-[var(--text-muted)]">Pickup</span>
+              <span className="text-[11px] font-semibold text-[var(--text-muted)]">{t("Pickup")}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="size-[9px] rounded-full bg-[var(--status-red-dot)]" />
-              <span className="text-[11px] font-semibold text-[var(--text-muted)]">Drop</span>
+              <span className="text-[11px] font-semibold text-[var(--text-muted)]">{t("Drop")}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="size-[9px] rounded-full bg-[var(--status-blue-dot)]" />
-              <span className="text-[11px] font-semibold text-[var(--text-muted)]">Candidate vehicles</span>
+              <span className="text-[11px] font-semibold text-[var(--text-muted)]">{t("Candidate vehicles")}</span>
             </div>
           </div>
           <div className="mt-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2.5 text-xs leading-relaxed text-[var(--text-muted)]">
-            Top match <strong>MH-14-QR-9900</strong> sits closest to pickup — <strong>2.1 km</strong>, ~7 min deadhead.
+            {t("Top match")} <strong>MH-14-QR-9900</strong> {t("sits closest to pickup —")} <strong>2.1 km</strong>, {t("~7 min deadhead.")}
           </div>
         </div>
       ) : (
         <div className="flex flex-col gap-2 p-3.5">
-          <div className="mb-1 text-xs text-[var(--text-subtle)]">{excluded.length} candidates evaluated and excluded by the matching engine:</div>
+          <div className="mb-1 text-xs text-[var(--text-subtle)]">
+            {t("{{count}} candidates evaluated and excluded by the matching engine:", { count: excluded.length })}
+          </div>
           {excluded.map((e) => (
             <div key={e.id} className="flex flex-col gap-1 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2.5">
               <div className="flex min-w-0 items-center gap-2">

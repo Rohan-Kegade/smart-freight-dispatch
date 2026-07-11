@@ -1,4 +1,5 @@
 import { ChevronDown, FileText, MoveRight } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import type { RequestSummary } from "@/types/match-assign"
 
@@ -13,6 +14,7 @@ const categoryStyle = (label: string) =>
   label.startsWith("Perishable") ? { bg: "var(--status-cyan-bg)", color: "var(--status-cyan-fg)" } : { bg: "var(--status-amber-bg)", color: "var(--status-amber-fg)" }
 
 export function RequestSummaryCard({ summary, open, onToggle, onEdit }: RequestSummaryCardProps) {
+  const { t } = useTranslation("matchAssign")
   const req = summary
 
   return (
@@ -42,7 +44,7 @@ export function RequestSummaryCard({ summary, open, onToggle, onEdit }: RequestS
             }}
             className="text-[12.5px] font-bold whitespace-nowrap"
           >
-            Edit request
+            {t("Edit request")}
           </a>
           <button className="flex size-8 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]">
             <ChevronDown className={cn("size-4 text-[var(--text-subtle)] transition-transform", open && "rotate-180")} strokeWidth={2.2} />
@@ -54,12 +56,12 @@ export function RequestSummaryCard({ summary, open, onToggle, onEdit }: RequestS
         <div className="animate-in fade-in slide-in-from-top-1 border-t border-[var(--border-subtle)] px-[18px] pt-0.5 pb-[18px] duration-150">
           <div className="mt-3.5 grid grid-cols-2 gap-x-[22px] gap-y-4 sm:grid-cols-3">
             <div>
-              <div className="mb-1 text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Contact</div>
+              <div className="mb-1 text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Contact")}</div>
               <div className="text-[13.5px] font-semibold text-[var(--text-body)]">{req.contact}</div>
               <div className="mt-0.5 text-xs text-[var(--text-subtle)]">{req.phone}</div>
             </div>
             <div>
-              <div className="mb-1 text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Cargo</div>
+              <div className="mb-1 text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Cargo")}</div>
               <div className="text-[13.5px] font-semibold text-[var(--text-body)]">{req.cargo}</div>
               <div className="mt-[5px] flex flex-wrap gap-[5px]">
                 {req.categories.map((c) => {
@@ -73,12 +75,12 @@ export function RequestSummaryCard({ summary, open, onToggle, onEdit }: RequestS
               </div>
             </div>
             <div>
-              <div className="mb-1 text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Weight / Volume</div>
+              <div className="mb-1 text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Weight / Volume")}</div>
               <div className="text-[13.5px] font-semibold text-[var(--text-body)]">{req.weight}</div>
               <div className="mt-0.5 text-xs text-[var(--text-subtle)]">{req.volume}</div>
             </div>
             <div>
-              <div className="mb-1 text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Route</div>
+              <div className="mb-1 text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Route")}</div>
               <div className="mt-0.5 flex items-center gap-[7px]">
                 <span className="text-[13.5px] font-bold text-[var(--text-body)]">{req.pickup}</span>
                 <MoveRight className="size-[15px] flex-shrink-0 text-[var(--text-subtle)]" strokeWidth={2} />
@@ -87,16 +89,16 @@ export function RequestSummaryCard({ summary, open, onToggle, onEdit }: RequestS
               <div className="mt-0.5 text-xs text-[var(--text-subtle)]">{req.distance}</div>
             </div>
             <div>
-              <div className="mb-1 text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Pickup window</div>
+              <div className="mb-1 text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Pickup window")}</div>
               <div className="text-[13.5px] font-semibold text-[var(--text-body)]">{req.pickupTime}</div>
-              <div className="mt-0.5 text-xs text-[var(--text-subtle)]">Deliver by {req.deliverBy}</div>
+              <div className="mt-0.5 text-xs text-[var(--text-subtle)]">{t("Deliver by {{deliverBy}}", { deliverBy: req.deliverBy })}</div>
             </div>
             <div>
-              <div className="mb-1 text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Client quoted rate</div>
+              <div className="mb-1 text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Client quoted rate")}</div>
               <div className="font-mono text-[17px] font-extrabold text-[var(--text-heading)]">{req.quoted}</div>
             </div>
             <div className="col-span-full">
-              <div className="mb-1 text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Special handling</div>
+              <div className="mb-1 text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Special handling")}</div>
               <div className="text-[13.5px] font-semibold text-[var(--text-body)]">{req.notes}</div>
             </div>
           </div>

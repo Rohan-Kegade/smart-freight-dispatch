@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { Bell, Menu, Plus } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { NotificationsDropdown } from "@/components/dashboard/NotificationsDropdown"
 import type { NotificationItem } from "@/types/dashboard"
@@ -25,6 +26,7 @@ export function TopBar({
   onMarkAllNotificationsRead,
   onViewAllNotifications,
 }: TopBarProps) {
+  const { t } = useTranslation("dashboard")
   const [now, setNow] = useState(() => new Date())
   const [notifOpen, setNotifOpen] = useState(false)
 
@@ -51,7 +53,7 @@ export function TopBar({
           <Menu className="size-5" strokeWidth={2} />
         </button>
         <div className="min-w-0">
-          <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">Dashboard</h1>
+          <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">{t("Dashboard")}</h1>
           <div className="mt-[3px] hidden items-center gap-2 text-[12.5px] font-medium text-[var(--text-subtle)] sm:flex">
             <span>{dateStr}</span>
             <span className="text-[var(--status-grey-light-dot)]">·</span>
@@ -96,7 +98,7 @@ export function TopBar({
           className="gap-1.5 rounded-[10px] bg-[var(--status-blue-dot)] px-2.5 text-sm font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:bg-[var(--status-blue-dot)] hover:brightness-110 sm:px-4"
         >
           <Plus className="size-[17px]" strokeWidth={2.4} />
-          <span className="hidden sm:inline">New Request</span>
+          <span className="hidden sm:inline">{t("New Request")}</span>
         </Button>
       </div>
     </header>

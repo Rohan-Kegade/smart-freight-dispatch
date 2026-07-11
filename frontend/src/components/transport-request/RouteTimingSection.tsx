@@ -1,4 +1,5 @@
 import { MapPin } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { FieldLabel } from "@/components/transport-request/FieldLabel"
 import { fieldStateClass, priorityMeta } from "@/lib/transport-request-utils"
@@ -13,6 +14,7 @@ const priorities: Priority[] = ["standard", "urgent", "critical"]
 
 export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
   const { form, ai, verify } = tr
+  const { t } = useTranslation("requests")
   const delFixed = form.deliveryMode === "fixed"
 
   return (
@@ -20,40 +22,40 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
       <div className="mb-1.5 flex items-center gap-[11px]">
         <span className="flex size-[26px] flex-shrink-0 items-center justify-center rounded-lg bg-[var(--border-subtle)] text-[12.5px] font-extrabold text-[var(--text-body)]">C</span>
         <div>
-          <div className="text-[15px] font-extrabold tracking-tight">Route & Timing</div>
-          <div className="mt-px text-xs text-[var(--text-subtle)]">Pickup, drop and schedule</div>
+          <div className="text-[15px] font-extrabold tracking-tight">{t("Route & Timing")}</div>
+          <div className="mt-px text-xs text-[var(--text-subtle)]">{t("Pickup, drop and schedule")}</div>
         </div>
       </div>
 
       <div className="mt-1 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <div>
-          <FieldLabel label="Pickup location" aiFilled={!!ai.pickup} />
+          <FieldLabel label={t("Pickup location")} aiFilled={!!ai.pickup} />
           <div className="relative">
             <MapPin className="pointer-events-none absolute top-1/2 left-[11px] size-[15px] -translate-y-1/2 text-[var(--status-green-dot)]" strokeWidth={2} />
             <input
               value={form.pickup}
               onChange={(e) => tr.setField("pickup", e.target.value)}
-              placeholder="Address or hub…"
+              placeholder={t("Address or hub…")}
               className={cn("w-full rounded-[10px] border py-2.5 pr-3 pl-9 text-[13.5px] text-[var(--text-heading)] outline-none", fieldStateClass(ai.pickup ? "ai" : "normal"))}
             />
           </div>
         </div>
 
         <div>
-          <FieldLabel label="Drop location" aiFilled={!!ai.drop} />
+          <FieldLabel label={t("Drop location")} aiFilled={!!ai.drop} />
           <div className="relative">
             <MapPin className="pointer-events-none absolute top-1/2 left-[11px] size-[15px] -translate-y-1/2 text-[var(--status-red-dot)]" strokeWidth={2} />
             <input
               value={form.drop}
               onChange={(e) => tr.setField("drop", e.target.value)}
-              placeholder="Address or hub…"
+              placeholder={t("Address or hub…")}
               className={cn("w-full rounded-[10px] border py-2.5 pr-3 pl-9 text-[13.5px] text-[var(--text-heading)] outline-none", fieldStateClass(ai.drop ? "ai" : "normal"))}
             />
           </div>
         </div>
 
         <div>
-          <FieldLabel label="Requested pickup date & time" aiFilled={!!ai.pickupDT} />
+          <FieldLabel label={t("Requested pickup date & time")} aiFilled={!!ai.pickupDT} />
           <input
             type="datetime-local"
             value={form.pickupDT}
@@ -63,20 +65,20 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
         </div>
 
         <div>
-          <FieldLabel label={`Delivery ${delFixed ? "date & time" : "window"}`} needsVerify={!!verify.deliveryDT} />
+          <FieldLabel label={delFixed ? t("Delivery date & time") : t("Delivery window")} needsVerify={!!verify.deliveryDT} />
           <div className="flex items-center gap-2">
             <div className="flex flex-shrink-0 gap-0.5 rounded-[9px] bg-[var(--border-subtle)] p-[3px]">
               <button
                 onClick={() => tr.setDeliveryMode("fixed")}
                 className={cn("rounded-md px-[11px] py-1.5 text-xs font-bold", delFixed ? "bg-[var(--surface-card)] text-[var(--text-heading)] shadow-[0_1px_2px_rgba(16,24,40,.12)]" : "bg-transparent text-[var(--text-subtle)]")}
               >
-                Fixed
+                {t("Fixed")}
               </button>
               <button
                 onClick={() => tr.setDeliveryMode("flexible")}
                 className={cn("rounded-md px-[11px] py-1.5 text-xs font-bold", !delFixed ? "bg-[var(--surface-card)] text-[var(--text-heading)] shadow-[0_1px_2px_rgba(16,24,40,.12)]" : "bg-transparent text-[var(--text-subtle)]")}
               >
-                Window
+                {t("Window")}
               </button>
             </div>
             {delFixed ? (
@@ -90,7 +92,7 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
               <input
                 value={form.deliveryWindow}
                 onChange={(e) => tr.setField("deliveryWindow", e.target.value)}
-                placeholder="e.g. Tue 8 Jul, before noon"
+                placeholder={t("e.g. Tue 8 Jul, before noon")}
                 className={cn("w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none", fieldStateClass(verify.deliveryDT ? "verify" : "normal"))}
               />
             )}
@@ -98,7 +100,7 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
         </div>
 
         <div className="col-span-full">
-          <FieldLabel label="Priority level" />
+          <FieldLabel label={t("Priority level")} />
           <div className="flex flex-wrap gap-2">
             {priorities.map((p) => {
               const on = form.priority === p
@@ -111,7 +113,7 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
                   style={{ borderColor: on ? m.dot : "var(--border-subtle)", background: on ? m.bg : "var(--surface-card)", color: on ? m.color : "var(--text-muted)" }}
                 >
                   <span className="size-2 flex-shrink-0 rounded-full" style={{ background: m.dot }} />
-                  {m.label}
+                  {t(m.label)}
                 </button>
               )
             })}

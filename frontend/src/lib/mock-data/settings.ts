@@ -173,6 +173,7 @@ export const defaultSettings: AppSettings = {
     weightUnit: "tons",
     defaultLandingPage: "/dashboard",
     theme: "system",
+    language: "en",
   },
 
   updatedAt: "2026-07-08T09:00:00",

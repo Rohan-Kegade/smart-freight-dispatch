@@ -1,4 +1,5 @@
 import { Menu, Plus, Search } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 
 interface ScheduledRouteTopBarProps {
@@ -12,6 +13,8 @@ interface ScheduledRouteTopBarProps {
 }
 
 export function ScheduledRouteTopBar({ totalCount, activeCount, search, onSearchChange, onToggleNav, onExport, onAdd }: ScheduledRouteTopBarProps) {
+  const { t } = useTranslation("contracts")
+  const { t: tc } = useTranslation("common")
   return (
     <header className="sticky top-0 z-40 flex items-center justify-between gap-3.5 border-b border-[var(--border-subtle)] bg-[var(--surface-page)]/90 px-4 py-3 backdrop-blur-md sm:px-[26px] sm:py-3.5">
       <div className="flex min-w-0 items-center gap-3.5">
@@ -22,10 +25,10 @@ export function ScheduledRouteTopBar({ totalCount, activeCount, search, onSearch
           <Menu className="size-5" strokeWidth={2} />
         </button>
         <div className="min-w-0">
-          <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">Contracts</h1>
+          <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">{t("Contracts")}</h1>
           <div className="mt-[3px] hidden text-[12.5px] font-medium text-[var(--text-subtle)] sm:block">
-            <span className="font-mono font-semibold text-[var(--text-body)]">{totalCount}</span> contracts ·{" "}
-            <span className="font-semibold text-[var(--status-green-fg)]">{activeCount}</span> active
+            <span className="font-mono font-semibold text-[var(--text-body)]">{totalCount}</span> {t("contracts ·")}{" "}
+            <span className="font-semibold text-[var(--status-green-fg)]">{activeCount}</span> {t("active")}
           </div>
         </div>
       </div>
@@ -36,13 +39,13 @@ export function ScheduledRouteTopBar({ totalCount, activeCount, search, onSearch
           <input
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search route name or client…"
+            placeholder={t("Search route name or client…")}
             className="w-full border-none bg-transparent text-[13.5px] text-[var(--text-heading)] outline-none"
           />
         </div>
         <button
           onClick={onExport}
-          title="Export"
+          title={tc("export")}
           className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)]"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -56,7 +59,7 @@ export function ScheduledRouteTopBar({ totalCount, activeCount, search, onSearch
           className="gap-1.5 rounded-[10px] bg-[var(--status-blue-dot)] px-2.5 text-sm font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:bg-[var(--status-blue-dot)] hover:brightness-110 sm:px-4"
         >
           <Plus className="size-[17px]" strokeWidth={2.4} />
-          <span className="hidden sm:inline">New Scheduled Route</span>
+          <span className="hidden sm:inline">{t("New Scheduled Route")}</span>
         </Button>
       </div>
     </header>

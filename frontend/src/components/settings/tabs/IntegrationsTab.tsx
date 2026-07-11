@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { MaskedField } from "@/components/settings/MaskedField"
 import { SettingsSaveBar } from "@/components/settings/SettingsSaveBar"
@@ -17,14 +18,16 @@ const cards: { key: keyof IntegrationConfig; title: string; description: string 
 ]
 
 export function IntegrationsTab({ tab }: { tab: UseIntegrationsTab }) {
-  if (tab.loading || !tab.form) return <div className="text-[13px] text-[var(--text-subtle)]">Loading…</div>
+  const { t } = useTranslation("settings")
+  const { t: tCommon } = useTranslation("common")
+  if (tab.loading || !tab.form) return <div className="text-[13px] text-[var(--text-subtle)]">{tCommon("loading")}</div>
   const { form } = tab
 
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h2 className="m-0 mb-1 text-[15px] font-bold text-[var(--text-heading)]">Integrations</h2>
-        <p className="m-0 text-[13px] text-[var(--text-muted)]">Provider credentials for external services this app depends on.</p>
+        <h2 className="m-0 mb-1 text-[15px] font-bold text-[var(--text-heading)]">{t("Integrations")}</h2>
+        <p className="m-0 text-[13px] text-[var(--text-muted)]">{t("Provider credentials for external services this app depends on.")}</p>
       </div>
 
       <div className="flex flex-col gap-4">
@@ -36,17 +39,17 @@ export function IntegrationsTab({ tab }: { tab: UseIntegrationsTab }) {
             <div key={key} className="rounded-2xl border border-[var(--border-subtle)] p-5">
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-[13.5px] font-bold text-[var(--text-heading)]">{title}</div>
-                  <div className="mt-0.5 text-[12px] text-[var(--text-subtle)]">{description}</div>
+                  <div className="text-[13.5px] font-bold text-[var(--text-heading)]">{t(title)}</div>
+                  <div className="mt-0.5 text-[12px] text-[var(--text-subtle)]">{t(description)}</div>
                 </div>
                 <span className="flex-shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap" style={{ background: sm.bg, color: sm.color }}>
-                  {sm.label}
+                  {t(sm.label)}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
                 <div>
-                  <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Provider</label>
+                  <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Provider")}</label>
                   <input
                     value={entry.provider}
                     onChange={(e) => tab.setProvider(key, e.target.value)}
@@ -54,12 +57,12 @@ export function IntegrationsTab({ tab }: { tab: UseIntegrationsTab }) {
                   />
                 </div>
                 <MaskedField
-                  label="API Key"
+                  label={t("API Key")}
                   value={entry.apiKey}
                   revealed={tab.revealed[key]}
                   onToggleReveal={() => tab.toggleReveal(key)}
                   onChange={(v) => tab.setApiKey(key, v)}
-                  placeholder="Enter API key…"
+                  placeholder={t("Enter API key…")}
                 />
               </div>
 
@@ -71,7 +74,7 @@ export function IntegrationsTab({ tab }: { tab: UseIntegrationsTab }) {
                   isTesting && "opacity-60"
                 )}
               >
-                {isTesting ? "Testing…" : "Test Connection"}
+                {isTesting ? t("Testing…") : t("Test Connection")}
               </button>
             </div>
           )

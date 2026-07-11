@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { useClientForm } from "@/hooks/useClientForm"
 import { errorMessage } from "@/services/apiClient"
@@ -10,6 +11,7 @@ import type { Client, ClientDrawerTab, ClientStatus, ClientType } from "@/types/
 const PAGE_SIZE = 15
 
 export function useClientMaster() {
+  const { t } = useTranslation("clients")
   const { toast, showToast } = useToast()
 
   const [clients, setClients] = useState<Client[]>([])
@@ -112,29 +114,29 @@ export function useClientMaster() {
     try {
       const saved = await cf.submit()
       if (!saved) {
-        showToast("⚠ Please fix the highlighted fields")
+        showToast(t("⚠ Please fix the highlighted fields"))
         return
       }
       setClients((cs) => cs.map((c) => (c.id === saved.id ? saved : c)))
       setSelectedClient(saved)
       setDrawerOpen(false)
-      showToast(`✓ ${saved.companyName} updated`)
+      showToast(t("✓ {{name}} updated", { name: saved.companyName }))
     } catch (err) {
       showToast(errorMessage(err))
     }
-  }, [cf, showToast])
+  }, [cf, showToast, t])
 
   const deactivate = useCallback(
     async (c: Client) => {
       try {
         const updated = await deactivateClient(c.id)
         setClients((cs) => cs.map((x) => (x.id === updated.id ? updated : x)))
-        showToast(`${c.companyName} deactivated`)
+        showToast(t("{{name}} deactivated", { name: c.companyName }))
       } catch (err) {
         showToast(errorMessage(err))
       }
     },
-    [showToast]
+    [showToast, t]
   )
 
   const openAddModal = useCallback(() => setAddModalOpen(true), [])
@@ -143,12 +145,12 @@ export function useClientMaster() {
     (c: Client) => {
       setClients((cs) => [c, ...cs])
       setAddModalOpen(false)
-      showToast(`✓ ${c.companyName} added to Client Master`)
+      showToast(t("✓ {{name}} added to Client Master", { name: c.companyName }))
     },
-    [showToast]
+    [showToast, t]
   )
 
-  const exportAll = useCallback(() => showToast(`⬇ Exporting all ${filteredCount} clients…`), [filteredCount, showToast])
+  const exportAll = useCallback(() => showToast(t("⬇ Exporting all {{count}} clients…", { count: filteredCount })), [filteredCount, showToast, t])
 
   const totalCount = clients.length
   const activeCount = useMemo(() => clients.filter((c) => c.status === "active").length, [clients])

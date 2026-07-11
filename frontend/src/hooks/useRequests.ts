@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { errorMessage } from "@/services/apiClient"
 import { getRequests } from "@/services/requestService"
@@ -13,6 +14,7 @@ type BulkStage = "run" | "done"
 export function useRequests() {
   const navigate = useNavigate()
   const { toast, showToast } = useToast()
+  const { t } = useTranslation("requests")
 
   const [requests, setRequests] = useState<TransportRequest[]>([])
   const [loading, setLoading] = useState(true)
@@ -154,24 +156,24 @@ export function useRequests() {
         return next
       })
       setOpenMenuId(null)
-      showToast(`✖ ${id} cancelled`)
+      showToast(t("✖ {{id}} cancelled", { id }))
     },
-    [showToast]
+    [showToast, t]
   )
 
   const bulkCancel = useCallback(() => {
     const ids = selectedIds
     setRequests((rs) => rs.map((r) => (ids.includes(r.id) ? { ...r, status: "cancelled" } : r)))
-    showToast(`✖ ${ids.length} requests cancelled`)
+    showToast(t("✖ {{count}} requests cancelled", { count: ids.length }))
     setSel({})
-  }, [selectedIds, showToast])
+  }, [selectedIds, showToast, t])
 
   const bulkExport = useCallback(() => {
-    showToast(`⬇ Exporting ${selectedCount} requests…`)
-  }, [selectedCount, showToast])
+    showToast(t("⬇ Exporting {{count}} requests…", { count: selectedCount }))
+  }, [selectedCount, showToast, t])
   const onExport = useCallback(() => {
-    showToast("⬇ Exporting requests (CSV)…")
-  }, [showToast])
+    showToast(t("⬇ Exporting requests (CSV)…"))
+  }, [showToast, t])
 
   const runBulkMatch = useCallback(() => {
     const ids = selectedIds
@@ -179,12 +181,12 @@ export function useRequests() {
     setBulkModalOpen(true)
     setBulkStage("run")
     setBulkN(chosen.length)
-    const t = setTimeout(() => {
+    const matchTimer = setTimeout(() => {
       const results: BulkMatchResult[] = chosen.map((r, i) => ({ id: r.id, client: r.client, ok: !needsManualReview(r, i) }))
       setBulkStage("done")
       setBulkResults(results)
     }, 1900)
-    timers.current.push(t)
+    timers.current.push(matchTimer)
   }, [requests, selectedIds])
 
   const closeBulkModal = useCallback(() => {
@@ -205,8 +207,8 @@ export function useRequests() {
     setBulkStage("run")
     setBulkResults([])
     setSel({})
-    showToast("▸ Opening manual review queue…")
-  }, [showToast])
+    showToast(t("▸ Opening manual review queue…"))
+  }, [showToast, t])
 
   const prevPage = useCallback(() => setPage((p) => Math.max(1, p - 1)), [])
   const nextPage = useCallback(() => setPage((p) => Math.min(totalPages, p + 1)), [totalPages])
@@ -215,9 +217,9 @@ export function useRequests() {
   const onView = useCallback(
     (id: string) => {
       setOpenMenuId(null)
-      showToast(`▸ Opening ${id} detail…`)
+      showToast(t("▸ Opening {{id}} detail…", { id }))
     },
-    [showToast]
+    [showToast, t]
   )
   const onFindMatch = useCallback(
     (id: string) => {
@@ -228,29 +230,29 @@ export function useRequests() {
   const onEdit = useCallback(
     (id: string) => {
       setOpenMenuId(null)
-      showToast(`▸ Editing ${id}…`)
+      showToast(t("▸ Editing {{id}}…", { id }))
     },
-    [showToast]
+    [showToast, t]
   )
   const onDuplicate = useCallback(
     (id: string) => {
       setOpenMenuId(null)
-      showToast(`⧉ Duplicated ${id}`)
+      showToast(t("⧉ Duplicated {{id}}", { id }))
     },
-    [showToast]
+    [showToast, t]
   )
   const onRowClick = useCallback(
     (r: TransportRequest) => {
-      if (r.status === "pending") showToast(`▸ Opening match recommendations for ${r.id}…`)
-      else showToast(`▸ Opening ${r.id} detail…`)
+      if (r.status === "pending") showToast(t("▸ Opening match recommendations for {{id}}…", { id: r.id }))
+      else showToast(t("▸ Opening {{id}} detail…", { id: r.id }))
     },
-    [showToast]
+    [showToast, t]
   )
   const onVehicleClick = useCallback(
     (r: TransportRequest) => {
-      showToast(`▸ Opening ${r.vehicle} on Gantt…`)
+      showToast(t("▸ Opening {{vehicle}} on Gantt…", { vehicle: r.vehicle }))
     },
-    [showToast]
+    [showToast, t]
   )
 
   return {

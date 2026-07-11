@@ -1,0 +1,18 @@
+{
+  "Notifications": "通知",
+  "{{count}} unread": "{{count}} 条未读",
+  "Mark all read": "全部标记为已读",
+  "Loading notifications…": "正在加载通知…",
+  "▸ Navigating…": "▸ 正在跳转…",
+  "Unread": "未读",
+  "All severity": "全部严重程度",
+  "Critical": "严重",
+  "Warning": "警告",
+  "All types": "全部类型",
+  "Unmatched": "未匹配",
+  "Delay": "延误",
+  "Document": "证件",
+  "Duty hours": "值勤时长",
+  "All clear": "一切正常",
+  "Nothing matches these filters.": "没有符合筛选条件的内容。"
+}

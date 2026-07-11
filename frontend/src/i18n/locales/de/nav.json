@@ -1,0 +1,22 @@
+{
+  "dashboard": "Dashboard",
+  "notifications": "Benachrichtigungen",
+  "sectionRequests": "Anfragen",
+  "newRequest": "Neue Anfrage",
+  "requests": "Anfragen",
+  "sectionOperations": "Betrieb",
+  "tripTracking": "Fahrtenverfolgung",
+  "sectionMasterData": "Stammdaten",
+  "fleet": "Fuhrpark",
+  "drivers": "Fahrer",
+  "clients": "Kunden",
+  "contracts": "Verträge",
+  "sectionCharts": "Diagramme",
+  "driverChart": "Fahrer",
+  "vehicleChart": "Fahrzeug",
+  "settings": "Einstellungen",
+  "logOut": "Abmelden",
+  "signedOut": "Abgemeldet",
+  "expandSidebar": "Seitenleiste erweitern",
+  "collapseSidebar": "Seitenleiste einklappen"
+}

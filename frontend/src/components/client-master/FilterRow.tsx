@@ -1,4 +1,5 @@
 import { ChevronDown, Search } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import type { ClientStatus, ClientType } from "@/types/client"
 
 interface FilterRowProps {
@@ -32,6 +33,7 @@ function FilterSelect<T extends string>({ value, onChange, options }: { value: T
 }
 
 export function FilterRow({ search, onSearchChange, fType, onTypeFilterChange, fStatus, onStatusFilterChange, hasActiveFilters, onClearFilters }: FilterRowProps) {
+  const { t } = useTranslation("clients")
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <div className="flex min-w-[160px] flex-[1_1_100%] items-center gap-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2.5 min-[900px]:hidden">
@@ -39,7 +41,7 @@ export function FilterRow({ search, onSearchChange, fType, onTypeFilterChange, f
         <input
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search clients…"
+          placeholder={t("Search clients…")}
           className="w-full border-none bg-transparent text-[13.5px] outline-none"
         />
       </div>
@@ -48,24 +50,24 @@ export function FilterRow({ search, onSearchChange, fType, onTypeFilterChange, f
         value={fType}
         onChange={onTypeFilterChange}
         options={[
-          { value: "all", label: "All Types" },
-          { value: "contracted", label: "Contracted" },
-          { value: "adhoc", label: "Ad-hoc" },
+          { value: "all", label: t("All Types") },
+          { value: "contracted", label: t("Contracted") },
+          { value: "adhoc", label: t("Ad-hoc") },
         ]}
       />
       <FilterSelect
         value={fStatus}
         onChange={onStatusFilterChange}
         options={[
-          { value: "all", label: "All Statuses" },
-          { value: "active", label: "Active" },
-          { value: "inactive", label: "Inactive" },
+          { value: "all", label: t("All Statuses") },
+          { value: "active", label: t("Active") },
+          { value: "inactive", label: t("Inactive") },
         ]}
       />
 
       {hasActiveFilters && (
         <button onClick={onClearFilters} className="border-none bg-transparent px-1 py-1.5 text-[13px] font-semibold text-[var(--status-blue-dot)]">
-          Clear
+          {t("Clear")}
         </button>
       )}
     </div>

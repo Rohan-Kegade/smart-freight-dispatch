@@ -1,4 +1,5 @@
 import { ArrowRight, Check, Flag, MapPin, Phone } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { ago, etaDeltaColor, etaDeltaText, isDelayed, MILESTONES, milestoneShortLabel, updateFreshness } from "@/lib/trip-tracking-utils"
 import type { Trip } from "@/types/trip-tracking"
@@ -18,6 +19,7 @@ const td = "px-3.5 py-[13px] align-middle"
 const STEPS = ["pickup", "transit", "drop"] as const
 
 function Stepper({ trip }: { trip: Trip }) {
+  const { t: tr } = useTranslation("tripTracking")
   const cur = MILESTONES.indexOf(trip.milestone)
   return (
     <div className="flex min-w-[210px] items-start">
@@ -34,7 +36,7 @@ function Stepper({ trip }: { trip: Trip }) {
                 {reached && <Check className="size-2.5 text-white" strokeWidth={4} />}
               </span>
               <span className="text-[9.5px] font-bold whitespace-nowrap" style={{ color: isCurrent ? "var(--status-blue-dot)" : reached ? "var(--status-green-fg)" : "#b4bdc9" }}>
-                {milestoneShortLabel[k]}
+                {tr(milestoneShortLabel[k])}
               </span>
             </div>
             {i < STEPS.length - 1 && (
@@ -48,19 +50,21 @@ function Stepper({ trip }: { trip: Trip }) {
 }
 
 export function TripsTable({ trips, onRowClick, onUpdate, onCall, onMap, onFlag }: TripsTableProps) {
+  const { t: tr } = useTranslation("tripTracking")
+  const { t: tc } = useTranslation("common")
   return (
     <div className="overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[0_1px_2px_rgba(16,24,40,.04)]">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1100px] border-collapse">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-page)]">
-              <th className={th}>Trip / Client</th>
-              <th className={th}>Vehicle / Driver</th>
-              <th className={th}>Route</th>
-              <th className={cn(th, "min-w-[230px]")}>Progress</th>
-              <th className={th}>ETA</th>
-              <th className={th}>Last update</th>
-              <th className={cn(th, "text-right")}>Actions</th>
+              <th className={th}>{tr("Trip / Client")}</th>
+              <th className={th}>{tr("Vehicle / Driver")}</th>
+              <th className={th}>{tr("Route")}</th>
+              <th className={cn(th, "min-w-[230px]")}>{tr("Progress")}</th>
+              <th className={th}>{tr("ETA")}</th>
+              <th className={th}>{tr("Last update")}</th>
+              <th className={cn(th, "text-right")}>{tc("actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -105,7 +109,7 @@ export function TripsTable({ trips, onRowClick, onUpdate, onCall, onMap, onFlag 
                     <div className="flex flex-col gap-px">
                       <span className="text-[12.5px] font-bold whitespace-nowrap text-[var(--text-heading)]">{t.curEta}</span>
                       <span className="text-[11px] font-bold" style={{ color: etaDeltaColor(t) }}>
-                        {etaDeltaText(t)}
+                        {etaDeltaText(t, tr)}
                       </span>
                     </div>
                   </td>
@@ -118,7 +122,7 @@ export function TripsTable({ trips, onRowClick, onUpdate, onCall, onMap, onFlag 
                         freshness === "fresh" && "text-[var(--text-subtle)]"
                       )}
                     >
-                      {ago(t.updateMin)}
+                      {ago(t.updateMin, tr)}
                     </span>
                   </td>
                   <td className={cn(td, "text-right")} onClick={(e) => e.stopPropagation()}>
@@ -127,25 +131,25 @@ export function TripsTable({ trips, onRowClick, onUpdate, onCall, onMap, onFlag 
                         onClick={() => onUpdate(t.id)}
                         className="rounded-lg border border-[var(--status-blue-dot)] bg-[var(--status-blue-bg)] px-[11px] py-1.5 text-xs font-bold whitespace-nowrap text-[var(--status-blue-fg)]"
                       >
-                        Update
+                        {tr("Update")}
                       </button>
                       <button
                         onClick={() => onCall(t)}
-                        title="Call driver"
+                        title={tr("Call driver")}
                         className="flex size-7 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-muted)] hover:bg-[var(--surface-page)]"
                       >
                         <Phone className="size-3.5" strokeWidth={1.9} />
                       </button>
                       <button
                         onClick={() => onMap(t)}
-                        title="View on map"
+                        title={tr("View on map")}
                         className="flex size-7 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-muted)] hover:bg-[var(--surface-page)]"
                       >
                         <MapPin className="size-3.5" strokeWidth={1.9} />
                       </button>
                       <button
                         onClick={() => onFlag(t.id)}
-                        title="Flag issue"
+                        title={tr("Flag issue")}
                         className="flex size-7 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--status-amber-bg)] bg-[var(--status-amber-bg)] text-[var(--status-amber-fg)] hover:bg-[var(--status-amber-bg)]"
                       >
                         <Flag className="size-3.5" strokeWidth={2} />
@@ -160,8 +164,8 @@ export function TripsTable({ trips, onRowClick, onUpdate, onCall, onMap, onFlag 
       </div>
       {trips.length === 0 && (
         <div className="px-6 py-12 text-center">
-          <div className="text-[15px] font-extrabold">No active trips match</div>
-          <div className="mt-[5px] text-[13px] text-[var(--text-subtle)]">Adjust the filters above to see more.</div>
+          <div className="text-[15px] font-extrabold">{tr("No active trips match")}</div>
+          <div className="mt-[5px] text-[13px] text-[var(--text-subtle)]">{tr("Adjust the filters above to see more.")}</div>
         </div>
       )}
     </div>

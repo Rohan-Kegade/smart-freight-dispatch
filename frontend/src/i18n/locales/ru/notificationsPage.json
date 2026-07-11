@@ -1,0 +1,18 @@
+{
+  "Notifications": "Уведомления",
+  "{{count}} unread": "{{count}} непрочитано",
+  "Mark all read": "Отметить всё как прочитанное",
+  "Loading notifications…": "Загрузка уведомлений…",
+  "▸ Navigating…": "▸ Переход…",
+  "Unread": "Непрочитано",
+  "All severity": "Вся важность",
+  "Critical": "Критично",
+  "Warning": "Предупреждение",
+  "All types": "Все типы",
+  "Unmatched": "Не подобрано",
+  "Delay": "Задержка",
+  "Document": "Документ",
+  "Duty hours": "Часы работы",
+  "All clear": "Всё в порядке",
+  "Nothing matches these filters.": "Ничего не соответствует этим фильтрам."
+}

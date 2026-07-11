@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { useScheduledRouteForm } from "@/hooks/useScheduledRouteForm"
 import { errorMessage } from "@/services/apiClient"
@@ -16,6 +17,7 @@ import type { VehicleType } from "@/types/vehicle"
 const PAGE_SIZE = 15
 
 export function useScheduledRouteMaster() {
+  const { t } = useTranslation("contracts")
   const { toast, showToast } = useToast()
 
   const [routes, setRoutes] = useState<ScheduledRoute[]>([])
@@ -149,17 +151,17 @@ export function useScheduledRouteMaster() {
     try {
       const saved = await rf.submit()
       if (!saved) {
-        showToast("⚠ Please fix the highlighted fields")
+        showToast(t("⚠ Please fix the highlighted fields"))
         return
       }
       setRoutes((rs) => rs.map((r) => (r.id === saved.id ? saved : r)))
       setSelectedRoute(saved)
       setDrawerOpen(false)
-      showToast(`✓ ${saved.routeName} updated`)
+      showToast(t("✓ {{routeName}} updated", { routeName: saved.routeName }))
     } catch (err) {
       showToast(errorMessage(err))
     }
-  }, [rf, showToast])
+  }, [rf, showToast, t])
 
   const applyStatusUpdate = useCallback(
     (updated: ScheduledRoute) => {
@@ -175,48 +177,48 @@ export function useScheduledRouteMaster() {
       try {
         const updated = await pauseRoute(r.id)
         applyStatusUpdate(updated)
-        showToast(`⏸ ${r.routeName} paused — future trips stop generating`)
+        showToast(t("⏸ {{routeName}} paused — future trips stop generating", { routeName: r.routeName }))
       } catch (err) {
         showToast(errorMessage(err))
       }
     },
-    [showToast, applyStatusUpdate]
+    [showToast, applyStatusUpdate, t]
   )
   const end = useCallback(
     async (r: ScheduledRoute) => {
       try {
         const updated = await endRoute(r.id)
         applyStatusUpdate(updated)
-        showToast(`■ ${r.routeName} ended as of today`)
+        showToast(t("■ {{routeName}} ended as of today", { routeName: r.routeName }))
       } catch (err) {
         showToast(errorMessage(err))
       }
     },
-    [showToast, applyStatusUpdate]
+    [showToast, applyStatusUpdate, t]
   )
   const reactivate = useCallback(
     async (r: ScheduledRoute) => {
       try {
         const updated = await updateRoute(r.id, { status: "active" })
         applyStatusUpdate(updated)
-        showToast(`▸ ${r.routeName} reactivated`)
+        showToast(t("▸ {{routeName}} reactivated", { routeName: r.routeName }))
       } catch (err) {
         showToast(errorMessage(err))
       }
     },
-    [showToast, applyStatusUpdate]
+    [showToast, applyStatusUpdate, t]
   )
   const remove = useCallback(
     async (r: ScheduledRoute) => {
       try {
         await deleteRoute(r.id)
         setRoutes((rs) => rs.filter((x) => x.id !== r.id))
-        showToast(`✖ ${r.routeName} deleted`)
+        showToast(t("✖ {{routeName}} deleted", { routeName: r.routeName }))
       } catch (err) {
         showToast(errorMessage(err))
       }
     },
-    [showToast]
+    [showToast, t]
   )
 
   const addRouteException = useCallback(
@@ -225,12 +227,12 @@ export function useScheduledRouteMaster() {
         const updated = await addException(routeId, exception)
         setRoutes((rs) => rs.map((x) => (x.id === updated.id ? updated : x)))
         setSelectedRoute(updated)
-        showToast("✓ Exception added")
+        showToast(t("✓ Exception added"))
       } catch (err) {
         showToast(errorMessage(err))
       }
     },
-    [showToast]
+    [showToast, t]
   )
   const removeRouteException = useCallback(
     async (routeId: string, exceptionId: string) => {
@@ -238,7 +240,7 @@ export function useScheduledRouteMaster() {
         const updated = await removeException(routeId, exceptionId)
         setRoutes((rs) => rs.map((x) => (x.id === updated.id ? updated : x)))
         setSelectedRoute(updated)
-        showToast("Exception removed")
+        showToast(t("Exception removed"))
       } catch (err) {
         showToast(errorMessage(err))
       }
@@ -259,12 +261,12 @@ export function useScheduledRouteMaster() {
     (r: ScheduledRoute) => {
       setRoutes((rs) => [r, ...rs])
       setAddModalOpen(false)
-      showToast(`✓ ${r.routeName} created`)
+      showToast(t("✓ {{routeName}} created", { routeName: r.routeName }))
     },
-    [showToast]
+    [showToast, t]
   )
 
-  const exportAll = useCallback(() => showToast(`⬇ Exporting all ${filteredCount} scheduled routes…`), [filteredCount, showToast])
+  const exportAll = useCallback(() => showToast(t("⬇ Exporting all {{count}} scheduled routes…", { count: filteredCount })), [filteredCount, showToast, t])
 
   const totalCount = routes.length
   const activeCount = useMemo(() => routes.filter((r) => r.status === "active").length, [routes])

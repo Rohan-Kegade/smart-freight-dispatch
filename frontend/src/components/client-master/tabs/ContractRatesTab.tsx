@@ -1,4 +1,5 @@
 import { Plus, Trash2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { ToggleSwitch } from "@/components/vehicle-master/ToggleSwitch"
 import { vehicleTypeLabels } from "@/lib/client-utils"
@@ -20,12 +21,13 @@ const inputClass = "w-full rounded-[9px] border border-[var(--border-default)] b
 const vehicleTypes: VehicleType[] = ["mini", "flatbed", "reefer", "container", "van"]
 
 export function ContractRatesTab({ form, errors, setFormField, addRateRow, updateRateRow, removeRateRow, togglePreferredVehicle }: ContractRatesTabProps) {
+  const { t } = useTranslation("clients")
   return (
     <div className="flex flex-col gap-[22px]">
       <div className="flex items-center justify-between gap-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-4 py-3.5">
         <div>
-          <div className="text-[13.5px] font-bold text-[var(--text-heading)]">Contract on file</div>
-          <div className="mt-0.5 text-xs text-[var(--text-subtle)]">Turn off if this contracted client doesn't have signed terms yet.</div>
+          <div className="text-[13.5px] font-bold text-[var(--text-heading)]">{t("Contract on file")}</div>
+          <div className="mt-0.5 text-xs text-[var(--text-subtle)]">{t("Turn off if this contracted client doesn't have signed terms yet.")}</div>
         </div>
         <ToggleSwitch on={form.hasContract} onToggle={() => setFormField("hasContract", !form.hasContract)} />
       </div>
@@ -34,16 +36,16 @@ export function ContractRatesTab({ form, errors, setFormField, addRateRow, updat
         <>
           <div className="grid grid-cols-1 gap-3.5 min-[500px]:grid-cols-3">
             <div>
-              <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Contract Start</label>
+              <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Contract Start")}</label>
               <input type="date" value={form.contractStartDate} onChange={(e) => setFormField("contractStartDate", e.target.value)} className={inputClass} />
             </div>
             <div>
-              <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Contract End</label>
+              <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Contract End")}</label>
               <input type="date" value={form.contractEndDate} onChange={(e) => setFormField("contractEndDate", e.target.value)} className={inputClass} />
               {errors.contractDates && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.contractDates}</div>}
             </div>
             <div>
-              <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">Credit Terms (days)</label>
+              <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Credit Terms (days)")}</label>
               <input
                 type="number"
                 value={form.creditTermsDays}
@@ -55,20 +57,20 @@ export function ContractRatesTab({ form, errors, setFormField, addRateRow, updat
           </div>
 
           <div>
-            <div className="mb-2.5 text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">Preferred Vehicle Types</div>
+            <div className="mb-2.5 text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">{t("Preferred Vehicle Types")}</div>
             <div className="flex flex-wrap gap-[7px]">
-              {vehicleTypes.map((t) => {
-                const active = form.preferredVehicleTypes.includes(t)
+              {vehicleTypes.map((vt) => {
+                const active = form.preferredVehicleTypes.includes(vt)
                 return (
                   <button
-                    key={t}
-                    onClick={() => togglePreferredVehicle(t)}
+                    key={vt}
+                    onClick={() => togglePreferredVehicle(vt)}
                     className={cn(
                       "rounded-full border px-[11px] py-[7px] text-[12.5px] font-semibold",
                       active ? "border-[var(--status-blue-dot)] bg-[var(--status-blue-bg)] text-[var(--status-blue-fg)]" : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-body)]"
                     )}
                   >
-                    {vehicleTypeLabels[t]}
+                    {t(vehicleTypeLabels[vt])}
                   </button>
                 )
               })}
@@ -77,16 +79,16 @@ export function ContractRatesTab({ form, errors, setFormField, addRateRow, updat
 
           <div>
             <div className="mb-2.5 flex items-center justify-between">
-              <div className="text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">Rate Card</div>
+              <div className="text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">{t("Rate Card")}</div>
               <button onClick={addRateRow} className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[var(--status-blue-dot)]">
                 <Plus className="size-3.5" strokeWidth={2.4} />
-                Add rate
+                {t("Add rate")}
               </button>
             </div>
 
             {form.rateCard.length === 0 ? (
               <div className="rounded-[11px] border border-dashed border-[var(--border-subtle)] p-5 text-center text-[12.5px] text-[var(--text-subtle)]">
-                No rate card entries yet. Add one per vehicle type / route zone.
+                {t("No rate card entries yet. Add one per vehicle type / route zone.")}
               </div>
             ) : (
               <div className="flex flex-col gap-2.5">
@@ -98,28 +100,28 @@ export function ContractRatesTab({ form, errors, setFormField, addRateRow, updat
                         onChange={(e) => updateRateRow(r.id, "vehicleType", e.target.value as VehicleType)}
                         className={cn(inputClass, "appearance-none px-2 py-2 text-xs")}
                       >
-                        {vehicleTypes.map((t) => (
-                          <option key={t} value={t}>
-                            {vehicleTypeLabels[t]}
+                        {vehicleTypes.map((vt) => (
+                          <option key={vt} value={vt}>
+                            {t(vehicleTypeLabels[vt])}
                           </option>
                         ))}
                       </select>
                       <input
                         value={r.zone}
                         onChange={(e) => updateRateRow(r.id, "zone", e.target.value)}
-                        placeholder="Route / zone"
+                        placeholder={t("Route / zone")}
                         className={cn(inputClass, "px-2 py-2 text-xs")}
                       />
                       <input
                         value={r.ratePerKm}
                         onChange={(e) => updateRateRow(r.id, "ratePerKm", e.target.value)}
-                        placeholder="₹ / km"
+                        placeholder={t("₹ / km")}
                         className={cn(inputClass, "px-2 py-2 text-xs")}
                       />
                       <input
                         value={r.flatRate}
                         onChange={(e) => updateRateRow(r.id, "flatRate", e.target.value)}
-                        placeholder="Flat ₹"
+                        placeholder={t("Flat ₹")}
                         className={cn(inputClass, "px-2 py-2 text-xs")}
                       />
                       <div className="flex items-center gap-1.5">

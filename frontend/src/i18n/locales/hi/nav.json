@@ -1,0 +1,22 @@
+{
+  "dashboard": "डैशबोर्ड",
+  "notifications": "सूचनाएं",
+  "sectionRequests": "रिक्वेस्ट",
+  "newRequest": "नई रिक्वेस्ट",
+  "requests": "रिक्वेस्ट",
+  "sectionOperations": "संचालन",
+  "tripTracking": "ट्रिप ट्रैकिंग",
+  "sectionMasterData": "मास्टर डेटा",
+  "fleet": "फ्लीट",
+  "drivers": "ड्राइवर",
+  "clients": "क्लाइंट",
+  "contracts": "कॉन्ट्रैक्ट",
+  "sectionCharts": "चार्ट",
+  "driverChart": "ड्राइवर",
+  "vehicleChart": "व्हीकल",
+  "settings": "सेटिंग्स",
+  "logOut": "लॉग आउट",
+  "signedOut": "लॉग आउट हो गया",
+  "expandSidebar": "साइडबार विस्तृत करें",
+  "collapseSidebar": "साइडबार संक्षिप्त करें"
+}

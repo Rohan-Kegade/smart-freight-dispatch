@@ -1,4 +1,5 @@
 import { Eye, Pencil, Power } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { CargoPill } from "@/components/vehicle-master/CargoPill"
 import { StatusBadge } from "@/components/vehicle-master/StatusBadge"
 import { VehicleTypeIcon } from "@/components/vehicle-master/VehicleTypeIcon"
@@ -29,11 +30,13 @@ export function VehicleTable({
   onDeactivate,
   onDriverClick,
 }: VehicleTableProps) {
+  const { t } = useTranslation("fleet")
+  const { t: tc } = useTranslation("common")
   if (vehicles.length === 0) {
     return (
       <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[var(--text-subtle)]">
-        <div className="text-sm font-bold text-[var(--text-muted)]">No vehicles match your filters</div>
-        <div className="mt-1 text-[12.5px]">Try clearing search or filters.</div>
+        <div className="text-sm font-bold text-[var(--text-muted)]">{t("No vehicles match your filters")}</div>
+        <div className="mt-1 text-[12.5px]">{t("Try clearing search or filters.")}</div>
       </div>
     )
   }
@@ -52,17 +55,17 @@ export function VehicleTable({
                   className="size-[15px] cursor-pointer accent-[#2563eb]"
                 />
               </th>
-              <th className={th}>Vehicle No.</th>
-              <th className={th}>Type</th>
-              <th className={th}>Status</th>
-              <th className={th}>Capacity</th>
-              <th className={th}>Compatibility</th>
-              <th className={th}>Location</th>
-              <th className={th}>Insurance</th>
-              <th className={th}>Fitness / Permit</th>
-              <th className={th}>Next Maint.</th>
-              <th className={th}>Driver</th>
-              <th className={`${th} text-right`}>Actions</th>
+              <th className={th}>{t("Vehicle No.")}</th>
+              <th className={th}>{t("Type")}</th>
+              <th className={th}>{tc("status")}</th>
+              <th className={th}>{t("Capacity")}</th>
+              <th className={th}>{t("Compatibility")}</th>
+              <th className={th}>{t("Location")}</th>
+              <th className={th}>{t("Insurance")}</th>
+              <th className={th}>{t("Fitness / Permit")}</th>
+              <th className={th}>{t("Next Maint.")}</th>
+              <th className={th}>{t("Driver")}</th>
+              <th className={`${th} text-right`}>{tc("actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -100,7 +103,7 @@ export function VehicleTable({
                       <span className="flex size-7 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--surface-page)] text-[var(--text-body)]">
                         <VehicleTypeIcon type={v.type} />
                       </span>
-                      <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{typeLabels[v.type]}</span>
+                      <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{t(typeLabels[v.type])}</span>
                     </div>
                   </td>
                   <td className={td}>
@@ -132,10 +135,10 @@ export function VehicleTable({
                   </td>
                   <td className={td}>
                     <div className="mb-0.5 text-xs font-medium whitespace-nowrap" style={{ color: fit.color, fontWeight: fit.fontWeight }}>
-                      Fit · {fit.text}
+                      {t("Fit · {{text}}", { text: fit.text })}
                     </div>
                     <div className="text-xs font-medium whitespace-nowrap" style={{ color: prm.color, fontWeight: prm.fontWeight }}>
-                      Prm · {prm.text}
+                      {t("Prm · {{text}}", { text: prm.text })}
                     </div>
                   </td>
                   <td className={td}>
@@ -163,21 +166,21 @@ export function VehicleTable({
                     <div className="inline-flex gap-[3px]">
                       <button
                         onClick={() => onRowClick(v)}
-                        title="View / Edit"
+                        title={t("View / Edit")}
                         className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
                       >
                         <Eye className="size-4" strokeWidth={1.8} />
                       </button>
                       <button
                         onClick={() => onRowClick(v)}
-                        title="Edit"
+                        title={tc("edit")}
                         className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
                       >
                         <Pencil className="size-4" strokeWidth={1.8} />
                       </button>
                       <button
                         onClick={() => onDeactivate(v)}
-                        title="Deactivate"
+                        title={t("Deactivate")}
                         className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)]"
                       >
                         <Power className="size-4" strokeWidth={1.8} />

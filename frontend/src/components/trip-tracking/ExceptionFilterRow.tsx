@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import type { ExceptionSeverity, ExceptionStatusFilter, ExceptionType } from "@/types/trip-tracking"
 
 interface ExceptionFilterRowProps {
@@ -26,26 +27,28 @@ function Select<T extends string>({ value, onChange, children }: { value: T; onC
 }
 
 export function ExceptionFilterRow({ eType, onEType, eSeverity, onESeverity, eStatus, onEStatus }: ExceptionFilterRowProps) {
+  const { t } = useTranslation("tripTracking")
+  const { t: tc } = useTranslation("common")
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Select value={eType} onChange={onEType}>
-        <option value="">All types</option>
-        <option value="delay">Delay</option>
-        <option value="breakdown">Breakdown</option>
-        <option value="unresponsive">Unresponsive</option>
-        <option value="deviation">Route Deviation</option>
-        <option value="complaint">Client Complaint</option>
-        <option value="other">Other</option>
+        <option value="">{t("All types")}</option>
+        <option value="delay">{t("Delay")}</option>
+        <option value="breakdown">{t("Breakdown")}</option>
+        <option value="unresponsive">{t("Unresponsive")}</option>
+        <option value="deviation">{t("Route Deviation")}</option>
+        <option value="complaint">{t("Client Complaint")}</option>
+        <option value="other">{t("Other")}</option>
       </Select>
       <Select value={eSeverity} onChange={onESeverity}>
-        <option value="">All severity</option>
-        <option value="warning">Warning</option>
-        <option value="critical">Critical</option>
+        <option value="">{t("All severity")}</option>
+        <option value="warning">{t("Warning")}</option>
+        <option value="critical">{t("Critical")}</option>
       </Select>
       <Select value={eStatus} onChange={onEStatus}>
-        <option value="open">Open</option>
-        <option value="resolved">Resolved</option>
-        <option value="all">All</option>
+        <option value="open">{t("Open")}</option>
+        <option value="resolved">{t("Resolved")}</option>
+        <option value="all">{tc("all")}</option>
       </Select>
     </div>
   )

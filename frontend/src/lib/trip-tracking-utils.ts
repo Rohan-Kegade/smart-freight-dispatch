@@ -29,21 +29,23 @@ export const milestoneMeta: Record<Milestone, MilestoneMeta> = {
   delivered: { color: "var(--status-green-fg)", bg: "var(--status-green-bg)" },
 }
 
-export function ago(min: number): string {
-  if (min < 1) return "just now"
-  if (min < 60) return `${min} min ago`
+export type Translate = (key: string, options?: Record<string, unknown>) => string
+
+export function ago(min: number, t: Translate): string {
+  if (min < 1) return t("just now")
+  if (min < 60) return t("{{min}} min ago", { min })
   const h = Math.floor(min / 60)
   const m = min % 60
-  return `${h}h ${m ? `${m}m ` : ""}ago`
+  return m ? t("{{h}}h {{m}}m ago", { h, m }) : t("{{h}}h ago", { h })
 }
 
 export function isDelayed(trip: Pick<Trip, "deltaMin">): boolean {
   return trip.deltaMin > 10
 }
 
-export function etaDeltaText(trip: Pick<Trip, "deltaMin">): string {
-  if (trip.deltaMin <= 0) return "On time ✓"
-  return `+${trip.deltaMin} min`
+export function etaDeltaText(trip: Pick<Trip, "deltaMin">, t: Translate): string {
+  if (trip.deltaMin <= 0) return t("On time ✓")
+  return t("+{{min}} min", { min: trip.deltaMin })
 }
 
 export function etaDeltaColor(trip: Pick<Trip, "deltaMin">): string {

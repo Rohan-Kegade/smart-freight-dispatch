@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { CalendarCheck, X } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { useScheduledRouteForm } from "@/hooks/useScheduledRouteForm"
 import { errorMessage } from "@/services/apiClient"
@@ -24,6 +25,8 @@ interface NewScheduledRouteModalProps {
 type ModalTab = "info" | "recurrence"
 
 export function NewScheduledRouteModal({ open, clients, vehicles, drivers, existingRoutes, onClose, onCreated }: NewScheduledRouteModalProps) {
+  const { t } = useTranslation("contracts")
+  const { t: tc } = useTranslation("common")
   const rf = useScheduledRouteForm()
   const [tab, setTab] = useState<ModalTab>("info")
   const [attempted, setAttempted] = useState(false)
@@ -82,8 +85,8 @@ export function NewScheduledRouteModal({ open, clients, vehicles, drivers, exist
       <div className="animate-in zoom-in-95 fixed top-1/2 left-1/2 z-[180] flex max-h-[88vh] w-[94vw] max-w-[640px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-[var(--surface-card)] shadow-[0_24px_60px_rgba(8,12,20,.3)] duration-150">
         <div className="flex flex-shrink-0 items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-[22px] py-[18px]">
           <div>
-            <div className="text-[17px] font-extrabold tracking-tight">New Scheduled Route</div>
-            <div className="mt-0.5 text-[12.5px] text-[var(--text-subtle)]">Defines a recurring commitment — individual trips generate automatically.</div>
+            <div className="text-[17px] font-extrabold tracking-tight">{t("New Scheduled Route")}</div>
+            <div className="mt-0.5 text-[12.5px] text-[var(--text-subtle)]">{t("Defines a recurring commitment — individual trips generate automatically.")}</div>
           </div>
           <button onClick={onClose} className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg border-none bg-[var(--surface-page)] text-[var(--text-muted)]">
             <X className="size-[18px]" strokeWidth={2} />
@@ -93,19 +96,19 @@ export function NewScheduledRouteModal({ open, clients, vehicles, drivers, exist
         <div className="flex flex-shrink-0 gap-0.5 border-b border-[var(--border-subtle)] px-[22px]">
           {(
             [
-              { key: "info" as const, label: "Route Info" },
-              { key: "recurrence" as const, label: "Recurrence & Assignment" },
+              { key: "info" as const, label: t("Route Info") },
+              { key: "recurrence" as const, label: t("Recurrence & Assignment") },
             ]
-          ).map((t) => (
+          ).map((tab_) => (
             <button
-              key={t.key}
-              onClick={() => setTab(t.key)}
+              key={tab_.key}
+              onClick={() => setTab(tab_.key)}
               className={cn(
                 "border-none bg-transparent px-3 py-[11px] text-[13px] font-bold whitespace-nowrap",
-                tab === t.key ? "text-[var(--status-blue-dot)] shadow-[inset_0_-2px_0_#2563eb]" : "text-[var(--text-subtle)]"
+                tab === tab_.key ? "text-[var(--status-blue-dot)] shadow-[inset_0_-2px_0_#2563eb]" : "text-[var(--text-subtle)]"
               )}
             >
-              {t.label}
+              {tab_.label}
             </button>
           ))}
         </div>
@@ -128,16 +131,16 @@ export function NewScheduledRouteModal({ open, clients, vehicles, drivers, exist
           <div className="mt-5 rounded-[12px] border border-[var(--status-blue-bg)] bg-[var(--status-blue-bg)] px-4 py-3.5">
             <div className="mb-1 flex items-center gap-2 text-[13px] font-bold text-[var(--status-blue-fg)]">
               <CalendarCheck className="size-4 flex-shrink-0" strokeWidth={2} />
-              Generation preview
+              {t("Generation preview")}
             </div>
             {preview === null ? (
-              <div className="text-[12.5px] text-[var(--text-body)]">Fill in the start date, days and departure time to see what this rule will generate.</div>
+              <div className="text-[12.5px] text-[var(--text-body)]">{t("Fill in the start date, days and departure time to see what this rule will generate.")}</div>
             ) : preview.count === 0 ? (
-              <div className="text-[12.5px] text-[var(--text-body)]">No trips would generate in the next 30 days with these settings.</div>
+              <div className="text-[12.5px] text-[var(--text-body)]">{t("No trips would generate in the next 30 days with these settings.")}</div>
             ) : (
               <div className="text-[12.5px] text-[var(--text-body)]">
-                This will generate <span className="font-mono font-bold">{preview.count}</span> trips over the next 30 days — first on{" "}
-                <span className="font-semibold">{preview.first}</span>, last on <span className="font-semibold">{preview.last}</span>.
+                {t("This will generate")} <span className="font-mono font-bold">{preview.count}</span> {t("trips over the next 30 days — first on")}{" "}
+                <span className="font-semibold">{preview.first}</span>, {t("last on")} <span className="font-semibold">{preview.last}</span>.
               </div>
             )}
           </div>
@@ -147,20 +150,20 @@ export function NewScheduledRouteModal({ open, clients, vehicles, drivers, exist
           {submitError ? (
             <span className="text-xs font-semibold text-[var(--status-red-fg)]">{submitError}</span>
           ) : attempted && hasErrors ? (
-            <span className="text-xs font-semibold text-[var(--status-red-fg)]">{Object.keys(rf.errors).length} field(s) need attention</span>
+            <span className="text-xs font-semibold text-[var(--status-red-fg)]">{t("{{count}} field(s) need attention", { count: Object.keys(rf.errors).length })}</span>
           ) : (
-            <span className="text-xs text-[var(--text-subtle)]">Fields marked * are required</span>
+            <span className="text-xs text-[var(--text-subtle)]">{t("Fields marked * are required")}</span>
           )}
           <div className="flex flex-shrink-0 gap-[9px]">
             <button onClick={onClose} className="rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]">
-              Cancel
+              {tc("cancel")}
             </button>
             <button
               onClick={handleCreate}
               disabled={rf.submitting}
               className="rounded-[10px] border-none bg-[var(--status-blue-dot)] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110 disabled:opacity-60"
             >
-              {rf.submitting ? "Creating…" : "Create Route"}
+              {rf.submitting ? t("Creating…") : t("Create Route")}
             </button>
           </div>
         </div>

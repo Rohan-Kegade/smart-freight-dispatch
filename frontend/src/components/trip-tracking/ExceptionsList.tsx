@@ -1,4 +1,5 @@
 import { Check, Sparkles } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { ago, exceptionTypeMeta, severityMeta } from "@/lib/trip-tracking-utils"
 import type { TripException } from "@/types/trip-tracking"
 
@@ -26,6 +27,7 @@ function ExceptionCard({
   onView: (e: TripException) => void
   onResolve: (id: string) => void
 }) {
+  const { t } = useTranslation("tripTracking")
   const tm = exceptionTypeMeta[e.type]
   const sm = severityMeta[e.sev]
   const stop = (fn: () => void) => (evt: React.MouseEvent) => {
@@ -44,15 +46,15 @@ function ExceptionCard({
           <div className="flex min-w-0 flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 text-[12.5px] font-extrabold text-[var(--text-heading)]">
               <tm.icon className="size-3.5" strokeWidth={2.2} style={{ color: sm.color }} />
-              {tm.label}
+              {t(tm.label)}
             </span>
             <span
               className="rounded-full px-[9px] py-[3px] text-[10.5px] font-bold tracking-[.03em] uppercase"
               style={{ color: sm.color, background: sm.bg }}
             >
-              {sm.label}
+              {t(sm.label)}
             </span>
-            <span className="text-[11.5px] text-[var(--text-subtle)]">Raised {ago(e.raisedMin)}</span>
+            <span className="text-[11.5px] text-[var(--text-subtle)]">{t("Raised {{time}}", { time: ago(e.raisedMin, t) })}</span>
           </div>
           <span className="rounded-full bg-[var(--surface-page)] px-2.5 py-1 text-[11.5px] whitespace-nowrap text-[var(--text-muted)]">
             <span className="font-mono font-semibold">{e.tripId}</span> · {e.client}
@@ -72,7 +74,7 @@ function ExceptionCard({
             <Sparkles className="size-3" strokeWidth={2} />
           </span>
           <span className="text-[12.5px] leading-[1.5] text-[var(--text-body)]">
-            <strong className="font-bold text-[#4f46e5]">Suggested:</strong> {e.suggestion}
+            <strong className="font-bold text-[#4f46e5]">{t("Suggested:")}</strong> {e.suggestion}
           </span>
         </div>
 
@@ -81,13 +83,13 @@ function ExceptionCard({
             onClick={stop(() => onNotify(e))}
             className="rounded-[9px] border-none bg-[var(--status-blue-dot)] px-[13px] py-2 text-[12.5px] font-bold text-white shadow-[0_2px_6px_rgba(37,99,235,.28)] hover:brightness-110"
           >
-            Notify client
+            {t("Notify client")}
           </button>
           <button onClick={stop(() => onReassign(e))} className="rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] px-[13px] py-2 text-[12.5px] font-bold text-[var(--text-body)]">
-            Reassign vehicle
+            {t("Reassign vehicle")}
           </button>
           <button onClick={stop(() => onView(e))} className="rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] px-[13px] py-2 text-[12.5px] font-bold text-[var(--text-body)]">
-            View trip
+            {t("View trip")}
           </button>
           <div className="flex-1" />
           <button
@@ -95,7 +97,7 @@ function ExceptionCard({
             className="inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--status-green-bg)] bg-[var(--status-green-bg)] px-[13px] py-2 text-[12.5px] font-bold text-[var(--status-green-fg)] hover:bg-[var(--status-green-bg)]"
           >
             <Check className="size-3.5" strokeWidth={2.4} />
-            Mark resolved
+            {t("Mark resolved")}
           </button>
         </div>
       </div>
@@ -104,6 +106,7 @@ function ExceptionCard({
 }
 
 export function ExceptionsList({ openExceptions, noOpenExc, hasResolvedSection, resolvedExceptions, onNotify, onReassign, onView, onResolve }: ExceptionsListProps) {
+  const { t } = useTranslation("tripTracking")
   return (
     <div className="flex flex-col gap-3">
       {openExceptions.map((e) => (
@@ -115,14 +118,16 @@ export function ExceptionsList({ openExceptions, noOpenExc, hasResolvedSection, 
           <div className="inline-flex size-14 items-center justify-center rounded-2xl bg-[var(--status-green-bg)] text-[var(--status-green-dot)]">
             <Check className="size-[26px]" strokeWidth={2} />
           </div>
-          <div className="mt-3 text-[15px] font-extrabold">Inbox zero — no open exceptions</div>
-          <div className="mt-[5px] text-[13px] text-[var(--text-subtle)]">Every active issue has been resolved. Nice work.</div>
+          <div className="mt-3 text-[15px] font-extrabold">{t("Inbox zero — no open exceptions")}</div>
+          <div className="mt-[5px] text-[13px] text-[var(--text-subtle)]">{t("Every active issue has been resolved. Nice work.")}</div>
         </div>
       )}
 
       {hasResolvedSection && (
         <>
-          <div className="mt-2 mb-[-2px] text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Resolved · {resolvedExceptions.length}</div>
+          <div className="mt-2 mb-[-2px] text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">
+            {t("Resolved · {{count}}", { count: resolvedExceptions.length })}
+          </div>
           {resolvedExceptions.map((e) => {
             const tm = exceptionTypeMeta[e.type]
             return (
@@ -132,12 +137,12 @@ export function ExceptionsList({ openExceptions, noOpenExc, hasResolvedSection, 
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-[7px]">
-                    <span className="text-[12.5px] font-bold text-[var(--text-muted)]">{tm.label}</span>
+                    <span className="text-[12.5px] font-bold text-[var(--text-muted)]">{t(tm.label)}</span>
                     <span className="font-mono text-[11.5px] text-[var(--text-subtle)]">{e.tripId}</span>
                   </div>
                   <div className="mt-0.5 overflow-hidden text-xs text-ellipsis whitespace-nowrap text-[var(--text-subtle)]">{e.description}</div>
                 </div>
-                <span className="text-[11.5px] whitespace-nowrap text-[var(--text-subtle)]">Resolved {ago(e.resolvedMin ?? 0)}</span>
+                <span className="text-[11.5px] whitespace-nowrap text-[var(--text-subtle)]">{t("Resolved {{time}}", { time: ago(e.resolvedMin ?? 0, t) })}</span>
               </div>
             )
           })}

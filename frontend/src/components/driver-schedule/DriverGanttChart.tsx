@@ -1,5 +1,6 @@
 import type { RefObject } from "react"
 import { ChevronDown, RotateCw } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { driverBlockColors, driverStatusMeta } from "@/lib/driver-schedule-utils"
 import type { DriverGroup, DriverRenderSegment } from "@/hooks/useDriverSchedule"
@@ -24,14 +25,15 @@ interface DriverGanttChartProps {
 }
 
 function Segment({ seg }: { seg: DriverRenderSegment }) {
+  const { t } = useTranslation("drivers")
   if (seg.kind === "inactive") {
     return (
       <div
         className="absolute top-1 bottom-1 z-[2] flex items-center overflow-hidden rounded-md pl-3"
         style={{ left: seg.left, width: seg.width - 2, background: "repeating-linear-gradient(90deg,var(--gantt-inactive-stripe-a),var(--gantt-inactive-stripe-a) 8px,var(--gantt-inactive-stripe-b) 8px,var(--gantt-inactive-stripe-b) 16px)" }}
-        title="Driver inactive"
+        title={t("Driver inactive")}
       >
-        <span className="text-[11px] font-semibold text-[var(--text-subtle)]">Inactive — not in scheduling pool</span>
+        <span className="text-[11px] font-semibold text-[var(--text-subtle)]">{t("Inactive — not in scheduling pool")}</span>
       </div>
     )
   }
@@ -106,6 +108,7 @@ export function DriverGanttChart({
   nowClock,
   groups,
 }: DriverGanttChartProps) {
+  const { t } = useTranslation("drivers")
   const fillW = `max(${totalW}px, 100%)`
   const fillTimelineW = `max(${timelineW}px, calc(100% - ${leftW}px))`
 
@@ -121,7 +124,7 @@ export function DriverGanttChart({
             className="sticky left-0 z-[32] flex flex-shrink-0 items-center justify-between border-r border-[var(--border-subtle)] bg-[var(--surface-card)] px-3"
             style={{ width: leftW }}
           >
-            <span className="text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Driver</span>
+            <span className="text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Driver")}</span>
             <span className="text-[11px] font-bold text-[var(--status-grey-light-dot)]">{shownCount}</span>
           </div>
           <div className="relative flex-shrink-0" style={{ width: fillTimelineW, height: axisH }}>
@@ -160,7 +163,7 @@ export function DriverGanttChart({
                   className={cn("size-[13px] flex-shrink-0 text-[var(--text-subtle)] transition-transform duration-150", !g.open && "-rotate-90")}
                   strokeWidth={2.4}
                 />
-                <span className="text-[12.5px] font-bold whitespace-nowrap text-[var(--text-body)]">{g.label}</span>
+                <span className="text-[12.5px] font-bold whitespace-nowrap text-[var(--text-body)]">{t(g.label)}</span>
                 <span className="rounded-full bg-[var(--border-subtle)] px-2 py-px text-[11px] font-bold text-[var(--text-muted)]">{g.count}</span>
               </div>
             </div>
@@ -229,7 +232,7 @@ export function DriverGanttChart({
               className="absolute z-[34] rounded-[5px] bg-[var(--status-red-dot)] px-1.5 py-0.5 font-mono text-[9.5px] font-bold tracking-[.02em] whitespace-nowrap text-white"
               style={{ top: axisH - 17, left: nowLeft, transform: "translateX(-50%)" }}
             >
-              NOW · {nowClock}
+              {t("NOW")} · {nowClock}
             </div>
           </>
         )}

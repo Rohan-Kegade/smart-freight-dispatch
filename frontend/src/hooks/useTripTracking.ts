@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { errorMessage } from "@/services/apiClient"
 import { getTrips, updateTripMilestone } from "@/services/tripService"
 import { createTripException, getTripExceptions, resolveTripException } from "@/services/tripExceptionService"
-import { isDelayed, nextMilestone } from "@/lib/trip-tracking-utils"
+import { isDelayed, milestoneLabel, nextMilestone } from "@/lib/trip-tracking-utils"
 import type {
   ExceptionSeverity,
   ExceptionStatusFilter,
@@ -27,6 +28,7 @@ function nowTimestampLocal(): string {
 }
 
 export function useTripTracking() {
+  const { t: tr } = useTranslation("tripTracking")
   const { toast, showToast } = useToast()
 
   const [trips, setTrips] = useState<Trip[]>([])
@@ -97,15 +99,16 @@ export function useTripTracking() {
     return () => clearInterval(t)
   }, [])
 
-  const lastUpdated = lastUpdatedSec < 60 ? `${lastUpdatedSec} sec ago` : `${Math.floor(lastUpdatedSec / 60)} min ago`
+  const lastUpdated =
+    lastUpdatedSec < 60 ? tr("{{sec}} sec ago", { sec: lastUpdatedSec }) : tr("{{min}} min ago", { min: Math.floor(lastUpdatedSec / 60) })
 
   const onRefresh = useCallback(() => {
     setRefreshing(true)
     Promise.all([fetchTrips(), fetchExceptions()])
-      .then(() => showToast("↻ Trip data refreshed"))
+      .then(() => showToast(tr("↻ Trip data refreshed")))
       .catch((err) => showToast(`⚠ ${errorMessage(err)}`))
       .finally(() => setRefreshing(false))
-  }, [fetchTrips, fetchExceptions, showToast])
+  }, [fetchTrips, fetchExceptions, showToast, tr])
 
   // ---- active trips ----
   const activeTrips = useMemo(() => trips.filter((t) => t.milestone !== "delivered"), [trips])
@@ -177,11 +180,11 @@ export function useTripTracking() {
     updateTripMilestone(tripId, target)
       .then((updated) => {
         setTrips((ts) => ts.map((t) => (t.id === tripId ? updated : t)))
-        if (target === "delivered") showToast(`✓ ${tripId} marked Delivered — trip completed`)
-        else showToast(`✓ ${tripId} advanced to ${target === "pickup" ? "At Pickup" : target === "transit" ? "In-Transit" : "At Drop"}`)
+        if (target === "delivered") showToast(tr("✓ {{tripId}} marked Delivered — trip completed", { tripId }))
+        else showToast(tr("✓ {{tripId}} advanced to {{stage}}", { tripId, stage: tr(milestoneLabel[target]) }))
       })
       .catch((err) => showToast(`⚠ ${errorMessage(err)}`))
-  }, [updateModal, showToast])
+  }, [updateModal, showToast, tr])
 
   // ---- flag modal ----
   const openFlag = useCallback((id: string) => {
@@ -195,10 +198,10 @@ export function useTripTracking() {
 
   const createException = useCallback(() => {
     if (!flagModal) return
-    const t = trips.find((x) => x.id === flagModal.tripId)
-    if (!t) return
+    const trip = trips.find((x) => x.id === flagModal.tripId)
+    if (!trip) return
     if (!flagModal.desc.trim()) {
-      showToast("⚠ Add a description first")
+      showToast(tr("⚠ Add a description first"))
       return
     }
     createTripException(flagModal.tripId, flagModal.type, flagModal.sev, flagModal.desc)
@@ -206,28 +209,28 @@ export function useTripTracking() {
         setExceptions((es) => [exc, ...es])
         setFlagModal(null)
         setTab("exceptions")
-        showToast(`⚑ Exception ${exc.id} created for ${t.id}`)
+        showToast(tr("⚑ Exception {{excId}} created for {{tripId}}", { excId: exc.id, tripId: trip.id }))
       })
       .catch((err) => showToast(`⚠ ${errorMessage(err)}`))
-  }, [flagModal, trips, showToast])
+  }, [flagModal, trips, showToast, tr])
 
   const resolveException = useCallback(
     (id: string) => {
       resolveTripException(id)
         .then((updated) => {
           setExceptions((es) => es.map((e) => (e.id === id ? updated : e)))
-          showToast(`✓ Exception ${id} marked resolved`)
+          showToast(tr("✓ Exception {{id}} marked resolved", { id }))
         })
         .catch((err) => showToast(`⚠ ${errorMessage(err)}`))
     },
-    [showToast]
+    [showToast, tr]
   )
 
   // ---- row-level toasts ----
-  const onCall = useCallback((t: Trip) => showToast(`📞 Calling ${t.driver} — ${t.phone}`), [showToast])
-  const onMap = useCallback((t: Trip) => showToast(`🗺 Locating ${t.vehicle} on live map…`), [showToast])
-  const onNotifyClient = useCallback((e: TripException) => showToast(`✉ Compose ETA update to ${e.client}…`), [showToast])
-  const onReassign = useCallback((e: TripException) => showToast(`↦ Finding replacement vehicle for ${e.tripId}…`), [showToast])
+  const onCall = useCallback((t: Trip) => showToast(tr("📞 Calling {{driver}} — {{phone}}", { driver: t.driver, phone: t.phone })), [showToast, tr])
+  const onMap = useCallback((t: Trip) => showToast(tr("🗺 Locating {{vehicle}} on live map…", { vehicle: t.vehicle })), [showToast, tr])
+  const onNotifyClient = useCallback((e: TripException) => showToast(tr("✉ Compose ETA update to {{client}}…", { client: e.client })), [showToast, tr])
+  const onReassign = useCallback((e: TripException) => showToast(tr("↦ Finding replacement vehicle for {{tripId}}…", { tripId: e.tripId })), [showToast, tr])
   const onViewTrip = useCallback((e: TripException) => {
     setTab("active")
     setDrawerTripId(e.tripId)

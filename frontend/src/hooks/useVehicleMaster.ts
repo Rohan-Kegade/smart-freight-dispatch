@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { errorMessage } from "@/services/apiClient"
 import { createVehicle, deactivateVehicle as deactivateVehicleApi, getVehicles, setVehicleStatus, updateVehicle } from "@/services/vehicleService"
@@ -101,19 +102,20 @@ export interface FormErrors {
   insExpiry?: string
 }
 
-function validateForm(f: VehicleForm): FormErrors {
+function validateForm(f: VehicleForm, t: (key: string) => string): FormErrors {
   const e: FormErrors = {}
-  if (!f.regNo.trim()) e.regNo = "Registration number is required"
-  if (!f.type) e.type = "Select a type"
-  if (f.year !== "" && (isNaN(+f.year) || +f.year < 1990 || +f.year > 2027)) e.year = "Enter a year 1990–2027"
-  if (f.maxWeight === "" || isNaN(+f.maxWeight) || +f.maxWeight <= 0) e.maxWeight = "Enter capacity in tons (> 0)"
-  if (f.maxVolume !== "" && (isNaN(+f.maxVolume) || +f.maxVolume < 0)) e.maxVolume = "Invalid volume"
-  if (!f.insExpiry) e.insExpiry = "Insurance expiry is required"
+  if (!f.regNo.trim()) e.regNo = t("Registration number is required")
+  if (!f.type) e.type = t("Select a type")
+  if (f.year !== "" && (isNaN(+f.year) || +f.year < 1990 || +f.year > 2027)) e.year = t("Enter a year 1990–2027")
+  if (f.maxWeight === "" || isNaN(+f.maxWeight) || +f.maxWeight <= 0) e.maxWeight = t("Enter capacity in tons (> 0)")
+  if (f.maxVolume !== "" && (isNaN(+f.maxVolume) || +f.maxVolume < 0)) e.maxVolume = t("Invalid volume")
+  if (!f.insExpiry) e.insExpiry = t("Insurance expiry is required")
   return e
 }
 
 export function useVehicleMaster() {
   const { toast, showToast } = useToast()
+  const { t } = useTranslation("fleet")
 
   const [vehicles, setVehicles] = useState<Vehicle[]>([])
   const [loading, setLoading] = useState(true)
@@ -236,21 +238,21 @@ export function useVehicleMaster() {
         const updated = await Promise.all(ids.map((id) => setVehicleStatus(id, status)))
         const byId = new Map(updated.map((v) => [v.id, v]))
         setVehicles((vs) => vs.map((v) => byId.get(v.id) ?? v))
-        showToast(`✓ ${ids.length} vehicles set to ${label}`)
+        showToast(t("✓ {{count}} vehicles set to {{label}}", { count: ids.length, label }))
         setSel({})
       } catch (err) {
         showToast(errorMessage(err))
       }
     },
-    [sel, showToast]
+    [sel, showToast, t]
   )
   const bulkExport = useCallback(() => {
-    showToast(`⬇ Exporting ${selCount} vehicles…`)
-  }, [selCount, showToast])
+    showToast(t("⬇ Exporting {{count}} vehicles…", { count: selCount }))
+  }, [selCount, showToast, t])
 
   const exportAll = useCallback(() => {
-    showToast(`⬇ Exporting all ${filteredCount} vehicles…`)
-  }, [filteredCount, showToast])
+    showToast(t("⬇ Exporting all {{count}} vehicles…", { count: filteredCount }))
+  }, [filteredCount, showToast, t])
 
   const prevPage = useCallback(() => setPage((p) => Math.max(1, p - 1)), [])
   const nextPage = useCallback(() => setPage((p) => Math.min(totalPages, p + 1)), [totalPages])
@@ -293,36 +295,36 @@ export function useVehicleMaster() {
         return
       }
     }
-    showToast("Status updated — matching pool refreshed")
-  }, [form.status, form.id, showToast])
+    showToast(t("Status updated — matching pool refreshed"))
+  }, [form.status, form.id, showToast, t])
 
   const deactivateVehicle = useCallback(
     async (v: Vehicle) => {
       try {
         const updated = await deactivateVehicleApi(v.id)
         setVehicles((vs) => vs.map((x) => (x.id === v.id ? updated : x)))
-        showToast(`Vehicle ${v.regNo} deactivated`)
+        showToast(t("Vehicle {{regNo}} deactivated", { regNo: v.regNo }))
       } catch (err) {
         showToast(errorMessage(err))
       }
     },
-    [showToast]
+    [showToast, t]
   )
 
   const viewDriverProfile = useCallback(
     (driverName: string) => {
-      showToast(`▸ Driver profile — ${driverName}`)
+      showToast(t("▸ Driver profile — {{driverName}}", { driverName }))
     },
-    [showToast]
+    [showToast, t]
   )
 
-  const errors = useMemo(() => validateForm(form), [form])
+  const errors = useMemo(() => validateForm(form, t), [form, t])
 
   const saveForm = useCallback(async () => {
-    const errs = validateForm(form)
+    const errs = validateForm(form, t)
     if (Object.keys(errs).length > 0) {
       setActiveTab(errs.regNo || errs.type || errs.year || errs.maxWeight || errs.maxVolume ? "basic" : "compliance")
-      showToast("⚠ Please fix the highlighted fields")
+      showToast(t("⚠ Please fix the highlighted fields"))
       return
     }
     setSubmitting(true)
@@ -330,13 +332,13 @@ export function useVehicleMaster() {
       const saved = form.id ? await updateVehicle(form.id, form) : await createVehicle(form)
       setVehicles((vs) => (form.id ? vs.map((v) => (v.id === saved.id ? saved : v)) : [saved, ...vs]))
       setDrawerOpen(false)
-      showToast(form.id ? `✓ Vehicle ${saved.regNo} updated` : `✓ Vehicle ${saved.regNo} added`)
+      showToast(form.id ? t("✓ Vehicle {{regNo}} updated", { regNo: saved.regNo }) : t("✓ Vehicle {{regNo}} added", { regNo: saved.regNo }))
     } catch (err) {
       showToast(errorMessage(err))
     } finally {
       setSubmitting(false)
     }
-  }, [form, showToast])
+  }, [form, showToast, t])
 
   const totalCount = vehicles.length
   const complianceRiskCount = useMemo(() => vehicles.filter((v) => vehicleCompliance(v) !== "valid").length, [vehicles])

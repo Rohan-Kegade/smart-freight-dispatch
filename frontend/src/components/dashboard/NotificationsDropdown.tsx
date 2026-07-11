@@ -1,4 +1,5 @@
 import { Check } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { feedItemIcon, severityStyle } from "@/lib/notification-utils"
 import type { NotificationItem } from "@/types/dashboard"
@@ -16,6 +17,7 @@ interface NotificationsDropdownProps {
 const PREVIEW_COUNT = 6
 
 export function NotificationsDropdown({ items, unreadCount, isRead, onItemClick, onMarkAllRead, onViewAll, onClose }: NotificationsDropdownProps) {
+  const { t } = useTranslation("dashboard")
   const preview = items.slice(0, PREVIEW_COUNT)
 
   return (
@@ -24,12 +26,12 @@ export function NotificationsDropdown({ items, unreadCount, isRead, onItemClick,
       <div className="absolute top-[calc(100%+10px)] right-0 z-[100] flex w-[480px] max-w-[94vw] flex-col rounded-[16px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[0_16px_40px_rgba(16,24,40,.18)]">
         <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-5 py-4">
           <div>
-            <div className="text-base font-extrabold tracking-tight">Notifications</div>
-            <div className="mt-0.5 text-[12.5px] text-[var(--text-subtle)]">{unreadCount} unread</div>
+            <div className="text-base font-extrabold tracking-tight">{t("Notifications")}</div>
+            <div className="mt-0.5 text-[12.5px] text-[var(--text-subtle)]">{t("{{count}} unread", { count: unreadCount })}</div>
           </div>
           {unreadCount > 0 && (
             <button onClick={onMarkAllRead} className="flex-shrink-0 text-[13px] font-bold text-[var(--status-blue-fg)] hover:underline">
-              Mark all read
+              {t("Mark all read")}
             </button>
           )}
         </div>
@@ -39,7 +41,7 @@ export function NotificationsDropdown({ items, unreadCount, isRead, onItemClick,
             <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-[var(--status-green-bg)]">
               <Check className="size-6 text-[var(--status-green-dot)]" strokeWidth={2.2} />
             </div>
-            <div className="text-sm font-bold">All clear</div>
+            <div className="text-sm font-bold">{t("All clear")}</div>
           </div>
         ) : (
           <div className="flex max-h-[520px] flex-col gap-1 overflow-y-auto p-2">
@@ -73,7 +75,7 @@ export function NotificationsDropdown({ items, unreadCount, isRead, onItemClick,
           onClick={onViewAll}
           className="rounded-b-[16px] border-t border-[var(--border-subtle)] py-3 text-center text-sm font-bold text-[var(--status-blue-fg)] hover:bg-[var(--surface-page)]"
         >
-          View all
+          {t("View all")}
         </button>
       </div>
     </>

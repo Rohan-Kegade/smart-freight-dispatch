@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { feedItemTypeLabel } from "@/lib/notification-utils"
 import type { ReadFilter } from "@/hooks/useNotifications"
@@ -25,6 +26,8 @@ function chipClass(on: boolean) {
 }
 
 export function NotificationFilterRow({ readFilter, onReadFilter, fSeverity, onFSeverity, fType, onFType }: NotificationFilterRowProps) {
+  const { t } = useTranslation("notificationsPage")
+  const { t: tCommon } = useTranslation("common")
   return (
     <div className="flex flex-wrap items-center gap-2">
       {readDefs.map((r) => (
@@ -33,7 +36,7 @@ export function NotificationFilterRow({ readFilter, onReadFilter, fSeverity, onF
           onClick={() => onReadFilter(r.v)}
           className={cn("rounded-full px-3.5 py-[7px] text-xs font-bold whitespace-nowrap", chipClass(readFilter === r.v))}
         >
-          {r.l}
+          {r.v === "all" ? tCommon("all") : t(r.l)}
         </button>
       ))}
 
@@ -45,9 +48,9 @@ export function NotificationFilterRow({ readFilter, onReadFilter, fSeverity, onF
           onChange={(e) => onFSeverity(e.target.value as Severity | "")}
           className="appearance-none rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] py-2.5 pr-[30px] pl-3 text-[12.5px] font-semibold text-[var(--text-body)]"
         >
-          <option value="">All severity</option>
-          <option value="red">Critical</option>
-          <option value="amber">Warning</option>
+          <option value="">{t("All severity")}</option>
+          <option value="red">{t("Critical")}</option>
+          <option value="amber">{t("Warning")}</option>
         </select>
         <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-[13px] -translate-y-1/2 text-[var(--text-subtle)]" strokeWidth={2.2} />
       </div>
@@ -58,10 +61,10 @@ export function NotificationFilterRow({ readFilter, onReadFilter, fSeverity, onF
           onChange={(e) => onFType(e.target.value as FeedItemType | "")}
           className="appearance-none rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] py-2.5 pr-[30px] pl-3 text-[12.5px] font-semibold text-[var(--text-body)]"
         >
-          <option value="">All types</option>
+          <option value="">{t("All types")}</option>
           {Object.entries(feedItemTypeLabel).map(([type, label]) => (
             <option key={type} value={type}>
-              {label}
+              {t(label)}
             </option>
           ))}
         </select>

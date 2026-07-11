@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
+import i18n from "@/i18n"
 import { useToast } from "@/hooks/useToast"
 import { getSettings, testIntegrationConnection, updateIntegrationConfig } from "@/services/settingsService"
 import type { IntegrationConfig } from "@/types/settings"
@@ -48,7 +49,11 @@ export function useIntegrationsTab() {
         const result = await testIntegrationConnection(key)
         setForm((f) => (f ? { ...f, [key]: { ...f[key], status: result.status } } : f))
         setSaved((s) => (s ? { ...s, [key]: { ...s[key], status: result.status } } : s))
-        showToast(result.status === "connected" ? `✓ ${result.message}` : `⚠ ${result.message}`)
+        showToast(
+          result.status === "connected"
+            ? i18n.t("✓ {{message}}", { ns: "settings", message: result.message })
+            : i18n.t("⚠ {{message}}", { ns: "settings", message: result.message })
+        )
       } finally {
         setTesting(null)
       }
@@ -65,7 +70,7 @@ export function useIntegrationsTab() {
       const updated = await updateIntegrationConfig(form)
       setSaved(updated)
       setForm(updated)
-      showToast("✓ Integration settings saved")
+      showToast(i18n.t("✓ Integration settings saved", { ns: "settings" }))
     } finally {
       setSaving(false)
     }

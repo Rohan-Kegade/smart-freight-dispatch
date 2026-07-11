@@ -1,4 +1,5 @@
 import { X } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { ScoreRing } from "@/components/match-assign/ScoreRing"
 import { VehicleTypeIcon } from "@/components/vehicle-master/VehicleTypeIcon"
 import { certColor } from "@/lib/match-utils"
@@ -11,6 +12,7 @@ interface DetailsDrawerProps {
 }
 
 export function DetailsDrawer({ rec, onClose, onConfirm }: DetailsDrawerProps) {
+  const { t } = useTranslation("matchAssign")
   return (
     <>
       <div className="animate-in fade-in fixed inset-0 z-[150] bg-[rgba(8,12,20,.4)] duration-150" onClick={onClose} />
@@ -41,12 +43,12 @@ export function DetailsDrawer({ rec, onClose, onConfirm }: DetailsDrawerProps) {
               <span className="text-xs font-extrabold text-[var(--text-heading)]">{rec.score}%</span>
             </ScoreRing>
             <div>
-              <div className="text-[13px] font-bold">Match confidence</div>
+              <div className="text-[13px] font-bold">{t("Match confidence")}</div>
               <div className="text-xs text-[var(--text-subtle)]">{rec.confidenceNote}</div>
             </div>
           </div>
 
-          <div className="mb-2.5 text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Driver</div>
+          <div className="mb-2.5 text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Driver")}</div>
           <div className="mb-1.5 flex items-center gap-3">
             <div className="flex size-11 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#64748b] to-[#475569] text-[15px] font-bold text-white">
               {rec.initials}
@@ -67,7 +69,7 @@ export function DetailsDrawer({ rec, onClose, onConfirm }: DetailsDrawerProps) {
             })}
           </div>
 
-          <div className="mb-2.5 text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Specs & compliance</div>
+          <div className="mb-2.5 text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Specs & compliance")}</div>
           <div className="mb-4 grid grid-cols-2 gap-x-3.5 gap-y-[11px]">
             {rec.specs.map(([label, value]) => (
               <div key={label}>
@@ -77,7 +79,7 @@ export function DetailsDrawer({ rec, onClose, onConfirm }: DetailsDrawerProps) {
             ))}
           </div>
 
-          <div className="mb-2.5 text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Proposed slot</div>
+          <div className="mb-2.5 text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Proposed slot")}</div>
           <div className="mb-1 text-[13px] font-semibold text-[var(--text-body)]">{rec.slot}</div>
           <div className="text-[12.5px] leading-[1.55] text-[var(--text-muted)]">{rec.slotNote}</div>
         </div>
@@ -87,7 +89,7 @@ export function DetailsDrawer({ rec, onClose, onConfirm }: DetailsDrawerProps) {
             onClick={onConfirm}
             className="w-full rounded-[10px] border-none bg-[var(--status-blue-dot)] py-3 text-sm font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
           >
-            Confirm this match
+            {t("Confirm this match")}
           </button>
         </div>
       </div>

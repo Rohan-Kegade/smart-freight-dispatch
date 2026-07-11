@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 interface BulkActionBarProps {
   selCount: number
   onSetIdle: () => void
@@ -8,30 +10,31 @@ interface BulkActionBarProps {
 }
 
 export function BulkActionBar({ selCount, onSetIdle, onSetLeave, onSetInactive, onExport, onClear }: BulkActionBarProps) {
+  const { t } = useTranslation("drivers")
   const btnClass =
     "rounded-lg border border-white/[.18] bg-white/[.06] px-[11px] py-1.5 text-[12.5px] font-semibold text-[#e2e8f0] transition-colors hover:bg-white/[.14]"
 
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl bg-[var(--pill-dark-bg)] px-4 py-[11px] text-[#e2e8f0] dark:border dark:border-white/10">
-      <span className="text-[13px] font-bold">{selCount} selected</span>
+      <span className="text-[13px] font-bold">{t("{{count}} selected", { count: selCount })}</span>
       <span className="h-[18px] w-px bg-white/15" />
-      <span className="text-xs text-[#9aa6b8]">Set status:</span>
+      <span className="text-xs text-[#9aa6b8]">{t("Set status:")}</span>
       <button onClick={onSetIdle} className={btnClass}>
-        Idle
+        {t("Idle")}
       </button>
       <button onClick={onSetLeave} className={btnClass}>
-        On-Leave
+        {t("On-Leave")}
       </button>
       <button onClick={onSetInactive} className={btnClass}>
-        Inactive
+        {t("Inactive")}
       </button>
       <span className="h-[18px] w-px bg-white/15" />
       <button onClick={onExport} className={btnClass}>
-        Export selected
+        {t("Export selected")}
       </button>
       <div className="flex-1" />
       <button onClick={onClear} className="border-none bg-transparent text-[12.5px] font-semibold text-[#9aa6b8]">
-        Clear
+        {t("Clear")}
       </button>
     </div>
   )

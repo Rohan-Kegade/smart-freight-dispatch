@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { X } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { useClientForm } from "@/hooks/useClientForm"
 import { errorMessage } from "@/services/apiClient"
@@ -17,6 +18,8 @@ interface AddClientModalProps {
 type ModalTab = "basic" | "contacts"
 
 export function AddClientModal({ open, initialCompanyName, onClose, onCreated }: AddClientModalProps) {
+  const { t } = useTranslation("clients")
+  const { t: tCommon } = useTranslation("common")
   const cf = useClientForm()
   const [tab, setTab] = useState<ModalTab>("basic")
   const [attempted, setAttempted] = useState(false)
@@ -57,8 +60,8 @@ export function AddClientModal({ open, initialCompanyName, onClose, onCreated }:
       <div className="animate-in zoom-in-95 fixed top-1/2 left-1/2 z-[180] flex max-h-[88vh] w-[94vw] max-w-[560px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-[var(--surface-card)] shadow-[0_24px_60px_rgba(8,12,20,.3)] duration-150">
         <div className="flex flex-shrink-0 items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-[22px] py-[18px]">
           <div>
-            <div className="text-[17px] font-extrabold tracking-tight">Add New Client</div>
-            <div className="mt-0.5 text-[12.5px] text-[var(--text-subtle)]">Creates a record in Client Master you can complete later.</div>
+            <div className="text-[17px] font-extrabold tracking-tight">{t("Add New Client")}</div>
+            <div className="mt-0.5 text-[12.5px] text-[var(--text-subtle)]">{t("Creates a record in Client Master you can complete later.")}</div>
           </div>
           <button onClick={onClose} className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg border-none bg-[var(--surface-page)] text-[var(--text-muted)]">
             <X className="size-[18px]" strokeWidth={2} />
@@ -67,18 +70,18 @@ export function AddClientModal({ open, initialCompanyName, onClose, onCreated }:
 
         <div className="flex flex-shrink-0 gap-0.5 border-b border-[var(--border-subtle)] px-[22px]">
           {([
-            { key: "basic" as const, label: "Basic Info" },
-            { key: "contacts" as const, label: "Contacts" },
-          ]).map((t) => (
+            { key: "basic" as const, label: t("Basic Info") },
+            { key: "contacts" as const, label: t("Contacts") },
+          ]).map((tabItem) => (
             <button
-              key={t.key}
-              onClick={() => setTab(t.key)}
+              key={tabItem.key}
+              onClick={() => setTab(tabItem.key)}
               className={cn(
                 "border-none bg-transparent px-3 py-[11px] text-[13px] font-bold whitespace-nowrap",
-                tab === t.key ? "text-[var(--status-blue-dot)] shadow-[inset_0_-2px_0_#2563eb]" : "text-[var(--text-subtle)]"
+                tab === tabItem.key ? "text-[var(--status-blue-dot)] shadow-[inset_0_-2px_0_#2563eb]" : "text-[var(--text-subtle)]"
               )}
             >
-              {t.label}
+              {tabItem.label}
             </button>
           ))}
         </div>
@@ -102,20 +105,20 @@ export function AddClientModal({ open, initialCompanyName, onClose, onCreated }:
           {submitError ? (
             <span className="text-xs font-semibold text-[var(--status-red-fg)]">{submitError}</span>
           ) : attempted && hasErrors ? (
-            <span className="text-xs font-semibold text-[var(--status-red-fg)]">{Object.keys(cf.errors).length} field(s) need attention</span>
+            <span className="text-xs font-semibold text-[var(--status-red-fg)]">{t("{{count}} field(s) need attention", { count: Object.keys(cf.errors).length })}</span>
           ) : (
-            <span className="text-xs text-[var(--text-subtle)]">Fields marked * are required</span>
+            <span className="text-xs text-[var(--text-subtle)]">{t("Fields marked * are required")}</span>
           )}
           <div className="flex flex-shrink-0 gap-[9px]">
             <button onClick={onClose} className="rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]">
-              Cancel
+              {tCommon("cancel")}
             </button>
             <button
               onClick={handleCreate}
               disabled={cf.submitting}
               className="rounded-[10px] border-none bg-[var(--status-blue-dot)] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110 disabled:opacity-60"
             >
-              {cf.submitting ? "Adding…" : "Add Client"}
+              {cf.submitting ? t("Adding…") : t("Add Client")}
             </button>
           </div>
         </div>

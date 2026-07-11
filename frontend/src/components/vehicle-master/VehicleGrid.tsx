@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { CargoPill } from "@/components/vehicle-master/CargoPill"
 import { CompliancePill } from "@/components/vehicle-master/CompliancePill"
 import { StatusBadge } from "@/components/vehicle-master/StatusBadge"
@@ -11,11 +12,12 @@ interface VehicleGridProps {
 }
 
 export function VehicleGrid({ vehicles, onCardClick }: VehicleGridProps) {
+  const { t } = useTranslation("fleet")
   if (vehicles.length === 0) {
     return (
       <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[var(--text-subtle)]">
-        <div className="text-sm font-bold text-[var(--text-muted)]">No vehicles match your filters</div>
-        <div className="mt-1 text-[12.5px]">Try clearing search or filters.</div>
+        <div className="text-sm font-bold text-[var(--text-muted)]">{t("No vehicles match your filters")}</div>
+        <div className="mt-1 text-[12.5px]">{t("Try clearing search or filters.")}</div>
       </div>
     )
   }
@@ -41,7 +43,7 @@ export function VehicleGrid({ vehicles, onCardClick }: VehicleGridProps) {
                 <div className="min-w-0">
                   <div className="font-mono text-[13.5px] font-semibold">{v.regNo}</div>
                   <div className="truncate text-[11px] text-[var(--text-subtle)]">
-                    {typeLabels[v.type]} · {v.make} {v.model}
+                    {t(typeLabels[v.type])} · {v.make} {v.model}
                   </div>
                 </div>
               </div>
@@ -50,15 +52,15 @@ export function VehicleGrid({ vehicles, onCardClick }: VehicleGridProps) {
 
             <div className="flex gap-4 border-t border-b border-[var(--border-subtle)] py-2.5">
               <div>
-                <div className="text-[10px] font-semibold tracking-[.04em] text-[var(--text-subtle)] uppercase">Capacity</div>
+                <div className="text-[10px] font-semibold tracking-[.04em] text-[var(--text-subtle)] uppercase">{t("Capacity")}</div>
                 <div className="mt-0.5 text-[12.5px] text-[var(--text-body)]">{v.maxWeight} t</div>
               </div>
               <div>
-                <div className="text-[10px] font-semibold tracking-[.04em] text-[var(--text-subtle)] uppercase">Base</div>
+                <div className="text-[10px] font-semibold tracking-[.04em] text-[var(--text-subtle)] uppercase">{t("Base")}</div>
                 <div className="mt-0.5 text-[12.5px] text-[var(--text-body)]">{v.location}</div>
               </div>
               <div>
-                <div className="text-[10px] font-semibold tracking-[.04em] text-[var(--text-subtle)] uppercase">Compliance</div>
+                <div className="text-[10px] font-semibold tracking-[.04em] text-[var(--text-subtle)] uppercase">{t("Compliance")}</div>
                 <div className="mt-[3px]">
                   <CompliancePill status={compliance} />
                 </div>

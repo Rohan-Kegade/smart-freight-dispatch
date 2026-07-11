@@ -1,5 +1,6 @@
 import { Check, ChevronRight } from "lucide-react"
 import { Link } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { feedItemIcon, severityStyle } from "@/lib/notification-utils"
 import type { FeedItem } from "@/types/dashboard"
 
@@ -10,12 +11,13 @@ interface NeedsAttentionCardProps {
 }
 
 export function NeedsAttentionCard({ items: feedItems, totalCount, onAction }: NeedsAttentionCardProps) {
+  const { t } = useTranslation("dashboard")
   return (
     <div className="flex flex-col rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4.5 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
       <div className="flex items-center justify-between">
-        <h2 className="m-0 text-[15px] font-bold tracking-tight">Needs Attention</h2>
+        <h2 className="m-0 text-[15px] font-bold tracking-tight">{t("Needs Attention")}</h2>
         <span className="rounded-full bg-[var(--status-red-bg)] px-2.5 py-[3px] text-[11.5px] font-bold whitespace-nowrap text-[var(--status-red-fg)]">
-          {totalCount} open
+          {t("{{count}} open", { count: totalCount })}
         </span>
       </div>
 
@@ -24,8 +26,8 @@ export function NeedsAttentionCard({ items: feedItems, totalCount, onAction }: N
           <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-[var(--status-green-bg)]">
             <Check className="size-6 text-[var(--status-green-dot)]" strokeWidth={2.2} />
           </div>
-          <div className="text-sm font-bold">All clear</div>
-          <div className="mt-[3px] text-[12.5px] text-[var(--text-subtle)]">No pending actions right now.</div>
+          <div className="text-sm font-bold">{t("All clear")}</div>
+          <div className="mt-[3px] text-[12.5px] text-[var(--text-subtle)]">{t("No pending actions right now.")}</div>
         </div>
       ) : (
         <div className="mt-1 flex flex-col">
@@ -71,7 +73,7 @@ export function NeedsAttentionCard({ items: feedItems, totalCount, onAction }: N
           to="/notifications"
           className="mt-1.5 inline-flex items-center justify-center gap-1 rounded-lg py-2 text-[12.5px] font-bold text-[var(--status-blue-fg)] hover:bg-[var(--gantt-row-hover)]"
         >
-          View all {totalCount}
+          {t("View all {{count}}", { count: totalCount })}
           <ChevronRight className="size-[13px]" strokeWidth={2.2} />
         </Link>
       )}

@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { TopBar } from "@/components/dashboard/TopBar"
@@ -18,6 +19,8 @@ import { resolveNotificationRoute } from "@/lib/notification-utils"
 import type { FeedItem, NotificationItem } from "@/types/dashboard"
 
 export function Dashboard() {
+  const { t } = useTranslation("dashboard")
+  const { t: tc } = useTranslation("common")
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const { toast, showToast } = useToast()
@@ -46,7 +49,7 @@ export function Dashboard() {
       <Sidebar
         navOpen={navOpen}
         onClose={closeNav}
-        onPlaceholderClick={() => showToast("▸ Navigating…")}
+        onPlaceholderClick={() => showToast(t("▸ Navigating…"))}
         collapsed={collapsed}
         onToggleCollapsed={toggleCollapsed}
       />
@@ -54,7 +57,7 @@ export function Dashboard() {
       <main className="flex min-w-0 flex-1 flex-col">
         <TopBar
           onToggleNav={toggleNav}
-          onNewRequest={() => showToast("＋ Opening New Request form…")}
+          onNewRequest={() => showToast(t("＋ Opening New Request form…"))}
           notifications={ntf.items}
           unreadCount={ntf.unreadCount}
           isNotificationRead={ntf.isRead}
@@ -73,7 +76,7 @@ export function Dashboard() {
                   key={i}
                   className="flex h-[172px] items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[13px] text-[var(--text-subtle)]"
                 >
-                  Loading…
+                  {tc("loading")}
                 </div>
               ))}
             </div>
@@ -88,7 +91,7 @@ export function Dashboard() {
                   data={summary.vehicleSummary}
                   to="/fleet"
                   onStatClick={(label, count) =>
-                    showToast(`▸ Vehicles · ${label} (${count})`)
+                    showToast(t("▸ Vehicles · {{label}} ({{count}})", { label, count }))
                   }
                 />
               )}
@@ -97,7 +100,7 @@ export function Dashboard() {
                   data={summary.driverSummary}
                   to="/drivers"
                   onStatClick={(label, count) =>
-                    showToast(`▸ Drivers · ${label} (${count})`)
+                    showToast(t("▸ Drivers · {{label}} ({{count}})", { label, count }))
                   }
                 />
               )}
@@ -106,14 +109,14 @@ export function Dashboard() {
                   data={summary.requestSummary}
                   to="/requests"
                   onStatClick={(label, count) =>
-                    showToast(`▸ Requests · ${label} (${count})`)
+                    showToast(t("▸ Requests · {{label}} ({{count}})", { label, count }))
                   }
                   footer={
                     <RequestsFooter
                       onTimeCount={summary.onTimeCount}
                       delayedCount={summary.delayedCount}
-                      onOntime={() => showToast(`▸ Requests · In-Progress · On-time (${summary.onTimeCount})`)}
-                      onDelayed={() => showToast(`▸ Requests · In-Progress · Delayed (${summary.delayedCount})`)}
+                      onOntime={() => showToast(t("▸ Requests · In-Progress · On-time ({{count}})", { count: summary.onTimeCount }))}
+                      onDelayed={() => showToast(t("▸ Requests · In-Progress · Delayed ({{count}})", { count: summary.delayedCount }))}
                     />
                   }
                 />
@@ -124,7 +127,7 @@ export function Dashboard() {
           <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-[1.55fr_1fr]">
             <TimelineCard
               rows={summary.timelineRows}
-              onRowClick={(plate) => showToast(`▸ ${plate} — vehicle schedule`)}
+              onRowClick={(plate) => showToast(t("▸ {{plate}} — vehicle schedule", { plate }))}
             />
             <NeedsAttentionCard items={summary.feedItems} totalCount={summary.feedItemsTotal} onAction={handleNeedsAttentionAction} />
           </div>

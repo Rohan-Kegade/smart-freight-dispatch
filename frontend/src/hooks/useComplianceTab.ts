@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
+import i18n from "@/i18n"
 import { useToast } from "@/hooks/useToast"
 import { getSettings, updateComplianceThresholds } from "@/services/settingsService"
 import { validateCompliance, type ComplianceErrors } from "@/lib/settings-utils"
@@ -36,7 +37,7 @@ export function useComplianceTab() {
     if (!form) return
     setAttempted(true)
     if (Object.keys(validateCompliance(form)).length > 0) {
-      showToast("⚠ Please fix the highlighted fields")
+      showToast(i18n.t("⚠ Please fix the highlighted fields", { ns: "settings" }))
       return
     }
     setSaving(true)
@@ -44,7 +45,7 @@ export function useComplianceTab() {
       const updated = await updateComplianceThresholds(form)
       setSaved(updated)
       setForm(updated)
-      showToast("✓ Compliance thresholds saved — applies across Vehicle Master, Driver Master and the schedule Gantts")
+      showToast(i18n.t("✓ Compliance thresholds saved — applies across Vehicle Master, Driver Master and the schedule Gantts", { ns: "settings" }))
     } finally {
       setSaving(false)
     }

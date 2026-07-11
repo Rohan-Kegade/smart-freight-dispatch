@@ -1,4 +1,5 @@
 import { X } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { StatusBadge } from "@/components/driver-master/StatusBadge"
 import { DriverAvatar } from "@/components/driver-master/DriverAvatar"
@@ -13,20 +14,23 @@ interface DriverDrawerProps {
   vm: UseDriverMaster
 }
 
-const TABS_ADD: { key: DriverDrawerTab; label: string }[] = [
-  { key: "basic", label: "Basic Info" },
-  { key: "license", label: "License & Certs" },
-  { key: "duty", label: "Availability" },
-]
-
-const TABS_EDIT: { key: DriverDrawerTab; label: string }[] = [
-  { key: "basic", label: "Basic Info" },
-  { key: "license", label: "License & Certs" },
-  { key: "duty", label: "Availability & Duty" },
-  { key: "trips", label: "Trip History" },
-]
-
 export function DriverDrawer({ vm }: DriverDrawerProps) {
+  const { t } = useTranslation("drivers")
+  const { t: tc } = useTranslation("common")
+
+  const TABS_ADD: { key: DriverDrawerTab; label: string }[] = [
+    { key: "basic", label: t("Basic Info") },
+    { key: "license", label: t("License & Certs") },
+    { key: "duty", label: t("Availability") },
+  ]
+
+  const TABS_EDIT: { key: DriverDrawerTab; label: string }[] = [
+    { key: "basic", label: t("Basic Info") },
+    { key: "license", label: t("License & Certs") },
+    { key: "duty", label: t("Availability & Duty") },
+    { key: "trips", label: t("Trip History") },
+  ]
+
   if (!vm.drawerOpen) return null
 
   const isAdd = vm.drawerMode === "add"
@@ -42,10 +46,10 @@ export function DriverDrawer({ vm }: DriverDrawerProps) {
             {!isAdd && <DriverAvatar id={vm.form.id ?? ""} initials={vm.form.initials} size={44} />}
             <div className="min-w-0">
               <div className="text-[11px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">
-                {isAdd ? "New Driver" : "Driver Profile"}
+                {isAdd ? t("New Driver") : t("Driver Profile")}
               </div>
               <div className="mt-[5px] flex items-center gap-2.5">
-                <h2 className="m-0 text-lg font-extrabold tracking-tight">{isAdd ? vm.form.name || "New Driver" : vm.form.name}</h2>
+                <h2 className="m-0 text-lg font-extrabold tracking-tight">{isAdd ? vm.form.name || t("New Driver") : vm.form.name}</h2>
                 {!isAdd && <StatusBadge status={vm.form.status} />}
               </div>
             </div>
@@ -59,16 +63,16 @@ export function DriverDrawer({ vm }: DriverDrawerProps) {
         </div>
 
         <div className="flex flex-shrink-0 gap-0.5 overflow-x-auto border-b border-[var(--border-subtle)] px-4">
-          {tabs.map((t) => (
+          {tabs.map((tab) => (
             <button
-              key={t.key}
-              onClick={() => vm.setActiveTab(t.key)}
+              key={tab.key}
+              onClick={() => vm.setActiveTab(tab.key)}
               className={cn(
                 "border-none bg-transparent px-3 py-[13px] text-[13px] font-bold whitespace-nowrap",
-                vm.activeTab === t.key ? "text-[var(--status-blue-dot)] shadow-[inset_0_-2px_0_#2563eb]" : "text-[var(--text-subtle)]"
+                vm.activeTab === tab.key ? "text-[var(--status-blue-dot)] shadow-[inset_0_-2px_0_#2563eb]" : "text-[var(--text-subtle)]"
               )}
             >
-              {t.label}
+              {tab.label}
             </button>
           ))}
         </div>
@@ -82,7 +86,7 @@ export function DriverDrawer({ vm }: DriverDrawerProps) {
               setFormField={vm.setFormField}
               toggleClass={vm.toggleClass}
               toggleCert={vm.toggleCert}
-              onUpload={(label) => vm.showToast(`📎 Attach document — ${label}`)}
+              onUpload={(label) => vm.showToast(t("📎 Attach document — {{label}}", { label }))}
             />
           )}
           {vm.activeTab === "duty" && (
@@ -99,23 +103,25 @@ export function DriverDrawer({ vm }: DriverDrawerProps) {
 
         <div className="flex flex-shrink-0 items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--surface-card)] px-[22px] py-3.5">
           {hasErrors ? (
-            <span className="text-xs font-semibold text-[var(--status-red-fg)]">{Object.keys(vm.errors).length} field(s) need attention</span>
+            <span className="text-xs font-semibold text-[var(--status-red-fg)]">
+              {t("{{count}} field(s) need attention", { count: Object.keys(vm.errors).length })}
+            </span>
           ) : (
-            <span className="text-xs text-[var(--text-subtle)]">{isAdd ? "Fields marked * are required" : "Changes apply on save"}</span>
+            <span className="text-xs text-[var(--text-subtle)]">{isAdd ? t("Fields marked * are required") : t("Changes apply on save")}</span>
           )}
           <div className="flex flex-shrink-0 gap-[9px]">
             <button
               onClick={vm.closeDrawer}
               className="rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
             >
-              Cancel
+              {tc("cancel")}
             </button>
             <button
               onClick={vm.saveForm}
               disabled={vm.submitting}
               className="rounded-[10px] border-none bg-[var(--status-blue-dot)] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {vm.submitting ? "Saving…" : isAdd ? "Add Driver" : "Save Changes"}
+              {vm.submitting ? tc("saving") : isAdd ? t("Add Driver") : t("Save Changes")}
             </button>
           </div>
         </div>

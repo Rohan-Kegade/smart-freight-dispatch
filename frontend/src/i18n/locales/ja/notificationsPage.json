@@ -1,0 +1,18 @@
+{
+  "Notifications": "通知",
+  "{{count}} unread": "未読 {{count}} 件",
+  "Mark all read": "すべて既読にする",
+  "Loading notifications…": "通知を読み込み中…",
+  "▸ Navigating…": "▸ 移動中…",
+  "Unread": "未読",
+  "All severity": "すべての重要度",
+  "Critical": "重大",
+  "Warning": "警告",
+  "All types": "すべてのタイプ",
+  "Unmatched": "未マッチング",
+  "Delay": "遅延",
+  "Document": "書類",
+  "Duty hours": "勤務時間",
+  "All clear": "問題なし",
+  "Nothing matches these filters.": "これらのフィルターに一致する項目はありません。"
+}

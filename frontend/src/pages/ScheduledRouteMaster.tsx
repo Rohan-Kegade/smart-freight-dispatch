@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { ScheduledRouteTopBar } from "@/components/scheduled-route/ScheduledRouteTopBar"
@@ -11,6 +12,7 @@ import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useScheduledRouteMaster } from "@/hooks/useScheduledRouteMaster"
 
 export function ScheduledRouteMaster() {
+  const { t } = useTranslation("contracts")
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const sm = useScheduledRouteMaster()
@@ -20,7 +22,7 @@ export function ScheduledRouteMaster() {
       <Sidebar
         navOpen={navOpen}
         onClose={closeNav}
-        onPlaceholderClick={() => sm.showToast("▸ Navigating…")}
+        onPlaceholderClick={() => sm.showToast(t("▸ Navigating…"))}
         collapsed={collapsed}
         onToggleCollapsed={toggleCollapsed}
       />
@@ -54,7 +56,7 @@ export function ScheduledRouteMaster() {
           />
 
           {sm.loading ? (
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">Loading scheduled routes…</div>
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">{t("Loading scheduled routes…")}</div>
           ) : sm.error ? (
             <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{sm.error}</div>
           ) : (

@@ -1,0 +1,18 @@
+{
+  "Notifications": "Benachrichtigungen",
+  "{{count}} unread": "{{count}} ungelesen",
+  "Mark all read": "Alle als gelesen markieren",
+  "Loading notifications…": "Benachrichtigungen werden geladen…",
+  "▸ Navigating…": "▸ Navigiere…",
+  "Unread": "Ungelesen",
+  "All severity": "Alle Schweregrade",
+  "Critical": "Kritisch",
+  "Warning": "Warnung",
+  "All types": "Alle Typen",
+  "Unmatched": "Nicht zugeordnet",
+  "Delay": "Verspätung",
+  "Document": "Dokument",
+  "Duty hours": "Dienststunden",
+  "All clear": "Alles erledigt",
+  "Nothing matches these filters.": "Nichts entspricht diesen Filtern."
+}

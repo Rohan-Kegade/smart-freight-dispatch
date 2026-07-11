@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { errorMessage } from "@/services/apiClient"
 import { createDriver, deactivateDriver as deactivateDriverApi, getDrivers, setDriverStatus, updateDriver } from "@/services/driverService"
@@ -63,16 +64,17 @@ export interface FormErrors {
   classes?: string
 }
 
-function validateForm(f: DriverForm): FormErrors {
+function validateForm(f: DriverForm, t: (key: string) => string): FormErrors {
   const e: FormErrors = {}
-  if (!f.name.trim()) e.name = "Driver name is required"
-  if (!f.phone.trim()) e.phone = "Phone number is required"
-  if (!f.licenseExpiry) e.licenseExpiry = "License expiry is required"
-  if (!f.classes.length) e.classes = "Select at least one license class"
+  if (!f.name.trim()) e.name = t("Driver name is required")
+  if (!f.phone.trim()) e.phone = t("Phone number is required")
+  if (!f.licenseExpiry) e.licenseExpiry = t("License expiry is required")
+  if (!f.classes.length) e.classes = t("Select at least one license class")
   return e
 }
 
 export function useDriverMaster() {
+  const { t } = useTranslation("drivers")
   const { toast, showToast } = useToast()
 
   const [drivers, setDrivers] = useState<Driver[]>([])
@@ -196,21 +198,21 @@ export function useDriverMaster() {
         const updated = await Promise.all(ids.map((id) => setDriverStatus(id, status)))
         const byId = new Map(updated.map((d) => [d.id, d]))
         setDrivers((ds) => ds.map((d) => byId.get(d.id) ?? d))
-        showToast(`✓ ${ids.length} drivers set to ${label}`)
+        showToast(t("✓ {{count}} drivers set to {{label}}", { count: ids.length, label }))
         setSel({})
       } catch (err) {
         showToast(errorMessage(err))
       }
     },
-    [sel, showToast]
+    [sel, showToast, t]
   )
   const bulkExport = useCallback(() => {
-    showToast(`⬇ Exporting ${selCount} drivers…`)
-  }, [selCount, showToast])
+    showToast(t("⬇ Exporting {{count}} drivers…", { count: selCount }))
+  }, [selCount, showToast, t])
 
   const exportAll = useCallback(() => {
-    showToast(`⬇ Exporting all ${filteredCount} drivers…`)
-  }, [filteredCount, showToast])
+    showToast(t("⬇ Exporting all {{count}} drivers…", { count: filteredCount }))
+  }, [filteredCount, showToast, t])
 
   const prevPage = useCallback(() => setPage((p) => Math.max(1, p - 1)), [])
   const nextPage = useCallback(() => setPage((p) => Math.min(totalPages, p + 1)), [totalPages])
@@ -245,25 +247,25 @@ export function useDriverMaster() {
 
   const markOnLeave = useCallback(() => {
     setFormField("status", "onleave")
-    showToast("Marked On-Leave — removed from matching pool")
-  }, [setFormField, showToast])
+    showToast(t("Marked On-Leave — removed from matching pool"))
+  }, [setFormField, showToast, t])
 
   const markAvailable = useCallback(() => {
     setFormField("status", "idle")
-    showToast("Marked Available")
-  }, [setFormField, showToast])
+    showToast(t("Marked Available"))
+  }, [setFormField, showToast, t])
 
   const deactivateDriver = useCallback(
     async (d: Driver) => {
       try {
         const updated = await deactivateDriverApi(d.id)
         setDrivers((ds) => ds.map((x) => (x.id === d.id ? updated : x)))
-        showToast(`Driver ${d.name} deactivated`)
+        showToast(t("Driver {{name}} deactivated", { name: d.name }))
       } catch (err) {
         showToast(errorMessage(err))
       }
     },
-    [showToast]
+    [showToast, t]
   )
 
   const viewAssignment = useCallback(
@@ -273,13 +275,13 @@ export function useDriverMaster() {
     [showToast]
   )
 
-  const errors = useMemo(() => validateForm(form), [form])
+  const errors = useMemo(() => validateForm(form, t), [form, t])
 
   const saveForm = useCallback(async () => {
-    const errs = validateForm(form)
+    const errs = validateForm(form, t)
     if (Object.keys(errs).length > 0) {
       setActiveTab(errs.name || errs.phone ? "basic" : "license")
-      showToast("⚠ Please fix the highlighted fields")
+      showToast(t("⚠ Please fix the highlighted fields"))
       return
     }
     setSubmitting(true)
@@ -287,13 +289,13 @@ export function useDriverMaster() {
       const saved = form.id ? await updateDriver(form.id, form) : await createDriver(form)
       setDrivers((ds) => (form.id ? ds.map((d) => (d.id === saved.id ? saved : d)) : [saved, ...ds]))
       setDrawerOpen(false)
-      showToast(form.id ? `✓ Driver ${saved.name} updated` : `✓ Driver ${saved.name} added`)
+      showToast(form.id ? t("✓ Driver {{name}} updated", { name: saved.name }) : t("✓ Driver {{name}} added", { name: saved.name }))
     } catch (err) {
       showToast(errorMessage(err))
     } finally {
       setSubmitting(false)
     }
-  }, [form, showToast])
+  }, [form, showToast, t])
 
   const totalCount = drivers.length
   const complianceRiskCount = useMemo(() => drivers.filter((d) => driverCompliance(d) !== "valid").length, [drivers])

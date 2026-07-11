@@ -1,4 +1,5 @@
 import { Eye, Pencil, Power } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { TypeBadge } from "@/components/client-master/TypeBadge"
 import { StatusBadge } from "@/components/client-master/StatusBadge"
 import type { Client, ClientStats } from "@/types/client"
@@ -14,11 +15,13 @@ const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] wh
 const td = "px-3.5 py-[11px] align-middle"
 
 export function ClientTable({ clients, statsById, onRowClick, onDeactivate }: ClientTableProps) {
+  const { t } = useTranslation("clients")
+  const { t: tCommon } = useTranslation("common")
   if (clients.length === 0) {
     return (
       <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[var(--text-subtle)]">
-        <div className="text-sm font-bold text-[var(--text-muted)]">No clients match your filters</div>
-        <div className="mt-1 text-[12.5px]">Try clearing search or filters.</div>
+        <div className="text-sm font-bold text-[var(--text-muted)]">{t("No clients match your filters")}</div>
+        <div className="mt-1 text-[12.5px]">{t("Try clearing search or filters.")}</div>
       </div>
     )
   }
@@ -29,13 +32,13 @@ export function ClientTable({ clients, statsById, onRowClick, onDeactivate }: Cl
         <table className="w-full min-w-[1080px] border-collapse">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
-              <th className={th}>Company</th>
-              <th className={th}>Type</th>
-              <th className={th}>Primary Contact</th>
-              <th className={th}>Total Requests</th>
-              <th className={th}>Last Request</th>
-              <th className={th}>Status</th>
-              <th className={`${th} text-right`}>Actions</th>
+              <th className={th}>{t("Company")}</th>
+              <th className={th}>{t("Type")}</th>
+              <th className={th}>{t("Primary Contact")}</th>
+              <th className={th}>{t("Total Requests")}</th>
+              <th className={th}>{t("Last Request")}</th>
+              <th className={th}>{tCommon("status")}</th>
+              <th className={`${th} text-right`}>{tCommon("actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -45,7 +48,7 @@ export function ClientTable({ clients, statsById, onRowClick, onDeactivate }: Cl
                 <tr key={c.id} onClick={() => onRowClick(c)} className="cursor-pointer border-b border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-sidebar)]">
                   <td className={td}>
                     <div className="text-[13px] font-semibold text-[var(--text-heading)]">{c.companyName}</div>
-                    <div className="mt-px text-[11px] text-[var(--text-subtle)]">{c.gstin || "No GSTIN on file"}</div>
+                    <div className="mt-px text-[11px] text-[var(--text-subtle)]">{c.gstin || t("No GSTIN on file")}</div>
                   </td>
                   <td className={td}>
                     <TypeBadge type={c.clientType} />
@@ -67,21 +70,21 @@ export function ClientTable({ clients, statsById, onRowClick, onDeactivate }: Cl
                     <div className="inline-flex gap-[3px]">
                       <button
                         onClick={() => onRowClick(c)}
-                        title="View"
+                        title={tCommon("view")}
                         className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
                       >
                         <Eye className="size-4" strokeWidth={1.8} />
                       </button>
                       <button
                         onClick={() => onRowClick(c)}
-                        title="Edit"
+                        title={tCommon("edit")}
                         className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
                       >
                         <Pencil className="size-4" strokeWidth={1.8} />
                       </button>
                       <button
                         onClick={() => onDeactivate(c)}
-                        title="Deactivate"
+                        title={t("Deactivate")}
                         disabled={c.status === "inactive"}
                         className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)] disabled:pointer-events-none disabled:opacity-30"
                       >

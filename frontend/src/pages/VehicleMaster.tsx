@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react"
 import { useLocation } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { VehicleTopBar } from "@/components/vehicle-master/VehicleTopBar"
@@ -14,6 +15,7 @@ import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useVehicleMaster } from "@/hooks/useVehicleMaster"
 
 export function VehicleMaster() {
+  const { t } = useTranslation("fleet")
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const vm = useVehicleMaster()
@@ -36,7 +38,7 @@ export function VehicleMaster() {
       <Sidebar
         navOpen={navOpen}
         onClose={closeNav}
-        onPlaceholderClick={() => vm.showToast("▸ Navigating…")}
+        onPlaceholderClick={() => vm.showToast(t("▸ Navigating…"))}
         collapsed={collapsed}
         onToggleCollapsed={toggleCollapsed}
       />
@@ -69,7 +71,7 @@ export function VehicleMaster() {
           />
 
           {vm.loading ? (
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">Loading vehicles…</div>
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">{t("Loading vehicles…")}</div>
           ) : vm.error ? (
             <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{vm.error}</div>
           ) : (
@@ -77,9 +79,9 @@ export function VehicleMaster() {
               {vm.selCount > 0 && (
                 <BulkActionBar
                   selCount={vm.selCount}
-                  onSetIdle={() => vm.bulkSetStatus("idle", "Idle")}
-                  onSetMaintenance={() => vm.bulkSetStatus("maintenance", "Maintenance")}
-                  onSetInactive={() => vm.bulkSetStatus("inactive", "Inactive")}
+                  onSetIdle={() => vm.bulkSetStatus("idle", t("Idle"))}
+                  onSetMaintenance={() => vm.bulkSetStatus("maintenance", t("Maintenance"))}
+                  onSetInactive={() => vm.bulkSetStatus("inactive", t("Inactive"))}
                   onExport={vm.bulkExport}
                   onClear={vm.clearSelection}
                 />

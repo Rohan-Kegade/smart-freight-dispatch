@@ -1,4 +1,5 @@
 import { Menu, Plus, Search } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 
 interface DriverTopBarProps {
@@ -22,6 +23,8 @@ export function DriverTopBar({
   onExport,
   onAdd,
 }: DriverTopBarProps) {
+  const { t } = useTranslation("drivers")
+  const { t: tc } = useTranslation("common")
   return (
     <header className="sticky top-0 z-40 flex items-center justify-between gap-3.5 border-b border-[var(--border-subtle)] bg-[var(--surface-page)]/90 px-4 py-3 backdrop-blur-md sm:px-[26px] sm:py-3.5">
       <div className="flex min-w-0 items-center gap-3.5">
@@ -32,11 +35,11 @@ export function DriverTopBar({
           <Menu className="size-5" strokeWidth={2} />
         </button>
         <div className="min-w-0">
-          <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">Drivers</h1>
+          <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">{t("Drivers")}</h1>
           <div className="mt-[3px] hidden text-[12.5px] font-medium text-[var(--text-subtle)] sm:block">
-            <span className="font-mono font-semibold text-[var(--text-body)]">{totalCount}</span> drivers ·{" "}
-            <span className="font-semibold text-[var(--status-red-fg)]">{complianceRiskCount}</span> compliance ·{" "}
-            <span className="font-semibold text-[var(--status-amber-fg)]">{dutyRiskCount}</span> near duty limit
+            <span className="font-mono font-semibold text-[var(--text-body)]">{totalCount}</span> {t("drivers")} ·{" "}
+            <span className="font-semibold text-[var(--status-red-fg)]">{complianceRiskCount}</span> {t("compliance")} ·{" "}
+            <span className="font-semibold text-[var(--status-amber-fg)]">{dutyRiskCount}</span> {t("near duty limit")}
           </div>
         </div>
       </div>
@@ -47,13 +50,13 @@ export function DriverTopBar({
           <input
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search name, ID or phone…"
+            placeholder={t("Search name, ID or phone…")}
             className="w-full border-none bg-transparent text-[13.5px] text-[var(--text-heading)] outline-none"
           />
         </div>
         <button
           onClick={onExport}
-          title="Export"
+          title={tc("export")}
           className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)]"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -67,7 +70,7 @@ export function DriverTopBar({
           className="gap-1.5 rounded-[10px] bg-[var(--status-blue-dot)] px-2.5 text-sm font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:bg-[var(--status-blue-dot)] hover:brightness-110 sm:px-4"
         >
           <Plus className="size-[17px]" strokeWidth={2.4} />
-          <span className="hidden sm:inline">Add Driver</span>
+          <span className="hidden sm:inline">{t("Add Driver")}</span>
         </Button>
       </div>
     </header>

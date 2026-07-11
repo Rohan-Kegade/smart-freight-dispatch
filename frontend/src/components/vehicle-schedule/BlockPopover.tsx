@@ -1,4 +1,5 @@
 import { ArrowRight, Plus, RotateCw } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import type { UseVehicleSchedule } from "@/hooks/useVehicleSchedule"
 
 interface BlockPopoverProps {
@@ -7,6 +8,7 @@ interface BlockPopoverProps {
 }
 
 export function BlockPopover({ popover, onClose }: BlockPopoverProps) {
+  const { t } = useTranslation("fleet")
   const isBlock = popover.kind === "block"
 
   return (
@@ -27,7 +29,7 @@ export function BlockPopover({ popover, onClose }: BlockPopoverProps) {
                 {popover.recurring && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-[var(--status-violet-bg)] px-2 py-[3px] text-[10.5px] font-bold text-[var(--status-violet-fg)]">
                     <RotateCw className="size-[11px]" strokeWidth={2.6} />
-                    Recurring
+                    {t("Recurring")}
                   </span>
                 )}
                 <span
@@ -60,13 +62,13 @@ export function BlockPopover({ popover, onClose }: BlockPopoverProps) {
                 onClick={popover.onReassign}
                 className="flex-1 rounded-[9px] border-none bg-[var(--status-blue-dot)] py-2.5 text-[13px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
               >
-                Reassign vehicle
+                {t("Reassign vehicle")}
               </button>
               <button
                 onClick={popover.onViewTrip}
                 className="flex-1 rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] py-2.5 text-[13px] font-bold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
               >
-                View trip
+                {t("View trip")}
               </button>
             </div>
           </>
@@ -77,18 +79,18 @@ export function BlockPopover({ popover, onClose }: BlockPopoverProps) {
                 <Plus className="size-[18px]" strokeWidth={2.2} />
               </div>
               <div>
-                <div className="text-[15px] font-extrabold tracking-tight">Create request</div>
-                <div className="text-xs text-[var(--text-subtle)]">Vehicle is idle in this window</div>
+                <div className="text-[15px] font-extrabold tracking-tight">{t("Create request")}</div>
+                <div className="text-xs text-[var(--text-subtle)]">{t("Vehicle is idle in this window")}</div>
               </div>
             </div>
 
             <div className="mb-3.5 flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2.5 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2.5">
-                <span className="text-xs font-semibold text-[var(--text-subtle)]">Vehicle</span>
+                <span className="text-xs font-semibold text-[var(--text-subtle)]">{t("Vehicle")}</span>
                 <span className="font-mono text-[13px] font-semibold text-[var(--text-heading)]">{popover.plate}</span>
               </div>
               <div className="flex items-center justify-between gap-2.5 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2.5">
-                <span className="text-xs font-semibold text-[var(--text-subtle)]">Slot</span>
+                <span className="text-xs font-semibold text-[var(--text-subtle)]">{t("Slot")}</span>
                 <span className="text-[13px] font-semibold text-[var(--text-heading)]">{popover.slotLabel}</span>
               </div>
             </div>
@@ -97,7 +99,7 @@ export function BlockPopover({ popover, onClose }: BlockPopoverProps) {
               onClick={popover.onCreate}
               className="w-full rounded-[10px] border-none bg-[var(--status-blue-dot)] py-[11px] text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
             >
-              Pre-fill new request →
+              {t("Pre-fill new request →")}
             </button>
           </>
         )}

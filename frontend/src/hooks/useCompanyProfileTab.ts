@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
+import i18n from "@/i18n"
 import { useToast } from "@/hooks/useToast"
 import { getSettings, updateCompany } from "@/services/settingsService"
 import { validateCompanyProfile, type CompanyProfileErrors } from "@/lib/settings-utils"
@@ -42,7 +43,7 @@ export function useCompanyProfileTab() {
     if (!form) return
     setAttempted(true)
     if (Object.keys(validateCompanyProfile(form)).length > 0) {
-      showToast("⚠ Please fix the highlighted fields")
+      showToast(i18n.t("⚠ Please fix the highlighted fields", { ns: "settings" }))
       return
     }
     setSaving(true)
@@ -50,7 +51,7 @@ export function useCompanyProfileTab() {
       const updated = await updateCompany(form)
       setSaved(updated)
       setForm(updated)
-      showToast("✓ Company profile saved")
+      showToast(i18n.t("✓ Company profile saved", { ns: "settings" }))
     } finally {
       setSaving(false)
     }

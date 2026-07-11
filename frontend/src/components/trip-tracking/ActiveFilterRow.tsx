@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import type { MilestoneFilter, PunctualityFilter } from "@/types/trip-tracking"
 import type { VehicleType } from "@/types/vehicle"
@@ -33,6 +34,8 @@ function chipClass(on: boolean, tone: "blue" | "green" | "red" = "blue") {
 }
 
 export function ActiveFilterRow({ fMilestone, onFMilestone, fPunct, onFPunct, fType, onFType }: ActiveFilterRowProps) {
+  const { t } = useTranslation("tripTracking")
+  const { t: tc } = useTranslation("common")
   return (
     <div className="flex flex-wrap items-center gap-2">
       {milestoneDefs.map((m) => (
@@ -41,7 +44,7 @@ export function ActiveFilterRow({ fMilestone, onFMilestone, fPunct, onFPunct, fT
           onClick={() => onFMilestone(m.v)}
           className={cn("rounded-full px-3.5 py-[7px] text-xs font-bold whitespace-nowrap", chipClass(fMilestone === m.v))}
         >
-          {m.l}
+          {t(m.l)}
         </button>
       ))}
 
@@ -57,7 +60,7 @@ export function ActiveFilterRow({ fMilestone, onFMilestone, fPunct, onFPunct, fT
             className={cn("inline-flex items-center gap-1.5 rounded-full px-3.5 py-[7px] text-xs font-bold whitespace-nowrap", chipClass(on, tone))}
           >
             {p.dot && <span className="size-[7px] flex-shrink-0 rounded-full" style={{ background: p.dot }} />}
-            {p.l}
+            {p.v === "all" ? tc("all") : t(p.l)}
           </button>
         )
       })}
@@ -70,12 +73,12 @@ export function ActiveFilterRow({ fMilestone, onFMilestone, fPunct, onFPunct, fT
           onChange={(e) => onFType(e.target.value as VehicleType | "")}
           className="appearance-none rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] py-2.5 pr-[30px] pl-3 text-[12.5px] font-semibold text-[var(--text-body)]"
         >
-          <option value="">All types</option>
-          <option value="reefer">Refrigerated</option>
-          <option value="flatbed">Flatbed</option>
-          <option value="container">Container</option>
-          <option value="mini">Mini Truck</option>
-          <option value="van">Van</option>
+          <option value="">{t("All types")}</option>
+          <option value="reefer">{t("Refrigerated")}</option>
+          <option value="flatbed">{t("Flatbed")}</option>
+          <option value="container">{t("Container")}</option>
+          <option value="mini">{t("Mini Truck")}</option>
+          <option value="van">{t("Van")}</option>
         </select>
         <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-[13px] -translate-y-1/2 text-[var(--text-subtle)]" strokeWidth={2.2} />
       </div>

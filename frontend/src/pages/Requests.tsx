@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import { useLocation } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { RequestsTopBar } from "@/components/requests/RequestsTopBar"
@@ -20,6 +21,7 @@ export function Requests() {
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const rq = useRequests()
   const location = useLocation()
+  const { t } = useTranslation("requests")
 
   useEffect(() => {
     const state = location.state as { presetSearch?: string; presetTab?: "pending" } | null
@@ -33,7 +35,7 @@ export function Requests() {
       <Sidebar
         navOpen={navOpen}
         onClose={closeNav}
-        onPlaceholderClick={() => rq.showToast("▸ Navigating…")}
+        onPlaceholderClick={() => rq.showToast(t("▸ Navigating…"))}
         collapsed={collapsed}
         onToggleCollapsed={toggleCollapsed}
       />
@@ -52,7 +54,7 @@ export function Requests() {
 
         {rq.loading ? (
           <div className="m-4 mb-6 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)] sm:mx-6 sm:mb-7.5">
-            Loading requests…
+            {t("Loading requests…")}
           </div>
         ) : rq.error ? (
           <div className="m-4 mb-6 rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)] sm:mx-6 sm:mb-7.5">

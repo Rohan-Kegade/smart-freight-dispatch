@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react"
+import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { useViewportWidth } from "@/hooks/useViewportWidth"
 import { errorMessage } from "@/services/apiClient"
@@ -99,6 +100,7 @@ export interface DriverGroup {
 }
 
 export function useDriverSchedule() {
+  const { t } = useTranslation("drivers")
   const { toast, showToast } = useToast()
   const vw = useViewportWidth()
   const isMobile = vw < 640
@@ -371,7 +373,10 @@ export function useDriverSchedule() {
                     kind: "idle",
                     left: g.left,
                     width: g.width,
-                    title: `Idle · ${clockLabel(g.gapStartMs)}–${clockLabel(g.gapEndMs)} — click to create request`,
+                    title: t("Idle · {{start}}–{{end}} — click to create request", {
+                      start: clockLabel(g.gapStartMs),
+                      end: clockLabel(g.gapEndMs),
+                    }),
                     showPlus: g.width > 34,
                     onClick: (e: MouseEvent) => openSlotPopover(d, g.gapStartMs, g.gapEndMs, e),
                   }
@@ -379,12 +384,12 @@ export function useDriverSchedule() {
                 const b = g.block
                 const progressPct =
                   b.kind === "onduty" ? Math.max(0, Math.min(1, (NOW_MS - blockAbsStart(b)) / (blockAbsEnd(b) - blockAbsStart(b)))) * 100 : null
-                const label = b.kind === "leave" ? "On Leave" : b.kind === "rest" ? "Rest Period" : (b.client ?? "")
+                const label = b.kind === "leave" ? t("On Leave") : b.kind === "rest" ? t("Rest Period") : (b.client ?? "")
                 const title =
                   b.kind === "leave"
-                    ? "On Leave"
+                    ? t("On Leave")
                     : b.kind === "rest"
-                      ? "Rest Period — mandatory cooldown"
+                      ? t("Rest Period — mandatory cooldown")
                       : `${b.client} · ${b.origin} → ${b.dest}  ·  ${clockLabel(blockAbsStart(b))}–${clockLabel(blockAbsEnd(b))}`
                 return {
                   kind: "busy",
@@ -418,7 +423,7 @@ export function useDriverSchedule() {
       })
       .filter((g): g is DriverGroup => g !== null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown, collapsed, renderWin, pph, timelineW, groupBy, openBlockPopover, openSlotPopover, toggleGroupCollapse])
+  }, [shown, collapsed, renderWin, pph, timelineW, groupBy, openBlockPopover, openSlotPopover, toggleGroupCollapse, t])
 
   const shownCount = shown.length
 
@@ -451,16 +456,16 @@ export function useDriverSchedule() {
       const isRest = b.kind === "rest"
       const isCompleted = b.kind === "completed"
       const statusLabel = isLeave
-        ? "On-Leave"
+        ? t("On-Leave")
         : isRest
-          ? "Rest Period"
+          ? t("Rest Period")
           : isCompleted
-            ? "Completed"
+            ? t("Completed")
             : b.delayed
-              ? "Delayed"
+              ? t("Delayed")
               : b.kind === "onduty"
-                ? "On-Duty"
-                : "Scheduled"
+                ? t("On-Duty")
+                : t("Scheduled")
       const meta = isLeave ? driverStatusMeta.onleave : b.kind === "onduty" ? driverStatusMeta.onduty : driverStatusMeta.scheduled
       const dutyHours = dutyHoursToday(d)
       return {
@@ -484,9 +489,9 @@ export function useDriverSchedule() {
         fields:
           !isLeave && !isRest
             ? [
-                { label: "Vehicle", value: b.vehicle || "—" },
-                { label: "Cargo", value: b.cargo || "—" },
-                { label: "Scheduled", value: `${clockLabel(blockAbsStart(b))}–${clockLabel(blockAbsEnd(b))}` },
+                { label: t("Vehicle"), value: b.vehicle || "—" },
+                { label: t("Cargo"), value: b.cargo || "—" },
+                { label: t("Scheduled"), value: `${clockLabel(blockAbsStart(b))}–${clockLabel(blockAbsEnd(b))}` },
               ]
             : [],
         dutyHours,
@@ -494,11 +499,11 @@ export function useDriverSchedule() {
         canAct: !isLeave && !isRest,
         onReassign: () => {
           setPopover(null)
-          showToast(`↦ Finding replacement vehicle for ${b.reqId}…`)
+          showToast(t("↦ Finding replacement vehicle for {{reqId}}…", { reqId: b.reqId }))
         },
         onViewTrip: () => {
           setPopover(null)
-          showToast(`▸ Opening ${b.reqId} detail…`)
+          showToast(t("▸ Opening {{reqId}} detail…", { reqId: b.reqId }))
         },
       }
     }
@@ -511,13 +516,19 @@ export function useDriverSchedule() {
       slotLabel: `${clockLabel(popover.gapStartMs)}–${clockLabel(popover.gapEndMs)} · ${dayLabel(popover.gapStartMs)}`,
       onCreate: () => {
         setPopover(null)
-        showToast(`＋ New request pre-filled — ${d.name} · ${clockLabel(popover.gapStartMs)}–${clockLabel(popover.gapEndMs)}`)
+        showToast(
+          t("＋ New request pre-filled — {{name}} · {{start}}–{{end}}", {
+            name: d.name,
+            start: clockLabel(popover.gapStartMs),
+            end: clockLabel(popover.gapEndMs),
+          })
+        )
       },
     }
-  }, [popover, showToast])
+  }, [popover, showToast, t])
 
-  const onExport = useCallback(() => showToast("⬇ Exporting driver schedule (PDF)…"), [showToast])
-  const onNewRequest = useCallback(() => showToast("＋ Opening New Request form…"), [showToast])
+  const onExport = useCallback(() => showToast(t("⬇ Exporting driver schedule (PDF)…")), [showToast, t])
+  const onNewRequest = useCallback(() => showToast(t("＋ Opening New Request form…")), [showToast, t])
 
   return {
     toast,

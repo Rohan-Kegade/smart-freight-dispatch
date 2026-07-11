@@ -1,4 +1,5 @@
 import { ChevronDown, LayoutGrid, List, Search } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import type { ComplianceStatus, DriverStatus, DriverViewMode } from "@/types/driver"
 
@@ -61,6 +62,7 @@ export function FilterRow({
   view,
   onViewChange,
 }: FilterRowProps) {
+  const { t } = useTranslation("drivers")
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <div className="flex min-w-[160px] flex-[1_1_100%] items-center gap-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2.5 min-[900px]:hidden">
@@ -68,7 +70,7 @@ export function FilterRow({
         <input
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search driver…"
+          placeholder={t("Search driver…")}
           className="w-full border-none bg-transparent text-[13.5px] outline-none"
         />
       </div>
@@ -77,32 +79,32 @@ export function FilterRow({
         value={fStatus}
         onChange={onStatusFilterChange}
         options={[
-          { value: "all", label: "All Statuses" },
-          { value: "idle", label: "Idle" },
-          { value: "onduty", label: "On-Duty" },
-          { value: "onleave", label: "On-Leave" },
-          { value: "inactive", label: "Inactive" },
+          { value: "all", label: t("All Statuses") },
+          { value: "idle", label: t("Idle") },
+          { value: "onduty", label: t("On-Duty") },
+          { value: "onleave", label: t("On-Leave") },
+          { value: "inactive", label: t("Inactive") },
         ]}
       />
       <FilterSelect
         value={fClass}
         onChange={onClassFilterChange}
         options={[
-          { value: "all", label: "All License Classes" },
-          { value: "LMV", label: "LMV" },
-          { value: "HMV", label: "HMV" },
-          { value: "Hazmat", label: "Hazmat-certified" },
-          { value: "Refrigerated", label: "Refrigerated-trained" },
+          { value: "all", label: t("All License Classes") },
+          { value: "LMV", label: t("LMV") },
+          { value: "HMV", label: t("HMV") },
+          { value: "Hazmat", label: t("Hazmat-certified") },
+          { value: "Refrigerated", label: t("Refrigerated-trained") },
         ]}
       />
       <FilterSelect
         value={fCompliance}
         onChange={onComplianceFilterChange}
         options={[
-          { value: "all", label: "All Compliance" },
-          { value: "valid", label: "Valid" },
-          { value: "soon", label: "Expiring Soon" },
-          { value: "expired", label: "Expired" },
+          { value: "all", label: t("All Compliance") },
+          { value: "valid", label: t("Valid") },
+          { value: "soon", label: t("Expiring Soon") },
+          { value: "expired", label: t("Expired") },
         ]}
       />
 
@@ -111,7 +113,7 @@ export function FilterRow({
           onClick={onClearFilters}
           className="border-none bg-transparent px-1 py-1.5 text-[13px] font-semibold text-[var(--status-blue-dot)]"
         >
-          Clear
+          {t("Clear")}
         </button>
       )}
 
@@ -120,7 +122,7 @@ export function FilterRow({
       <div className="inline-flex gap-0.5 rounded-[9px] bg-[var(--border-subtle)] p-[3px]">
         <button
           onClick={() => onViewChange("table")}
-          title="Table view"
+          title={t("Table view")}
           className={cn(
             "flex h-[30px] w-[34px] items-center justify-center rounded-[7px]",
             view === "table" ? "bg-[var(--surface-card)] text-[var(--text-heading)] shadow-[0_1px_2px_rgba(16,24,40,.1)]" : "bg-transparent text-[var(--text-subtle)]"
@@ -130,7 +132,7 @@ export function FilterRow({
         </button>
         <button
           onClick={() => onViewChange("grid")}
-          title="Card view"
+          title={t("Card view")}
           className={cn(
             "flex h-[30px] w-[34px] items-center justify-center rounded-[7px]",
             view === "grid" ? "bg-[var(--surface-card)] text-[var(--text-heading)] shadow-[0_1px_2px_rgba(16,24,40,.1)]" : "bg-transparent text-[var(--text-subtle)]"

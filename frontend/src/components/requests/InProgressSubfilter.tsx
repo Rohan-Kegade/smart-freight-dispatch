@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import type { InProgFilter } from "@/types/request"
 
@@ -13,9 +14,10 @@ const DEFS: [InProgFilter, string][] = [
 ]
 
 export function InProgressSubfilter({ inProg, onChange }: InProgressSubfilterProps) {
+  const { t } = useTranslation("requests")
   return (
     <div className="flex flex-wrap items-center gap-2 px-4 pt-2.5 sm:px-6">
-      <span className="text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">In-progress</span>
+      <span className="text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("In-progress")}</span>
       {DEFS.map(([k, label]) => {
         const on = inProg === k
         const isDelayed = k === "delayed"
@@ -38,7 +40,7 @@ export function InProgressSubfilter({ inProg, onChange }: InProgressSubfilterPro
             {k !== "all" && (
               <span className={cn("size-[7px] flex-shrink-0 rounded-full", isDelayed ? "bg-[var(--status-red-dot)]" : "bg-[var(--status-green-dot)]")} />
             )}
-            {label}
+            {t(label)}
           </button>
         )
       })}

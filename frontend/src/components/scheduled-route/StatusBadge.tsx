@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { routeStatusMeta } from "@/lib/scheduled-route-utils"
 import type { ScheduledRouteStatus } from "@/types/scheduled-route"
 
@@ -6,6 +7,7 @@ interface StatusBadgeProps {
 }
 
 export function StatusBadge({ status }: StatusBadgeProps) {
+  const { t } = useTranslation("contracts")
   const meta = routeStatusMeta[status]
   return (
     <span
@@ -13,7 +15,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
       style={{ background: meta.bg, color: meta.color }}
     >
       <span className="size-1.5 rounded-full" style={{ background: meta.dot }} />
-      {meta.label}
+      {t(meta.label)}
     </span>
   )
 }

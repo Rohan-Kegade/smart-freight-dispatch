@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { ChevronDown, ChevronLeft, ChevronRight, Search } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { driverDepotOptions } from "@/lib/mock-data/driver-schedule"
 import { classOrder, driverStatusMeta } from "@/lib/driver-schedule-utils"
@@ -30,15 +31,6 @@ interface DriverFilterBarProps {
 }
 
 const statusOrder: DriverCurrentStatus[] = ["idle", "scheduled", "onduty", "onleave", "inactive"]
-const zoomDefs: { v: ZoomLevel; l: string }[] = [
-  { v: "hour", l: "Hour" },
-  { v: "day", l: "Day" },
-  { v: "week", l: "Week" },
-]
-const groupByDefs: { v: DriverGroupBy; l: string }[] = [
-  { v: "depot", l: "By Depot" },
-  { v: "class", l: "By License" },
-]
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
@@ -76,13 +68,24 @@ export function DriverFilterBar({
   customEnd,
   onCustomEndChange,
 }: DriverFilterBarProps) {
+  const { t } = useTranslation("drivers")
+  const { t: tc } = useTranslation("common")
+  const zoomDefs: { v: ZoomLevel; l: string }[] = [
+    { v: "hour", l: t("Hour") },
+    { v: "day", l: t("Day") },
+    { v: "week", l: t("Week") },
+  ]
+  const groupByDefs: { v: DriverGroupBy; l: string }[] = [
+    { v: "depot", l: t("By Depot") },
+    { v: "class", l: t("By License") },
+  ]
   return (
     <div className="sticky top-[60px] z-40 flex flex-wrap items-center gap-2.5 border-b border-[var(--border-subtle)] bg-[var(--surface-page)]/[.94] px-4 py-2.5 backdrop-blur-md sm:top-[61px] sm:px-6">
       <div className="flex flex-wrap items-center gap-[7px]">
-        <span className="text-[10.5px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">License</span>
+        <span className="text-[10.5px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">{t("License")}</span>
         {classOrder.map((c) => (
           <Chip key={c} active={!!classFilter[c]} onClick={() => onToggleClass(c)}>
-            {c}
+            {t(c)}
           </Chip>
         ))}
       </div>
@@ -90,11 +93,11 @@ export function DriverFilterBar({
       <span className="hidden h-[22px] w-px bg-[var(--border-subtle)] min-[1100px]:block" />
 
       <div className="flex flex-wrap items-center gap-[7px]">
-        <span className="text-[10.5px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">Status</span>
+        <span className="text-[10.5px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">{tc("status")}</span>
         {statusOrder.map((s) => (
           <Chip key={s} active={!!statusFilter[s]} onClick={() => onToggleStatus(s)}>
             <span className="size-[7px] flex-shrink-0 rounded-full" style={{ background: driverStatusMeta[s].dot }} />
-            {driverStatusMeta[s].label}
+            {t(driverStatusMeta[s].label)}
           </Chip>
         ))}
       </div>
@@ -109,7 +112,7 @@ export function DriverFilterBar({
         >
           {driverDepotOptions.map((o) => (
             <option key={o.v} value={o.v}>
-              {o.l}
+              {o.v === "all" ? t("All Depots") : o.l}
             </option>
           ))}
         </select>
@@ -121,7 +124,7 @@ export function DriverFilterBar({
         <input
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Driver name or ID…"
+          placeholder={t("Driver name or ID…")}
           className="w-full border-none bg-transparent text-[13px] text-[var(--text-heading)] outline-none"
         />
       </div>
@@ -158,19 +161,19 @@ export function DriverFilterBar({
 
       <div className="inline-flex items-center gap-1.5">
         <button onClick={onToday} className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-[13px] py-2 text-[12.5px] font-bold text-[var(--text-body)] hover:bg-[var(--surface-page)]">
-          Today
+          {t("Today")}
         </button>
         <div className="inline-flex gap-0.5">
           <button
             onClick={onPrev}
-            title="Earlier"
+            title={t("Earlier")}
             className="flex size-[34px] items-center justify-center rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:bg-[var(--surface-page)]"
           >
             <ChevronLeft className="size-4" strokeWidth={2.2} />
           </button>
           <button
             onClick={onNext}
-            title="Later"
+            title={t("Later")}
             className="flex size-[34px] items-center justify-center rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:bg-[var(--surface-page)]"
           >
             <ChevronRight className="size-4" strokeWidth={2.2} />

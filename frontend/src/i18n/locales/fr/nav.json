@@ -1,0 +1,22 @@
+{
+  "dashboard": "Tableau de bord",
+  "notifications": "Notifications",
+  "sectionRequests": "Demandes",
+  "newRequest": "Nouvelle demande",
+  "requests": "Demandes",
+  "sectionOperations": "Opérations",
+  "tripTracking": "Suivi des trajets",
+  "sectionMasterData": "Données de référence",
+  "fleet": "Flotte",
+  "drivers": "Chauffeurs",
+  "clients": "Clients",
+  "contracts": "Contrats",
+  "sectionCharts": "Plannings",
+  "driverChart": "Chauffeur",
+  "vehicleChart": "Véhicule",
+  "settings": "Paramètres",
+  "logOut": "Déconnexion",
+  "signedOut": "Déconnecté",
+  "expandSidebar": "Développer la barre latérale",
+  "collapseSidebar": "Réduire la barre latérale"
+}

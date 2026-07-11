@@ -1,4 +1,5 @@
 import { Eye, Pencil, Power } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { ClassPill } from "@/components/driver-master/ClassPill"
 import { DriverAvatar } from "@/components/driver-master/DriverAvatar"
 import { DutyBar } from "@/components/driver-master/DutyBar"
@@ -31,11 +32,13 @@ export function DriverTable({
   onDeactivate,
   onAssignClick,
 }: DriverTableProps) {
+  const { t } = useTranslation("drivers")
+  const { t: tc } = useTranslation("common")
   if (drivers.length === 0) {
     return (
       <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[var(--text-subtle)]">
-        <div className="text-sm font-bold text-[var(--text-muted)]">No drivers match your filters</div>
-        <div className="mt-1 text-[12.5px]">Try clearing search or filters.</div>
+        <div className="text-sm font-bold text-[var(--text-muted)]">{t("No drivers match your filters")}</div>
+        <div className="mt-1 text-[12.5px]">{t("Try clearing search or filters.")}</div>
       </div>
     )
   }
@@ -54,16 +57,16 @@ export function DriverTable({
                   className="size-[15px] cursor-pointer accent-[#2563eb]"
                 />
               </th>
-              <th className={th}>Driver</th>
-              <th className={th}>Phone</th>
-              <th className={th}>Status</th>
-              <th className={th}>License Class</th>
-              <th className={th}>License Expiry</th>
-              <th className={th}>Duty Hours</th>
-              <th className={th}>Current Assignment</th>
-              <th className={th}>Base Depot</th>
-              <th className={th}>Rating</th>
-              <th className={`${th} text-right`}>Actions</th>
+              <th className={th}>{t("Driver")}</th>
+              <th className={th}>{tc("phone")}</th>
+              <th className={th}>{tc("status")}</th>
+              <th className={th}>{t("License Class")}</th>
+              <th className={th}>{t("License Expiry")}</th>
+              <th className={th}>{t("Duty Hours")}</th>
+              <th className={th}>{t("Current Assignment")}</th>
+              <th className={th}>{t("Base Depot")}</th>
+              <th className={th}>{t("Rating")}</th>
+              <th className={`${th} text-right`}>{tc("actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -121,8 +124,8 @@ export function DriverTable({
                   </td>
                   <td className={td}>
                     <div className="flex min-w-[132px] flex-col gap-1.5">
-                      <DutyBar label="Today" value={d.dutyToday} max={dutyDayLimit()} />
-                      <DutyBar label="Week" value={d.dutyWeek} max={dutyWeekLimit()} />
+                      <DutyBar label={t("Today")} value={d.dutyToday} max={dutyDayLimit()} />
+                      <DutyBar label={t("Week")} value={d.dutyWeek} max={dutyWeekLimit()} />
                     </div>
                   </td>
                   <td className={td}>
@@ -153,21 +156,21 @@ export function DriverTable({
                     <div className="inline-flex gap-[3px]">
                       <button
                         onClick={() => onRowClick(d)}
-                        title="View / Edit"
+                        title={t("View / Edit")}
                         className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
                       >
                         <Eye className="size-4" strokeWidth={1.8} />
                       </button>
                       <button
                         onClick={() => onRowClick(d)}
-                        title="Edit"
+                        title={tc("edit")}
                         className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
                       >
                         <Pencil className="size-4" strokeWidth={1.8} />
                       </button>
                       <button
                         onClick={() => onDeactivate(d)}
-                        title="Deactivate"
+                        title={t("Deactivate")}
                         className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)]"
                       >
                         <Power className="size-4" strokeWidth={1.8} />

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { RequestTopBar } from "@/components/transport-request/RequestTopBar"
@@ -19,13 +20,14 @@ export function NewTransportRequest() {
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const tr = useTransportRequest()
+  const { t } = useTranslation("requests")
 
   return (
     <div className="relative flex min-h-screen bg-[var(--surface-page)]">
       <Sidebar
         navOpen={navOpen}
         onClose={closeNav}
-        onPlaceholderClick={() => tr.showToast("▸ Navigating…")}
+        onPlaceholderClick={() => tr.showToast(t("▸ Navigating…"))}
         collapsed={collapsed}
         onToggleCollapsed={toggleCollapsed}
       />

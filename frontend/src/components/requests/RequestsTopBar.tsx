@@ -1,5 +1,6 @@
 import { Menu, Plus, Search } from "lucide-react"
 import { useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 
 interface RequestsTopBarProps {
@@ -13,6 +14,8 @@ interface RequestsTopBarProps {
 
 export function RequestsTopBar({ total, pendingCount, search, onSearchChange, onToggleNav, onExport }: RequestsTopBarProps) {
   const navigate = useNavigate()
+  const { t } = useTranslation("requests")
+  const { t: tc } = useTranslation("common")
 
   return (
     <header className="sticky top-0 z-50 flex items-center justify-between gap-3.5 border-b border-[var(--border-subtle)] bg-[var(--surface-page)]/90 px-4 py-3 backdrop-blur-md sm:px-6 sm:py-3.5">
@@ -24,10 +27,10 @@ export function RequestsTopBar({ total, pendingCount, search, onSearchChange, on
           <Menu className="size-5" strokeWidth={2} />
         </button>
         <div className="min-w-0">
-          <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">Requests</h1>
+          <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight">{t("Requests")}</h1>
           <div className="mt-[3px] hidden text-[12.5px] font-medium text-[var(--text-subtle)] sm:block">
-            {total} total ·{" "}
-            <span className="font-semibold text-[var(--status-amber-fg)]">{pendingCount} awaiting match</span>
+            {t("{{count}} total", { count: total })} ·{" "}
+            <span className="font-semibold text-[var(--status-amber-fg)]">{t("{{count}} awaiting match", { count: pendingCount })}</span>
           </div>
         </div>
       </div>
@@ -38,13 +41,13 @@ export function RequestsTopBar({ total, pendingCount, search, onSearchChange, on
           <input
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search ID, client, route…"
+            placeholder={t("Search ID, client, route…")}
             className="w-full border-none bg-transparent text-[13px] text-[var(--text-heading)] outline-none"
           />
         </div>
         <button
           onClick={onExport}
-          title="Export"
+          title={tc("export")}
           className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)]"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -58,7 +61,7 @@ export function RequestsTopBar({ total, pendingCount, search, onSearchChange, on
           className="gap-1.5 rounded-[10px] bg-[var(--status-blue-dot)] px-2.5 text-sm font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:bg-[var(--status-blue-dot)] hover:brightness-110 sm:px-4"
         >
           <Plus className="size-[17px]" strokeWidth={2.4} />
-          <span className="hidden sm:inline">New Request</span>
+          <span className="hidden sm:inline">{t("New Request")}</span>
         </Button>
       </div>
     </header>

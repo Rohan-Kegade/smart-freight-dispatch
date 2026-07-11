@@ -1,4 +1,5 @@
 import { Sparkles, AlignLeft } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import type { RequestMode } from "@/types/transport-request"
 
@@ -8,6 +9,7 @@ interface ModeTabsProps {
 }
 
 export function ModeTabs({ mode, onModeChange }: ModeTabsProps) {
+  const { t } = useTranslation("requests")
   const aiOn = mode === "ai"
   return (
     <div className="sticky top-[59px] z-40 border-b border-[var(--border-subtle)] bg-[var(--surface-page)] px-4 pt-3.5 sm:top-[60px] sm:px-6">
@@ -20,7 +22,7 @@ export function ModeTabs({ mode, onModeChange }: ModeTabsProps) {
           )}
         >
           <Sparkles className="size-4" strokeWidth={1.9} />
-          AI Assisted <span className={cn("hidden text-[11px] font-semibold sm:inline", aiOn ? "text-[#8b8ff0]" : "text-[var(--text-subtle)]")}>Voice / Text</span>
+          {t("AI Assisted")} <span className={cn("hidden text-[11px] font-semibold sm:inline", aiOn ? "text-[#8b8ff0]" : "text-[var(--text-subtle)]")}>{t("Voice / Text")}</span>
         </button>
         <button
           onClick={() => onModeChange("manual")}
@@ -30,7 +32,7 @@ export function ModeTabs({ mode, onModeChange }: ModeTabsProps) {
           )}
         >
           <AlignLeft className="size-4" strokeWidth={1.9} />
-          Manual Form
+          {t("Manual Form")}
         </button>
       </div>
     </div>

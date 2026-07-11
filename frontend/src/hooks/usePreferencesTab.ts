@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
+import i18n from "@/i18n"
 import { useToast } from "@/hooks/useToast"
 import { getSettings, updateUserPreferences } from "@/services/settingsService"
 import type { UserPreferences } from "@/types/settings"
@@ -36,7 +37,7 @@ export function usePreferencesTab() {
       const updated = await updateUserPreferences(form)
       setSaved(updated)
       setForm(updated)
-      showToast("✓ Preferences saved")
+      showToast(i18n.t("✓ Preferences saved", { ns: "settings" }))
     } finally {
       setSaving(false)
     }

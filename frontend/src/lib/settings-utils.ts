@@ -1,3 +1,4 @@
+import i18n from "@/i18n"
 import type { ComplianceThresholds, MatchingWeights, ModulePermissions, PermissionModule } from "@/types/settings"
 
 export function weightsSum(w: MatchingWeights): number {
@@ -25,7 +26,7 @@ export function maskApiKey(key: string): string {
 }
 
 export function formatLastLogin(iso: string | null): string {
-  if (!iso) return "Never"
+  if (!iso) return i18n.t("Never", { ns: "settings" })
   return new Date(iso).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
 }
 
@@ -47,11 +48,11 @@ export interface CompanyProfileErrors {
 
 export function validateCompanyProfile(f: { companyName: string; registeredAddress: string; gstin: string; contactEmail: string; contactPhone: string }): CompanyProfileErrors {
   const e: CompanyProfileErrors = {}
-  if (!f.companyName.trim()) e.companyName = "Company name is required"
-  if (!f.registeredAddress.trim()) e.registeredAddress = "Registered address is required"
-  if (f.gstin && !/^[0-9A-Z]{15}$/.test(f.gstin)) e.gstin = "GSTIN should be 15 alphanumeric characters"
-  if (!f.contactEmail.trim() || !/^\S+@\S+\.\S+$/.test(f.contactEmail)) e.contactEmail = "Enter a valid email"
-  if (!f.contactPhone.trim()) e.contactPhone = "Contact phone is required"
+  if (!f.companyName.trim()) e.companyName = i18n.t("Company name is required", { ns: "settings" })
+  if (!f.registeredAddress.trim()) e.registeredAddress = i18n.t("Registered address is required", { ns: "settings" })
+  if (f.gstin && !/^[0-9A-Z]{15}$/.test(f.gstin)) e.gstin = i18n.t("GSTIN should be 15 alphanumeric characters", { ns: "settings" })
+  if (!f.contactEmail.trim() || !/^\S+@\S+\.\S+$/.test(f.contactEmail)) e.contactEmail = i18n.t("Enter a valid email", { ns: "settings" })
+  if (!f.contactPhone.trim()) e.contactPhone = i18n.t("Contact phone is required", { ns: "settings" })
   return e
 }
 
@@ -62,8 +63,8 @@ export interface NewUserErrors {
 
 export function validateNewUser(f: { name: string; email: string }): NewUserErrors {
   const e: NewUserErrors = {}
-  if (!f.name.trim()) e.name = "Name is required"
-  if (!f.email.trim() || !/^\S+@\S+\.\S+$/.test(f.email)) e.email = "Enter a valid email"
+  if (!f.name.trim()) e.name = i18n.t("Name is required", { ns: "settings" })
+  if (!f.email.trim() || !/^\S+@\S+\.\S+$/.test(f.email)) e.email = i18n.t("Enter a valid email", { ns: "settings" })
   return e
 }
 
@@ -74,8 +75,8 @@ export interface NewRoleErrors {
 export function validateNewRole(f: { name: string }, existingNames: string[]): NewRoleErrors {
   const e: NewRoleErrors = {}
   const name = f.name.trim()
-  if (!name) e.name = "Role name is required"
-  else if (existingNames.some((n) => n.toLowerCase() === name.toLowerCase())) e.name = "A role with this name already exists"
+  if (!name) e.name = i18n.t("Role name is required", { ns: "settings" })
+  else if (existingNames.some((n) => n.toLowerCase() === name.toLowerCase())) e.name = i18n.t("A role with this name already exists", { ns: "settings" })
   return e
 }
 
@@ -89,10 +90,10 @@ export interface ComplianceErrors {
 
 export function validateCompliance(f: ComplianceThresholds): ComplianceErrors {
   const e: ComplianceErrors = {}
-  if (f.documentExpiryWarningDays <= 0) e.documentExpiryWarningDays = "Must be a positive number of days"
-  if (f.maxDutyHoursPerDay <= 0 || f.maxDutyHoursPerDay > 24) e.maxDutyHoursPerDay = "Enter hours between 1 and 24"
-  if (f.maxDutyHoursPerWeek <= 0 || f.maxDutyHoursPerWeek < f.maxDutyHoursPerDay) e.maxDutyHoursPerWeek = "Weekly limit must be at least the daily limit"
-  if (f.mandatoryRestHoursAfterDuty < 0 || f.mandatoryRestHoursAfterDuty > 24) e.mandatoryRestHoursAfterDuty = "Enter hours between 0 and 24"
-  if (f.delayedSlaMinutes <= 0) e.delayedSlaMinutes = "Must be a positive number of minutes"
+  if (f.documentExpiryWarningDays <= 0) e.documentExpiryWarningDays = i18n.t("Must be a positive number of days", { ns: "settings" })
+  if (f.maxDutyHoursPerDay <= 0 || f.maxDutyHoursPerDay > 24) e.maxDutyHoursPerDay = i18n.t("Enter hours between 1 and 24", { ns: "settings" })
+  if (f.maxDutyHoursPerWeek <= 0 || f.maxDutyHoursPerWeek < f.maxDutyHoursPerDay) e.maxDutyHoursPerWeek = i18n.t("Weekly limit must be at least the daily limit", { ns: "settings" })
+  if (f.mandatoryRestHoursAfterDuty < 0 || f.mandatoryRestHoursAfterDuty > 24) e.mandatoryRestHoursAfterDuty = i18n.t("Enter hours between 0 and 24", { ns: "settings" })
+  if (f.delayedSlaMinutes <= 0) e.delayedSlaMinutes = i18n.t("Must be a positive number of minutes", { ns: "settings" })
   return e
 }

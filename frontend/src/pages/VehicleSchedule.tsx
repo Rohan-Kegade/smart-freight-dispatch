@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { ScheduleTopBar } from "@/components/vehicle-schedule/ScheduleTopBar"
@@ -10,6 +11,7 @@ import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useVehicleSchedule } from "@/hooks/useVehicleSchedule"
 
 export function VehicleSchedule() {
+  const { t } = useTranslation("fleet")
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const vs = useVehicleSchedule()
@@ -19,7 +21,7 @@ export function VehicleSchedule() {
       <Sidebar
         navOpen={navOpen}
         onClose={closeNav}
-        onPlaceholderClick={() => vs.showToast("▸ Navigating…")}
+        onPlaceholderClick={() => vs.showToast(t("▸ Navigating…"))}
         collapsed={collapsed}
         onToggleCollapsed={toggleCollapsed}
       />
@@ -36,7 +38,7 @@ export function VehicleSchedule() {
 
         {vs.loading ? (
           <div className="m-3.5 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)] sm:m-[18px] sm:mx-6">
-            Loading vehicle schedule…
+            {t("Loading vehicle schedule…")}
           </div>
         ) : vs.error ? (
           <div className="m-3.5 rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)] sm:m-[18px] sm:mx-6">

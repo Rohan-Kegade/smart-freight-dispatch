@@ -1,0 +1,18 @@
+{
+  "Notifications": "Notificaciones",
+  "{{count}} unread": "{{count}} sin leer",
+  "Mark all read": "Marcar todo como leído",
+  "Loading notifications…": "Cargando notificaciones…",
+  "▸ Navigating…": "▸ Navegando…",
+  "Unread": "Sin leer",
+  "All severity": "Toda severidad",
+  "Critical": "Crítica",
+  "Warning": "Advertencia",
+  "All types": "Todos los tipos",
+  "Unmatched": "Sin asignar",
+  "Delay": "Retraso",
+  "Document": "Documento",
+  "Duty hours": "Horas de servicio",
+  "All clear": "Todo en orden",
+  "Nothing matches these filters.": "Nada coincide con estos filtros."
+}

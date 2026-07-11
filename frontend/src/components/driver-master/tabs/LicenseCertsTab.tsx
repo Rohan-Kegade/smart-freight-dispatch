@@ -1,4 +1,5 @@
 import { Check, Upload } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { ToggleSwitch } from "@/components/vehicle-master/ToggleSwitch"
 import { cn } from "@/lib/utils"
 import { authorityOptions, certDefs, classOptionsAll } from "@/lib/mock-data/drivers"
@@ -23,6 +24,7 @@ const inputClass = (hasError: boolean, forUpload: boolean) =>
   )
 
 export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggleCert, onUpload }: LicenseCertsTabProps) {
+  const { t } = useTranslation("drivers")
   const licensePill = compliancePillForDate(form.licenseExpiry)
   const uploadBtnClass =
     "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[9px] border border-dashed border-[var(--border-default)] bg-[var(--surface-sidebar)] px-3 py-[9px] text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)]"
@@ -30,8 +32,8 @@ export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggl
   return (
     <>
       <div className="mb-2.5 text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">
-        License Classes{" "}
-        <span className="text-[13px] font-medium tracking-normal text-[var(--text-subtle)] normal-case">— used by matching engine</span>
+        {t("License Classes")}{" "}
+        <span className="text-[13px] font-medium tracking-normal text-[var(--text-subtle)] normal-case">{t("— used by matching engine")}</span>
       </div>
       <div className="mb-[22px] flex flex-wrap gap-[7px]">
         {classOptionsAll.map((tag) => {
@@ -46,7 +48,7 @@ export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggl
               )}
             >
               {active && <Check className="size-[13px]" strokeWidth={3} />}
-              {tag}
+              {t(tag)}
             </button>
           )
         })}
@@ -55,7 +57,7 @@ export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggl
 
       <div className="flex flex-col gap-3.5">
         <div className="rounded-[11px] border border-[var(--border-subtle)] px-3.5 py-[13px]">
-          <label className="mb-[9px] block text-[12.5px] font-bold text-[var(--text-body)]">Driving License Number</label>
+          <label className="mb-[9px] block text-[12.5px] font-bold text-[var(--text-body)]">{t("Driving License Number")}</label>
           <input
             value={form.licenseNo}
             onChange={(e) => setFormField("licenseNo", e.target.value)}
@@ -65,7 +67,7 @@ export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggl
         </div>
 
         <div className="rounded-[11px] border border-[var(--border-subtle)] px-3.5 py-[13px]">
-          <label className="mb-[9px] block text-[12.5px] font-bold text-[var(--text-body)]">Issuing Authority</label>
+          <label className="mb-[9px] block text-[12.5px] font-bold text-[var(--text-body)]">{t("Issuing Authority")}</label>
           <select
             value={form.authority}
             onChange={(e) => setFormField("authority", e.target.value)}
@@ -81,10 +83,10 @@ export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggl
 
         <div className="rounded-[11px] border border-[var(--border-subtle)] px-3.5 py-[13px]">
           <div className="mb-[9px] flex items-center justify-between gap-2.5">
-            <label className="text-[12.5px] font-bold text-[var(--text-body)]">License Expiry *</label>
+            <label className="text-[12.5px] font-bold text-[var(--text-body)]">{t("License Expiry *")}</label>
             {licensePill && (
               <span className="rounded-md px-2 py-0.5 text-[10.5px] font-bold" style={{ background: licensePill.bg, color: licensePill.color }}>
-                {licensePill.label}
+                {t(licensePill.label)}
               </span>
             )}
           </div>
@@ -95,16 +97,16 @@ export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggl
               onChange={(e) => setFormField("licenseExpiry", e.target.value)}
               className={inputClass(!!errors.licenseExpiry, true)}
             />
-            <button onClick={() => onUpload("License Expiry")} className={uploadBtnClass}>
+            <button onClick={() => onUpload(t("License Expiry"))} className={uploadBtnClass}>
               <Upload className="size-3.5" strokeWidth={1.9} />
-              Attach
+              {t("Attach")}
             </button>
           </div>
           {errors.licenseExpiry && <div className="mt-1.5 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.licenseExpiry}</div>}
         </div>
       </div>
 
-      <div className="mt-[22px] mb-2.5 text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">Special Certifications</div>
+      <div className="mt-[22px] mb-2.5 text-xs font-bold tracking-[.05em] text-[var(--text-body)] uppercase">{t("Special Certifications")}</div>
       <div className="flex flex-col gap-2.5">
         {certDefs.map((c) => {
           const active = !!form[c.key]
@@ -120,8 +122,8 @@ export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggl
               <div className="flex min-w-0 items-center gap-2.5">
                 <ToggleSwitch on={active} onToggle={() => toggleCert(c.key)} />
                 <div className="min-w-0">
-                  <div className="text-[13px] font-semibold text-[var(--text-heading)]">{c.label}</div>
-                  <div className="text-[11px] text-[var(--text-subtle)]">{c.desc}</div>
+                  <div className="text-[13px] font-semibold text-[var(--text-heading)]">{t(c.label)}</div>
+                  <div className="text-[11px] text-[var(--text-subtle)]">{t(c.desc)}</div>
                 </div>
               </div>
               {active && (
@@ -134,7 +136,7 @@ export function LicenseCertsTab({ form, errors, setFormField, toggleClass, toggl
                   />
                   {pill && (
                     <span className="rounded-md px-2 py-0.5 text-[10.5px] font-bold whitespace-nowrap" style={{ background: pill.bg, color: pill.color }}>
-                      {pill.label}
+                      {t(pill.label)}
                     </span>
                   )}
                 </div>

@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { requestStatusMeta, statusDotFor, statusLabelFor } from "@/lib/request-utils"
 import type { TransportRequest } from "@/types/request"
 
@@ -10,11 +11,13 @@ const th = "px-3 py-[9px] text-left text-[10.5px] font-bold tracking-[.04em] tex
 const td = "px-3 py-[10px] align-middle text-[12.5px]"
 
 export function RequestHistoryTab({ requests }: RequestHistoryTabProps) {
+  const { t } = useTranslation("clients")
+  const { t: tCommon } = useTranslation("common")
   if (requests.length === 0) {
     return (
       <div className="rounded-[11px] border border-dashed border-[var(--border-subtle)] p-8 text-center">
-        <div className="text-sm font-bold text-[var(--text-muted)]">No requests yet</div>
-        <div className="mt-1 text-[12.5px] text-[var(--text-subtle)]">Requests placed by this client will show up here.</div>
+        <div className="text-sm font-bold text-[var(--text-muted)]">{t("No requests yet")}</div>
+        <div className="mt-1 text-[12.5px] text-[var(--text-subtle)]">{t("Requests placed by this client will show up here.")}</div>
       </div>
     )
   }
@@ -25,11 +28,11 @@ export function RequestHistoryTab({ requests }: RequestHistoryTabProps) {
         <table className="w-full min-w-[560px] border-collapse">
           <thead>
             <tr className="bg-[var(--surface-sidebar)]">
-              <th className={th}>Request</th>
-              <th className={th}>Pickup</th>
-              <th className={th}>Route</th>
-              <th className={th}>Status</th>
-              <th className={`${th} text-right`}>Amount</th>
+              <th className={th}>{t("Request")}</th>
+              <th className={th}>{t("Pickup")}</th>
+              <th className={th}>{t("Route")}</th>
+              <th className={th}>{tCommon("status")}</th>
+              <th className={`${th} text-right`}>{t("Amount")}</th>
             </tr>
           </thead>
           <tbody>

@@ -1,4 +1,5 @@
 import { Pause, Play, Square, Trash2, X } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { StatusBadge } from "@/components/scheduled-route/StatusBadge"
 import { RouteInfoTab } from "@/components/scheduled-route/tabs/RouteInfoTab"
@@ -14,17 +15,19 @@ interface ScheduledRouteDrawerProps {
 }
 
 export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
+  const { t } = useTranslation("contracts")
+  const { t: tc } = useTranslation("common")
   if (!sm.drawerOpen || !sm.selectedRoute) return null
 
   const { rf, selectedRoute } = sm
   const canDelete = sm.upcomingInstances.every((i) => i.status === "scheduled" || i.status === "cancelled")
 
   const tabs: { key: ScheduledRouteDrawerTab; label: string }[] = [
-    { key: "info", label: "Route Info" },
-    { key: "recurrence", label: "Recurrence & Assignment" },
-    { key: "rate", label: "Rate" },
-    { key: "exceptions", label: "Exceptions" },
-    { key: "instances", label: "Upcoming Instances" },
+    { key: "info", label: t("Route Info") },
+    { key: "recurrence", label: t("Recurrence & Assignment") },
+    { key: "rate", label: t("Rate") },
+    { key: "exceptions", label: t("Exceptions") },
+    { key: "instances", label: t("Upcoming Instances") },
   ]
 
   const hasErrors = Object.keys(rf.errors).length > 0
@@ -37,7 +40,7 @@ export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
       <div className="animate-in slide-in-from-right fixed top-0 right-0 z-[130] flex h-screen w-screen flex-col bg-[var(--surface-card)] shadow-[-8px_0_40px_rgba(8,12,20,.18)] duration-200 sm:w-[460px] min-[900px]:w-[600px]">
         <div className="flex flex-shrink-0 items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-[22px] py-[18px]">
           <div className="min-w-0">
-            <div className="text-[11px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">Scheduled Route</div>
+            <div className="text-[11px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">{t("Scheduled Route")}</div>
             <div className="mt-[5px] flex items-center gap-2.5">
               <h2 className="m-0 truncate text-lg font-extrabold tracking-tight">{rf.form.routeName}</h2>
               <StatusBadge status={rf.form.status} />
@@ -95,20 +98,20 @@ export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
         <div className="flex flex-shrink-0 flex-col gap-2.5 border-t border-[var(--border-subtle)] bg-[var(--surface-card)] px-[22px] py-3.5">
           <div className="flex items-center justify-between gap-3">
             {hasErrors ? (
-              <span className="text-xs font-semibold text-[var(--status-red-fg)]">{Object.keys(rf.errors).length} field(s) need attention</span>
+              <span className="text-xs font-semibold text-[var(--status-red-fg)]">{t("{{count}} field(s) need attention", { count: Object.keys(rf.errors).length })}</span>
             ) : (
-              <span className="text-xs text-[var(--text-subtle)]">Changes apply on save</span>
+              <span className="text-xs text-[var(--text-subtle)]">{t("Changes apply on save")}</span>
             )}
             <div className="flex flex-shrink-0 gap-[9px]">
               <button onClick={sm.closeDrawer} className="rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]">
-                Cancel
+                {tc("cancel")}
               </button>
               <button
                 onClick={sm.saveDrawer}
                 disabled={rf.submitting}
                 className="rounded-[10px] border-none bg-[var(--status-blue-dot)] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {rf.submitting ? "Saving…" : "Save Changes"}
+                {rf.submitting ? tc("saving") : t("Save Changes")}
               </button>
             </div>
           </div>
@@ -119,7 +122,7 @@ export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
                 className="inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--status-amber-bg)] bg-[var(--status-amber-bg)] px-3 py-2 text-[12.5px] font-bold text-[var(--status-amber-fg)]"
               >
                 <Pause className="size-[14px]" strokeWidth={2} />
-                Pause Route
+                {t("Pause Route")}
               </button>
             )}
             {selectedRoute.status === "paused" && (
@@ -128,7 +131,7 @@ export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
                 className="inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--status-green-bg)] bg-[var(--status-green-bg)] px-3 py-2 text-[12.5px] font-bold text-[var(--status-green-fg)]"
               >
                 <Play className="size-[14px]" strokeWidth={2} />
-                Reactivate
+                {t("Reactivate")}
               </button>
             )}
             {selectedRoute.status !== "ended" && (
@@ -137,7 +140,7 @@ export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
                 className="inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] px-3 py-2 text-[12.5px] font-bold text-[var(--text-body)]"
               >
                 <Square className="size-[14px]" strokeWidth={2} />
-                End Route
+                {t("End Route")}
               </button>
             )}
             <button
@@ -146,11 +149,11 @@ export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
                 sm.closeDrawer()
               }}
               disabled={!canDelete}
-              title={canDelete ? "Delete route" : "Can't delete — this route already has in-transit or completed trips"}
+              title={canDelete ? t("Delete route") : t("Can't delete — this route already has in-transit or completed trips")}
               className="ml-auto inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--status-red-bg)] bg-[var(--surface-card)] px-3 py-2 text-[12.5px] font-bold text-[var(--status-red-fg)] disabled:pointer-events-none disabled:opacity-30"
             >
               <Trash2 className="size-[14px]" strokeWidth={2} />
-              Delete
+              {tc("delete")}
             </button>
           </div>
         </div>

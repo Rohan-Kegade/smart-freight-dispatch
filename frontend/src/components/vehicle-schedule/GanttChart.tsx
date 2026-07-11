@@ -1,5 +1,6 @@
 import type { RefObject } from "react"
 import { ChevronDown, RotateCw } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { VehicleTypeIcon } from "@/components/vehicle-master/VehicleTypeIcon"
 import { blockColors, scheduleStatusMeta } from "@/lib/schedule-utils"
@@ -25,14 +26,15 @@ interface GanttChartProps {
 }
 
 function Segment({ seg }: { seg: RenderSegment }) {
+  const { t } = useTranslation("fleet")
   if (seg.kind === "inactive") {
     return (
       <div
         className="absolute top-1 bottom-1 z-[2] flex items-center overflow-hidden rounded-md pl-3"
         style={{ left: seg.left, width: seg.width - 2, background: "repeating-linear-gradient(90deg,var(--gantt-inactive-stripe-a),var(--gantt-inactive-stripe-a) 8px,var(--gantt-inactive-stripe-b) 8px,var(--gantt-inactive-stripe-b) 16px)" }}
-        title="Vehicle inactive"
+        title={t("Inactive — not in matching pool")}
       >
-        <span className="text-[11px] font-semibold text-[var(--text-subtle)]">Inactive — not in matching pool</span>
+        <span className="text-[11px] font-semibold text-[var(--text-subtle)]">{t("Inactive — not in matching pool")}</span>
       </div>
     )
   }
@@ -107,6 +109,7 @@ export function GanttChart({
   nowClock,
   groups,
 }: GanttChartProps) {
+  const { t } = useTranslation("fleet")
   return (
     <div
       ref={chartRef}
@@ -119,7 +122,7 @@ export function GanttChart({
             className="sticky left-0 z-[32] flex flex-shrink-0 items-center justify-between border-r border-[var(--border-subtle)] bg-[var(--surface-card)] px-3"
             style={{ width: leftW }}
           >
-            <span className="text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">Vehicle</span>
+            <span className="text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Vehicle")}</span>
             <span className="text-[11px] font-bold text-[var(--status-grey-light-dot)]">{shownCount}</span>
           </div>
           <div className="relative flex-shrink-0" style={{ width: timelineW, height: axisH }}>
@@ -132,17 +135,17 @@ export function GanttChart({
                 {d.label}
               </div>
             ))}
-            {hourTicks.map((t, i) => (
+            {hourTicks.map((tick, i) => (
               <span
                 key={i}
                 className="absolute top-[25px] font-mono text-[10px] whitespace-nowrap text-[var(--text-subtle)]"
-                style={{ left: t.left, transform: i === 0 ? "translateX(2px)" : "translateX(-50%)" }}
+                style={{ left: tick.left, transform: i === 0 ? "translateX(2px)" : "translateX(-50%)" }}
               >
-                {t.label}
+                {tick.label}
               </span>
             ))}
-            {hourTicks.map((t, i) => (
-              <div key={`tick-${i}`} className="absolute top-10 h-1.5 w-px bg-[var(--border-subtle)]" style={{ left: t.left }} />
+            {hourTicks.map((tick, i) => (
+              <div key={`tick-${i}`} className="absolute top-10 h-1.5 w-px bg-[var(--border-subtle)]" style={{ left: tick.left }} />
             ))}
           </div>
         </div>
@@ -219,7 +222,7 @@ export function GanttChart({
               className="absolute z-[34] rounded-[5px] bg-[var(--status-red-dot)] px-1.5 py-0.5 font-mono text-[9.5px] font-bold tracking-[.02em] whitespace-nowrap text-white"
               style={{ top: axisH - 17, left: nowLeft, transform: "translateX(-50%)" }}
             >
-              NOW · {nowClock}
+              {t("NOW · {{time}}", { time: nowClock })}
             </div>
           </>
         )}
