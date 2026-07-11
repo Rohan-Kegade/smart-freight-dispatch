@@ -5,26 +5,20 @@ import { errorMessage } from "@/services/apiClient"
 import { getVehicles } from "@/services/vehicleService"
 import { getDrivers } from "@/services/driverService"
 import { getRequests } from "@/services/requestService"
-import { getRoutes } from "@/services/scheduledRouteService"
 import { getTrips } from "@/services/tripService"
 import { getComplianceThresholdsSync } from "@/services/settingsService"
 import { daysUntil as vehicleDaysUntil, vehicleCompliance, typeLabels } from "@/lib/vehicle-utils"
 import { dutyDayLimit, dutyWeekLimit } from "@/lib/driver-utils"
-import { typeMeta } from "@/lib/schedule-utils"
-import { expandRecurrence } from "@/lib/scheduled-route-utils"
 import { isDelayed } from "@/lib/trip-tracking-utils"
 import type { Vehicle } from "@/types/vehicle"
 import type { Driver } from "@/types/driver"
 import type { TransportRequest } from "@/types/request"
-import type { ScheduledRoute } from "@/types/scheduled-route"
 import type { Trip } from "@/types/trip-tracking"
-import type { FeedItem, GanttRow, GanttSegmentType, KpiItem, SummaryCardData } from "@/types/dashboard"
+import type { FeedItem, KpiItem, SummaryCardData } from "@/types/dashboard"
 
-// Matches TimelineCard's display window (6:00 → 24:00) and keeps the dashboard's
-// "snapshot" compact rather than listing the whole fleet.
-const TIMELINE_HOUR_START = 6
-const TIMELINE_HOUR_END = 24
-const TIMELINE_MAX_ROWS = 10
+// Keeps the dashboard's live-trips card compact rather than listing every trip in flight —
+// the true active count still shows in the card's subtitle, and "View All" links to /tracking.
+const LIVE_TRIPS_MAX_ROWS = 6
 // Keeps the two side-by-side dashboard cards short enough that the whole page fits one
 // screen without scrolling — the true count still shows in the card's badge (see
 // feedItemsTotal below), and "View all" links to the uncapped /notifications page.
@@ -143,41 +137,27 @@ function buildRequestSummary(translate: Translate, requests: TransportRequest[])
   return { summary, onTimeCount, delayedCount }
 }
 
-/** Today's slice of each active route's recurring blocks, joined onto the real vehicle
- *  roster by id — the same underlying data (real ScheduledRoute + Vehicle records) the
- *  full Vehicle Schedule Gantt uses, just condensed to today's 6am–midnight window. */
-function buildTimelineRows(translate: Translate, vehicles: Vehicle[], routes: ScheduledRoute[]): GanttRow[] {
-  const todayStr = new Date().toISOString().slice(0, 10)
-  const segmentsByVehicleId = new Map<string, { type: GanttSegmentType; start: number; end: number }[]>()
+interface LiveTripsResult {
+  rows: Trip[]
+  activeTotal: number
+  delayedCount: number
+}
 
-  routes
-    .filter((r) => r.status === "active")
-    .forEach((route) => {
-      expandRecurrence(route, todayStr, todayStr).forEach((instance) => {
-        if (instance.status === "cancelled" || !instance.assignedVehicleId || instance.date !== todayStr) return
-        const dep = new Date(`${instance.date}T${instance.departureTime}:00`)
-        const arr = new Date(instance.estimatedArrival)
-        const start = Math.max(TIMELINE_HOUR_START, dep.getHours() + dep.getMinutes() / 60)
-        const rawEnd = arr.getHours() + arr.getMinutes() / 60 + (arr.getDate() !== dep.getDate() ? 24 : 0)
-        const end = Math.min(TIMELINE_HOUR_END, rawEnd)
-        if (end <= start) return
-
-        const type: GanttSegmentType = instance.status === "intransit" ? "transit" : instance.status === "completed" ? "transit" : "assigned"
-        const list = segmentsByVehicleId.get(instance.assignedVehicleId) ?? []
-        list.push({ type, start, end })
-        segmentsByVehicleId.set(instance.assignedVehicleId, list)
-      })
+/** Condenses the real Trips list (same data /tracking uses) to the dashboard's compact
+ *  live-tracking card: delayed trips surface first, capped so the card stays short — the
+ *  true active/delayed counts still show in the card header, "View All" links to /tracking. */
+function buildLiveTrips(trips: Trip[]): LiveTripsResult {
+  const active = trips.filter((t) => t.milestone !== "delivered")
+  const delayedCount = active.filter((t) => isDelayed(t)).length
+  const rows = [...active]
+    .sort((a, b) => {
+      const aDelayed = isDelayed(a)
+      const bDelayed = isDelayed(b)
+      if (aDelayed !== bDelayed) return aDelayed ? -1 : 1
+      return b.deltaMin - a.deltaMin
     })
-
-  return vehicles
-    .filter((v) => v.status !== "inactive")
-    .map((v) => {
-      const segments = (segmentsByVehicleId.get(v.id) ?? []).sort((a, b) => a.start - b.start)
-      if (v.status === "maintenance") segments.push({ type: "maint" as const, start: TIMELINE_HOUR_START, end: TIMELINE_HOUR_END })
-      return { plate: v.regNo, vehicleType: translate(typeMeta[v.type]), segments }
-    })
-    .sort((a, b) => b.segments.length - a.segments.length)
-    .slice(0, TIMELINE_MAX_ROWS)
+    .slice(0, LIVE_TRIPS_MAX_ROWS)
+  return { rows, activeTotal: active.length, delayedCount }
 }
 
 function daysLabel(translate: Translate, days: number): string {
@@ -363,15 +343,17 @@ export function useDashboardSummary() {
   const [requestSummary, setRequestSummary] = useState<SummaryCardData | null>(null)
   const [onTimeCount, setOnTimeCount] = useState(0)
   const [delayedCount, setDelayedCount] = useState(0)
-  const [timelineRows, setTimelineRows] = useState<GanttRow[]>([])
+  const [liveTrips, setLiveTrips] = useState<Trip[]>([])
+  const [liveTripsTotal, setLiveTripsTotal] = useState(0)
+  const [liveTripsDelayed, setLiveTripsDelayed] = useState(0)
   const [feedItems, setFeedItems] = useState<FeedItem[]>([])
   const [feedItemsTotal, setFeedItemsTotal] = useState(0)
   const [kpis, setKpis] = useState<KpiItem[]>([])
 
   useEffect(() => {
     let alive = true
-    Promise.all([getVehicles(), getDrivers(), getRequests(), getRoutes(), getTrips()])
-      .then(([vehicles, drivers, requests, routes, trips]) => {
+    Promise.all([getVehicles(), getDrivers(), getRequests(), getTrips()])
+      .then(([vehicles, drivers, requests, trips]) => {
         if (!alive) return
         setVehicleSummary(buildVehicleSummary(t, vehicles))
         setDriverSummary(buildDriverSummary(t, drivers))
@@ -379,7 +361,10 @@ export function useDashboardSummary() {
         setRequestSummary(result.summary)
         setOnTimeCount(result.onTimeCount)
         setDelayedCount(result.delayedCount)
-        setTimelineRows(buildTimelineRows(t, vehicles, routes))
+        const liveTripsResult = buildLiveTrips(trips)
+        setLiveTrips(liveTripsResult.rows)
+        setLiveTripsTotal(liveTripsResult.activeTotal)
+        setLiveTripsDelayed(liveTripsResult.delayedCount)
         const feed = buildNeedsAttentionFeed(t, vehicles, drivers, requests, trips)
         setFeedItems(feed.slice(0, NEEDS_ATTENTION_MAX_ROWS))
         setFeedItemsTotal(feed.length)
@@ -396,5 +381,19 @@ export function useDashboardSummary() {
     }
   }, [t])
 
-  return { loading, error, vehicleSummary, driverSummary, requestSummary, onTimeCount, delayedCount, timelineRows, feedItems, feedItemsTotal, kpis }
+  return {
+    loading,
+    error,
+    vehicleSummary,
+    driverSummary,
+    requestSummary,
+    onTimeCount,
+    delayedCount,
+    liveTrips,
+    liveTripsTotal,
+    liveTripsDelayed,
+    feedItems,
+    feedItemsTotal,
+    kpis,
+  }
 }

@@ -35,20 +35,6 @@ export interface SummaryCardData {
   highlights?: SummaryHighlight[]
 }
 
-export type GanttSegmentType = "idle" | "assigned" | "transit" | "maint"
-
-export interface GanttSegment {
-  type: GanttSegmentType
-  start: number
-  end: number
-}
-
-export interface GanttRow {
-  plate: string
-  vehicleType: string
-  segments: GanttSegment[]
-}
-
 export type FeedItemType = "unmatched" | "delay" | "doc" | "clock"
 
 export interface FeedItem {

@@ -6,7 +6,7 @@ import { TopBar } from "@/components/dashboard/TopBar"
 import { WelcomeBanner } from "@/components/dashboard/WelcomeBanner"
 import { SummaryCard } from "@/components/dashboard/SummaryCard"
 import { RequestsFooter } from "@/components/dashboard/RequestsFooter"
-import { TimelineCard } from "@/components/dashboard/TimelineCard"
+import { TripTrackingCard } from "@/components/dashboard/TripTrackingCard"
 import { NeedsAttentionCard } from "@/components/dashboard/NeedsAttentionCard"
 import { KpiStrip } from "@/components/dashboard/KpiStrip"
 import { useMobileNav } from "@/hooks/useMobileNav"
@@ -125,9 +125,11 @@ export function Dashboard() {
           )}
 
           <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-[1.55fr_1fr]">
-            <TimelineCard
-              rows={summary.timelineRows}
-              onRowClick={(plate) => showToast(t("▸ {{plate}} — vehicle schedule", { plate }))}
+            <TripTrackingCard
+              rows={summary.liveTrips}
+              activeTotal={summary.liveTripsTotal}
+              delayedCount={summary.liveTripsDelayed}
+              onRowClick={(tripId) => navigate("/tracking", { state: { openTripId: tripId } })}
             />
             <NeedsAttentionCard items={summary.feedItems} totalCount={summary.feedItemsTotal} onAction={handleNeedsAttentionAction} />
           </div>
