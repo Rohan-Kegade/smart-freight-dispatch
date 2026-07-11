@@ -9,6 +9,7 @@ import { comparePassword, hashPassword, signAuthToken, signPurposeToken, verifyT
 import { fullPermissions, toJsonInput, SUPER_ADMIN_ROLE_NAME } from "../lib/permissions.js"
 import { resolvePermissions, serializeUser } from "../lib/serializeUser.js"
 import { forgotPasswordSchema, loginSchema, resetPasswordSchema, signupSchema } from "../schemas/auth.js"
+import { changePasswordSchema, updateMyProfileSchema } from "../schemas/user.js"
 
 export const authRouter = Router()
 
@@ -123,6 +124,52 @@ authRouter.get(
       return
     }
     res.json({ user: serializeUser(user, user.role), permissions: resolvePermissions(user.role) })
+  })
+)
+
+authRouter.patch(
+  "/me",
+  requireAuth,
+  validateBody(updateMyProfileSchema),
+  asyncHandler(async (req, res) => {
+    const patch = req.body as z.infer<typeof updateMyProfileSchema>
+
+    if (patch.email) {
+      const existing = await prisma.user.findUnique({ where: { email: patch.email.toLowerCase() } })
+      if (existing && existing.id !== req.user!.id) {
+        res.status(409).json({ error: "conflict", message: "A user with this email already exists." })
+        return
+      }
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: req.user!.id },
+      data: { name: patch.name, email: patch.email?.toLowerCase(), avatarUrl: patch.avatarUrl },
+      include: { role: true },
+    })
+    res.json({ user: serializeUser(updated, updated.role), permissions: resolvePermissions(updated.role) })
+  })
+)
+
+authRouter.post(
+  "/change-password",
+  requireAuth,
+  validateBody(changePasswordSchema),
+  asyncHandler(async (req, res) => {
+    const { currentPassword, newPassword } = req.body as z.infer<typeof changePasswordSchema>
+
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.id } })
+    if (!(await comparePassword(currentPassword, user.passwordHash))) {
+      // 400, not 401 — this is a still-valid, still-authenticated session; a 401 here would
+      // trip apiClient's global "401 = expired session" handler and force-log-out the user
+      // just for mistyping their current password.
+      res.status(400).json({ error: "invalid_password", message: "Current password is incorrect" })
+      return
+    }
+
+    const passwordHash = await hashPassword(newPassword)
+    await prisma.user.update({ where: { id: user.id }, data: { passwordHash } })
+    res.json({ message: "Password updated" })
   })
 )
 

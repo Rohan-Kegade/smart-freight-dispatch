@@ -21,6 +21,8 @@ interface AuthContextValue {
   requestPasswordReset: (email: string) => Promise<ForgotPasswordResult>
   /** Adopts an already-authenticated session (e.g. right after signup or accepting an invite) without re-submitting credentials through `login`. */
   setSession: (result: LoginResult) => void
+  /** Refreshes the in-memory user record (e.g. after My Profile saves a new name/avatar) so the sidebar and everywhere else reflects it immediately, without a full re-login. */
+  updateUser: (user: AuthUser) => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -88,9 +90,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPermissions(result.permissions)
   }, [])
 
+  const updateUser = useCallback((next: AuthUser) => setUser(next), [])
+
   const value = useMemo<AuthContextValue>(
-    () => ({ user, permissions, isAuthenticated: !!user, loading, login, logout, requestPasswordReset, setSession }),
-    [user, permissions, loading, login, logout, requestPasswordReset, setSession]
+    () => ({ user, permissions, isAuthenticated: !!user, loading, login, logout, requestPasswordReset, setSession, updateUser }),
+    [user, permissions, loading, login, logout, requestPasswordReset, setSession, updateUser]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

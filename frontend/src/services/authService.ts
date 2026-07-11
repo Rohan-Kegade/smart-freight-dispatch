@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from "@/services/apiClient"
+import { apiGet, apiPatch, apiPost } from "@/services/apiClient"
 import type { ModulePermissions, PermissionModule, UserAccount } from "@/types/settings"
 import type { OrgSize } from "@/types/organization"
 
@@ -26,6 +26,23 @@ export async function login(email: string, password: string): Promise<LoginResul
 
 export async function getMe(): Promise<MeResult> {
   return apiGet<MeResult>("/api/auth/me")
+}
+
+export interface UpdateMyProfileInput {
+  name?: string
+  email?: string
+  avatarUrl?: string
+}
+
+/** Self-service — updates the signed-in user's own name/email/avatar. Any authenticated
+ * user can call this for themselves; it's not gated by the "settings" module permission
+ * the way admin-editing-someone-else's-record (PATCH /api/users/:id) is. */
+export async function updateMyProfile(patch: UpdateMyProfileInput): Promise<MeResult> {
+  return apiPatch<MeResult>("/api/auth/me", patch)
+}
+
+export async function changePassword(currentPassword: string, newPassword: string): Promise<{ message: string }> {
+  return apiPost("/api/auth/change-password", { currentPassword, newPassword })
 }
 
 export interface ForgotPasswordResult {

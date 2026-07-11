@@ -49,12 +49,12 @@ export const defaultRoles: RoleDefinition[] = [
 ]
 
 export const defaultUsers: UserAccount[] = [
-  { id: "U-001", name: "Priya Deshmukh", email: "priya.deshmukh@fleetline.in", role: "Super Admin", status: "active", lastLogin: "2026-07-08T09:12:00" },
-  { id: "U-002", name: "Rahul Kagne", email: "rahul.kagne@fleetline.in", role: "Dispatcher", status: "active", lastLogin: "2026-07-08T08:45:00" },
-  { id: "U-003", name: "Sneha Kulkarni", email: "sneha.kulkarni@fleetline.in", role: "Dispatcher", status: "active", lastLogin: "2026-07-07T19:20:00" },
-  { id: "U-004", name: "Vikram Oak", email: "vikram.oak@fleetline.in", role: "Ops Manager", status: "active", lastLogin: "2026-07-06T11:05:00" },
-  { id: "U-005", name: "Ananya Joshi", email: "ananya.joshi@fleetline.in", role: "Viewer", status: "inactive", lastLogin: "2026-06-18T14:30:00" },
-  { id: "U-006", name: "Kunal Bhosale", email: "kunal.bhosale@fleetline.in", role: "Dispatcher", status: "invited", lastLogin: null },
+  { id: "U-001", name: "Priya Deshmukh", email: "priya.deshmukh@fleetline.in", avatarUrl: "", role: "Super Admin", status: "active", lastLogin: "2026-07-08T09:12:00" },
+  { id: "U-002", name: "Rahul Kagne", email: "rahul.kagne@fleetline.in", avatarUrl: "", role: "Dispatcher", status: "active", lastLogin: "2026-07-08T08:45:00" },
+  { id: "U-003", name: "Sneha Kulkarni", email: "sneha.kulkarni@fleetline.in", avatarUrl: "", role: "Dispatcher", status: "active", lastLogin: "2026-07-07T19:20:00" },
+  { id: "U-004", name: "Vikram Oak", email: "vikram.oak@fleetline.in", avatarUrl: "", role: "Ops Manager", status: "active", lastLogin: "2026-07-06T11:05:00" },
+  { id: "U-005", name: "Ananya Joshi", email: "ananya.joshi@fleetline.in", avatarUrl: "", role: "Viewer", status: "inactive", lastLogin: "2026-06-18T14:30:00" },
+  { id: "U-006", name: "Kunal Bhosale", email: "kunal.bhosale@fleetline.in", avatarUrl: "", role: "Dispatcher", status: "invited", lastLogin: null },
 ]
 
 export const defaultSettings: AppSettings = {

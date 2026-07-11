@@ -48,8 +48,12 @@ function App() {
         <Route path="/tracking" element={<RequireModuleAccess module="tripTracking"><TripTracking /></RequireModuleAccess>} />
         <Route path="/clients" element={<RequireModuleAccess module="clients"><ClientMaster /></RequireModuleAccess>} />
         <Route path="/recurring-routes" element={<RequireModuleAccess module="scheduledRoutes"><ScheduledRouteMaster /></RequireModuleAccess>} />
-        <Route path="/settings" element={<RequireModuleAccess module="settings"><Settings /></RequireModuleAccess>} />
-        <Route path="/settings/:tab" element={<RequireModuleAccess module="settings"><Settings /></RequireModuleAccess>} />
+        {/* Not gated by RequireModuleAccess — My Profile and General Preferences are every
+            user's own account and must stay reachable regardless of the "settings" module
+            permission. Settings.tsx itself redirects away from the org-config tabs for
+            anyone who lacks that permission. */}
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/settings/:tab" element={<Settings />} />
         <Route path="/notifications" element={<Notifications />} />
       </Route>
     </Routes>

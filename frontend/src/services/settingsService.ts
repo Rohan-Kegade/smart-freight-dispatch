@@ -32,7 +32,14 @@ function touch() {
 }
 
 export async function getSettings(): Promise<AppSettings> {
-  const [matching, company] = await Promise.all([loadMatchingConfig(), loadCompanyProfile()])
+  // Both are permission-gated on the backend ("settings:view") — a user without that
+  // permission still reaches this page now for My Profile/General Preferences, so a 403
+  // here must fall back to the last-known/mock value instead of rejecting the whole
+  // Promise.all and breaking every tab's hook (they all share this one aggregate call).
+  const [matching, company] = await Promise.all([
+    loadMatchingConfig().catch(() => store.matching),
+    loadCompanyProfile().catch(() => store.company),
+  ])
   return { ...clone(store), matching, company }
 }
 

@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom"
-import { Building2, Bell, Plug, ShieldCheck, SlidersHorizontal, UsersRound, Wrench } from "lucide-react"
+import { Building2, Bell, Plug, ShieldCheck, SlidersHorizontal, UserCircle, UsersRound, Wrench } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
-import type { SettingsTabKey } from "@/types/settings"
+import { selfServiceSettingsTabs, type SettingsTabKey } from "@/types/settings"
 
 interface SettingsNavItem {
   key: SettingsTabKey
@@ -12,6 +12,7 @@ interface SettingsNavItem {
 }
 
 const items: SettingsNavItem[] = [
+  { key: "profile", label: "My Profile", icon: UserCircle, iconColor: "#db2777" },
   { key: "company", label: "Company Profile", icon: Building2, iconColor: "var(--status-blue-dot)" },
   { key: "users", label: "Users & Roles", icon: UsersRound, iconColor: "#7c3aed" },
   { key: "matching", label: "Matching Engine", icon: SlidersHorizontal, iconColor: "#0891b2" },
@@ -23,13 +24,15 @@ const items: SettingsNavItem[] = [
 
 interface SettingsNavProps {
   active: SettingsTabKey
+  canViewOrgSettings: boolean
 }
 
-export function SettingsNav({ active }: SettingsNavProps) {
+export function SettingsNav({ active, canViewOrgSettings }: SettingsNavProps) {
   const { t } = useTranslation("settings")
+  const visibleItems = canViewOrgSettings ? items : items.filter((item) => selfServiceSettingsTabs.includes(item.key))
   return (
     <nav className="flex flex-shrink-0 gap-1 overflow-x-auto lg:w-[248px] lg:flex-col lg:overflow-visible">
-      {items.map((item) => {
+      {visibleItems.map((item) => {
         const isActive = item.key === active
         return (
           <Link

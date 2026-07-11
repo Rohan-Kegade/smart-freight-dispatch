@@ -56,6 +56,33 @@ export function validateCompanyProfile(f: { companyName: string; registeredAddre
   return e
 }
 
+export interface MyProfileErrors {
+  name?: string
+  email?: string
+}
+
+export function validateMyProfile(f: { name: string; email: string }): MyProfileErrors {
+  const e: MyProfileErrors = {}
+  if (!f.name.trim()) e.name = i18n.t("Name is required", { ns: "settings" })
+  if (!f.email.trim() || !/^\S+@\S+\.\S+$/.test(f.email)) e.email = i18n.t("Enter a valid email", { ns: "settings" })
+  return e
+}
+
+export interface ChangePasswordErrors {
+  currentPassword?: string
+  newPassword?: string
+  confirmPassword?: string
+}
+
+export function validateChangePassword(f: { currentPassword: string; newPassword: string; confirmPassword: string }): ChangePasswordErrors {
+  const e: ChangePasswordErrors = {}
+  if (!f.currentPassword) e.currentPassword = i18n.t("Current password is required", { ns: "settings" })
+  if (f.newPassword.length < 8) e.newPassword = i18n.t("Must be at least 8 characters", { ns: "settings" })
+  else if (!/[0-9]/.test(f.newPassword)) e.newPassword = i18n.t("Must include at least one number", { ns: "settings" })
+  if (f.confirmPassword !== f.newPassword) e.confirmPassword = i18n.t("Passwords don't match", { ns: "settings" })
+  return e
+}
+
 export interface NewUserErrors {
   name?: string
   email?: string

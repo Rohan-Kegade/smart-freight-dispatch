@@ -34,6 +34,7 @@ export interface UserAccount {
   id: string
   name: string
   email: string
+  avatarUrl: string
   role: UserRoleName
   status: UserAccountStatus
   lastLogin: string | null
@@ -205,5 +206,8 @@ export interface AppSettings {
 
 export type SettingsSection = keyof Omit<AppSettings, "updatedAt">
 
-export const settingsTabs = ["company", "users", "matching", "notifications", "compliance", "integrations", "preferences"] as const
+export const settingsTabs = ["profile", "company", "users", "matching", "notifications", "compliance", "integrations", "preferences"] as const
 export type SettingsTabKey = (typeof settingsTabs)[number]
+/** Tabs every authenticated user can reach for their own account, regardless of the
+ * "settings" module permission — everything else in settingsTabs is org-wide config. */
+export const selfServiceSettingsTabs: SettingsTabKey[] = ["profile", "preferences"]

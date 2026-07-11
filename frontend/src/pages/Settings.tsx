@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { SettingsNav } from "@/components/settings/SettingsNav"
+import { MyProfileTab } from "@/components/settings/tabs/MyProfileTab"
 import { CompanyProfileTab } from "@/components/settings/tabs/CompanyProfileTab"
 import { UsersRolesTab } from "@/components/settings/tabs/UsersRolesTab"
 import { MatchingConfigTab } from "@/components/settings/tabs/MatchingConfigTab"
@@ -14,6 +15,7 @@ import { IntegrationsTab } from "@/components/settings/tabs/IntegrationsTab"
 import { PreferencesTab } from "@/components/settings/tabs/PreferencesTab"
 import { useMobileNav } from "@/hooks/useMobileNav"
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
+import { useMyProfileTab } from "@/hooks/useMyProfileTab"
 import { useCompanyProfileTab } from "@/hooks/useCompanyProfileTab"
 import { useUsersRolesTab } from "@/hooks/useUsersRolesTab"
 import { useMatchingConfigTab } from "@/hooks/useMatchingConfigTab"
@@ -21,7 +23,8 @@ import { useNotificationsTab } from "@/hooks/useNotificationsTab"
 import { useComplianceTab } from "@/hooks/useComplianceTab"
 import { useIntegrationsTab } from "@/hooks/useIntegrationsTab"
 import { usePreferencesTab } from "@/hooks/usePreferencesTab"
-import { settingsTabs } from "@/types/settings"
+import { usePermissions } from "@/context/PermissionsContext"
+import { settingsTabs, selfServiceSettingsTabs } from "@/types/settings"
 import type { SettingsTabKey } from "@/types/settings"
 
 export function Settings() {
@@ -30,7 +33,9 @@ export function Settings() {
   const { tab: tabParam } = useParams<{ tab: string }>()
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
+  const { can } = usePermissions()
 
+  const profile = useMyProfileTab()
   const company = useCompanyProfileTab()
   const users = useUsersRolesTab()
   const matching = useMatchingConfigTab()
@@ -39,12 +44,21 @@ export function Settings() {
   const integrations = useIntegrationsTab()
   const preferences = usePreferencesTab()
 
+  const canViewOrgSettings = can("settings", "view")
+
   if (!tabParam || !settingsTabs.includes(tabParam as SettingsTabKey)) {
     return <Navigate to={`/settings/${settingsTabs[0]}`} replace />
   }
   const tab = tabParam as SettingsTabKey
 
+  // Org-wide config tabs stay gated behind the "settings" permission — everything else
+  // (My Profile, General Preferences) is every user's own account, always reachable.
+  if (!canViewOrgSettings && !selfServiceSettingsTabs.includes(tab)) {
+    return <Navigate to="/settings/profile" replace />
+  }
+
   const panels: Record<SettingsTabKey, { node: ReactNode; toast: string }> = {
+    profile: { node: <MyProfileTab tab={profile} />, toast: profile.toast },
     company: { node: <CompanyProfileTab tab={company} />, toast: company.toast },
     users: { node: <UsersRolesTab tab={users} />, toast: users.toast },
     matching: { node: <MatchingConfigTab tab={matching} />, toast: matching.toast },
@@ -68,12 +82,14 @@ export function Settings() {
           </button>
           <div>
             <h1 className="m-0 text-xl leading-tight font-extrabold tracking-tight text-[var(--text-heading)]">{tCommon("settings")}</h1>
-            <p className="m-0 mt-0.5 text-[12.5px] text-[var(--text-muted)]">{t("Organization-wide configuration for admins and dispatch leads.")}</p>
+            <p className="m-0 mt-0.5 text-[12.5px] text-[var(--text-muted)]">
+              {canViewOrgSettings ? t("Organization-wide configuration for admins and dispatch leads.") : t("Manage your personal account.")}
+            </p>
           </div>
         </header>
 
         <div className="flex w-full flex-1 flex-col gap-6 p-4 sm:p-6 sm:px-8 sm:pb-14 lg:flex-row lg:items-start">
-          <SettingsNav active={tab} />
+          <SettingsNav active={tab} canViewOrgSettings={canViewOrgSettings} />
           <div className="min-w-0 flex-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 shadow-[0_1px_2px_rgba(15,23,42,.04)] sm:p-7">{panels[tab].node}</div>
         </div>
       </main>

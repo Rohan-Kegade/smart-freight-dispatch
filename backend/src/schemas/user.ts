@@ -20,3 +20,16 @@ export const updateUserSchema = z.object({
 export const updateUserStatusSchema = z.object({
   status: z.enum(["active", "inactive"]),
 })
+
+// Self-service — a user editing their own profile, not an admin editing someone else's
+// (no roleId here; role changes stay admin-only via PATCH /api/users/:id).
+export const updateMyProfileSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").optional(),
+  email: z.string().trim().email("Enter a valid email address").optional(),
+  avatarUrl: z.string().optional(),
+})
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Current password is required"),
+  newPassword: z.string().min(8, "Must be at least 8 characters").regex(/[0-9]/, "Must include at least one number"),
+})

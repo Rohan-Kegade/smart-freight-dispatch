@@ -211,7 +211,7 @@ export function Sidebar({
           </button>
         </div>
 
-        <div className={cn("px-3 pb-3", !can("settings", "view") && "hidden")}>
+        <div className="px-3 pb-3">
           <Link
             to={`/settings/${settingsTabs[0]}`}
             onClick={onClose}
