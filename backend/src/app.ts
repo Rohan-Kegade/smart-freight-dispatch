@@ -20,7 +20,9 @@ export function createApp() {
   const app = express()
 
   app.use(cors({ origin: process.env.CORS_ORIGIN ?? "*" }))
-  app.use(express.json())
+  // Default 100kb is too small for the Company Profile logo upload, which sends a base64
+  // data URI in the JSON body (inflates ~33% over the raw file size).
+  app.use(express.json({ limit: "5mb" }))
 
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok" })

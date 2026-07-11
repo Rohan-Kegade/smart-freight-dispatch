@@ -1,7 +1,9 @@
-import { Upload } from "lucide-react"
+import { useState } from "react"
+import { Upload, X } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { SettingsSaveBar } from "@/components/settings/SettingsSaveBar"
+import { ConfirmDialog } from "@/components/settings/ConfirmDialog"
 import type { UseCompanyProfileTab } from "@/hooks/useCompanyProfileTab"
 
 const inputClass = (hasError = false) =>
@@ -13,8 +15,10 @@ const currencies = ["INR", "USD", "EUR", "AED"]
 export function CompanyProfileTab({ tab }: { tab: UseCompanyProfileTab }) {
   const { t } = useTranslation("settings")
   const { t: tCommon } = useTranslation("common")
+  const [lightboxOpen, setLightboxOpen] = useState(false)
+  const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false)
   if (tab.loading || !tab.form) return <div className="text-[13px] text-[var(--text-subtle)]">{tCommon("loading")}</div>
-  const { form, errors, setField, onLogoFile } = tab
+  const { form, errors, setField, onLogoFile, removeLogo } = tab
 
   return (
     <div className="flex flex-col gap-7">
@@ -27,21 +31,41 @@ export function CompanyProfileTab({ tab }: { tab: UseCompanyProfileTab }) {
         <div className="col-span-full">
           <label className="mb-[6px] block text-xs font-semibold text-[var(--text-body)]">{t("Company Logo")}</label>
           <div className="flex items-center gap-4">
-            <div className="flex size-16 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--surface-sidebar)]">
+            <button
+              type="button"
+              onClick={() => form.logoUrl && setLightboxOpen(true)}
+              title={form.logoUrl ? t("View logo") : undefined}
+              className={cn(
+                "flex size-16 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--surface-sidebar)]",
+                form.logoUrl && "cursor-pointer"
+              )}
+            >
               {form.logoUrl ? <img src={form.logoUrl} alt={t("Logo")} className="size-full object-cover" /> : <Upload className="size-5 text-[var(--text-subtle)]" strokeWidth={1.6} />}
+            </button>
+            <div className="flex flex-wrap gap-2">
+              <label className="cursor-pointer rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] px-3.5 py-2 text-[12.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]">
+                {form.logoUrl ? t("Replace logo") : t("Upload logo")}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    if (file) onLogoFile(file)
+                    e.target.value = ""
+                  }}
+                />
+              </label>
+              {form.logoUrl && (
+                <button
+                  type="button"
+                  onClick={() => setRemoveConfirmOpen(true)}
+                  className="rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] px-3.5 py-2 text-[12.5px] font-semibold text-[var(--status-red-fg)] hover:bg-[var(--status-red-bg)]"
+                >
+                  {t("Remove logo")}
+                </button>
+              )}
             </div>
-            <label className="cursor-pointer rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] px-3.5 py-2 text-[12.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]">
-              {t("Upload logo")}
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0]
-                  if (file) onLogoFile(file)
-                }}
-              />
-            </label>
           </div>
         </div>
 
@@ -108,6 +132,36 @@ export function CompanyProfileTab({ tab }: { tab: UseCompanyProfileTab }) {
       </div>
 
       <SettingsSaveBar dirty={tab.dirty} saving={tab.saving} onSave={tab.save} onCancel={tab.cancel} />
+
+      {lightboxOpen && form.logoUrl && (
+        <>
+          <div className="animate-in fade-in fixed inset-0 z-[190] bg-[rgba(8,12,20,.7)] duration-150" onClick={() => setLightboxOpen(false)} />
+          <div className="animate-in zoom-in-95 fixed top-1/2 left-1/2 z-[200] max-h-[80vh] max-w-[80vw] -translate-x-1/2 -translate-y-1/2 duration-150">
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(false)}
+              title={tCommon("close")}
+              className="absolute -top-3.5 -right-3.5 flex size-8 items-center justify-center rounded-full bg-[var(--surface-card)] text-[var(--text-body)] shadow-[0_4px_16px_rgba(8,12,20,.25)] hover:text-[var(--status-red-fg)]"
+            >
+              <X className="size-4" strokeWidth={2.2} />
+            </button>
+            <img src={form.logoUrl} alt={t("Logo")} className="max-h-[80vh] max-w-[80vw] rounded-xl bg-[var(--surface-card)] object-contain shadow-[0_24px_60px_rgba(8,12,20,.35)]" />
+          </div>
+        </>
+      )}
+
+      <ConfirmDialog
+        open={removeConfirmOpen}
+        title={t("Remove company logo?")}
+        message={t("This won't take effect until you save your changes.")}
+        confirmLabel={tCommon("delete")}
+        tone="danger"
+        onConfirm={() => {
+          removeLogo()
+          setRemoveConfirmOpen(false)
+        }}
+        onCancel={() => setRemoveConfirmOpen(false)}
+      />
     </div>
   )
 }

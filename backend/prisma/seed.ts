@@ -848,19 +848,33 @@ const tripRows: TripRow[] = [
 ]
 
 async function main() {
-  let organization = await prisma.organization.findFirst({ where: { companyName: "Fleetline Demo" } })
-  if (!organization) {
-    organization = await prisma.organization.create({
-      data: {
-        companyName: "Fleetline Demo",
-        industry: "Logistics",
-        size: "SIZE_11_50",
-        country: "India",
-        subscriptionStatus: "active",
-        plan: "Growth",
-      },
-    })
+  // Company Profile fields are always overwritten on re-seed (same convention as roles/users
+  // below) so the demo org's Settings > Company Profile tab shows realistic filled-in data.
+  const companyProfile = {
+    logoUrl: "",
+    registeredAddress: "Plot 14, MIDC Industrial Area, Bhosari, Pune, Maharashtra 411026",
+    gstin: "27AABCF1234M1Z5",
+    contactEmail: "ops@fleetline.in",
+    contactPhone: "+91 20 4567 8900",
+    businessHoursStart: "09:00",
+    businessHoursEnd: "19:00",
+    timezone: "Asia/Kolkata",
+    defaultCurrency: "INR",
   }
+  const existingOrganization = await prisma.organization.findFirst({ where: { companyName: "Fleetline Demo" } })
+  const organization = existingOrganization
+    ? await prisma.organization.update({ where: { id: existingOrganization.id }, data: companyProfile })
+    : await prisma.organization.create({
+        data: {
+          companyName: "Fleetline Demo",
+          industry: "Logistics",
+          size: "SIZE_11_50",
+          country: "India",
+          subscriptionStatus: "active",
+          plan: "Growth",
+          ...companyProfile,
+        },
+      })
   const organizationId = organization.id
 
 interface RoleRow {

@@ -237,6 +237,17 @@ model Organization {
   subscriptionStatus SubscriptionStatus @default(trial)
   plan               String
 
+  // Company Profile tab (Settings) — optional since they're unset until an admin fills them in
+  logoUrl            String?
+  registeredAddress  String?
+  gstin              String?
+  contactEmail       String?
+  contactPhone       String?
+  businessHoursStart String?
+  businessHoursEnd   String?
+  timezone           String?
+  defaultCurrency    String?
+
   settings OrganizationSettings?
   users    User[]
   roles    Role[]

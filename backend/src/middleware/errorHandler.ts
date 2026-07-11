@@ -19,7 +19,16 @@ export function notFoundHandler(req: Request, res: Response) {
   res.status(404).json({ error: "not_found", message: `No route for ${req.method} ${req.path}` })
 }
 
+function isPayloadTooLarge(err: unknown): boolean {
+  return typeof err === "object" && err !== null && "type" in err && (err as { type?: unknown }).type === "entity.too.large"
+}
+
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
+  if (isPayloadTooLarge(err)) {
+    res.status(413).json({ error: "payload_too_large", message: "That upload is too large. Please use a file under 5MB." })
+    return
+  }
+
   if (err instanceof NotFoundError) {
     res.status(404).json({ error: "not_found", message: err.message })
     return

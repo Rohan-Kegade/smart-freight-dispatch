@@ -81,3 +81,52 @@ export async function getComplianceThresholds(organizationId: string): Promise<C
   const row = await getOrCreateSettingsRow(organizationId)
   return { maxDutyHoursPerDay: row.maxDutyHoursPerDay, maxDutyHoursPerWeek: row.maxDutyHoursPerWeek }
 }
+
+export interface CompanyProfile {
+  companyName: string
+  logoUrl: string
+  registeredAddress: string
+  gstin: string
+  contactEmail: string
+  contactPhone: string
+  businessHoursStart: string
+  businessHoursEnd: string
+  timezone: string
+  defaultCurrency: string
+}
+
+function toCompanyProfile(org: {
+  companyName: string
+  logoUrl: string | null
+  registeredAddress: string | null
+  gstin: string | null
+  contactEmail: string | null
+  contactPhone: string | null
+  businessHoursStart: string | null
+  businessHoursEnd: string | null
+  timezone: string | null
+  defaultCurrency: string | null
+}): CompanyProfile {
+  return {
+    companyName: org.companyName,
+    logoUrl: org.logoUrl ?? "",
+    registeredAddress: org.registeredAddress ?? "",
+    gstin: org.gstin ?? "",
+    contactEmail: org.contactEmail ?? "",
+    contactPhone: org.contactPhone ?? "",
+    businessHoursStart: org.businessHoursStart ?? "",
+    businessHoursEnd: org.businessHoursEnd ?? "",
+    timezone: org.timezone ?? "",
+    defaultCurrency: org.defaultCurrency ?? "",
+  }
+}
+
+export async function getCompanyProfile(organizationId: string): Promise<CompanyProfile> {
+  const org = await prisma.organization.findUniqueOrThrow({ where: { id: organizationId } })
+  return toCompanyProfile(org)
+}
+
+export async function updateCompanyProfile(organizationId: string, patch: Partial<CompanyProfile>): Promise<CompanyProfile> {
+  const org = await prisma.organization.update({ where: { id: organizationId }, data: patch })
+  return toCompanyProfile(org)
+}

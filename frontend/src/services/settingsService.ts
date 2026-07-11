@@ -4,8 +4,9 @@ import type { AppSettings, ComplianceThresholds, IntegrationConfig, MatchingConf
 
 // In-memory store standing in for a backend — same shape/pattern as clientService.ts /
 // scheduledRouteService.ts, so swapping for real API calls later is a same-signature diff.
-// Matching Engine config is the one section that's real (backend-persisted via
-// OrganizationSettings.matching) — the other 6 tabs stay on this in-memory store.
+// Matching Engine config and Company Profile are real (backend-persisted via
+// OrganizationSettings.matching and Organization respectively) — the other 5 tabs stay on
+// this in-memory store.
 let store: AppSettings = clone(defaultSettings)
 
 function clone(s: AppSettings): AppSettings {
@@ -31,14 +32,15 @@ function touch() {
 }
 
 export async function getSettings(): Promise<AppSettings> {
-  const matching = await loadMatchingConfig()
-  return settle({ ...clone(store), matching })
+  const [matching, company] = await Promise.all([loadMatchingConfig(), loadCompanyProfile()])
+  return { ...clone(store), matching, company }
 }
 
 export async function updateCompany(patch: Partial<AppSettings["company"]>): Promise<AppSettings["company"]> {
-  store.company = { ...store.company, ...patch }
+  const updated = await apiPut<AppSettings["company"]>("/api/organization-settings/profile", patch)
+  store.company = updated
   touch()
-  return settle({ ...store.company })
+  return updated
 }
 
 export async function updateMatchingConfig(patch: Partial<MatchingConfig>): Promise<MatchingConfig> {
@@ -116,6 +118,14 @@ export async function loadMatchingConfig(): Promise<MatchingConfig> {
   matchingCache = config
   store.matching = config
   return config
+}
+
+// Company Profile is also real (backend-persisted via Organization). Nothing outside the
+// Preferences tab reads it, so unlike matching there's no need for a sync cache/reader.
+export async function loadCompanyProfile(): Promise<AppSettings["company"]> {
+  const profile = await apiGet<AppSettings["company"]>("/api/organization-settings/profile")
+  store.company = profile
+  return profile
 }
 
 export function getMatchingConfigSync(): MatchingConfig {

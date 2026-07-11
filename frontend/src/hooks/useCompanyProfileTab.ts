@@ -2,8 +2,11 @@ import { useCallback, useEffect, useState } from "react"
 import i18n from "@/i18n"
 import { useToast } from "@/hooks/useToast"
 import { getSettings, updateCompany } from "@/services/settingsService"
+import { errorMessage } from "@/services/apiClient"
 import { validateCompanyProfile, type CompanyProfileErrors } from "@/lib/settings-utils"
 import type { CompanyProfile } from "@/types/settings"
+
+const MAX_LOGO_BYTES = 5 * 1024 * 1024
 
 export function useCompanyProfileTab() {
   const { toast, showToast } = useToast()
@@ -30,11 +33,20 @@ export function useCompanyProfileTab() {
     setForm((f) => (f ? { ...f, [key]: value } : f))
   }, [])
 
-  const onLogoFile = useCallback((file: File) => {
-    const reader = new FileReader()
-    reader.onload = () => setField("logoUrl", String(reader.result))
-    reader.readAsDataURL(file)
-  }, [setField])
+  const onLogoFile = useCallback(
+    (file: File) => {
+      if (file.size > MAX_LOGO_BYTES) {
+        showToast(i18n.t("⚠ Logo must be under 5MB", { ns: "settings" }))
+        return
+      }
+      const reader = new FileReader()
+      reader.onload = () => setField("logoUrl", String(reader.result))
+      reader.readAsDataURL(file)
+    },
+    [setField, showToast]
+  )
+
+  const removeLogo = useCallback(() => setField("logoUrl", ""), [setField])
 
   const errors: CompanyProfileErrors = form ? validateCompanyProfile(form) : {}
   const dirty = !!form && !!saved && JSON.stringify(form) !== JSON.stringify(saved)
@@ -52,6 +64,8 @@ export function useCompanyProfileTab() {
       setSaved(updated)
       setForm(updated)
       showToast(i18n.t("✓ Company profile saved", { ns: "settings" }))
+    } catch (err) {
+      showToast(`⚠ ${errorMessage(err)}`)
     } finally {
       setSaving(false)
     }
@@ -62,7 +76,7 @@ export function useCompanyProfileTab() {
     setAttempted(false)
   }, [saved])
 
-  return { toast, loading, form, errors: attempted ? errors : {}, dirty, saving, setField, onLogoFile, save, cancel }
+  return { toast, loading, form, errors: attempted ? errors : {}, dirty, saving, setField, onLogoFile, removeLogo, save, cancel }
 }
 
 export type UseCompanyProfileTab = ReturnType<typeof useCompanyProfileTab>
