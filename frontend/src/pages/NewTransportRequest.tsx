@@ -71,6 +71,7 @@ export function NewTransportRequest() {
 
         <ActionBar
           savedCount={tr.savedCount}
+          saving={tr.saving}
           onViewAll={tr.onViewAll}
           onSaveDraft={tr.onSaveDraft}
           onSaveLater={tr.onSaveLater}

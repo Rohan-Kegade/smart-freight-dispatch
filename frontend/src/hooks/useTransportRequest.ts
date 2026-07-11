@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { blankRequestForm, mockParse, mockTranscript } from "@/lib/transport-request-utils"
 import { getClientRate, getClients } from "@/services/clientService"
 import { clientTypeMeta } from "@/lib/client-utils"
+import { createRequest, deleteRequest, mapFormToRequestPayload, updateRequest } from "@/services/requestService"
+import { errorMessage } from "@/services/apiClient"
 import type { Client } from "@/types/client"
 import type { VehicleType } from "@/types/vehicle"
 import type {
@@ -17,6 +20,7 @@ import type {
 } from "@/types/transport-request"
 
 export function useTransportRequest() {
+  const navigate = useNavigate()
   const [mode, setMode] = useState<RequestMode>("ai")
   const [aiText, setAiTextState] = useState("")
   const [mic, setMic] = useState<MicState>("idle")
@@ -38,7 +42,11 @@ export function useTransportRequest() {
 
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const undoSnapshot = useRef<RequestForm | null>(null)
+  const undoSnapshot = useRef<{ form: RequestForm; savedId: string } | null>(null)
+  // Tracks the backend row for the request currently being edited on this page — first save
+  // POSTs, subsequent saves on the same in-progress form PUT instead of creating duplicates.
+  const savedRequestId = useRef<string | null>(null)
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -167,16 +175,17 @@ export function useTransportRequest() {
   }, [])
 
   const clientMatches = useMemo(() => {
-    const q = form.clientName.toLowerCase()
-    if (!q) return []
-    return clients
-      .filter((c) => c.companyName.toLowerCase().includes(q) && c.companyName.toLowerCase() !== q)
-      .slice(0, 4)
-      .map((c) => ({ id: c.id, name: c.companyName, sub: `${clientTypeMeta[c.clientType].label} · ${c.primaryContact.name}` }))
+    const q = form.clientName.trim().toLowerCase()
+    const pool = q ? clients.filter((c) => c.companyName.toLowerCase().includes(q)) : clients
+    return pool.slice(0, 6).map((c) => ({ id: c.id, name: c.companyName, sub: `${clientTypeMeta[c.clientType].label} · ${c.primaryContact.name}` }))
   }, [clients, form.clientName])
-  // Keep the dropdown open even with zero matches so "Add new client" stays reachable
-  // for a genuinely new company name — that's the exact case it exists to handle.
-  const showClientDrop = clientFocus && form.clientName.length > 0
+  // An exact (case-insensitive) name match means "Add new client" would just create a
+  // duplicate — hide it in that case and let the user pick the existing row instead.
+  const hasExactClientMatch = useMemo(
+    () => clients.some((c) => c.companyName.toLowerCase() === form.clientName.trim().toLowerCase()),
+    [clients, form.clientName]
+  )
+  const showClientDrop = clientFocus
 
   const onClientNameChange = useCallback(
     (value: string) => {
@@ -230,35 +239,80 @@ export function useTransportRequest() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedClient, form.prefVehicle])
 
-  const reqId = savedCount + 4820
+  const shortId = (id: string) => `REQ-${id.slice(-6).toUpperCase()}`
 
-  const onSaveDraft = useCallback(() => {
-    showToast(`📝 Draft saved — request #${reqId} kept as draft`)
-  }, [reqId, showToast])
+  /** POSTs on the first save for this in-progress form, PUTs on every save after that —
+   *  avoids creating a duplicate row every time the user hits Save Draft again. */
+  const persistRequest = useCallback(
+    async (status: "draft" | "pending") => {
+      if (!selectedClient) {
+        showToast("⚠ Pick a client from the list (or add a new one) before saving")
+        return null
+      }
+      const payload = mapFormToRequestPayload(form, selectedClient.id, status)
+      const saved = savedRequestId.current
+        ? await updateRequest(savedRequestId.current, payload)
+        : await createRequest(payload)
+      savedRequestId.current = saved.id
+      return saved
+    },
+    [form, selectedClient, showToast]
+  )
 
-  const onSaveLater = useCallback(() => {
-    const id = reqId
-    undoSnapshot.current = form
-    setSavedCount((c) => c + 1)
-    clearForm()
-    showToast(`Request #${id} saved as Pending Match. Ready for next request.`, "Undo")
-  }, [reqId, form, clearForm, showToast])
+  const onSaveDraft = useCallback(async () => {
+    setSaving(true)
+    try {
+      const saved = await persistRequest("draft")
+      if (saved) showToast(`📝 Draft saved — request ${shortId(saved.id)} kept as draft`)
+    } catch (err) {
+      showToast(`⚠ ${errorMessage(err)}`)
+    } finally {
+      setSaving(false)
+    }
+  }, [persistRequest, showToast])
 
-  const onSaveMatch = useCallback(() => {
-    const id = reqId
-    setSavedCount((c) => c + 1)
-    showToast(`Request #${id} saved — redirecting to matching…`, "Cancel")
-  }, [reqId, showToast])
+  const onSaveLater = useCallback(async () => {
+    setSaving(true)
+    try {
+      const saved = await persistRequest("pending")
+      if (!saved) return
+      undoSnapshot.current = { form, savedId: saved.id }
+      savedRequestId.current = null
+      setSavedCount((c) => c + 1)
+      clearForm()
+      showToast(`Request ${shortId(saved.id)} saved as Pending Match. Ready for next request.`, "Undo")
+    } catch (err) {
+      showToast(`⚠ ${errorMessage(err)}`)
+    } finally {
+      setSaving(false)
+    }
+  }, [persistRequest, form, clearForm, showToast])
 
-  const onViewAll = useCallback(() => showToast("▸ Opening Requests list…"), [showToast])
+  const onSaveMatch = useCallback(async () => {
+    setSaving(true)
+    try {
+      const saved = await persistRequest("pending")
+      if (!saved) return
+      showToast(`Request ${shortId(saved.id)} saved — redirecting to matching…`)
+      navigate(`/match/${saved.id}`)
+    } catch (err) {
+      showToast(`⚠ ${errorMessage(err)}`)
+    } finally {
+      setSaving(false)
+    }
+  }, [persistRequest, showToast, navigate])
+
+  const onViewAll = useCallback(() => navigate("/requests"), [navigate])
 
   const onToastAction = useCallback(() => {
     if (toastAction === "Undo" && undoSnapshot.current) {
-      setForm(undoSnapshot.current)
+      const { form: restoredForm, savedId } = undoSnapshot.current
+      setForm(restoredForm)
       setSavedCount((c) => Math.max(0, c - 1))
       setMode("manual")
       setToast("")
       setToastAction("")
+      deleteRequest(savedId).catch(() => undefined)
       showToast("↩ Request restored")
     } else if (toastAction === "Cancel") {
       showToast("✖ Redirect cancelled")
@@ -312,6 +366,7 @@ export function useTransportRequest() {
     onClientBlur,
     onClientNameChange,
     clientMatches,
+    hasExactClientMatch,
     showClientDrop,
     selectedClient,
     onPickClient,
@@ -321,6 +376,7 @@ export function useTransportRequest() {
     onQuickAddCreated,
 
     savedCount,
+    saving,
     toast,
     toastAction,
     onToastAction,

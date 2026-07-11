@@ -33,6 +33,7 @@ const cargoCategoryColors: Record<CargoCategory, TagColor> = {
   Fragile: { bg: "var(--status-amber-bg)", color: "var(--status-amber-fg)" },
   Liquid: { bg: "var(--status-blue-bg)", color: "var(--status-blue-fg)" },
   "Standard Dry": { bg: "var(--status-grey-bg)", color: "var(--status-grey-fg)" },
+  Livestock: { bg: "var(--status-green-bg)", color: "var(--status-green-fg)" },
 }
 
 export function cargoCategoryColor(category: CargoCategory): TagColor {

@@ -2,7 +2,7 @@ export type RequestStatus = "draft" | "pending" | "scheduled" | "inprogress" | "
 
 export type RequestPriority = "standard" | "urgent" | "critical"
 
-export type CargoCategory = "Perishable" | "Fragile" | "Hazmat" | "Liquid" | "ODC" | "Standard Dry"
+export type CargoCategory = "Perishable" | "Fragile" | "Hazmat" | "Liquid" | "ODC" | "Standard Dry" | "Livestock"
 
 export type InProgFilter = "all" | "ontime" | "delayed"
 

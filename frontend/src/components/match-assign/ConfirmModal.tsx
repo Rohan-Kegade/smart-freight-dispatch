@@ -6,6 +6,8 @@ import type { ModalStage, SelectedAssignment } from "@/types/match-assign"
 interface ConfirmModalProps {
   sel: SelectedAssignment
   stage: ModalStage
+  reqId: string
+  clientName: string
   pickup: string
   drop: string
   notifyDriver: boolean
@@ -38,6 +40,8 @@ function CheckboxRow({ checked, onToggle, title, subtitle }: { checked: boolean;
 export function ConfirmModal({
   sel,
   stage,
+  reqId,
+  clientName,
   pickup,
   drop,
   notifyDriver,
@@ -61,7 +65,7 @@ export function ConfirmModal({
             <div className="mb-3.5 flex items-start justify-between gap-2.5">
               <div>
                 <div className="text-[17px] font-extrabold tracking-tight">Confirm assignment</div>
-                <div className="mt-0.5 text-[12.5px] text-[var(--text-subtle)]">Review before assigning REQ-1042</div>
+                <div className="mt-0.5 text-[12.5px] text-[var(--text-subtle)]">Review before assigning {reqId}</div>
               </div>
               <button onClick={onClose} className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg border-none bg-[var(--surface-page)] text-[var(--text-muted)]">
                 <X className="size-[18px]" strokeWidth={2} />
@@ -110,7 +114,7 @@ export function ConfirmModal({
                 checked={notifyClient}
                 onToggle={onToggleNotifyClient}
                 title="Notify client with confirmation"
-                subtitle="Emails Amul Dairy the booking confirmation"
+                subtitle={`Emails ${clientName} the booking confirmation`}
               />
             </div>
 
@@ -133,7 +137,7 @@ export function ConfirmModal({
             </div>
             <div className="mt-4 text-lg font-extrabold tracking-tight">Assigned!</div>
             <div className="mt-1.5 text-[13.5px] leading-[1.5] text-[var(--text-muted)]">
-              Request <span className="font-mono font-bold text-[var(--text-body)]">REQ-1042</span> is now{" "}
+              Request <span className="font-mono font-bold text-[var(--text-body)]">{reqId}</span> is now{" "}
               <span className="font-bold text-[var(--status-green-fg)]">Scheduled</span>.
               <br />
               {sel.plate} · {sel.driver} · {sel.slot}
@@ -144,11 +148,11 @@ export function ConfirmModal({
                 Close
               </button>
               <Link
-                to="/schedule"
+                to="/tracking"
                 className="flex flex-[2] items-center justify-center gap-[7px] rounded-[10px] border-none bg-[var(--status-blue-dot)] py-2.5 text-[13.5px] font-bold text-white no-underline shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
               >
                 <LayoutGrid className="size-4" strokeWidth={2} />
-                View on Gantt chart
+                View in Trip Tracking
               </Link>
             </div>
           </div>

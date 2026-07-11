@@ -1,25 +1,34 @@
-import { useCallback, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useNavigate, useParams } from "react-router-dom"
 import { useToast } from "@/hooks/useToast"
-import { excludedCandidates, matchRecommendations } from "@/lib/mock-data/match-assign"
+import { overrideReasonOptions } from "@/lib/mock-data/match-assign"
 import { marginMeta, marginPct } from "@/lib/match-utils"
 import { computeMatchScore } from "@/lib/match-scoring"
-import { getMatchingConfigSync } from "@/services/settingsService"
-import type { MatchRecommendation, ModalStage, OverrideForm, PanelTab, SelectedAssignment, SortKey } from "@/types/match-assign"
-
-const typeNameByKey: Record<string, string> = {
-  mini: "Mini Truck",
-  flatbed: "Flatbed",
-  reefer: "Refrigerated",
-  container: "Container Trailer",
-  van: "Van",
-}
+import { getMatchingConfigSync, loadMatchingConfig } from "@/services/settingsService"
+import { confirmMatch, getCandidates, getRequestSummary, type CandidatesResult } from "@/services/matchService"
+import { errorMessage } from "@/services/apiClient"
+import { getVehicles } from "@/services/vehicleService"
+import { getDrivers } from "@/services/driverService"
+import { typeLabels } from "@/lib/vehicle-utils"
+import type { OverrideOption } from "@/components/match-assign/ManualOverrideCard"
+import type { MatchRecommendation, ModalStage, OverrideForm, PanelTab, RequestSummary, SelectedAssignment, SortKey } from "@/types/match-assign"
 
 function blankOverride(): OverrideForm {
   return { type: "", vehicle: "", driver: "", reason: "" }
 }
 
 export function useMatchAssign() {
+  const { requestId } = useParams<{ requestId: string }>()
+  const navigate = useNavigate()
   const { toast, showToast } = useToast()
+
+  const [summary, setSummary] = useState<RequestSummary | null>(null)
+  const [candidates, setCandidates] = useState<CandidatesResult | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
+
+  const [vehicleOptions, setVehicleOptions] = useState<(OverrideOption & { type: string })[]>([])
+  const [driverOptions, setDriverOptions] = useState<OverrideOption[]>([])
 
   const [summaryOpen, setSummaryOpen] = useState(false)
   const [sort, setSort] = useState<SortKey>("best")
@@ -33,27 +42,55 @@ export function useMatchAssign() {
   const [modalStage, setModalStage] = useState<ModalStage>("confirm")
   const [notifyDriver, setNotifyDriver] = useState(true)
   const [notifyClient, setNotifyClient] = useState(true)
+  const [confirming, setConfirming] = useState(false)
 
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  // Bumped on rerun so the score recompute below picks up any Matching Engine weight
-  // changes made in Settings since this screen was last scored.
+  // Bumped whenever candidates are (re)loaded so the score recompute below re-reads Settings →
+  // Matching Engine's current weights (getMatchingConfigSync() is a cached sync reader).
   const [scoreVersion, setScoreVersion] = useState(0)
+  const selectedCandidate = useRef<MatchRecommendation | null>(null)
+
+  const load = useCallback(async () => {
+    if (!requestId) return
+    setError("")
+    try {
+      const [summaryRes, candidatesRes, vehicles, drivers] = await Promise.all([
+        getRequestSummary(requestId),
+        getCandidates(requestId),
+        getVehicles(),
+        getDrivers(),
+        loadMatchingConfig(),
+      ])
+      setSummary(summaryRes)
+      setCandidates(candidatesRes)
+      setVehicleOptions(
+        vehicles
+          .filter((v) => v.status === "idle")
+          .map((v) => ({ id: v.id, label: `${v.regNo} · ${typeLabels[v.type]}`, type: v.type }))
+      )
+      setDriverOptions(drivers.filter((d) => d.status === "idle").map((d) => ({ id: d.id, label: d.name })))
+      setScoreVersion((v) => v + 1)
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setLoading(false)
+    }
+  }, [requestId])
+
+  useEffect(() => {
+    load()
+  }, [load])
 
   const toggleSummary = useCallback(() => setSummaryOpen((v) => !v), [])
-  const onEditReq = useCallback(() => showToast("▸ Opening request form…"), [showToast])
+  const onEditReq = useCallback(() => showToast("▸ Editing an existing request isn't supported yet"), [showToast])
 
   const onRerun = useCallback(() => {
-    setRerunning((current) => {
-      if (current) return current
-      const t = setTimeout(() => {
-        setRerunning(false)
-        setScoreVersion((v) => v + 1)
-        showToast("✨ Matching re-run — 4 recommendations updated")
-      }, 1500)
-      timers.current.push(t)
-      return true
+    if (rerunning) return
+    setRerunning(true)
+    load().finally(() => {
+      setRerunning(false)
+      showToast("✨ Matching re-run against current fleet availability")
     })
-  }, [showToast])
+  }, [rerunning, load, showToast])
 
   const toggleBreakdown = useCallback((id: string) => {
     setBreakdowns((b) => {
@@ -82,6 +119,7 @@ export function useMatchAssign() {
 
   const confirmRecommendation = useCallback(
     (r: MatchRecommendation) => {
+      selectedCandidate.current = r
       const m = marginMeta(r.cost, r.quoted)
       openModal({
         plate: r.plate,
@@ -103,19 +141,59 @@ export function useMatchAssign() {
       showToast("⚠ Select a reason for the manual override first")
       return
     }
+    if (!ov.vehicle || !ov.driver) {
+      showToast("⚠ Pick a specific vehicle and driver for a manual override")
+      return
+    }
+    const vehicle = vehicleOptions.find((v) => v.id === ov.vehicle)
+    const driver = driverOptions.find((d) => d.id === ov.driver)
+    if (!vehicle || !driver) return
+
+    const quoted = candidates?.recommendations[0]?.quoted ?? 0
+    // Manual overrides pick a vehicle the algorithm didn't rank — there's no computed cost for
+    // it, so the quoted rate is used as a neutral (zero-margin) placeholder rather than a guess.
+    const cost = quoted
+    const m = marginMeta(cost, quoted)
+
+    selectedCandidate.current = {
+      id: vehicle.id,
+      driverId: driver.id,
+      rank: 0,
+      score: 0,
+      factors: { proximity: 0, capacityFit: 0, cargoCompatibility: 0, certificationMatch: 0, costMargin: 0, vehicleIdleTime: 0, dutyHoursBuffer: 0 },
+      plate: vehicle.label.split(" · ")[0],
+      type: vehicle.type as MatchRecommendation["type"],
+      typeName: typeLabels[vehicle.type as keyof typeof typeLabels],
+      capacity: "",
+      driver: driver.label,
+      initials: "",
+      certs: [],
+      slot: "",
+      slotFit: [0, 0, 0, 0],
+      explanation: "",
+      cost,
+      quoted,
+      breakdown: [],
+      warnings: [],
+      driverMeta: "",
+      confidenceNote: "",
+      slotNote: "",
+      specs: [],
+    }
+
     openModal({
-      plate: ov.vehicle || "Manually selected vehicle",
-      typeName: ov.type ? typeNameByKey[ov.type] : "Any type",
-      driver: ov.driver || "Manually selected driver",
-      slot: "Today, 14:30 → est. 20:30",
-      cost: "₹19,000",
-      margin: "+₹3,000",
-      marginColor: "var(--status-green-dot)",
+      plate: vehicle.label.split(" · ")[0],
+      typeName: typeLabels[vehicle.type as keyof typeof typeLabels],
+      driver: driver.label,
+      slot: "Manually selected — confirm availability directly",
+      cost: `₹${cost.toLocaleString("en-IN")}`,
+      margin: m.label,
+      marginColor: m.color,
       isOverride: true,
       overrideReason: ov.reason,
-      typeIcon: "reefer",
+      typeIcon: vehicle.type as MatchRecommendation["type"],
     })
-  }, [ov, openModal, showToast])
+  }, [ov, vehicleOptions, driverOptions, candidates, openModal, showToast])
 
   const openDrawer = useCallback((id: string) => setDrawerId(id), [])
   const closeDrawer = useCallback(() => setDrawerId(null), [])
@@ -130,15 +208,37 @@ export function useMatchAssign() {
 
   const toggleNotifyDriver = useCallback(() => setNotifyDriver((v) => !v), [])
   const toggleNotifyClient = useCallback(() => setNotifyClient((v) => !v), [])
-  const onFinalConfirm = useCallback(() => setModalStage("done"), [])
+
+  const onFinalConfirm = useCallback(async () => {
+    const chosen = selectedCandidate.current
+    if (!requestId || !chosen) return
+    setConfirming(true)
+    try {
+      const isOverride = !!modalSel?.isOverride
+      await confirmMatch(requestId, {
+        vehicleId: chosen.id,
+        driverId: chosen.driverId,
+        scoreSnapshot: isOverride ? { override: true, reason: modalSel?.overrideReason } : { factors: chosen.factors, score: chosen.score },
+        cost: chosen.cost,
+        isOverride,
+        overrideReason: modalSel?.overrideReason,
+      })
+      setModalStage("done")
+    } catch (err) {
+      showToast(`⚠ ${errorMessage(err)}`)
+    } finally {
+      setConfirming(false)
+    }
+  }, [requestId, modalSel, showToast])
 
   // Score comes from the Matching Engine's configured weights (Settings → Matching Engine
   // Configuration) applied to each candidate's per-factor scores, not a hardcoded number.
   const scored = useMemo(() => {
     const weights = getMatchingConfigSync().weights
-    return matchRecommendations.map((r) => ({ ...r, score: computeMatchScore(r.factors, weights) }))
+    const recs = candidates?.recommendations ?? []
+    return recs.map((r) => ({ ...r, score: computeMatchScore(r.factors, weights) }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scoreVersion])
+  }, [candidates, scoreVersion])
 
   const recs = useMemo(() => {
     const list = [...scored]
@@ -151,7 +251,16 @@ export function useMatchAssign() {
 
   const drawerRec = useMemo(() => (drawerId ? (scored.find((r) => r.id === drawerId) ?? null) : null), [scored, drawerId])
 
+  const filteredVehicleOptions = useMemo(
+    () => (ov.type ? vehicleOptions.filter((v) => v.type === ov.type) : vehicleOptions),
+    [vehicleOptions, ov.type]
+  )
+
   return {
+    loading,
+    error,
+    summary,
+
     toast,
     showToast,
 
@@ -173,10 +282,13 @@ export function useMatchAssign() {
     ov,
     setOvField,
     onOverrideConfirm,
+    vehicleOptions: filteredVehicleOptions,
+    driverOptions,
+    overrideReasonOptions,
 
     tab,
     setTab,
-    excluded: excludedCandidates,
+    excluded: candidates?.excluded ?? [],
 
     drawerRec,
     openDrawer,
@@ -186,6 +298,7 @@ export function useMatchAssign() {
     modalSel,
     modalStage,
     modalOpen: !!modalSel,
+    confirming,
     confirmRecommendation,
     closeModal,
     notifyDriver,
@@ -193,6 +306,8 @@ export function useMatchAssign() {
     toggleNotifyDriver,
     toggleNotifyClient,
     onFinalConfirm,
+
+    onViewAll: () => navigate("/requests"),
   }
 }
 

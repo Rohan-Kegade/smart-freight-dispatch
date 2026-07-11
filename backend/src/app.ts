@@ -14,6 +14,7 @@ import { usersRouter } from "./routes/users.js"
 import { tripsRouter } from "./routes/trips.js"
 import { tripExceptionsRouter } from "./routes/tripExceptions.js"
 import { notificationsRouter } from "./routes/notifications.js"
+import { organizationSettingsRouter } from "./routes/organizationSettings.js"
 
 export function createApp() {
   const app = express()
@@ -40,6 +41,7 @@ export function createApp() {
   app.use("/api/trips", requireAuth, tripsRouter)
   app.use("/api/trip-exceptions", requireAuth, tripExceptionsRouter)
   app.use("/api/notifications", requireAuth, notificationsRouter)
+  app.use("/api/organization-settings", requireAuth, organizationSettingsRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

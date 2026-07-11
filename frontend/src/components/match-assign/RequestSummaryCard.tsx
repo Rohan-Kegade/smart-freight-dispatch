@@ -1,8 +1,9 @@
 import { ChevronDown, FileText, MoveRight } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { requestSummary } from "@/lib/mock-data/match-assign"
+import type { RequestSummary } from "@/types/match-assign"
 
 interface RequestSummaryCardProps {
+  summary: RequestSummary
   open: boolean
   onToggle: () => void
   onEdit: () => void
@@ -11,8 +12,8 @@ interface RequestSummaryCardProps {
 const categoryStyle = (label: string) =>
   label.startsWith("Perishable") ? { bg: "var(--status-cyan-bg)", color: "var(--status-cyan-fg)" } : { bg: "var(--status-amber-bg)", color: "var(--status-amber-fg)" }
 
-export function RequestSummaryCard({ open, onToggle, onEdit }: RequestSummaryCardProps) {
-  const req = requestSummary
+export function RequestSummaryCard({ summary, open, onToggle, onEdit }: RequestSummaryCardProps) {
+  const req = summary
 
   return (
     <div className="overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[0_1px_2px_rgba(16,24,40,.04)]">

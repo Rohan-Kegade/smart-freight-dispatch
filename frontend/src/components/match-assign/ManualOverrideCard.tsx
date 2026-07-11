@@ -1,7 +1,12 @@
 import { ChevronDown, Search } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { overrideDriverOptions, overrideReasonOptions, overrideVehicleOptions } from "@/lib/mock-data/match-assign"
+import { overrideReasonOptions } from "@/lib/mock-data/match-assign"
 import type { OverrideForm } from "@/types/match-assign"
+
+export interface OverrideOption {
+  id: string
+  label: string
+}
 
 interface ManualOverrideCardProps {
   open: boolean
@@ -9,11 +14,13 @@ interface ManualOverrideCardProps {
   ov: OverrideForm
   onOvField: <K extends keyof OverrideForm>(key: K, value: OverrideForm[K]) => void
   onConfirm: () => void
+  vehicleOptions: OverrideOption[]
+  driverOptions: OverrideOption[]
 }
 
 const selectClass = "w-full cursor-pointer appearance-none rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] py-2.5 pr-8 pl-3 text-[13px] text-[var(--text-body)]"
 
-export function ManualOverrideCard({ open, onToggle, ov, onOvField, onConfirm }: ManualOverrideCardProps) {
+export function ManualOverrideCard({ open, onToggle, ov, onOvField, onConfirm, vehicleOptions, driverOptions }: ManualOverrideCardProps) {
   return (
     <div className="rounded-[14px] border border-dashed border-[var(--border-default)] bg-[var(--surface-card)]">
       <button onClick={onToggle} className="flex w-full items-center justify-between gap-3 border-none bg-transparent px-[18px] py-3.5 text-left">
@@ -45,10 +52,10 @@ export function ManualOverrideCard({ open, onToggle, ov, onOvField, onConfirm }:
               <label className="mb-1.5 block text-xs font-semibold text-[var(--text-body)]">Specific vehicle</label>
               <div className="relative">
                 <select value={ov.vehicle} onChange={(e) => onOvField("vehicle", e.target.value)} className={selectClass}>
-                  <option value="">Any vehicle</option>
-                  {overrideVehicleOptions.map((o) => (
-                    <option key={o} value={o}>
-                      {o}
+                  <option value="">Select a vehicle…</option>
+                  {vehicleOptions.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.label}
                     </option>
                   ))}
                 </select>
@@ -59,10 +66,10 @@ export function ManualOverrideCard({ open, onToggle, ov, onOvField, onConfirm }:
               <label className="mb-1.5 block text-xs font-semibold text-[var(--text-body)]">Specific driver</label>
               <div className="relative">
                 <select value={ov.driver} onChange={(e) => onOvField("driver", e.target.value)} className={selectClass}>
-                  <option value="">Any driver</option>
-                  {overrideDriverOptions.map((o) => (
-                    <option key={o} value={o}>
-                      {o}
+                  <option value="">Select a driver…</option>
+                  {driverOptions.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.label}
                     </option>
                   ))}
                 </select>

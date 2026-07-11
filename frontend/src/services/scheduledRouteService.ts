@@ -17,7 +17,7 @@ import { expandRecurrence } from "@/lib/scheduled-route-utils"
 
 type ApiRecurrencePattern = "daily" | "weekly" | "customDays"
 type ApiExceptionType = "skip" | "substituteVehicle" | "substituteDriver" | "reschedule"
-type ApiCargoCategory = "Perishable" | "Fragile" | "Hazmat" | "Liquid" | "ODC" | "StandardDry"
+type ApiCargoCategory = "Perishable" | "Fragile" | "Hazmat" | "Liquid" | "ODC" | "StandardDry" | "Livestock"
 
 interface ApiRouteException {
   id: string

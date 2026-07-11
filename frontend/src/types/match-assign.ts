@@ -11,6 +11,7 @@ export type MatchFactorScores = Record<MatchingWeightKey, number>
 
 export interface MatchRecommendation {
   id: string
+  driverId: string
   rank: number
   score: number
   factors: MatchFactorScores
@@ -37,6 +38,25 @@ export interface MatchRecommendation {
 export interface ExcludedCandidate {
   id: string
   reason: string
+}
+
+export interface RequestSummary {
+  reqId: string
+  client: string
+  contact: string
+  phone: string
+  cargo: string
+  cargoShort: string
+  weight: string
+  volume: string
+  pickup: string
+  drop: string
+  distance: string
+  pickupTime: string
+  deliverBy: string
+  quoted: string
+  notes: string
+  categories: string[]
 }
 
 export type SortKey = "best" | "price" | "margin" | "soonest"

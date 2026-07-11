@@ -1,7 +1,8 @@
-import { apiGet } from "@/services/apiClient"
+import { apiDelete, apiGet, apiPost, apiPut } from "@/services/apiClient"
 import type { CargoCategory, RequestPriority, RequestStatus, TransportRequest } from "@/types/request"
+import type { RequestForm } from "@/types/transport-request"
 
-type ApiCargoCategory = "Perishable" | "Fragile" | "Hazmat" | "Liquid" | "ODC" | "StandardDry"
+type ApiCargoCategory = "Perishable" | "Fragile" | "Hazmat" | "Liquid" | "ODC" | "StandardDry" | "Livestock"
 
 interface ApiTransportRequest {
   id: string
@@ -31,7 +32,7 @@ function mapCategory(c: ApiCargoCategory): CargoCategory {
 /** Mirrors the mock data's "Today HH:MM" / "Tomorrow HH:MM" / "Yesterday HH:MM" convention that
  *  request-utils.ts's fDate filter string-matches against; anything further out falls back to a
  *  plain date, which the filter's "week" case already treats as "not yesterday" (i.e. included). */
-function formatPickup(iso: string): string {
+export function formatPickup(iso: string): string {
   const date = new Date(iso)
   const now = new Date()
   const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
@@ -71,4 +72,111 @@ function mapDbRequestToRequest(r: ApiTransportRequest): TransportRequest {
 export async function getRequests(): Promise<TransportRequest[]> {
   const res = await apiGet<ListResponse>("/api/requests?pageSize=100")
   return res.items.map(mapDbRequestToRequest)
+}
+
+export interface ApiRequestDetail extends ApiTransportRequest {
+  clientId: string
+  contactPerson: string
+  phone: string
+  categories: string[]
+  cargoDesc: string
+  specialNotes: string | null
+  weight: number
+  weightUnit: "kg" | "tons"
+  volume: number | null
+  volumeUnit: "cbm" | "ft"
+  deliveryMode: "fixed" | "flexible"
+  deliveryWindow: string | null
+  deliveryDT: string | null
+  budget: number | null
+}
+
+export async function getRequest(id: string): Promise<ApiRequestDetail> {
+  return apiGet<ApiRequestDetail>(`/api/requests/${id}`)
+}
+
+// Frontend cargo-category tags (shown in the multi-select) don't map 1:1 onto the backend's
+// CargoCategory enum — the labels are more descriptive than the enum values they represent.
+const categoryTagToEnum: Record<string, ApiCargoCategory> = {
+  "Perishable / Refrigerated": "Perishable",
+  Fragile: "Fragile",
+  Hazmat: "Hazmat",
+  Liquid: "Liquid",
+  "Oversized / ODC": "ODC",
+  "Standard Dry": "StandardDry",
+  Livestock: "Livestock",
+}
+
+export interface CreateRequestPayload {
+  status: "draft" | "pending"
+  priority: RequestPriority
+  clientId: string
+  clientName: string
+  contactPerson: string
+  phone: string
+  category: ApiCargoCategory
+  categories: string[]
+  cargoDesc: string
+  specialNotes: string | null
+  weight: number
+  weightUnit: "kg" | "tons"
+  volume: number | null
+  volumeUnit: "cbm" | "ft"
+  origin: string
+  dest: string
+  pickup: string
+  deliveryMode: "fixed" | "flexible"
+  deliveryWindow: string | null
+  deliveryDT: string | null
+  prefVehicleType: string | null
+  prefDriverName: string | null
+  budget: number | null
+  recurring: boolean
+  frequency: "daily" | "weekly" | "custom" | null
+}
+
+/** Maps the New Transport Request form + resolved client into the backend's create-request
+ *  payload shape. The primary `category` enum is derived from the first selected tag —
+ *  the full raw tag list still goes into `categories` (an untyped string[] column). */
+export function mapFormToRequestPayload(form: RequestForm, clientId: string, status: "draft" | "pending"): CreateRequestPayload {
+  const primaryTag = form.categories[0]
+  return {
+    status,
+    priority: form.priority,
+    clientId,
+    clientName: form.clientName,
+    contactPerson: form.contactPerson,
+    phone: form.phone,
+    category: (primaryTag && categoryTagToEnum[primaryTag]) || "StandardDry",
+    categories: form.categories,
+    cargoDesc: form.cargoDesc,
+    specialNotes: form.specialNotes || null,
+    weight: Number(form.weight) || 0,
+    weightUnit: form.weightUnit,
+    volume: form.volume ? Number(form.volume) : null,
+    volumeUnit: form.volumeUnit,
+    origin: form.pickup,
+    dest: form.drop,
+    pickup: form.pickupDT ? new Date(form.pickupDT).toISOString() : new Date().toISOString(),
+    deliveryMode: form.deliveryMode,
+    deliveryWindow: form.deliveryWindow || null,
+    deliveryDT: form.deliveryDT ? new Date(form.deliveryDT).toISOString() : null,
+    prefVehicleType: form.prefVehicle || null,
+    prefDriverName: form.prefDriver || null,
+    budget: form.budget ? Number(form.budget) : null,
+    recurring: form.recurring,
+    frequency: form.recurring ? form.frequency : null,
+  }
+}
+
+export async function createRequest(payload: CreateRequestPayload): Promise<ApiRequestDetail> {
+  return apiPost<ApiRequestDetail>("/api/requests", payload)
+}
+
+export async function updateRequest(id: string, payload: Partial<CreateRequestPayload>): Promise<ApiRequestDetail> {
+  return apiPut<ApiRequestDetail>(`/api/requests/${id}`, payload)
+}
+
+export async function deleteRequest(id: string): Promise<void> {
+  await apiDelete(`/api/requests/${id}`)
 }

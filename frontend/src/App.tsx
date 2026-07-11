@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom"
+import { Navigate, Route, Routes } from "react-router-dom"
 import { RequireAuth } from "@/components/auth/RequireAuth"
 import { RequireModuleAccess } from "@/components/auth/RequireModuleAccess"
 import { Landing } from "@/pages/Landing"
@@ -41,7 +41,10 @@ function App() {
         <Route path="/schedule" element={<RequireModuleAccess module="fleet"><VehicleSchedule /></RequireModuleAccess>} />
         <Route path="/requests" element={<RequireModuleAccess module="requests"><Requests /></RequireModuleAccess>} />
         <Route path="/requests/new" element={<RequireModuleAccess module="requests" action="create"><NewTransportRequest /></RequireModuleAccess>} />
-        <Route path="/match" element={<RequireModuleAccess module="matching"><MatchAssign /></RequireModuleAccess>} />
+        {/* The sidebar's "Match Engine" link has no request in hand yet — matching always starts from a
+            specific request, so send it to the Requests list (pre-filtered to Pending Match) to pick one. */}
+        <Route path="/match" element={<Navigate to="/requests" state={{ presetTab: "pending" }} replace />} />
+        <Route path="/match/:requestId" element={<RequireModuleAccess module="matching"><MatchAssign /></RequireModuleAccess>} />
         <Route path="/tracking" element={<RequireModuleAccess module="tripTracking"><TripTracking /></RequireModuleAccess>} />
         <Route path="/clients" element={<RequireModuleAccess module="clients"><ClientMaster /></RequireModuleAccess>} />
         <Route path="/recurring-routes" element={<RequireModuleAccess module="scheduledRoutes"><ScheduledRouteMaster /></RequireModuleAccess>} />

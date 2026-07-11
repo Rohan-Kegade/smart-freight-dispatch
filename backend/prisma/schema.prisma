@@ -71,6 +71,7 @@ enum CargoCategory {
   Liquid
   ODC
   StandardDry @map("Standard Dry")
+  Livestock
 }
 
 enum DayOfWeek {
@@ -576,6 +577,9 @@ model TransportRequest {
   vehicle   Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
   driverId  String?
   driver    Driver?  @relation(fields: [driverId], references: [id], onDelete: SetNull)
+
+  prefVehicleType VehicleType?
+  prefDriverName  String?
 
   rate   Float?
   budget Float?

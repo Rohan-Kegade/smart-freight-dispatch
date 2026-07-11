@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { useToast } from "@/hooks/useToast"
 import { errorMessage } from "@/services/apiClient"
 import { getRequests } from "@/services/requestService"
@@ -10,6 +11,7 @@ const PAGE_SIZE = 15
 type BulkStage = "run" | "done"
 
 export function useRequests() {
+  const navigate = useNavigate()
   const { toast, showToast } = useToast()
 
   const [requests, setRequests] = useState<TransportRequest[]>([])
@@ -219,9 +221,9 @@ export function useRequests() {
   )
   const onFindMatch = useCallback(
     (id: string) => {
-      showToast(`✨ Opening match recommendations for ${id}…`)
+      navigate(`/match/${id}`)
     },
-    [showToast]
+    [navigate]
   )
   const onEdit = useCallback(
     (id: string) => {

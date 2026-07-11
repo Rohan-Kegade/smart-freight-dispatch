@@ -22,8 +22,9 @@ export function Requests() {
   const location = useLocation()
 
   useEffect(() => {
-    const presetSearch = (location.state as { presetSearch?: string } | null)?.presetSearch
-    if (presetSearch) rq.onSearchChange(presetSearch)
+    const state = location.state as { presetSearch?: string; presetTab?: "pending" } | null
+    if (state?.presetSearch) rq.onSearchChange(state.presetSearch)
+    if (state?.presetTab) rq.setTab(state.presetTab)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

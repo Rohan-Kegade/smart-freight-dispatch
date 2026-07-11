@@ -8,6 +8,13 @@ export class NotFoundError extends Error {
   }
 }
 
+export class BadRequestError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = "BadRequestError"
+  }
+}
+
 export function notFoundHandler(req: Request, res: Response) {
   res.status(404).json({ error: "not_found", message: `No route for ${req.method} ${req.path}` })
 }
@@ -15,6 +22,11 @@ export function notFoundHandler(req: Request, res: Response) {
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
   if (err instanceof NotFoundError) {
     res.status(404).json({ error: "not_found", message: err.message })
+    return
+  }
+
+  if (err instanceof BadRequestError) {
+    res.status(400).json({ error: "bad_request", message: err.message })
     return
   }
 

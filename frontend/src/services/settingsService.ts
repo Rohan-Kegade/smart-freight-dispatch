@@ -1,8 +1,11 @@
+import { apiGet, apiPut } from "@/services/apiClient"
 import { defaultSettings } from "@/lib/mock-data/settings"
 import type { AppSettings, ComplianceThresholds, IntegrationConfig, MatchingConfig, NotificationConfig, RoleDefinition } from "@/types/settings"
 
 // In-memory store standing in for a backend — same shape/pattern as clientService.ts /
 // scheduledRouteService.ts, so swapping for real API calls later is a same-signature diff.
+// Matching Engine config is the one section that's real (backend-persisted via
+// OrganizationSettings.matching) — the other 6 tabs stay on this in-memory store.
 let store: AppSettings = clone(defaultSettings)
 
 function clone(s: AppSettings): AppSettings {
@@ -28,7 +31,8 @@ function touch() {
 }
 
 export async function getSettings(): Promise<AppSettings> {
-  return settle(clone(store))
+  const matching = await loadMatchingConfig()
+  return settle({ ...clone(store), matching })
 }
 
 export async function updateCompany(patch: Partial<AppSettings["company"]>): Promise<AppSettings["company"]> {
@@ -38,13 +42,11 @@ export async function updateCompany(patch: Partial<AppSettings["company"]>): Pro
 }
 
 export async function updateMatchingConfig(patch: Partial<MatchingConfig>): Promise<MatchingConfig> {
-  store.matching = {
-    weights: { ...store.matching.weights, ...(patch.weights ?? {}) },
-    hardConstraints: { ...store.matching.hardConstraints, ...(patch.hardConstraints ?? {}) },
-    recommendationCount: patch.recommendationCount ?? store.matching.recommendationCount,
-  }
+  const updated = await apiPut<MatchingConfig>("/api/organization-settings/matching", patch)
+  matchingCache = updated
+  store.matching = updated
   touch()
-  return settle({ weights: { ...store.matching.weights }, hardConstraints: { ...store.matching.hardConstraints }, recommendationCount: store.matching.recommendationCount })
+  return updated
 }
 
 export async function updateNotificationConfig(patch: Partial<NotificationConfig>): Promise<NotificationConfig> {
@@ -104,8 +106,21 @@ export function getComplianceThresholdsSync(): ComplianceThresholds {
   return { ...store.compliance }
 }
 
+// Matching config is real (backend-persisted), so a sync reader needs a cache — populated by
+// loadMatchingConfig()/getSettings()/updateMatchingConfig(). Falls back to the shipped default
+// until the first fetch resolves (mirrors the mock defaults every other section still uses).
+let matchingCache: MatchingConfig | null = null
+
+export async function loadMatchingConfig(): Promise<MatchingConfig> {
+  const config = await apiGet<MatchingConfig>("/api/organization-settings/matching")
+  matchingCache = config
+  store.matching = config
+  return config
+}
+
 export function getMatchingConfigSync(): MatchingConfig {
-  return { weights: { ...store.matching.weights }, hardConstraints: { ...store.matching.hardConstraints }, recommendationCount: store.matching.recommendationCount }
+  const config = matchingCache ?? store.matching
+  return { weights: { ...config.weights }, hardConstraints: { ...config.hardConstraints }, recommendationCount: config.recommendationCount }
 }
 
 export function getUserPreferencesSync(): AppSettings["preferences"] {
