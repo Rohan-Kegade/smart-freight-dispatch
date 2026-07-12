@@ -39,55 +39,60 @@ export function ScheduledRouteMaster() {
         />
 
         <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-[26px]">
-          <FilterRow
-            search={sm.search}
-            onSearchChange={sm.onSearchChange}
-            fStatus={sm.fStatus}
-            onStatusFilterChange={sm.onStatusFilterChange}
-            fPattern={sm.fPattern}
-            onPatternFilterChange={sm.onPatternFilterChange}
-            fClientId={sm.fClientId}
-            onClientFilterChange={sm.onClientFilterChange}
-            fVehicleType={sm.fVehicleType}
-            onVehicleTypeFilterChange={sm.onVehicleTypeFilterChange}
-            clients={sm.clients}
-            hasActiveFilters={sm.hasActiveFilters}
-            onClearFilters={sm.clearFilters}
-          />
-
-          {sm.loading ? (
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">{t("Loading scheduled routes…")}</div>
-          ) : sm.error ? (
-            <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{sm.error}</div>
+          {sm.drawerOpen ? (
+            <ScheduledRouteDrawer sm={sm} />
           ) : (
             <>
-              <ScheduledRouteTable
-                routes={sm.pageItems}
-                clientById={sm.clientById}
-                vehicleById={sm.vehicleById}
-                driverById={sm.driverById}
-                nextOccurrenceById={sm.nextOccurrenceById}
-                onRowClick={sm.openRoute}
-                onPause={sm.pause}
-                onEnd={sm.end}
-                onReactivate={sm.reactivate}
+              <FilterRow
+                search={sm.search}
+                onSearchChange={sm.onSearchChange}
+                fStatus={sm.fStatus}
+                onStatusFilterChange={sm.onStatusFilterChange}
+                fPattern={sm.fPattern}
+                onPatternFilterChange={sm.onPatternFilterChange}
+                fClientId={sm.fClientId}
+                onClientFilterChange={sm.onClientFilterChange}
+                fVehicleType={sm.fVehicleType}
+                onVehicleTypeFilterChange={sm.onVehicleTypeFilterChange}
+                clients={sm.clients}
+                hasActiveFilters={sm.hasActiveFilters}
+                onClearFilters={sm.clearFilters}
               />
 
-              <Pagination
-                currentPage={sm.currentPage}
-                totalPages={sm.totalPages}
-                filteredCount={sm.filteredCount}
-                pageSize={sm.pageSize}
-                onPrev={sm.prevPage}
-                onNext={sm.nextPage}
-                onGoTo={sm.goToPage}
-              />
+              {sm.loading ? (
+                <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">{t("Loading scheduled routes…")}</div>
+              ) : sm.error ? (
+                <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{sm.error}</div>
+              ) : (
+                <>
+                  <ScheduledRouteTable
+                    routes={sm.pageItems}
+                    clientById={sm.clientById}
+                    vehicleById={sm.vehicleById}
+                    driverById={sm.driverById}
+                    nextOccurrenceById={sm.nextOccurrenceById}
+                    onRowClick={sm.openRoute}
+                    onPause={sm.pause}
+                    onEnd={sm.end}
+                    onReactivate={sm.reactivate}
+                  />
+
+                  <Pagination
+                    currentPage={sm.currentPage}
+                    totalPages={sm.totalPages}
+                    filteredCount={sm.filteredCount}
+                    pageSize={sm.pageSize}
+                    onPrev={sm.prevPage}
+                    onNext={sm.nextPage}
+                    onGoTo={sm.goToPage}
+                  />
+                </>
+              )}
             </>
           )}
         </div>
       </main>
 
-      <ScheduledRouteDrawer sm={sm} />
       <NewScheduledRouteModal
         open={sm.addModalOpen}
         clients={sm.clients}

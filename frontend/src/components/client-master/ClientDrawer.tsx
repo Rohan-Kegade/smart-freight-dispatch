@@ -1,4 +1,4 @@
-import { X } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { StatusBadge } from "@/components/client-master/StatusBadge"
@@ -37,10 +37,15 @@ export function ClientDrawer({ cm }: ClientDrawerProps) {
   const hasErrors = Object.keys(cf.errors).length > 0
 
   return (
-    <>
-      <div className="fixed inset-0 z-[120] bg-[rgba(8,12,20,.45)]" onClick={cm.closeDrawer} />
-      <div className="animate-in slide-in-from-right fixed top-0 right-0 z-[130] flex h-screen w-screen flex-col bg-[var(--surface-card)] shadow-[-8px_0_40px_rgba(8,12,20,.18)] duration-200 sm:w-[460px] min-[900px]:w-[560px]">
-        <div className="flex flex-shrink-0 items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-[22px] py-[18px]">
+    <div className="flex flex-col rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)]">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-[22px] py-[18px]">
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            onClick={cm.closeDrawer}
+            className="flex size-[34px] flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:bg-[var(--surface-page)]"
+          >
+            <ArrowLeft className="size-[17px]" strokeWidth={2} />
+          </button>
           <div className="min-w-0">
             <div className="text-[11px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">{t("Client Detail")}</div>
             <div className="mt-[5px] flex items-center gap-2.5">
@@ -48,78 +53,72 @@ export function ClientDrawer({ cm }: ClientDrawerProps) {
               <StatusBadge status={cf.form.status} />
             </div>
           </div>
-          <button
-            onClick={cm.closeDrawer}
-            className="flex size-[34px] flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:bg-[var(--surface-page)]"
-          >
-            <X className="size-[17px]" strokeWidth={2} />
-          </button>
-        </div>
-
-        <div className="flex flex-shrink-0 gap-0.5 overflow-x-auto border-b border-[var(--border-subtle)] px-4">
-          {tabs.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => cm.setActiveTab(t.key)}
-              className={cn(
-                "border-none bg-transparent px-3 py-[13px] text-[13px] font-bold whitespace-nowrap",
-                cm.activeTab === t.key ? "text-[var(--status-blue-dot)] shadow-[inset_0_-2px_0_#2563eb]" : "text-[var(--text-subtle)]"
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-[22px] py-5">
-          {cm.activeTab === "basic" && <BasicInfoTab form={cf.form} errors={cf.errors} setFormField={cf.setFormField} />}
-          {cm.activeTab === "contacts" && (
-            <ContactsTab
-              form={cf.form}
-              errors={cf.errors}
-              setPrimaryContactField={cf.setPrimaryContactField}
-              addContact={cf.addContact}
-              updateContact={cf.updateContact}
-              removeContact={cf.removeContact}
-            />
-          )}
-          {cm.activeTab === "contract" && isContracted && (
-            <ContractRatesTab
-              form={cf.form}
-              errors={cf.errors}
-              setFormField={cf.setFormField}
-              addRateRow={cf.addRateRow}
-              updateRateRow={cf.updateRateRow}
-              removeRateRow={cf.removeRateRow}
-              togglePreferredVehicle={cf.togglePreferredVehicle}
-            />
-          )}
-          {cm.activeTab === "history" && <RequestHistoryTab requests={clientRequests} />}
-          {cm.activeTab === "stats" && <StatsTab stats={stats} />}
-        </div>
-
-        <div className="flex flex-shrink-0 items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--surface-card)] px-[22px] py-3.5">
-          {hasErrors ? (
-            <span className="text-xs font-semibold text-[var(--status-red-fg)]">{t("{{count}} field(s) need attention", { count: Object.keys(cf.errors).length })}</span>
-          ) : (
-            <span className="text-xs text-[var(--text-subtle)]">{t("Changes apply on save")}</span>
-          )}
-          <div className="flex flex-shrink-0 gap-[9px]">
-            <button
-              onClick={cm.closeDrawer}
-              className="rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
-            >
-              {tCommon("cancel")}
-            </button>
-            <button
-              onClick={cm.saveDrawer}
-              className="rounded-[10px] border-none bg-[var(--status-blue-dot)] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
-            >
-              {t("Save Changes")}
-            </button>
-          </div>
         </div>
       </div>
-    </>
+
+      <div className="flex flex-shrink-0 gap-0.5 overflow-x-auto border-b border-[var(--border-subtle)] px-4">
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            onClick={() => cm.setActiveTab(t.key)}
+            className={cn(
+              "border-none bg-transparent px-3 py-[13px] text-[13px] font-bold whitespace-nowrap",
+              cm.activeTab === t.key ? "text-[var(--status-blue-dot)] shadow-[inset_0_-2px_0_#2563eb]" : "text-[var(--text-subtle)]"
+            )}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="px-[22px] py-5">
+        {cm.activeTab === "basic" && <BasicInfoTab form={cf.form} errors={cf.errors} setFormField={cf.setFormField} />}
+        {cm.activeTab === "contacts" && (
+          <ContactsTab
+            form={cf.form}
+            errors={cf.errors}
+            setPrimaryContactField={cf.setPrimaryContactField}
+            addContact={cf.addContact}
+            updateContact={cf.updateContact}
+            removeContact={cf.removeContact}
+          />
+        )}
+        {cm.activeTab === "contract" && isContracted && (
+          <ContractRatesTab
+            form={cf.form}
+            errors={cf.errors}
+            setFormField={cf.setFormField}
+            addRateRow={cf.addRateRow}
+            updateRateRow={cf.updateRateRow}
+            removeRateRow={cf.removeRateRow}
+            togglePreferredVehicle={cf.togglePreferredVehicle}
+          />
+        )}
+        {cm.activeTab === "history" && <RequestHistoryTab requests={clientRequests} />}
+        {cm.activeTab === "stats" && <StatsTab stats={stats} />}
+      </div>
+
+      <div className="flex flex-shrink-0 items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--surface-card)] px-[22px] py-3.5">
+        {hasErrors ? (
+          <span className="text-xs font-semibold text-[var(--status-red-fg)]">{t("{{count}} field(s) need attention", { count: Object.keys(cf.errors).length })}</span>
+        ) : (
+          <span className="text-xs text-[var(--text-subtle)]">{t("Changes apply on save")}</span>
+        )}
+        <div className="flex flex-shrink-0 gap-[9px]">
+          <button
+            onClick={cm.closeDrawer}
+            className="rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
+          >
+            {tCommon("cancel")}
+          </button>
+          <button
+            onClick={cm.saveDrawer}
+            className="rounded-[10px] border-none bg-[var(--status-blue-dot)] px-[18px] py-2.5 text-[13.5px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
+          >
+            {t("Save Changes")}
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }

@@ -48,6 +48,7 @@ export function useRequests() {
   const [sel, setSel] = useState<Record<string, boolean>>({})
   const [page, setPage] = useState(1)
   const [openMenuId, setOpenMenuId] = useState<string | null>(null)
+  const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null)
 
   const [bulkModalOpen, setBulkModalOpen] = useState(false)
   const [bulkStage, setBulkStage] = useState<BulkStage>("run")
@@ -214,13 +215,10 @@ export function useRequests() {
   const nextPage = useCallback(() => setPage((p) => Math.min(totalPages, p + 1)), [totalPages])
   const goToPage = useCallback((p: number) => setPage(p), [])
 
-  const onView = useCallback(
-    (id: string) => {
-      setOpenMenuId(null)
-      showToast(t("▸ Opening {{id}} detail…", { id }))
-    },
-    [showToast, t]
-  )
+  const onView = useCallback((id: string) => {
+    setOpenMenuId(null)
+    setSelectedRequestId(id)
+  }, [])
   const onFindMatch = useCallback(
     (id: string) => {
       navigate(`/match/${id}`)
@@ -241,19 +239,18 @@ export function useRequests() {
     },
     [showToast, t]
   )
-  const onRowClick = useCallback(
-    (r: TransportRequest) => {
-      if (r.status === "pending") showToast(t("▸ Opening match recommendations for {{id}}…", { id: r.id }))
-      else showToast(t("▸ Opening {{id}} detail…", { id: r.id }))
-    },
-    [showToast, t]
-  )
+  const onRowClick = useCallback((r: TransportRequest) => {
+    setSelectedRequestId(r.id)
+  }, [])
+  const closeRequestDetail = useCallback(() => setSelectedRequestId(null), [])
   const onVehicleClick = useCallback(
     (r: TransportRequest) => {
       showToast(t("▸ Opening {{vehicle}} on Gantt…", { vehicle: r.vehicle }))
     },
     [showToast, t]
   )
+
+  const selectedRequest = useMemo(() => requests.find((r) => r.id === selectedRequestId) ?? null, [requests, selectedRequestId])
 
   return {
     toast,
@@ -325,6 +322,9 @@ export function useRequests() {
     onDuplicate,
     onRowClick,
     onVehicleClick,
+
+    selectedRequest,
+    closeRequestDetail,
   }
 }
 

@@ -39,40 +39,45 @@ export function ClientMaster() {
         />
 
         <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-[26px]">
-          <FilterRow
-            search={cm.search}
-            onSearchChange={cm.onSearchChange}
-            fType={cm.fType}
-            onTypeFilterChange={cm.onTypeFilterChange}
-            fStatus={cm.fStatus}
-            onStatusFilterChange={cm.onStatusFilterChange}
-            hasActiveFilters={cm.hasActiveFilters}
-            onClearFilters={cm.clearFilters}
-          />
-
-          {cm.loading ? (
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">{t("Loading clients…")}</div>
-          ) : cm.error ? (
-            <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{cm.error}</div>
+          {cm.drawerOpen ? (
+            <ClientDrawer cm={cm} />
           ) : (
             <>
-              <ClientTable clients={cm.pageItems} statsById={cm.statsById} onRowClick={cm.openClient} onDeactivate={cm.deactivate} />
-
-              <Pagination
-                currentPage={cm.currentPage}
-                totalPages={cm.totalPages}
-                filteredCount={cm.filteredCount}
-                pageSize={cm.pageSize}
-                onPrev={cm.prevPage}
-                onNext={cm.nextPage}
-                onGoTo={cm.goToPage}
+              <FilterRow
+                search={cm.search}
+                onSearchChange={cm.onSearchChange}
+                fType={cm.fType}
+                onTypeFilterChange={cm.onTypeFilterChange}
+                fStatus={cm.fStatus}
+                onStatusFilterChange={cm.onStatusFilterChange}
+                hasActiveFilters={cm.hasActiveFilters}
+                onClearFilters={cm.clearFilters}
               />
+
+              {cm.loading ? (
+                <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">{t("Loading clients…")}</div>
+              ) : cm.error ? (
+                <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{cm.error}</div>
+              ) : (
+                <>
+                  <ClientTable clients={cm.pageItems} statsById={cm.statsById} onRowClick={cm.openClient} onDeactivate={cm.deactivate} />
+
+                  <Pagination
+                    currentPage={cm.currentPage}
+                    totalPages={cm.totalPages}
+                    filteredCount={cm.filteredCount}
+                    pageSize={cm.pageSize}
+                    onPrev={cm.prevPage}
+                    onNext={cm.nextPage}
+                    onGoTo={cm.goToPage}
+                  />
+                </>
+              )}
             </>
           )}
         </div>
       </main>
 
-      <ClientDrawer cm={cm} />
       <AddClientModal open={cm.addModalOpen} onClose={cm.closeAddModal} onCreated={cm.onClientCreated} />
       <Toast message={cm.toast} />
     </div>

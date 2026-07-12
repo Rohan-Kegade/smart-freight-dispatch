@@ -54,68 +54,72 @@ export function TripTracking() {
         />
 
         <div className="flex w-full flex-col gap-4 p-3.5 pb-[30px] sm:px-6 sm:py-[18px] sm:pb-9">
-          <StatStrip
-            activeCount={tt.activeCount}
-            onTimeCount={tt.onTimeCount}
-            delayedCount={tt.delayedCount}
-            openExcCount={tt.openExcCount}
-            completedToday={tt.completedToday}
-          />
-
-          <TabRow tab={tt.tab} onTabChange={tt.setTab} activeCount={tt.activeCount} openExcCount={tt.openExcCount} />
-
-          {tt.tab === "active" ? (
-            tt.loading ? (
-              <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">
-                {t("Loading trips…")}
-              </div>
-            ) : tt.error ? (
-              <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{tt.error}</div>
-            ) : (
-              <>
-                <ActiveFilterRow
-                  fMilestone={tt.fMilestone}
-                  onFMilestone={tt.setFMilestone}
-                  fPunct={tt.fPunct}
-                  onFPunct={tt.setFPunct}
-                  fType={tt.fType}
-                  onFType={tt.setFType}
-                />
-                <TripsTable trips={tt.shownTrips} onRowClick={tt.onRowClick} onUpdate={tt.openUpdate} onCall={tt.onCall} onMap={tt.onMap} onFlag={tt.openFlag} />
-              </>
-            )
-          ) : tt.excLoading ? (
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">
-              {t("Loading exceptions…")}
-            </div>
-          ) : tt.excError ? (
-            <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{tt.excError}</div>
+          {tt.drawerTrip ? (
+            <TripDrawer trip={tt.drawerTrip} onClose={tt.closeDrawer} onUpdate={tt.openUpdate} onFlag={tt.openFlag} />
           ) : (
             <>
-              <ExceptionFilterRow
-                eType={tt.eType}
-                onEType={tt.setEType}
-                eSeverity={tt.eSeverity}
-                onESeverity={tt.setESeverity}
-                eStatus={tt.eStatus}
-                onEStatus={tt.setEStatus}
+              <StatStrip
+                activeCount={tt.activeCount}
+                onTimeCount={tt.onTimeCount}
+                delayedCount={tt.delayedCount}
+                openExcCount={tt.openExcCount}
+                completedToday={tt.completedToday}
               />
-              <ExceptionsList
-                openExceptions={tt.visibleOpen}
-                noOpenExc={tt.noOpenExc}
-                hasResolvedSection={tt.hasResolvedSection}
-                resolvedExceptions={tt.visibleResolved}
-                onNotify={tt.onNotifyClient}
-                onReassign={tt.onReassign}
-                onView={tt.onViewTrip}
-                onResolve={tt.resolveException}
-              />
+
+              <TabRow tab={tt.tab} onTabChange={tt.setTab} activeCount={tt.activeCount} openExcCount={tt.openExcCount} />
+
+              {tt.tab === "active" ? (
+                tt.loading ? (
+                  <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">
+                    {t("Loading trips…")}
+                  </div>
+                ) : tt.error ? (
+                  <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{tt.error}</div>
+                ) : (
+                  <>
+                    <ActiveFilterRow
+                      fMilestone={tt.fMilestone}
+                      onFMilestone={tt.setFMilestone}
+                      fPunct={tt.fPunct}
+                      onFPunct={tt.setFPunct}
+                      fType={tt.fType}
+                      onFType={tt.setFType}
+                    />
+                    <TripsTable trips={tt.shownTrips} onRowClick={tt.onRowClick} onUpdate={tt.openUpdate} onCall={tt.onCall} onMap={tt.onMap} onFlag={tt.openFlag} />
+                  </>
+                )
+              ) : tt.excLoading ? (
+                <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">
+                  {t("Loading exceptions…")}
+                </div>
+              ) : tt.excError ? (
+                <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{tt.excError}</div>
+              ) : (
+                <>
+                  <ExceptionFilterRow
+                    eType={tt.eType}
+                    onEType={tt.setEType}
+                    eSeverity={tt.eSeverity}
+                    onESeverity={tt.setESeverity}
+                    eStatus={tt.eStatus}
+                    onEStatus={tt.setEStatus}
+                  />
+                  <ExceptionsList
+                    openExceptions={tt.visibleOpen}
+                    noOpenExc={tt.noOpenExc}
+                    hasResolvedSection={tt.hasResolvedSection}
+                    resolvedExceptions={tt.visibleResolved}
+                    onNotify={tt.onNotifyClient}
+                    onReassign={tt.onReassign}
+                    onView={tt.onViewTrip}
+                    onResolve={tt.resolveException}
+                  />
+                </>
+              )}
             </>
           )}
         </div>
       </main>
-
-      {tt.drawerTrip && <TripDrawer trip={tt.drawerTrip} onClose={tt.closeDrawer} onUpdate={tt.openUpdate} onFlag={tt.openFlag} />}
 
       {tt.updateModal && updateModalTrip && (
         <UpdateStatusModal

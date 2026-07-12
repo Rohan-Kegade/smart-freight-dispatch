@@ -16,7 +16,7 @@ export function DetailsDrawer({ rec, onClose, onConfirm }: DetailsDrawerProps) {
   return (
     <>
       <div className="animate-in fade-in fixed inset-0 z-[150] bg-[rgba(8,12,20,.4)] duration-150" onClick={onClose} />
-      <div className="animate-in slide-in-from-right fixed top-0 right-0 bottom-0 z-[160] flex w-full flex-col bg-[var(--surface-card)] shadow-[-8px_0_30px_rgba(8,12,20,.15)] duration-200 sm:w-[380px]">
+      <div className="animate-in slide-in-from-right fixed top-0 right-0 bottom-0 z-[160] flex w-[90vw] max-w-[640px] flex-col bg-[var(--surface-card)] shadow-[-8px_0_30px_rgba(8,12,20,.15)] duration-200">
         <div className="flex items-center justify-between gap-2.5 border-b border-[var(--border-subtle)] px-[18px] py-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="text-[var(--status-cyan-fg)]">

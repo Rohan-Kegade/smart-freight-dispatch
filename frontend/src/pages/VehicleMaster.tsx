@@ -55,68 +55,73 @@ export function VehicleMaster() {
         />
 
         <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-[26px]">
-          <FilterRow
-            search={vm.search}
-            onSearchChange={vm.onSearchChange}
-            fType={vm.fType}
-            onTypeFilterChange={vm.onTypeFilterChange}
-            fStatus={vm.fStatus}
-            onStatusFilterChange={vm.onStatusFilterChange}
-            fCompliance={vm.fCompliance}
-            onComplianceFilterChange={vm.onComplianceFilterChange}
-            hasActiveFilters={vm.hasActiveFilters}
-            onClearFilters={vm.clearFilters}
-            view={vm.view}
-            onViewChange={vm.setView}
-          />
-
-          {vm.loading ? (
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">{t("Loading vehicles…")}</div>
-          ) : vm.error ? (
-            <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{vm.error}</div>
+          {vm.drawerOpen ? (
+            <VehicleDrawer vm={vm} />
           ) : (
             <>
-              {vm.selCount > 0 && (
-                <BulkActionBar
-                  selCount={vm.selCount}
-                  onSetIdle={() => vm.bulkSetStatus("idle", t("Idle"))}
-                  onSetMaintenance={() => vm.bulkSetStatus("maintenance", t("Maintenance"))}
-                  onSetInactive={() => vm.bulkSetStatus("inactive", t("Inactive"))}
-                  onExport={vm.bulkExport}
-                  onClear={vm.clearSelection}
-                />
-              )}
-
-              {vm.view === "table" ? (
-                <VehicleTable
-                  vehicles={vm.pageItems}
-                  sel={vm.sel}
-                  allSelected={vm.allSelected}
-                  onToggleSelectAll={vm.toggleSelectAll}
-                  onToggleSelect={vm.toggleSelect}
-                  onRowClick={vm.openVehicle}
-                  onDeactivate={vm.deactivateVehicle}
-                  onDriverClick={vm.viewDriverProfile}
-                />
-              ) : (
-                <VehicleGrid vehicles={vm.pageItems} onCardClick={vm.openVehicle} />
-              )}
-
-              <Pagination
-                currentPage={vm.currentPage}
-                totalPages={vm.totalPages}
-                filteredCount={vm.filteredCount}
-                pageSize={vm.pageSize}
-                onPrev={vm.prevPage}
-                onNext={vm.nextPage}
-                onGoTo={vm.goToPage}
+              <FilterRow
+                search={vm.search}
+                onSearchChange={vm.onSearchChange}
+                fType={vm.fType}
+                onTypeFilterChange={vm.onTypeFilterChange}
+                fStatus={vm.fStatus}
+                onStatusFilterChange={vm.onStatusFilterChange}
+                fCompliance={vm.fCompliance}
+                onComplianceFilterChange={vm.onComplianceFilterChange}
+                hasActiveFilters={vm.hasActiveFilters}
+                onClearFilters={vm.clearFilters}
+                view={vm.view}
+                onViewChange={vm.setView}
               />
+
+              {vm.loading ? (
+                <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">{t("Loading vehicles…")}</div>
+              ) : vm.error ? (
+                <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{vm.error}</div>
+              ) : (
+                <>
+                  {vm.selCount > 0 && (
+                    <BulkActionBar
+                      selCount={vm.selCount}
+                      onSetIdle={() => vm.bulkSetStatus("idle", t("Idle"))}
+                      onSetMaintenance={() => vm.bulkSetStatus("maintenance", t("Maintenance"))}
+                      onSetInactive={() => vm.bulkSetStatus("inactive", t("Inactive"))}
+                      onExport={vm.bulkExport}
+                      onClear={vm.clearSelection}
+                    />
+                  )}
+
+                  {vm.view === "table" ? (
+                    <VehicleTable
+                      vehicles={vm.pageItems}
+                      sel={vm.sel}
+                      allSelected={vm.allSelected}
+                      onToggleSelectAll={vm.toggleSelectAll}
+                      onToggleSelect={vm.toggleSelect}
+                      onRowClick={vm.openVehicle}
+                      onDeactivate={vm.deactivateVehicle}
+                      onDriverClick={vm.viewDriverProfile}
+                    />
+                  ) : (
+                    <VehicleGrid vehicles={vm.pageItems} onCardClick={vm.openVehicle} />
+                  )}
+
+                  <Pagination
+                    currentPage={vm.currentPage}
+                    totalPages={vm.totalPages}
+                    filteredCount={vm.filteredCount}
+                    pageSize={vm.pageSize}
+                    onPrev={vm.prevPage}
+                    onNext={vm.nextPage}
+                    onGoTo={vm.goToPage}
+                  />
+                </>
+              )}
             </>
           )}
         </div>
       </main>
 
-      <VehicleDrawer vm={vm} />
       <Toast message={vm.toast} />
     </div>
   )

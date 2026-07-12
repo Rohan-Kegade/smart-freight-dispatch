@@ -58,68 +58,73 @@ export function DriverMaster() {
         />
 
         <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-[26px]">
-          <FilterRow
-            search={dm.search}
-            onSearchChange={dm.onSearchChange}
-            fStatus={dm.fStatus}
-            onStatusFilterChange={dm.onStatusFilterChange}
-            fClass={dm.fClass}
-            onClassFilterChange={dm.onClassFilterChange}
-            fCompliance={dm.fCompliance}
-            onComplianceFilterChange={dm.onComplianceFilterChange}
-            hasActiveFilters={dm.hasActiveFilters}
-            onClearFilters={dm.clearFilters}
-            view={dm.view}
-            onViewChange={dm.setView}
-          />
-
-          {dm.loading ? (
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">{t("Loading drivers…")}</div>
-          ) : dm.error ? (
-            <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{dm.error}</div>
+          {dm.drawerOpen ? (
+            <DriverDrawer vm={dm} />
           ) : (
             <>
-              {dm.selCount > 0 && (
-                <BulkActionBar
-                  selCount={dm.selCount}
-                  onSetIdle={() => dm.bulkSetStatus("idle", t("Idle"))}
-                  onSetLeave={() => dm.bulkSetStatus("onleave", t("On-Leave"))}
-                  onSetInactive={() => dm.bulkSetStatus("inactive", t("Inactive"))}
-                  onExport={dm.bulkExport}
-                  onClear={dm.clearSelection}
-                />
-              )}
-
-              {dm.view === "table" ? (
-                <DriverTable
-                  drivers={dm.pageItems}
-                  sel={dm.sel}
-                  allSelected={dm.allSelected}
-                  onToggleSelectAll={dm.toggleSelectAll}
-                  onToggleSelect={dm.toggleSelect}
-                  onRowClick={dm.openDriver}
-                  onDeactivate={dm.deactivateDriver}
-                  onAssignClick={dm.viewAssignment}
-                />
-              ) : (
-                <DriverGrid drivers={dm.pageItems} onCardClick={dm.openDriver} />
-              )}
-
-              <Pagination
-                currentPage={dm.currentPage}
-                totalPages={dm.totalPages}
-                filteredCount={dm.filteredCount}
-                pageSize={dm.pageSize}
-                onPrev={dm.prevPage}
-                onNext={dm.nextPage}
-                onGoTo={dm.goToPage}
+              <FilterRow
+                search={dm.search}
+                onSearchChange={dm.onSearchChange}
+                fStatus={dm.fStatus}
+                onStatusFilterChange={dm.onStatusFilterChange}
+                fClass={dm.fClass}
+                onClassFilterChange={dm.onClassFilterChange}
+                fCompliance={dm.fCompliance}
+                onComplianceFilterChange={dm.onComplianceFilterChange}
+                hasActiveFilters={dm.hasActiveFilters}
+                onClearFilters={dm.clearFilters}
+                view={dm.view}
+                onViewChange={dm.setView}
               />
+
+              {dm.loading ? (
+                <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-12 text-center text-[13px] text-[var(--text-subtle)]">{t("Loading drivers…")}</div>
+              ) : dm.error ? (
+                <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{dm.error}</div>
+              ) : (
+                <>
+                  {dm.selCount > 0 && (
+                    <BulkActionBar
+                      selCount={dm.selCount}
+                      onSetIdle={() => dm.bulkSetStatus("idle", t("Idle"))}
+                      onSetLeave={() => dm.bulkSetStatus("onleave", t("On-Leave"))}
+                      onSetInactive={() => dm.bulkSetStatus("inactive", t("Inactive"))}
+                      onExport={dm.bulkExport}
+                      onClear={dm.clearSelection}
+                    />
+                  )}
+
+                  {dm.view === "table" ? (
+                    <DriverTable
+                      drivers={dm.pageItems}
+                      sel={dm.sel}
+                      allSelected={dm.allSelected}
+                      onToggleSelectAll={dm.toggleSelectAll}
+                      onToggleSelect={dm.toggleSelect}
+                      onRowClick={dm.openDriver}
+                      onDeactivate={dm.deactivateDriver}
+                      onAssignClick={dm.viewAssignment}
+                    />
+                  ) : (
+                    <DriverGrid drivers={dm.pageItems} onCardClick={dm.openDriver} />
+                  )}
+
+                  <Pagination
+                    currentPage={dm.currentPage}
+                    totalPages={dm.totalPages}
+                    filteredCount={dm.filteredCount}
+                    pageSize={dm.pageSize}
+                    onPrev={dm.prevPage}
+                    onNext={dm.nextPage}
+                    onGoTo={dm.goToPage}
+                  />
+                </>
+              )}
             </>
           )}
         </div>
       </main>
 
-      <DriverDrawer vm={dm} />
       <Toast message={dm.toast} />
     </div>
   )
