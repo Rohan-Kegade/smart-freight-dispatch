@@ -179,9 +179,11 @@ export function Sidebar({
           ))}
         </nav>
 
-        <div
+        <Link
+          to={`/settings/${settingsTabs[0]}`}
+          onClick={onClose}
           className={cn(
-            "flex items-center gap-[11px] border-t border-[var(--border-subtle)] px-[18px] py-[14px]",
+            "flex items-center gap-[11px] border-t border-[var(--border-subtle)] px-[18px] py-[14px] transition-colors hover:bg-[var(--surface-page)]",
             railJustify,
           )}
         >
@@ -196,22 +198,9 @@ export function Sidebar({
               {user?.role ?? ""}
             </div>
           </div>
-          <button
-            onClick={() => {
-              logout();
-              navigate("/login", { replace: true });
-            }}
-            title={t("logOut")}
-            className={cn(
-              "flex size-7 flex-shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)]",
-              collapsed && "sm:hidden",
-            )}
-          >
-            <LogOut className="size-[16px]" strokeWidth={1.8} />
-          </button>
-        </div>
+        </Link>
 
-        <div className="px-3 pb-3">
+        <div className="flex flex-col gap-0.5 px-3 pb-5">
           <Link
             to={`/settings/${settingsTabs[0]}`}
             onClick={onClose}
@@ -229,6 +218,20 @@ export function Sidebar({
             />
             <span className={cn("truncate text-sm", labelClass)}>{t("settings")}</span>
           </Link>
+
+          <button
+            onClick={() => {
+              logout();
+              navigate("/login", { replace: true });
+            }}
+            className={cn(
+              "flex items-center gap-3 rounded-[9px] px-3 py-2.5 font-semibold text-[var(--text-muted)] transition-colors hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)]",
+              railJustifyNav,
+            )}
+          >
+            <LogOut className="size-[18px] flex-shrink-0" strokeWidth={1.8} />
+            <span className={cn("truncate text-sm", labelClass)}>{t("logOut")}</span>
+          </button>
         </div>
       </aside>
     </>
