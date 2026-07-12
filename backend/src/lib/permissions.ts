@@ -14,6 +14,7 @@ export interface ModulePermissions {
 export type PermissionMatrix = Record<PermissionModule, ModulePermissions>
 
 export const SUPER_ADMIN_ROLE_NAME = "Super Admin"
+export const DRIVER_ROLE_NAME = "Driver"
 
 function perms(view: boolean, create: boolean, edit: boolean, del: boolean): ModulePermissions {
   return { view, create, edit, delete: del }

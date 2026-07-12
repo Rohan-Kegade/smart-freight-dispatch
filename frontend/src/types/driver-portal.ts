@@ -2,7 +2,10 @@ export type PortalScreen = "login" | "app"
 
 export type PortalTab = "home" | "schedule" | "notif" | "profile"
 
-export type TripStage = "assigned" | "departed" | "transit" | "arrived" | "delivered"
+// Mirrors the backend's TripMilestone enum exactly (pickup/transit/drop/delivered) — the
+// admin Trip Tracking board shares this same 4-stage model, so it isn't widened back out to
+// a driver-specific 5-stage set to avoid two divergent representations of one Trip.
+export type TripStage = "pickup" | "transit" | "drop" | "delivered"
 
 export interface ActiveTrip {
   id: string

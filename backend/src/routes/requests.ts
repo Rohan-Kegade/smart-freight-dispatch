@@ -221,7 +221,7 @@ requestsRouter.post(
       await tx.vehicle.update({ where: { id: vehicleId }, data: { status: "ontrip" } })
       await tx.driver.update({ where: { id: driverId }, data: { status: "onduty" } })
 
-      return tx.trip.create({
+      const created = await tx.trip.create({
         data: {
           organizationId,
           sourceType: "request",
@@ -237,6 +237,19 @@ requestsRouter.post(
           driver: { select: { id: true, name: true } },
         },
       })
+
+      await tx.driverNotification.create({
+        data: {
+          driverId,
+          organizationId,
+          kind: "trip",
+          title: "New trip assigned",
+          body: `${request.origin} → ${request.dest} · pickup ${request.pickup.toLocaleString()}`,
+          relatedTripId: created.id,
+        },
+      })
+
+      return created
     })
 
     res.status(201).json(trip)

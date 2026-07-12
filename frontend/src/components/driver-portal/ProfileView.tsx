@@ -31,9 +31,19 @@ export function ProfileView({ dp }: ProfileViewProps) {
           <div className="text-lg font-extrabold tracking-tight">{d.name}</div>
           <div className="text-[13px] text-[#98a2b3]">{d.phone}</div>
         </div>
-        <button onClick={dp.onEditPhoto} className="ml-auto flex-shrink-0 rounded-[9px] border border-[#dfe3e8] bg-white px-3.25 py-2 text-[12.5px] font-bold text-[#475467]">
+        <label className="ml-auto flex-shrink-0 cursor-pointer rounded-[9px] border border-[#dfe3e8] bg-white px-3.25 py-2 text-[12.5px] font-bold text-[#475467]">
           Edit photo
-        </button>
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              if (file) dp.onEditPhoto(file)
+              e.target.value = ""
+            }}
+          />
+        </label>
       </div>
 
       <div className="my-5.5 text-xs font-bold tracking-[.05em] text-[#98a2b3] uppercase">License &amp; certifications</div>
@@ -77,9 +87,19 @@ export function ProfileView({ dp }: ProfileViewProps) {
                 </div>
               </div>
               {doc.canRenew && (
-                <button onClick={dp.onUploadDocument} className="flex-shrink-0 rounded-[9px] border border-[#d5dae1] bg-white px-3.25 py-2 text-[12.5px] font-bold text-[#344054]">
+                <label className="flex-shrink-0 cursor-pointer rounded-[9px] border border-[#d5dae1] bg-white px-3.25 py-2 text-[12.5px] font-bold text-[#344054]">
                   Renew
-                </button>
+                  <input
+                    type="file"
+                    accept="image/*,application/pdf"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      if (file) dp.onUploadDocument(doc.name, file)
+                      e.target.value = ""
+                    }}
+                  />
+                </label>
               )}
             </div>
           )

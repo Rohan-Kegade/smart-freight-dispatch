@@ -30,6 +30,13 @@ export interface DriverStats {
   incidents: number
 }
 
+export type DriverPortalAccountStatus = "active" | "inactive" | "invited"
+
+export interface DriverPortalAccount {
+  email: string
+  status: DriverPortalAccountStatus
+}
+
 export interface Driver {
   id: string
   name: string
@@ -60,6 +67,7 @@ export interface Driver {
   leave: LeaveRecord[]
   trips: DriverTripRecord[]
   stats: DriverStats
+  portalAccount: DriverPortalAccount | null
 }
 
 export type DriverForm = Omit<Driver, "id"> & { id: string | null }

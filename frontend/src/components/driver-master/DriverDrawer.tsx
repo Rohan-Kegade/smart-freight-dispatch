@@ -7,8 +7,15 @@ import { BasicInfoTab } from "@/components/driver-master/tabs/BasicInfoTab"
 import { LicenseCertsTab } from "@/components/driver-master/tabs/LicenseCertsTab"
 import { AvailabilityDutyTab } from "@/components/driver-master/tabs/AvailabilityDutyTab"
 import { TripHistoryTab } from "@/components/driver-master/tabs/TripHistoryTab"
+import { InvitePortalModal } from "@/components/driver-master/InvitePortalModal"
 import type { UseDriverMaster } from "@/hooks/useDriverMaster"
 import type { DriverDrawerTab } from "@/types/driver"
+
+const PORTAL_STATUS_STYLE: Record<string, string> = {
+  active: "bg-[var(--status-green-bg)] text-[var(--status-green-fg)]",
+  invited: "bg-[var(--status-amber-bg)] text-[var(--status-amber-fg)]",
+  inactive: "bg-[var(--surface-page)] text-[var(--text-subtle)]",
+}
 
 interface DriverDrawerProps {
   vm: UseDriverMaster
@@ -58,6 +65,19 @@ export function DriverDrawer({ vm }: DriverDrawerProps) {
             </div>
           </div>
         </div>
+        {!isAdd &&
+          (vm.form.portalAccount ? (
+            <span className={cn("flex-shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-bold", PORTAL_STATUS_STYLE[vm.form.portalAccount.status])}>
+              {t("Portal: {{status}}", { status: t(vm.form.portalAccount.status) })}
+            </span>
+          ) : (
+            <button
+              onClick={vm.openPortalInvite}
+              className="flex-shrink-0 rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] px-3 py-2 text-[12.5px] font-bold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
+            >
+              {t("Invite to Driver Portal")}
+            </button>
+          ))}
       </div>
 
       <div className="flex flex-shrink-0 gap-0.5 overflow-x-auto border-b border-[var(--border-subtle)] px-4">
@@ -123,6 +143,8 @@ export function DriverDrawer({ vm }: DriverDrawerProps) {
           </button>
         </div>
       </div>
+
+      <InvitePortalModal vm={vm} />
     </div>
   )
 }

@@ -1,10 +1,15 @@
 import { z } from "zod"
 
-export const inviteUserSchema = z.object({
-  name: z.string().trim().min(1, "Name is required"),
-  email: z.string().trim().email("Enter a valid email address"),
-  roleId: z.string().trim().min(1, "Role is required"),
-})
+export const inviteUserSchema = z
+  .object({
+    name: z.string().trim().min(1, "Name is required"),
+    email: z.string().trim().email("Enter a valid email address"),
+    // Required unless driverId is set — inviting a driver to the portal auto-assigns the
+    // org's "Driver" role instead (see routes/users.ts).
+    roleId: z.string().trim().min(1).nullish(),
+    driverId: z.string().trim().min(1).nullish(),
+  })
+  .refine((v) => !!v.roleId || !!v.driverId, { message: "Role is required", path: ["roleId"] })
 
 export const acceptInviteSchema = z.object({
   token: z.string().min(1, "Token is required"),

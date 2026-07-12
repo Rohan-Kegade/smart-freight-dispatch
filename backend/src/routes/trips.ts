@@ -5,11 +5,12 @@ import { asyncHandler } from "../lib/asyncHandler.js"
 import { NotFoundError } from "../middleware/errorHandler.js"
 import { validateBody } from "../middleware/validate.js"
 import { requirePermission } from "../middleware/auth.js"
+import { applyMilestoneUpdate } from "../lib/tripMilestone.js"
 import { updateTripMilestoneSchema, type UpdateTripMilestoneInput } from "../schemas/trip.js"
 
 export const tripsRouter = Router()
 
-const tripInclude = {
+export const tripInclude = {
   vehicle: { select: { id: true, regNo: true, type: true } },
   driver: { select: { id: true, name: true, phone: true } },
   sourceRequest: { select: { id: true, clientName: true, origin: true, dest: true, cargoDesc: true } },
@@ -54,15 +55,24 @@ tripsRouter.put(
     if (!trip) throw new NotFoundError("Trip", id)
 
     const { milestone }: UpdateTripMilestoneInput = req.body
-    // Mirrors the previous mock-state behavior: advancing a milestone claws back some of the
-    // outstanding delay (unless the trip is being closed out as Delivered, where it's left as-is).
-    const etaDeltaMin = milestone === "delivered" ? trip.etaDeltaMin : Math.max(0, trip.etaDeltaMin - 10)
+    await applyMilestoneUpdate(id, milestone)
 
-    const updated = await prisma.trip.update({
-      where: { id },
-      data: { milestone, etaDeltaMin, lastUpdateMin: 0 },
-      include: tripInclude,
-    })
+    // A dispatcher closing the trip out manually — the driver's own delivery-proof endpoint
+    // (routes/driverPortal.ts) sets "delivered" directly and skips this self-notification.
+    if (milestone === "delivered" && trip.milestone !== "delivered") {
+      await prisma.driverNotification.create({
+        data: {
+          driverId: trip.driverId,
+          organizationId: trip.organizationId,
+          kind: "trip",
+          title: "Trip completed",
+          body: `Trip ${trip.id} was marked delivered.`,
+          relatedTripId: trip.id,
+        },
+      })
+    }
+
+    const updated = await prisma.trip.findUniqueOrThrow({ where: { id }, include: tripInclude })
     res.json(updated)
   })
 )

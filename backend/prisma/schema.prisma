@@ -224,6 +224,28 @@ enum TripExceptionStatus {
   resolved
 }
 
+// ---------- Driver portal enums ----------
+
+enum IssueReportType {
+  breakdown
+  delay
+  accident
+  cargo
+  other
+}
+
+enum IssueReportStatus {
+  open
+  resolved
+}
+
+enum DriverNotificationKind {
+  trip
+  alert
+  msg
+  reminder
+}
+
 // ============================================================
 // Organization / auth
 // ============================================================
@@ -280,6 +302,10 @@ model User {
 
   status    UserStatus @default(invited)
   lastLogin DateTime?
+
+  // Set when this account is a driver's own portal login (see Driver.user below).
+  driverId String? @unique
+  driver   Driver? @relation(fields: [driverId], references: [id])
 
   // UserPreferences — embedded, per-user, always read/written individually
   dateFormat         String       @default("DD/MM/YYYY")
@@ -451,6 +477,12 @@ model Driver {
   routeExceptions   RouteException[]
   scheduledRoutes   ScheduledRoute[]
   matchDecisions    MatchDecision[]
+
+  // Driver Portal — set once an admin invites this driver to self-service (see User.driverId above).
+  user          User?
+  issueReports  TripIssueReport[]
+  documents     DriverDocument[]
+  notifications DriverNotification[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -763,7 +795,9 @@ model Trip {
   etaDeltaMin   Int           @default(0)
   lastUpdateMin Int           @default(0)
 
-  exceptions TripException[]
+  exceptions    TripException[]
+  deliveryProof DeliveryProof?
+  issueReports  TripIssueReport[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -774,6 +808,66 @@ model Trip {
   @@index([vehicleId])
   @@index([driverId])
   @@index([milestone])
+}
+
+// ============================================================
+// Driver portal — proof of delivery, issue reports, documents, notifications
+// ============================================================
+
+model DeliveryProof {
+  id            String   @id @default(cuid())
+  tripId        String   @unique
+  trip          Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  recipientName String
+  notes         String?
+  photoUrl      String?
+  deliveredAt   DateTime @default(now())
+  createdAt     DateTime @default(now())
+}
+
+model TripIssueReport {
+  id          String            @id @default(cuid())
+  tripId      String
+  trip        Trip              @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  driverId    String
+  driver      Driver            @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  type        IssueReportType
+  description String
+  photoUrl    String?
+  status      IssueReportStatus @default(open)
+  createdAt   DateTime          @default(now())
+
+  @@index([tripId])
+  @@index([driverId])
+  @@index([status])
+}
+
+model DriverDocument {
+  id         String    @id @default(cuid())
+  driverId   String
+  driver     Driver    @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  name       String
+  expiryDate DateTime?
+  fileUrl    String?
+  uploadedAt DateTime  @default(now())
+
+  @@index([driverId])
+}
+
+model DriverNotification {
+  id             String                  @id @default(cuid())
+  driverId       String
+  driver         Driver                  @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  organizationId String
+  kind           DriverNotificationKind
+  title          String
+  body           String
+  relatedTripId  String?
+  unread         Boolean                 @default(true)
+  createdAt      DateTime                @default(now())
+
+  @@index([driverId])
+  @@index([unread])
 }
 
 model TripException {

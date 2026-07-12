@@ -22,6 +22,18 @@ export async function inviteUser(input: NewUserInput): Promise<InviteUserResult>
   return apiPost<InviteUserResult>("/api/users/invite", input)
 }
 
+export interface InviteDriverInput {
+  name: string
+  email: string
+  driverId: string
+}
+
+/** Same invite/accept-invite flow as inviteUser above — the backend auto-assigns the org's
+ * "Driver" system role and links the account to this driver record instead of taking a roleId. */
+export async function inviteDriverToPortal(input: InviteDriverInput): Promise<InviteUserResult> {
+  return apiPost<InviteUserResult>("/api/users/invite", input)
+}
+
 export async function updateUser(id: string, patch: Partial<{ name: string; email: string; roleId: string }>): Promise<UserAccount> {
   return apiPatch<UserAccount>(`/api/users/${id}`, patch)
 }

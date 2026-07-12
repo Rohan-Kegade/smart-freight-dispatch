@@ -9,6 +9,7 @@ export interface SerializedUser {
   role: string
   status: User["status"]
   lastLogin: string | null
+  driverId: string | null
 }
 
 export function serializeUser(user: User, role: Pick<Role, "name">): SerializedUser {
@@ -20,6 +21,7 @@ export function serializeUser(user: User, role: Pick<Role, "name">): SerializedU
     role: role.name,
     status: user.status,
     lastLogin: user.lastLogin ? user.lastLogin.toISOString() : null,
+    driverId: user.driverId,
   }
 }
 

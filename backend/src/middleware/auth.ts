@@ -10,6 +10,7 @@ export interface AuthUser {
   roleName: string
   isSystemRole: boolean
   permissions: PermissionMatrix
+  driverId: string | null
 }
 
 declare global {
@@ -57,6 +58,16 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     roleName: user.role.name,
     isSystemRole: user.role.isSystemRole,
     permissions,
+    driverId: user.driverId,
+  }
+  next()
+}
+
+/** Gates the driver-portal self-service routes to accounts linked to a driver record. */
+export function requireDriver(req: Request, res: Response, next: NextFunction) {
+  if (!req.user?.driverId) {
+    res.status(403).json({ error: "forbidden", message: "This account isn't linked to a driver profile." })
+    return
   }
   next()
 }

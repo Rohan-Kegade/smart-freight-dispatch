@@ -1,4 +1,5 @@
 import { apiGet, apiPost, apiPut, toApiDate, toDateInputValue } from "@/services/apiClient"
+import { inviteDriverToPortal, type InviteUserResult } from "@/services/userService"
 import type { Driver, DriverForm, DriverStatus, EmploymentType, LicenseClass } from "@/types/driver"
 
 interface ApiLeaveRecord {
@@ -34,6 +35,7 @@ interface ApiDriver {
   rating: number
   vehicles: { regNo: string }[]
   leave: ApiLeaveRecord[]
+  user: { id: string; email: string; status: "active" | "inactive" | "invited" } | null
 }
 
 interface ListResponse {
@@ -86,6 +88,7 @@ function mapDbDriverToDriver(d: ApiDriver): Driver {
     // No backend model for per-driver trip history / stats yet.
     trips: [],
     stats: { trips: 0, distance: 0, onTime: 0, incidents: 0 },
+    portalAccount: d.user ? { email: d.user.email, status: d.user.status } : null,
   }
 }
 
@@ -139,4 +142,8 @@ export async function setDriverStatus(id: string, status: DriverStatus): Promise
 
 export async function deactivateDriver(id: string): Promise<Driver> {
   return setDriverStatus(id, "inactive")
+}
+
+export async function inviteDriverPortalAccess(driver: Driver, email: string): Promise<InviteUserResult> {
+  return inviteDriverToPortal({ name: driver.name, email, driverId: driver.id })
 }

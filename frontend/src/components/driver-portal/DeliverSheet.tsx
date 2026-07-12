@@ -28,13 +28,23 @@ export function DeliverSheet({ dp }: DeliverSheetProps) {
           />
 
           <label className="mt-4 mb-2 block text-[12.5px] font-bold text-[#475467]">Proof of delivery</label>
-          <button
-            onClick={dp.onCapturePhoto}
+          <label
             className={cn(
-              "flex min-h-[120px] w-full items-center justify-center rounded-2xl border-2 border-dashed",
+              "flex min-h-[120px] w-full cursor-pointer items-center justify-center rounded-2xl border-2 border-dashed",
               dp.photoCaptured ? "border-[#93d3ac] bg-[#f4fbf6]" : "border-[#d5dae1] bg-[#fafbfc]"
             )}
           >
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) dp.onCapturePhoto(file)
+                e.target.value = ""
+              }}
+            />
             {dp.photoCaptured ? (
               <div className="flex flex-col items-center">
                 <Check className="size-6.5 text-[#15803d]" strokeWidth={2.4} />
@@ -46,7 +56,7 @@ export function DeliverSheet({ dp }: DeliverSheetProps) {
                 <span className="text-[13.5px] font-bold text-[#667085]">Take photo of proof</span>
               </div>
             )}
-          </button>
+          </label>
 
           <label className="mt-4 mb-2 block text-[12.5px] font-bold text-[#475467]">
             Notes <span className="text-[11px] font-medium text-[#b4bdc9]">optional</span>

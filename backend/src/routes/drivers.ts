@@ -9,7 +9,11 @@ import { createDriverSchema, driverStatusSchema, updateDriverSchema } from "../s
 
 export const driversRouter = Router()
 
-const driverInclude = { vehicles: { select: { regNo: true } }, leave: true }
+const driverInclude = {
+  vehicles: { select: { regNo: true } },
+  leave: true,
+  user: { select: { id: true, email: true, status: true } },
+} satisfies Prisma.DriverInclude
 
 driversRouter.get(
   "/",

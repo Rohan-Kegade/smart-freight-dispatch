@@ -54,16 +54,26 @@ export function IssueSheet({ dp }: IssueSheetProps) {
             className="min-h-[70px] w-full rounded-xl border-[1.5px] border-[#d5dae1] p-3 text-[15px] leading-relaxed text-[#14171c] outline-none"
           />
 
-          <button
-            onClick={dp.onAttachPhoto}
+          <label
             className={cn(
-              "mt-3 flex w-full items-center justify-center gap-2 rounded-[11px] border border-dashed px-3.5 py-3",
+              "mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[11px] border border-dashed px-3.5 py-3",
               dp.attached ? "border-[#93d3ac] bg-[#f4fbf6] text-[#15803d]" : "border-[#d5dae1] bg-white text-[#667085]"
             )}
           >
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) dp.onAttachPhoto(file)
+                e.target.value = ""
+              }}
+            />
             <Paperclip className="size-4" strokeWidth={1.9} />
             <span className="text-[13.5px] font-bold">{dp.attached ? "Photo attached ✓" : "Attach a photo"}</span>
-          </button>
+          </label>
 
           <button
             onClick={dp.onSubmitIssue}

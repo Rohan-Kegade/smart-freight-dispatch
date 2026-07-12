@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { errorMessage } from "@/services/apiClient"
-import { createDriver, deactivateDriver as deactivateDriverApi, getDrivers, setDriverStatus, updateDriver } from "@/services/driverService"
+import { createDriver, deactivateDriver as deactivateDriverApi, getDrivers, inviteDriverPortalAccess, setDriverStatus, updateDriver } from "@/services/driverService"
+import type { InviteUserResult } from "@/services/userService"
 import { driverCompliance, driverTags, dutyDayLimit, dutyWeekLimit } from "@/lib/driver-utils"
 import type {
   ComplianceStatus,
@@ -50,6 +51,7 @@ function blankForm(): DriverForm {
     leave: [],
     trips: [],
     stats: { trips: 0, distance: 0, onTime: 0, incidents: 0 },
+    portalAccount: null,
   }
 }
 
@@ -268,6 +270,35 @@ export function useDriverMaster() {
     [showToast, t]
   )
 
+  const [portalInviteOpen, setPortalInviteOpen] = useState(false)
+  const [portalInviteEmail, setPortalInviteEmail] = useState("")
+  const [portalInviteResult, setPortalInviteResult] = useState<InviteUserResult | null>(null)
+  const [portalInviting, setPortalInviting] = useState(false)
+
+  const openPortalInvite = useCallback(() => {
+    setPortalInviteEmail("")
+    setPortalInviteResult(null)
+    setPortalInviteOpen(true)
+  }, [])
+  const closePortalInvite = useCallback(() => setPortalInviteOpen(false), [])
+
+  const submitPortalInvite = useCallback(async () => {
+    if (!form.id || !portalInviteEmail.trim()) return
+    setPortalInviting(true)
+    try {
+      const result = await inviteDriverPortalAccess({ ...form, id: form.id }, portalInviteEmail.trim())
+      setPortalInviteResult(result)
+      const portalAccount = { email: result.user.email, status: result.user.status as "invited" }
+      setFormField("portalAccount", portalAccount)
+      setDrivers((ds) => ds.map((d) => (d.id === form.id ? { ...d, portalAccount } : d)))
+      showToast(t("✓ Invite created for {{email}}", { email: result.user.email }))
+    } catch (err) {
+      showToast(errorMessage(err))
+    } finally {
+      setPortalInviting(false)
+    }
+  }, [form, portalInviteEmail, setFormField, showToast, t])
+
   const viewAssignment = useCallback(
     (d: Driver) => {
       showToast(`▸ ${d.assignVehicle} · ${d.assignRoute}`)
@@ -369,6 +400,15 @@ export function useDriverMaster() {
     closeDrawer,
     deactivateDriver,
     viewAssignment,
+
+    portalInviteOpen,
+    portalInviteEmail,
+    setPortalInviteEmail,
+    portalInviteResult,
+    portalInviting,
+    openPortalInvite,
+    closePortalInvite,
+    submitPortalInvite,
   }
 }
 

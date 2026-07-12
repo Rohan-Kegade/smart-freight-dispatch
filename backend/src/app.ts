@@ -1,7 +1,7 @@
 import cors from "cors"
 import express from "express"
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js"
-import { requireAuth } from "./middleware/auth.js"
+import { requireAuth, requireDriver } from "./middleware/auth.js"
 import { authRouter } from "./routes/auth.js"
 import { rolesRouter } from "./routes/roles.js"
 import { vehiclesRouter } from "./routes/vehicles.js"
@@ -15,6 +15,7 @@ import { tripsRouter } from "./routes/trips.js"
 import { tripExceptionsRouter } from "./routes/tripExceptions.js"
 import { notificationsRouter } from "./routes/notifications.js"
 import { organizationSettingsRouter } from "./routes/organizationSettings.js"
+import { driverPortalRouter } from "./routes/driverPortal.js"
 
 export function createApp() {
   const app = express()
@@ -44,6 +45,7 @@ export function createApp() {
   app.use("/api/trip-exceptions", requireAuth, tripExceptionsRouter)
   app.use("/api/notifications", requireAuth, notificationsRouter)
   app.use("/api/organization-settings", requireAuth, organizationSettingsRouter)
+  app.use("/api/driver-portal", requireAuth, requireDriver, driverPortalRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

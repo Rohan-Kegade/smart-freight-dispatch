@@ -119,6 +119,7 @@ function buildDrivers(): Driver[] {
       leave,
       trips,
       stats,
+      portalAccount: null,
     }
   })
 }

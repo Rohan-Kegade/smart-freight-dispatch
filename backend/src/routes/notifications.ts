@@ -2,13 +2,13 @@ import { Router } from "express"
 import type { Prisma } from "@prisma/client"
 import { prisma } from "../lib/prisma.js"
 import { asyncHandler } from "../lib/asyncHandler.js"
+import { DOCUMENT_EXPIRY_WARNING_DAYS, daysLabel, soonestExpiry } from "../lib/expiry.js"
 
 export const notificationsRouter = Router()
 
 // Mirrors the frontend's Settings → Compliance & Duty mock defaults (`lib/mock-data/settings.ts`).
 // No backend route exists yet for OrganizationSettings, so these are duplicated literals here —
 // same acknowledged gap as `vehicle-utils.ts`/`driver-utils.ts` on the frontend.
-const DOCUMENT_EXPIRY_WARNING_DAYS = 30
 const MAX_DUTY_HOURS_PER_DAY = 10
 const MAX_DUTY_HOURS_PER_WEEK = 60
 
@@ -40,25 +40,6 @@ interface NotificationItem {
 
 function formatTime(d: Date): string {
   return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false })
-}
-
-function daysUntil(d: Date | null): number | null {
-  if (!d) return null
-  return Math.round((d.getTime() - Date.now()) / 86400000)
-}
-
-function daysLabel(days: number): string {
-  return days < 0 ? `expired ${Math.abs(days)}d ago` : `expires in ${days} day${days === 1 ? "" : "s"}`
-}
-
-function soonestExpiry(pairs: [string, Date | null][]): { days: number; label: string } | null {
-  let best: { days: number; label: string } | null = null
-  for (const [label, date] of pairs) {
-    const days = daysUntil(date)
-    if (days === null) continue
-    if (!best || days < best.days) best = { days, label }
-  }
-  return best
 }
 
 const tripInclude = {

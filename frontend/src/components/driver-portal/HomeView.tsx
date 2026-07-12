@@ -3,10 +3,9 @@ import { cn } from "@/lib/utils"
 import type { UseDriverPortal } from "@/hooks/useDriverPortal"
 
 const STAGE_DOT_COLOR: Record<string, string> = {
-  assigned: "#94a3b8",
-  departed: "#2563eb",
+  pickup: "#94a3b8",
   transit: "#1e3a8a",
-  arrived: "#d97706",
+  drop: "#d97706",
   delivered: "#16a34a",
 }
 
@@ -120,7 +119,7 @@ export function HomeView({ dp }: HomeViewProps) {
             onClick={dp.advanceStage}
             className={cn(
               "mt-5 flex w-full items-center justify-center gap-2.25 rounded-[14px] border-none py-4.25 text-[17px] font-extrabold text-white hover:brightness-110",
-              dp.stage === "arrived" ? "bg-[#16a34a] shadow-[0_4px_14px_rgba(22,163,74,.34)]" : "bg-[#2563eb] shadow-[0_4px_14px_rgba(37,99,235,.32)]"
+              dp.stage === "drop" ? "bg-[#16a34a] shadow-[0_4px_14px_rgba(22,163,74,.34)]" : "bg-[#2563eb] shadow-[0_4px_14px_rgba(37,99,235,.32)]"
             )}
           >
             {dp.NEXT_ACTION[dp.stage] ?? "Completed"}
@@ -147,21 +146,25 @@ export function HomeView({ dp }: HomeViewProps) {
             <div className="mt-4 text-lg font-extrabold">No trips right now</div>
             <div className="mt-1.5 text-center text-sm text-[#98a2b3]">You're all clear. Your next assignment will appear here.</div>
           </div>
-          <div className="mt-5.5 mb-2.5 text-xs font-bold tracking-[.05em] text-[#98a2b3] uppercase">Next up</div>
-          <div onClick={dp.onOpenNext} className="cursor-pointer rounded-2xl border border-[#eef1f4] bg-white p-4">
-            <div className="flex items-center justify-between gap-2.5">
-              <span className="text-[13px] font-bold text-[#475467]">{dp.nextTrip.when}</span>
-              <span className="font-mono text-[11.5px] text-[#98a2b3]">{dp.nextTrip.id}</span>
-            </div>
-            <div className="mt-2 flex items-center gap-2">
-              <span className="text-[15px] font-bold">{dp.nextTrip.origin}</span>
-              <ArrowRight className="size-3.75 text-[#c3cad4]" strokeWidth={2.4} />
-              <span className="text-[15px] font-bold">{dp.nextTrip.dest}</span>
-            </div>
-            <div className="mt-1.5 text-[12.5px] text-[#98a2b3]">
-              {dp.nextTrip.client} · {dp.nextTrip.vehicle}
-            </div>
-          </div>
+          {dp.nextTrip && (
+            <>
+              <div className="mt-5.5 mb-2.5 text-xs font-bold tracking-[.05em] text-[#98a2b3] uppercase">Next up</div>
+              <div onClick={dp.onOpenNext} className="cursor-pointer rounded-2xl border border-[#eef1f4] bg-white p-4">
+                <div className="flex items-center justify-between gap-2.5">
+                  <span className="text-[13px] font-bold text-[#475467]">{dp.nextTrip.when}</span>
+                  <span className="font-mono text-[11.5px] text-[#98a2b3]">{dp.nextTrip.id}</span>
+                </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <span className="text-[15px] font-bold">{dp.nextTrip.origin}</span>
+                  <ArrowRight className="size-3.75 text-[#c3cad4]" strokeWidth={2.4} />
+                  <span className="text-[15px] font-bold">{dp.nextTrip.dest}</span>
+                </div>
+                <div className="mt-1.5 text-[12.5px] text-[#98a2b3]">
+                  {dp.nextTrip.client} · {dp.nextTrip.vehicle}
+                </div>
+              </div>
+            </>
+          )}
         </>
       )}
     </>

@@ -6,7 +6,7 @@ import { NotFoundError } from "../middleware/errorHandler.js"
 import { validateBody } from "../middleware/validate.js"
 import { requireAuth, requirePermission } from "../middleware/auth.js"
 import { hashPassword, signAuthToken, signPurposeToken, verifyToken, type PurposeTokenPayload } from "../lib/auth.js"
-import { SUPER_ADMIN_ROLE_NAME } from "../lib/permissions.js"
+import { DRIVER_ROLE_NAME, SUPER_ADMIN_ROLE_NAME, emptyPermissions, toJsonInput } from "../lib/permissions.js"
 import { resolvePermissions, serializeUser } from "../lib/serializeUser.js"
 import { acceptInviteSchema, inviteUserSchema, updateUserSchema, updateUserStatusSchema } from "../schemas/user.js"
 
@@ -46,9 +46,36 @@ usersRouter.post(
   requirePermission("settings", "create"),
   validateBody(inviteUserSchema),
   asyncHandler(async (req, res) => {
-    const { name, email, roleId } = req.body as z.infer<typeof inviteUserSchema>
+    const { name, email, roleId: submittedRoleId, driverId } = req.body as z.infer<typeof inviteUserSchema>
+    const organizationId = req.user!.organizationId
 
-    const role = await prisma.role.findFirst({ where: { id: roleId, organizationId: req.user!.organizationId } })
+    let roleId = submittedRoleId ?? undefined
+
+    if (driverId) {
+      const driver = await prisma.driver.findFirst({ where: { id: driverId, organizationId } })
+      if (!driver) throw new NotFoundError("Driver", driverId)
+      const alreadyLinked = await prisma.user.findUnique({ where: { driverId } })
+      if (alreadyLinked) {
+        res.status(409).json({ error: "conflict", message: "This driver already has a portal account." })
+        return
+      }
+
+      const driverRole = await prisma.role.upsert({
+        where: { organizationId_name: { organizationId, name: DRIVER_ROLE_NAME } },
+        update: {},
+        create: {
+          organizationId,
+          name: DRIVER_ROLE_NAME,
+          description: "Self-service driver portal access — no dispatcher module permissions.",
+          isSystemRole: true,
+          permissions: toJsonInput(emptyPermissions()),
+        },
+      })
+      roleId = driverRole.id
+    }
+
+    if (!roleId) throw new NotFoundError("Role", "")
+    const role = await prisma.role.findFirst({ where: { id: roleId, organizationId } })
     if (!role) throw new NotFoundError("Role", roleId)
 
     const existing = await prisma.user.findUnique({ where: { email: email.toLowerCase() } })
@@ -59,11 +86,12 @@ usersRouter.post(
 
     const user = await prisma.user.create({
       data: {
-        organizationId: req.user!.organizationId,
+        organizationId,
         name,
         email: email.toLowerCase(),
         passwordHash: INVITE_PLACEHOLDER_HASH,
         roleId,
+        driverId: driverId ?? undefined,
         status: "invited",
       },
     })

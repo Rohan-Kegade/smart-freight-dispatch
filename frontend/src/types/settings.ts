@@ -38,6 +38,8 @@ export interface UserAccount {
   role: UserRoleName
   status: UserAccountStatus
   lastLogin: string | null
+  /** Set when this account is a driver's own portal login — see the Driver Portal feature. */
+  driverId: string | null
 }
 
 export interface NewUserInput {
