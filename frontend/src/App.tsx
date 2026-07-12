@@ -10,6 +10,7 @@ import { ResetPassword } from "@/pages/ResetPassword"
 import { DriverPortal } from "@/pages/DriverPortal"
 import { Dashboard } from "@/pages/Dashboard"
 import { VehicleMaster } from "@/pages/VehicleMaster"
+import { FleetYard } from "@/pages/FleetYard"
 import { DriverMaster } from "@/pages/DriverMaster"
 import { DriverSchedule } from "@/pages/DriverSchedule"
 import { VehicleSchedule } from "@/pages/VehicleSchedule"
@@ -36,6 +37,7 @@ function App() {
       <Route element={<RequireAuth />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/fleet" element={<RequireModuleAccess module="fleet"><VehicleMaster /></RequireModuleAccess>} />
+        <Route path="/fleet-yard" element={<RequireModuleAccess module="fleet"><FleetYard /></RequireModuleAccess>} />
         <Route path="/drivers" element={<RequireModuleAccess module="drivers"><DriverMaster /></RequireModuleAccess>} />
         <Route path="/driver-schedule" element={<RequireModuleAccess module="drivers"><DriverSchedule /></RequireModuleAccess>} />
         <Route path="/schedule" element={<RequireModuleAccess module="fleet"><VehicleSchedule /></RequireModuleAccess>} />

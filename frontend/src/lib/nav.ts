@@ -1,4 +1,4 @@
-import { Bell, Calendar, CalendarClock, FilePlus2, LayoutGrid, List, MapPin, Repeat, Truck, User, Users, type LucideIcon } from "lucide-react"
+import { Bell, Calendar, CalendarClock, FilePlus2, LayoutGrid, List, MapPin, Repeat, Truck, User, Users, Warehouse, type LucideIcon } from "lucide-react"
 import type { PermissionModule } from "@/types/settings"
 
 export interface NavItem {
@@ -32,7 +32,10 @@ export const navGroups: NavGroup[] = [
   },
   {
     headingKey: "sectionOperations",
-    items: [{ labelKey: "tripTracking", icon: MapPin, iconColor: "#0891b2", to: "/tracking", module: "tripTracking" }],
+    items: [
+      { labelKey: "tripTracking", icon: MapPin, iconColor: "#0891b2", to: "/tracking", module: "tripTracking" },
+      { labelKey: "fleetYard", icon: Warehouse, iconColor: "#0284c7", to: "/fleet-yard", module: "fleet" },
+    ],
   },
   {
     headingKey: "sectionMasterData",

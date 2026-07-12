@@ -6,6 +6,7 @@
   "requests": "依頼一覧",
   "sectionOperations": "運行管理",
   "tripTracking": "配送追跡",
+  "fleetYard": "車両ヤード",
   "sectionMasterData": "マスタデータ",
   "fleet": "車両",
   "drivers": "ドライバー",
