@@ -11,12 +11,12 @@ function MiniStepper({ trip }: { trip: Trip }) {
   const { t: tt } = useTranslation("tripTracking")
   const cur = MILESTONES.indexOf(trip.milestone)
   return (
-    <div className="flex items-center">
+    <div className="flex w-full min-w-[90px] items-center">
       {STEPS.map((k, i) => {
         const reached = i <= cur
         const isCurrent = i === cur
         return (
-          <div key={k} className="flex items-center">
+          <div key={k} className={cn("flex items-center", i < STEPS.length - 1 && "flex-1")}>
             <span
               title={tt(milestoneShortLabel[k])}
               className={cn("flex size-[13px] flex-shrink-0 items-center justify-center rounded-full", reached ? "" : "border-2 border-[var(--border-default)] bg-[var(--surface-card)]")}
@@ -25,7 +25,7 @@ function MiniStepper({ trip }: { trip: Trip }) {
               {reached && <Check className="size-2 text-white" strokeWidth={4} />}
             </span>
             {i < STEPS.length - 1 && (
-              <span className="h-0.5 w-4 flex-shrink-0 rounded" style={{ background: i < cur ? "var(--status-green-dot)" : "var(--border-subtle)" }} />
+              <span className="h-[3px] flex-1 rounded-full" style={{ background: i < cur ? "var(--status-green-dot)" : "var(--border-subtle)" }} />
             )}
           </div>
         )
@@ -93,8 +93,10 @@ export function TripTrackingCard({ rows, activeTotal, delayedCount, onRowClick }
                   <span className="truncate">{trip.dest}</span>
                 </div>
                 <div className="mt-1 flex items-center gap-2">
-                  <MiniStepper trip={trip} />
-                  <span className="text-[10px] whitespace-nowrap text-[var(--text-subtle)]">{ago(trip.updateMin, tt)}</span>
+                  <div className="min-w-0 flex-1">
+                    <MiniStepper trip={trip} />
+                  </div>
+                  <span className="flex-shrink-0 text-[10px] whitespace-nowrap text-[var(--text-subtle)]">{ago(trip.updateMin, tt)}</span>
                 </div>
               </div>
 

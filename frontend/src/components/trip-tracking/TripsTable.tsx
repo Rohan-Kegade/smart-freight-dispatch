@@ -22,25 +22,25 @@ function Stepper({ trip }: { trip: Trip }) {
   const { t: tr } = useTranslation("tripTracking")
   const cur = MILESTONES.indexOf(trip.milestone)
   return (
-    <div className="flex min-w-[210px] items-start">
+    <div className="flex w-full min-w-[220px] items-start">
       {STEPS.map((k, i) => {
         const reached = i <= cur
         const isCurrent = i === cur
         return (
-          <div key={k} className="flex items-start">
-            <div className="flex flex-shrink-0 flex-col items-center gap-[3px]">
+          <div key={k} className={cn("flex items-start", i < STEPS.length - 1 && "flex-1")}>
+            <div className="flex flex-shrink-0 flex-col items-center gap-[5px]">
               <span
-                className={cn("flex size-4 items-center justify-center rounded-full", reached ? "" : "border-2 border-[var(--border-default)] bg-[var(--surface-card)]")}
-                style={reached ? { background: isCurrent ? "var(--status-blue-dot)" : "var(--status-green-dot)", boxShadow: isCurrent ? "0 0 0 3px rgba(37,99,235,.18)" : "none" } : undefined}
+                className={cn("flex size-[18px] items-center justify-center rounded-full", reached ? "" : "border-2 border-[var(--border-default)] bg-[var(--surface-card)]")}
+                style={reached ? { background: isCurrent ? "var(--status-blue-dot)" : "var(--status-green-dot)", boxShadow: isCurrent ? "0 0 0 4px rgba(37,99,235,.18)" : "none" } : undefined}
               >
-                {reached && <Check className="size-2.5 text-white" strokeWidth={4} />}
+                {reached && <Check className="size-3 text-white" strokeWidth={4} />}
               </span>
-              <span className="text-[9.5px] font-bold whitespace-nowrap" style={{ color: isCurrent ? "var(--status-blue-dot)" : reached ? "var(--status-green-fg)" : "#b4bdc9" }}>
+              <span className="text-[10px] font-bold whitespace-nowrap" style={{ color: isCurrent ? "var(--status-blue-dot)" : reached ? "var(--status-green-fg)" : "#b4bdc9" }}>
                 {tr(milestoneShortLabel[k])}
               </span>
             </div>
             {i < STEPS.length - 1 && (
-              <span className="mt-[7px] h-0.5 min-w-[22px] flex-1 -mx-0.5 rounded" style={{ background: i < cur ? "var(--status-green-dot)" : "var(--border-subtle)" }} />
+              <span className="mt-[8px] h-[3px] flex-1 -mx-1 rounded-full" style={{ background: i < cur ? "var(--status-green-dot)" : "var(--border-subtle)" }} />
             )}
           </div>
         )
@@ -60,8 +60,8 @@ export function TripsTable({ trips, onRowClick, onUpdate, onCall, onMap, onFlag 
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-page)]">
               <th className={th}>{tr("Trip / Client")}</th>
               <th className={th}>{tr("Vehicle / Driver")}</th>
-              <th className={th}>{tr("Route")}</th>
-              <th className={cn(th, "min-w-[230px]")}>{tr("Progress")}</th>
+              <th className={cn(th, "max-w-[180px]")}>{tr("Route")}</th>
+              <th className={cn(th, "min-w-[210px] max-w-[240px]")}>{tr("Progress")}</th>
               <th className={th}>{tr("ETA")}</th>
               <th className={th}>{tr("Last update")}</th>
               <th className={cn(th, "text-right")}>{tc("actions")}</th>
@@ -95,20 +95,23 @@ export function TripsTable({ trips, onRowClick, onUpdate, onCall, onMap, onFlag 
                       </div>
                     </div>
                   </td>
-                  <td className={td}>
-                    <span className="inline-flex items-center gap-[5px] whitespace-nowrap" title={`${t.origin} → ${t.dest}`}>
-                      <span className="text-[12.5px] font-semibold text-[var(--text-body)]">{t.origin}</span>
-                      <ArrowRight className="size-3 text-[var(--status-grey-light-dot)]" strokeWidth={2.4} />
-                      <span className="text-[12.5px] font-semibold text-[var(--text-body)]">{t.dest}</span>
+                  <td className={cn(td, "max-w-[180px]")}>
+                    <span
+                      className="line-clamp-2 max-w-[170px] text-[12.5px] leading-[1.35] font-semibold text-[var(--text-body)]"
+                      title={`${t.origin} → ${t.dest}`}
+                    >
+                      {t.origin}
+                      <ArrowRight className="mx-1 inline-block size-3 -translate-y-px text-[var(--status-grey-light-dot)]" strokeWidth={2.4} />
+                      {t.dest}
                     </span>
                   </td>
                   <td className={td}>
                     <Stepper trip={t} />
                   </td>
-                  <td className={td}>
+                  <td className={cn(td, "min-w-[76px]")}>
                     <div className="flex flex-col gap-px">
                       <span className="text-[12.5px] font-bold whitespace-nowrap text-[var(--text-heading)]">{t.curEta}</span>
-                      <span className="text-[11px] font-bold" style={{ color: etaDeltaColor(t) }}>
+                      <span className="text-[11px] font-bold whitespace-nowrap" style={{ color: etaDeltaColor(t) }}>
                         {etaDeltaText(t, tr)}
                       </span>
                     </div>
