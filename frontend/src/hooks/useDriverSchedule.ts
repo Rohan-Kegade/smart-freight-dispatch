@@ -193,7 +193,7 @@ export function useDriverSchedule() {
   const [statusFilter, setStatusFilter] = useState<Partial<Record<DriverCurrentStatus, boolean>>>({})
   const [depot, setDepot] = useState("all")
   const [search, setSearch] = useState("")
-  const [zoom, setZoomState] = useState<ZoomLevel>("day")
+  const [zoom, setZoomState] = useState<ZoomLevel>("hour")
   const [mode, setModeState] = useState<DriverRangeMode>("today")
   const [shiftMs, setShiftMs] = useState(0)
   const [customStart, setCustomStartState] = useState(() => toDateInput(TODAY_START_MS))

@@ -109,8 +109,6 @@ export function DriverGanttChart({
   groups,
 }: DriverGanttChartProps) {
   const { t } = useTranslation("drivers")
-  const fillW = `max(${totalW}px, 100%)`
-  const fillTimelineW = `max(${timelineW}px, calc(100% - ${leftW}px))`
 
   return (
     <div
@@ -118,8 +116,8 @@ export function DriverGanttChart({
       className="relative overflow-auto rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[0_1px_2px_rgba(16,24,40,.04)]"
       style={{ maxHeight: "calc(100vh - 260px)" }}
     >
-      <div className="relative" style={{ width: fillW, minHeight: 120 }}>
-        <div className="sticky top-0 z-30 flex border-b border-[var(--border-subtle)] bg-[var(--surface-card)]" style={{ height: axisH, width: fillW }}>
+      <div className="relative" style={{ width: totalW, minHeight: 120 }}>
+        <div className="sticky top-0 z-30 flex border-b border-[var(--border-subtle)] bg-[var(--surface-card)]" style={{ height: axisH, width: totalW }}>
           <div
             className="sticky left-0 z-[32] flex flex-shrink-0 items-center justify-between border-r border-[var(--border-subtle)] bg-[var(--surface-card)] px-3"
             style={{ width: leftW }}
@@ -127,7 +125,7 @@ export function DriverGanttChart({
             <span className="text-[11px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Driver")}</span>
             <span className="text-[11px] font-bold text-[var(--status-grey-light-dot)]">{shownCount}</span>
           </div>
-          <div className="relative flex-shrink-0" style={{ width: fillTimelineW, height: axisH }}>
+          <div className="relative flex-shrink-0" style={{ width: timelineW, height: axisH }}>
             {dayBands.map((d, i) => (
               <div
                 key={i}
@@ -156,7 +154,7 @@ export function DriverGanttChart({
           <div key={g.key}>
             <div
               className="relative bg-[var(--gantt-group-bg)]"
-              style={{ width: fillW, height: 34, borderTop: gi === 0 ? "none" : "1px solid var(--border-subtle)", borderBottom: "1px solid var(--border-subtle)" }}
+              style={{ width: totalW, height: 34, borderTop: gi === 0 ? "none" : "1px solid var(--border-subtle)", borderBottom: "1px solid var(--border-subtle)" }}
             >
               <div onClick={g.toggle} className="sticky left-0 z-[22] inline-flex h-[34px] cursor-pointer items-center gap-2 bg-[var(--gantt-group-bg)] px-3" style={{ minWidth: leftW }}>
                 <ChevronDown
@@ -174,7 +172,7 @@ export function DriverGanttChart({
                 <div
                   key={row.id}
                   className="flex border-b border-[var(--border-subtle)] hover:bg-[var(--gantt-row-hover)]"
-                  style={{ width: fillW, height: rowH, background: row.warnRow ? "var(--gantt-warn-row)" : undefined }}
+                  style={{ width: totalW, height: rowH, background: row.warnRow ? "var(--gantt-warn-row)" : undefined }}
                 >
                   <div
                     className="sticky left-0 z-20 flex flex-shrink-0 items-center gap-[9px] border-r border-[var(--border-subtle)] px-3"
@@ -205,7 +203,7 @@ export function DriverGanttChart({
                   <div
                     className="relative flex-shrink-0"
                     style={{
-                      width: fillTimelineW,
+                      width: timelineW,
                       height: rowH,
                       background: row.inactive ? "var(--gantt-row-inactive)" : row.warnRow ? "var(--gantt-warn-row)" : "var(--gantt-row-default-driver)",
                       backgroundImage: "linear-gradient(90deg,var(--gantt-grid-line) 1px,transparent 1px)",
