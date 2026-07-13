@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Check, Copy, X } from "lucide-react"
+import { Check, ChevronDown, Copy, X } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import type { UseUsersRolesTab } from "@/hooks/useUsersRolesTab"
@@ -88,13 +88,20 @@ export function AddUserModal({ tab }: { tab: UseUsersRolesTab }) {
           </div>
           <div>
             <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Role")}</label>
-            <select value={tab.userForm.roleId} onChange={(e) => tab.setUserFormField("roleId", e.target.value)} className={cn(inputClass(), "appearance-none")}>
-              {tab.roles.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                value={tab.userForm.roleId}
+                onChange={(e) => tab.setUserFormField("roleId", e.target.value)}
+                className={cn(inputClass(), "cursor-pointer appearance-none pr-9")}
+              >
+                {tab.roles.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 text-[var(--text-subtle)]" strokeWidth={2.2} />
+            </div>
           </div>
           {tab.modalMode === "add" && (
             <p className="m-0 text-[12px] text-[var(--text-subtle)]">
