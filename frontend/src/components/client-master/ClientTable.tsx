@@ -8,13 +8,13 @@ interface ClientTableProps {
   clients: Client[]
   statsById: Map<string, ClientStats>
   onRowClick: (c: Client) => void
-  onDeactivate: (c: Client) => void
+  onToggleActive: (c: Client) => void
 }
 
 const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] whitespace-nowrap text-[var(--text-subtle)] uppercase"
 const td = "px-3.5 py-[11px] align-middle"
 
-export function ClientTable({ clients, statsById, onRowClick, onDeactivate }: ClientTableProps) {
+export function ClientTable({ clients, statsById, onRowClick, onToggleActive }: ClientTableProps) {
   const { t } = useTranslation("clients")
   const { t: tCommon } = useTranslation("common")
   if (clients.length === 0) {
@@ -83,10 +83,13 @@ export function ClientTable({ clients, statsById, onRowClick, onDeactivate }: Cl
                         <Pencil className="size-4" strokeWidth={1.8} />
                       </button>
                       <button
-                        onClick={() => onDeactivate(c)}
-                        title={t("Deactivate")}
-                        disabled={c.status === "inactive"}
-                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)] disabled:pointer-events-none disabled:opacity-30"
+                        onClick={() => onToggleActive(c)}
+                        title={c.status === "inactive" ? t("Reactivate") : t("Deactivate")}
+                        className={
+                          c.status === "inactive"
+                            ? "flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-green-bg)] hover:text-[var(--status-green-fg)]"
+                            : "flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)]"
+                        }
                       >
                         <Power className="size-4" strokeWidth={1.8} />
                       </button>

@@ -13,7 +13,7 @@ interface VehicleTableProps {
   onToggleSelectAll: () => void
   onToggleSelect: (id: string) => void
   onRowClick: (v: Vehicle) => void
-  onDeactivate: (v: Vehicle) => void
+  onToggleActive: (v: Vehicle) => void
   onDriverClick: (driverName: string) => void
 }
 
@@ -27,7 +27,7 @@ export function VehicleTable({
   onToggleSelectAll,
   onToggleSelect,
   onRowClick,
-  onDeactivate,
+  onToggleActive,
   onDriverClick,
 }: VehicleTableProps) {
   const { t } = useTranslation("fleet")
@@ -179,9 +179,13 @@ export function VehicleTable({
                         <Pencil className="size-4" strokeWidth={1.8} />
                       </button>
                       <button
-                        onClick={() => onDeactivate(v)}
-                        title={t("Deactivate")}
-                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)]"
+                        onClick={() => onToggleActive(v)}
+                        title={v.status === "inactive" ? t("Reactivate") : t("Deactivate")}
+                        className={
+                          v.status === "inactive"
+                            ? "flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-green-bg)] hover:text-[var(--status-green-fg)]"
+                            : "flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)]"
+                        }
                       >
                         <Power className="size-4" strokeWidth={1.8} />
                       </button>

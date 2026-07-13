@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { useClientForm } from "@/hooks/useClientForm"
 import { errorMessage } from "@/services/apiClient"
-import { deactivateClient, getClients } from "@/services/clientService"
+import { getClients, setClientStatus } from "@/services/clientService"
 import { computeClientStats } from "@/lib/client-utils"
 import { initialRequests } from "@/lib/mock-data/requests"
 import type { Client, ClientDrawerTab, ClientStatus, ClientType } from "@/types/client"
@@ -126,12 +126,13 @@ export function useClientMaster() {
     }
   }, [cf, showToast, t])
 
-  const deactivate = useCallback(
+  const toggleActive = useCallback(
     async (c: Client) => {
+      const next: ClientStatus = c.status === "inactive" ? "active" : "inactive"
       try {
-        const updated = await deactivateClient(c.id)
+        const updated = await setClientStatus(c.id, next)
         setClients((cs) => cs.map((x) => (x.id === updated.id ? updated : x)))
-        showToast(t("{{name}} deactivated", { name: c.companyName }))
+        showToast(next === "inactive" ? t("{{name}} deactivated", { name: c.companyName }) : t("{{name}} reactivated", { name: c.companyName }))
       } catch (err) {
         showToast(errorMessage(err))
       }
@@ -191,7 +192,7 @@ export function useClientMaster() {
     openClient,
     closeDrawer,
     saveDrawer,
-    deactivate,
+    toggleActive,
 
     addModalOpen,
     openAddModal,

@@ -99,7 +99,7 @@ export function VehicleMaster() {
                       onToggleSelectAll={vm.toggleSelectAll}
                       onToggleSelect={vm.toggleSelect}
                       onRowClick={vm.openVehicle}
-                      onDeactivate={vm.deactivateVehicle}
+                      onToggleActive={vm.toggleVehicleActive}
                       onDriverClick={vm.viewDriverProfile}
                     />
                   ) : (

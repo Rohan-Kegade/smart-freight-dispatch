@@ -60,7 +60,7 @@ export function ClientMaster() {
                 <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{cm.error}</div>
               ) : (
                 <>
-                  <ClientTable clients={cm.pageItems} statsById={cm.statsById} onRowClick={cm.openClient} onDeactivate={cm.deactivate} />
+                  <ClientTable clients={cm.pageItems} statsById={cm.statsById} onRowClick={cm.openClient} onToggleActive={cm.toggleActive} />
 
                   <Pagination
                     currentPage={cm.currentPage}

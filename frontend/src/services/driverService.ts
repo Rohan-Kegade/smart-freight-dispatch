@@ -140,10 +140,6 @@ export async function setDriverStatus(id: string, status: DriverStatus): Promise
   return mapDbDriverToDriver(updated)
 }
 
-export async function deactivateDriver(id: string): Promise<Driver> {
-  return setDriverStatus(id, "inactive")
-}
-
 export async function inviteDriverPortalAccess(driver: Driver, email: string): Promise<InviteUserResult> {
   return inviteDriverToPortal({ name: driver.name, email, driverId: driver.id })
 }

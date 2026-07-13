@@ -15,7 +15,7 @@ interface DriverTableProps {
   onToggleSelectAll: () => void
   onToggleSelect: (id: string) => void
   onRowClick: (d: Driver) => void
-  onDeactivate: (d: Driver) => void
+  onToggleActive: (d: Driver) => void
   onAssignClick: (d: Driver) => void
 }
 
@@ -29,7 +29,7 @@ export function DriverTable({
   onToggleSelectAll,
   onToggleSelect,
   onRowClick,
-  onDeactivate,
+  onToggleActive,
   onAssignClick,
 }: DriverTableProps) {
   const { t } = useTranslation("drivers")
@@ -169,9 +169,13 @@ export function DriverTable({
                         <Pencil className="size-4" strokeWidth={1.8} />
                       </button>
                       <button
-                        onClick={() => onDeactivate(d)}
-                        title={t("Deactivate")}
-                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)]"
+                        onClick={() => onToggleActive(d)}
+                        title={d.status === "inactive" ? t("Reactivate") : t("Deactivate")}
+                        className={
+                          d.status === "inactive"
+                            ? "flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-green-bg)] hover:text-[var(--status-green-fg)]"
+                            : "flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--status-red-bg)] hover:text-[var(--status-red-fg)]"
+                        }
                       >
                         <Power className="size-4" strokeWidth={1.8} />
                       </button>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { errorMessage } from "@/services/apiClient"
-import { createVehicle, deactivateVehicle as deactivateVehicleApi, getVehicles, setVehicleStatus, updateVehicle } from "@/services/vehicleService"
+import { createVehicle, getVehicles, setVehicleStatus, updateVehicle } from "@/services/vehicleService"
 import { vehicleCompliance } from "@/lib/vehicle-utils"
 import type {
   ComplianceStatus,
@@ -298,12 +298,17 @@ export function useVehicleMaster() {
     showToast(t("Status updated — matching pool refreshed"))
   }, [form.status, form.id, showToast, t])
 
-  const deactivateVehicle = useCallback(
+  const toggleVehicleActive = useCallback(
     async (v: Vehicle) => {
+      const next: VehicleStatus = v.status === "inactive" ? "idle" : "inactive"
       try {
-        const updated = await deactivateVehicleApi(v.id)
+        const updated = await setVehicleStatus(v.id, next)
         setVehicles((vs) => vs.map((x) => (x.id === v.id ? updated : x)))
-        showToast(t("Vehicle {{regNo}} deactivated", { regNo: v.regNo }))
+        showToast(
+          next === "inactive"
+            ? t("Vehicle {{regNo}} deactivated", { regNo: v.regNo })
+            : t("Vehicle {{regNo}} reactivated", { regNo: v.regNo })
+        )
       } catch (err) {
         showToast(errorMessage(err))
       }
@@ -402,7 +407,7 @@ export function useVehicleMaster() {
     openAdd,
     openVehicle,
     closeDrawer,
-    deactivateVehicle,
+    toggleVehicleActive,
     viewDriverProfile,
   }
 }

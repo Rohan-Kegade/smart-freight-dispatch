@@ -1,5 +1,5 @@
 import { ApiError, apiGet, apiPost, apiPut, toApiDate, toDateInputValue } from "@/services/apiClient"
-import type { Client, ClientContact, RateCardEntry } from "@/types/client"
+import type { Client, ClientContact, ClientStatus, RateCardEntry } from "@/types/client"
 import type { VehicleType } from "@/types/vehicle"
 
 interface ApiClientContact {
@@ -182,8 +182,8 @@ export async function updateClient(id: string, patch: Partial<Omit<Client, "id" 
   return client
 }
 
-export async function deactivateClient(id: string): Promise<Client> {
-  return updateClient(id, { status: "inactive" })
+export async function setClientStatus(id: string, status: ClientStatus): Promise<Client> {
+  return updateClient(id, { status })
 }
 
 /** Synchronous on purpose — the Matching engine calls this inline while scoring candidates. */

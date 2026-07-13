@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { errorMessage } from "@/services/apiClient"
-import { createDriver, deactivateDriver as deactivateDriverApi, getDrivers, inviteDriverPortalAccess, setDriverStatus, updateDriver } from "@/services/driverService"
+import { createDriver, getDrivers, inviteDriverPortalAccess, setDriverStatus, updateDriver } from "@/services/driverService"
 import type { InviteUserResult } from "@/services/userService"
 import { driverCompliance, driverTags, dutyDayLimit, dutyWeekLimit } from "@/lib/driver-utils"
 import type {
@@ -257,12 +257,17 @@ export function useDriverMaster() {
     showToast(t("Marked Available"))
   }, [setFormField, showToast, t])
 
-  const deactivateDriver = useCallback(
+  const toggleDriverActive = useCallback(
     async (d: Driver) => {
+      const next: DriverStatus = d.status === "inactive" ? "idle" : "inactive"
       try {
-        const updated = await deactivateDriverApi(d.id)
+        const updated = await setDriverStatus(d.id, next)
         setDrivers((ds) => ds.map((x) => (x.id === d.id ? updated : x)))
-        showToast(t("Driver {{name}} deactivated", { name: d.name }))
+        showToast(
+          next === "inactive"
+            ? t("Driver {{name}} deactivated", { name: d.name })
+            : t("Driver {{name}} reactivated", { name: d.name })
+        )
       } catch (err) {
         showToast(errorMessage(err))
       }
@@ -398,7 +403,7 @@ export function useDriverMaster() {
     openAdd,
     openDriver,
     closeDrawer,
-    deactivateDriver,
+    toggleDriverActive,
     viewAssignment,
 
     portalInviteOpen,

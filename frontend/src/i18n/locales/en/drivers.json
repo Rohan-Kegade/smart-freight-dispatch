@@ -55,6 +55,7 @@
   "Week": "Week",
   "View / Edit": "View / Edit",
   "Deactivate": "Deactivate",
+  "Reactivate": "Reactivate",
 
   "Basic Info": "Basic Info",
   "License & Certs": "License & Certs",
@@ -139,6 +140,7 @@
   "Marked On-Leave — removed from matching pool": "Marked On-Leave — removed from matching pool",
   "Marked Available": "Marked Available",
   "Driver {{name}} deactivated": "Driver {{name}} deactivated",
+  "Driver {{name}} reactivated": "Driver {{name}} reactivated",
   "⚠ Please fix the highlighted fields": "⚠ Please fix the highlighted fields",
   "✓ Driver {{name}} updated": "✓ Driver {{name}} updated",
   "✓ Driver {{name}} added": "✓ Driver {{name}} added",

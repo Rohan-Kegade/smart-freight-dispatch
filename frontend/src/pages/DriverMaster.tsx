@@ -102,7 +102,7 @@ export function DriverMaster() {
                       onToggleSelectAll={dm.toggleSelectAll}
                       onToggleSelect={dm.toggleSelect}
                       onRowClick={dm.openDriver}
-                      onDeactivate={dm.deactivateDriver}
+                      onToggleActive={dm.toggleDriverActive}
                       onAssignClick={dm.viewAssignment}
                     />
                   ) : (

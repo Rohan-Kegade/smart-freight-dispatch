@@ -160,7 +160,3 @@ export async function setVehicleStatus(id: string, status: VehicleStatus, driver
   })
   return mapDbVehicleToVehicle(updated)
 }
-
-export async function deactivateVehicle(id: string): Promise<Vehicle> {
-  return setVehicleStatus(id, "inactive", null)
-}
