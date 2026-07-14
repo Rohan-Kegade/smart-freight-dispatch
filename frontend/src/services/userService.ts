@@ -1,4 +1,4 @@
-import { apiGet, apiPatch, apiPost } from "@/services/apiClient"
+import { apiDelete, apiGet, apiPatch, apiPost } from "@/services/apiClient"
 import type { LoginResult } from "@/services/authService"
 import type { NewUserInput, UserAccount } from "@/types/settings"
 
@@ -40,6 +40,10 @@ export async function updateUser(id: string, patch: Partial<{ name: string; emai
 
 export async function setUserStatus(id: string, status: "active" | "inactive"): Promise<UserAccount> {
   return apiPatch<UserAccount>(`/api/users/${id}/status`, { status })
+}
+
+export async function deleteUser(id: string): Promise<void> {
+  await apiDelete(`/api/users/${id}`)
 }
 
 export async function acceptInvite(token: string, password: string): Promise<LoginResult> {

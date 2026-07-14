@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import i18n from "@/i18n"
 import { useToast } from "@/hooks/useToast"
 import { usePermissions } from "@/context/PermissionsContext"
+import { useAuth } from "@/context/AuthContext"
 import { errorMessage } from "@/services/apiClient"
 import { getRoles, createRole, deleteRole, updateRolePermissions } from "@/services/roleService"
-import { getUsers, inviteUser, setUserStatus, updateUser } from "@/services/userService"
+import { deleteUser, getUsers, inviteUser, setUserStatus, updateUser } from "@/services/userService"
 import { togglePermission, validateNewRole, validateNewUser, type NewRoleErrors, type NewUserErrors } from "@/lib/settings-utils"
 import { SUPER_ADMIN_ROLE_NAME } from "@/types/settings"
 import type { ModulePermissions, NewRoleInput, NewUserInput, PermissionModule, RoleDefinition, UserAccount } from "@/types/settings"
@@ -14,9 +15,10 @@ type UserModalMode = "add" | "edit"
 export function useUsersRolesTab() {
   const { toast, showToast } = useToast()
   const { can } = usePermissions()
+  const { user: currentUser } = useAuth()
   const canManage = can("settings", "create") // add users / add roles
   const canEdit = can("settings", "edit") // edit users, deactivate, edit role permissions
-  const canDelete = can("settings", "delete") // delete roles
+  const canDelete = can("settings", "delete") // delete users, delete roles
 
   const [users, setUsers] = useState<UserAccount[]>([])
   const [roles, setRoles] = useState<RoleDefinition[]>([])
@@ -124,6 +126,25 @@ export function useUsersRolesTab() {
       setConfirmTarget(null)
     }
   }, [confirmTarget, showToast])
+
+  // --- Delete user (confirmed) ---
+  const [deleteUserTarget, setDeleteUserTarget] = useState<UserAccount | null>(null)
+
+  const requestDeleteUser = useCallback((u: UserAccount) => setDeleteUserTarget(u), [])
+  const cancelDeleteUser = useCallback(() => setDeleteUserTarget(null), [])
+
+  const confirmDeleteUser = useCallback(async () => {
+    if (!deleteUserTarget) return
+    try {
+      await deleteUser(deleteUserTarget.id)
+      setUsers((u) => u.filter((x) => x.id !== deleteUserTarget.id))
+      showToast(i18n.t('✖ {{name}} deleted', { ns: "settings", name: deleteUserTarget.name }))
+    } catch (err) {
+      showToast(i18n.t("⚠ {{message}}", { ns: "settings", message: errorMessage(err) }))
+    } finally {
+      setDeleteUserTarget(null)
+    }
+  }, [deleteUserTarget, showToast])
 
   // --- Role permission matrix (keyed by role id — name is only unique per-org, not stable
   // enough to key React state off since custom roles can theoretically collide across a
@@ -259,6 +280,12 @@ export function useUsersRolesTab() {
     requestDeactivate,
     cancelDeactivate,
     confirmDeactivate,
+
+    currentUserId: currentUser?.id ?? null,
+    deleteUserTarget,
+    requestDeleteUser,
+    cancelDeleteUser,
+    confirmDeleteUser,
 
     roleDraft,
     toggleRolePermission,

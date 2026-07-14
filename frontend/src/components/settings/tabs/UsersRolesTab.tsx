@@ -1,4 +1,4 @@
-import { Pencil, Plus, Power } from "lucide-react"
+import { Pencil, Plus, Power, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { AddUserModal } from "@/components/settings/AddUserModal"
@@ -68,21 +68,34 @@ export function UsersRolesTab({ tab }: { tab: UseUsersRolesTab }) {
                     </td>
                     <td className="px-4 py-3 text-[var(--text-subtle)]">{formatLastLogin(u.lastLogin)}</td>
                     <td className="px-4 py-3">
-                      {tab.canEdit ? (
+                      {tab.canEdit || tab.canDelete ? (
                         <div className="flex gap-1.5">
-                          <button onClick={() => tab.openEditModal(u)} title={tCommon("edit")} className="flex size-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:bg-[var(--surface-page)]">
-                            <Pencil className="size-[14px]" strokeWidth={1.8} />
-                          </button>
-                          <button
-                            onClick={() => tab.requestDeactivate(u)}
-                            title={u.status === "active" ? t("Deactivate") : t("Reactivate")}
-                            className={cn(
-                              "flex size-8 items-center justify-center rounded-lg border bg-[var(--surface-card)] hover:bg-[var(--surface-page)]",
-                              u.status === "active" ? "border-[var(--status-red-bg)] text-[var(--status-red-fg)]" : "border-[var(--border-subtle)] text-[var(--text-body)]"
-                            )}
-                          >
-                            <Power className="size-[14px]" strokeWidth={1.8} />
-                          </button>
+                          {tab.canEdit && (
+                            <>
+                              <button onClick={() => tab.openEditModal(u)} title={tCommon("edit")} className="flex size-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:bg-[var(--surface-page)]">
+                                <Pencil className="size-[14px]" strokeWidth={1.8} />
+                              </button>
+                              <button
+                                onClick={() => tab.requestDeactivate(u)}
+                                title={u.status === "active" ? t("Deactivate") : t("Reactivate")}
+                                className={cn(
+                                  "flex size-8 items-center justify-center rounded-lg border bg-[var(--surface-card)] hover:bg-[var(--surface-page)]",
+                                  u.status === "active" ? "border-[var(--status-red-bg)] text-[var(--status-red-fg)]" : "border-[var(--border-subtle)] text-[var(--text-body)]"
+                                )}
+                              >
+                                <Power className="size-[14px]" strokeWidth={1.8} />
+                              </button>
+                            </>
+                          )}
+                          {tab.canDelete && u.id !== tab.currentUserId && (
+                            <button
+                              onClick={() => tab.requestDeleteUser(u)}
+                              title={tCommon("delete")}
+                              className="flex size-8 items-center justify-center rounded-lg border border-[var(--status-red-bg)] bg-[var(--surface-card)] text-[var(--status-red-fg)] hover:bg-[var(--surface-page)]"
+                            >
+                              <Trash2 className="size-[14px]" strokeWidth={1.8} />
+                            </button>
+                          )}
                         </div>
                       ) : (
                         <span className="text-[12px] text-[var(--text-subtle)]">—</span>
@@ -133,6 +146,15 @@ export function UsersRolesTab({ tab }: { tab: UseUsersRolesTab }) {
         tone={tab.confirmTarget?.status === "active" ? "danger" : "warning"}
         onConfirm={tab.confirmDeactivate}
         onCancel={tab.cancelDeactivate}
+      />
+      <ConfirmDialog
+        open={!!tab.deleteUserTarget}
+        title={t('Delete {{name}}?', { name: tab.deleteUserTarget?.name })}
+        message={t("This can't be undone. Users with existing activity (routes created, match decisions made) can't be deleted — deactivate them instead.")}
+        confirmLabel={tCommon("delete")}
+        tone="danger"
+        onConfirm={tab.confirmDeleteUser}
+        onCancel={tab.cancelDeleteUser}
       />
       <ConfirmDialog
         open={!!tab.deleteRoleTarget}
