@@ -90,6 +90,7 @@ export function VehicleDrawer({ vm }: VehicleDrawerProps) {
           <ComplianceTab
             form={vm.form}
             errors={vm.errors}
+            isAdd={isAdd}
             setFormField={vm.setFormField}
             onUpload={(label) => vm.showToast(t("📎 Attach document — {{label}}", { label }))}
           />
