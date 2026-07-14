@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { Bell, Calendar, Home, LogOut, Truck, User, type LucideIcon } from "lucide-react"
+import { Bell, Calendar, History, Home, LogOut, Truck, User, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { UseDriverPortal } from "@/hooks/useDriverPortal"
 import type { PortalTab } from "@/types/driver-portal"
@@ -13,6 +13,7 @@ interface NavDef {
 const NAV_DEFS: NavDef[] = [
   { key: "home", label: "Home", icon: Home },
   { key: "schedule", label: "Schedule", icon: Calendar },
+  { key: "history", label: "History", icon: History },
   { key: "notif", label: "Alerts", icon: Bell },
   { key: "profile", label: "Profile", icon: User },
 ]

@@ -1,6 +1,6 @@
 export type PortalScreen = "login" | "app"
 
-export type PortalTab = "home" | "schedule" | "notif" | "profile"
+export type PortalTab = "home" | "schedule" | "history" | "notif" | "profile"
 
 // Mirrors the backend's TripMilestone enum exactly (pickup/transit/drop/delivered) — the
 // admin Trip Tracking board shares this same 4-stage model, so it isn't widened back out to
@@ -99,4 +99,5 @@ export interface TripDetail {
   client: string
   cargo: string
   vehicle: string
+  completed?: boolean
 }
