@@ -2,6 +2,7 @@ import { ChevronDown, RotateCw } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { FieldLabel } from "@/components/transport-request/FieldLabel"
+import { fieldStateClass } from "@/lib/transport-request-utils"
 import { ToggleSwitch } from "@/components/vehicle-master/ToggleSwitch"
 import type { UseTransportRequest } from "@/hooks/useTransportRequest"
 import type { RequestFrequency } from "@/types/transport-request"
@@ -24,7 +25,7 @@ const frequencies: RequestFrequency[] = ["daily", "weekly", "custom"]
 const inputBase = "w-full rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none"
 
 export function AdvancedSection({ tr }: AdvancedSectionProps) {
-  const { form, advancedOpen } = tr
+  const { form, ai, advancedOpen } = tr
   const { t } = useTranslation("requests")
   const freqSummary =
     form.frequency === "daily" ? t("runs every day") : form.frequency === "weekly" ? t("runs weekly on the same day") : t("custom schedule")
@@ -46,7 +47,7 @@ export function AdvancedSection({ tr }: AdvancedSectionProps) {
         <div className="animate-in fade-in slide-in-from-bottom-1 mt-4">
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
-              <FieldLabel label={t("Preferred vehicle type")} optional />
+              <FieldLabel label={t("Preferred vehicle type")} optional aiFilled={!!ai.prefVehicle} />
               <div className="relative">
                 <select
                   value={form.prefVehicle}
@@ -64,17 +65,17 @@ export function AdvancedSection({ tr }: AdvancedSectionProps) {
             </div>
 
             <div>
-              <FieldLabel label={t("Preferred / excluded driver")} optional />
+              <FieldLabel label={t("Preferred / excluded driver")} optional aiFilled={!!ai.prefDriver} />
               <input
                 value={form.prefDriver}
                 onChange={(e) => tr.setField("prefDriver", e.target.value)}
                 placeholder={t("e.g. prefer Ramesh Kumar")}
-                className={inputBase}
+                className={cn(inputBase, fieldStateClass(ai.prefDriver ? "ai" : "normal"))}
               />
             </div>
 
             <div>
-              <FieldLabel label={t("Budget / rate expectation")} optional />
+              <FieldLabel label={t("Budget / rate expectation")} optional aiFilled={!!ai.budget} />
               <div className="relative">
                 <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm font-bold text-[var(--text-subtle)]">₹</span>
                 <input
@@ -82,7 +83,7 @@ export function AdvancedSection({ tr }: AdvancedSectionProps) {
                   value={form.budget}
                   onChange={(e) => tr.setField("budget", e.target.value)}
                   placeholder="0"
-                  className={cn(inputBase, "pl-8")}
+                  className={cn(inputBase, "pl-8", fieldStateClass(ai.budget ? "ai" : "normal"))}
                 />
               </div>
             </div>

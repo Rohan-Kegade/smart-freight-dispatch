@@ -30,6 +30,7 @@ export interface ParsedRequestFields {
   deliveryWindow?: string
   priority?: "standard" | "urgent" | "critical"
   prefVehicle?: string
+  prefDriver?: string
   budget?: number
 }
 
@@ -58,6 +59,7 @@ const responseSchema = {
     deliveryWindow: { type: "string", description: "Delivery window description if flexible, e.g. 'within 3 days'" },
     priority: { type: "string", enum: ["standard", "urgent", "critical"], description: "Infer from urgency language; omit if no urgency is indicated" },
     prefVehicle: { type: "string", enum: VEHICLE_TYPES, description: "Preferred vehicle type, only if explicitly mentioned or clearly implied by the cargo" },
+    prefDriver: { type: "string", description: "A specific driver requested or excluded by name, only if a person's name is explicitly mentioned as a driver preference" },
     budget: { type: "number", description: "Budget or rate mentioned, numeric value only" },
   },
   required: [],

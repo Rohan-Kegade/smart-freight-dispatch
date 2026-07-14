@@ -252,6 +252,7 @@ export interface ParsedRequestFields {
   deliveryWindow?: string
   priority?: RequestPriority
   prefVehicle?: string
+  prefDriver?: string
   budget?: number
 }
 

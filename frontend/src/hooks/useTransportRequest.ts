@@ -244,8 +244,18 @@ export function useTransportRequest() {
         nextForm.priority = parsed.priority
         ai.priority = true
       }
-      if (parsed.prefVehicle) nextForm.prefVehicle = parsed.prefVehicle
-      if (parsed.budget != null) nextForm.budget = String(parsed.budget)
+      if (parsed.prefVehicle) {
+        nextForm.prefVehicle = parsed.prefVehicle
+        ai.prefVehicle = true
+      }
+      if (parsed.prefDriver) {
+        nextForm.prefDriver = parsed.prefDriver
+        ai.prefDriver = true
+      }
+      if (parsed.budget != null) {
+        nextForm.budget = String(parsed.budget)
+        ai.budget = true
+      }
 
       setParsing(false)
       setParsed(true)
@@ -253,6 +263,9 @@ export function useTransportRequest() {
       setAi(ai)
       setVerify(verify)
       setShowOriginal(false)
+      // These three fields live behind the collapsed "Preferences & Constraints" section — without
+      // this, an AI-filled value there is invisible until the user thinks to expand it themselves.
+      if (parsed.prefVehicle || parsed.prefDriver || parsed.budget != null) setAdvancedOpen(true)
       showToast(t("✨ Parsed — please review the highlighted fields"))
     } catch (err) {
       setParsing(false)
