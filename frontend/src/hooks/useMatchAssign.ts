@@ -83,7 +83,9 @@ export function useMatchAssign() {
   }, [load])
 
   const toggleSummary = useCallback(() => setSummaryOpen((v) => !v), [])
-  const onEditReq = useCallback(() => showToast(t("▸ Editing an existing request isn't supported yet")), [showToast, t])
+  const onEditReq = useCallback(() => {
+    if (requestId) navigate(`/requests/${requestId}/edit`)
+  }, [navigate, requestId])
 
   const onRerun = useCallback(() => {
     if (rerunning) return
