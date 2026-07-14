@@ -282,6 +282,7 @@ export function useDriverMaster() {
       try {
         const updated = await setDriverStatus(d.id, next)
         setDrivers((ds) => ds.map((x) => (x.id === d.id ? updated : x)))
+        setViewDriver((prev) => (prev?.id === d.id ? updated : prev))
         showToast(
           next === "inactive"
             ? t("Driver {{name}} deactivated", { name: d.name })
@@ -314,7 +315,11 @@ export function useDriverMaster() {
   const [portalInviteResult, setPortalInviteResult] = useState<InviteUserResult | null>(null)
   const [portalInviting, setPortalInviting] = useState(false)
 
-  const openPortalInvite = useCallback(() => {
+  // Populates `form` from the driver being invited rather than requiring the edit drawer to
+  // already be open — the invite trigger lives on the read-only view screen, and submitPortalInvite
+  // reads form.id/form.name to build the request.
+  const openPortalInvite = useCallback((d: Driver) => {
+    setForm(driverToForm(d))
     setPortalInviteEmail("")
     setPortalInviteResult(null)
     setPortalInviteOpen(true)
@@ -330,6 +335,7 @@ export function useDriverMaster() {
       const portalAccount = { email: result.user.email, status: result.user.status as "invited" }
       setFormField("portalAccount", portalAccount)
       setDrivers((ds) => ds.map((d) => (d.id === form.id ? { ...d, portalAccount } : d)))
+      setViewDriver((prev) => (prev?.id === form.id ? { ...prev, portalAccount } : prev))
       showToast(t("✓ Invite created for {{email}}", { email: result.user.email }))
     } catch (err) {
       showToast(errorMessage(err))

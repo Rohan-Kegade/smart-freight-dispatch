@@ -171,6 +171,7 @@ export function useScheduledRouteMaster() {
     (updated: ScheduledRoute) => {
       setRoutes((rs) => rs.map((x) => (x.id === updated.id ? updated : x)))
       setSelectedRoute((prev) => (prev?.id === updated.id ? updated : prev))
+      setViewRoute((prev) => (prev?.id === updated.id ? updated : prev))
       if (selectedRoute?.id === updated.id) rf.resetForm(updated)
     },
     [selectedRoute, rf]
@@ -261,6 +262,15 @@ export function useScheduledRouteMaster() {
     return expandRecurrence(selectedRoute, from, to)
   }, [selectedRoute])
 
+  // Same shape as upcomingInstances but sourced from viewRoute — the view screen's delete
+  // guard needs this independent of whether the edit drawer is (or ever was) open.
+  const viewUpcomingInstances = useMemo(() => {
+    if (!viewRoute) return []
+    const from = new Date().toISOString().slice(0, 10)
+    const to = new Date(Date.now() + viewRoute.generationHorizonDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+    return expandRecurrence(viewRoute, from, to)
+  }, [viewRoute])
+
   const openAddModal = useCallback(() => setAddModalOpen(true), [])
   const closeAddModal = useCallback(() => setAddModalOpen(false), [])
   const onRouteCreated = useCallback(
@@ -334,6 +344,7 @@ export function useScheduledRouteMaster() {
     upcomingInstances,
 
     viewRoute,
+    viewUpcomingInstances,
     openRouteView,
     closeRouteView,
 

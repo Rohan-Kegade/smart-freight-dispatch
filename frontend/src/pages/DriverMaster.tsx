@@ -11,6 +11,7 @@ import { DriverGrid } from "@/components/driver-master/DriverGrid"
 import { Pagination } from "@/components/vehicle-master/Pagination"
 import { DriverDrawer } from "@/components/driver-master/DriverDrawer"
 import { DriverDetailView } from "@/components/driver-master/DriverDetailView"
+import { InvitePortalModal } from "@/components/driver-master/InvitePortalModal"
 import { useMobileNav } from "@/hooks/useMobileNav"
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useDriverMaster } from "@/hooks/useDriverMaster"
@@ -69,6 +70,8 @@ export function DriverMaster() {
                 dm.openDriver(dm.viewDriver)
               }}
               onToggleActive={dm.toggleDriverActive}
+              onInvite={dm.openPortalInvite}
+              onDelete={(d) => dm.deleteDriver(d.id, d.name)}
             />
           ) : dm.drawerOpen ? (
             <DriverDrawer vm={dm} />
@@ -138,6 +141,7 @@ export function DriverMaster() {
         </div>
       </main>
 
+      <InvitePortalModal vm={dm} />
       <Toast message={dm.toast} />
     </div>
   )

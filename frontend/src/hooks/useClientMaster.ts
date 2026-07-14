@@ -136,6 +136,7 @@ export function useClientMaster() {
       try {
         const updated = await setClientStatus(c.id, next)
         setClients((cs) => cs.map((x) => (x.id === updated.id ? updated : x)))
+        setViewClient((prev) => (prev?.id === updated.id ? updated : prev))
         showToast(next === "inactive" ? t("{{name}} deactivated", { name: c.companyName }) : t("{{name}} reactivated", { name: c.companyName }))
       } catch (err) {
         showToast(errorMessage(err))

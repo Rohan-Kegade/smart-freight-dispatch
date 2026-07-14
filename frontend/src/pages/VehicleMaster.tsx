@@ -66,6 +66,7 @@ export function VehicleMaster() {
                 vm.openVehicle(vm.viewVehicle)
               }}
               onToggleActive={vm.toggleVehicleActive}
+              onDelete={(v) => vm.deleteVehicle(v.id, v.regNo)}
             />
           ) : vm.drawerOpen ? (
             <VehicleDrawer vm={vm} />

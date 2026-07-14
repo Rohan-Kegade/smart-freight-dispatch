@@ -321,6 +321,7 @@ export function useVehicleMaster() {
       try {
         const updated = await setVehicleStatus(v.id, next)
         setVehicles((vs) => vs.map((x) => (x.id === v.id ? updated : x)))
+        setViewVehicle((prev) => (prev?.id === v.id ? updated : prev))
         showToast(
           next === "inactive"
             ? t("Vehicle {{regNo}} deactivated", { regNo: v.regNo })
