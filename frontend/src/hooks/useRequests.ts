@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { errorMessage } from "@/services/apiClient"
-import { getRequests } from "@/services/requestService"
+import { deleteRequest, duplicateRequest, getRequest, getRequests, mapDbRequestToRequest, updateRequest } from "@/services/requestService"
+import type { ApiRequestDetail } from "@/services/requestService"
 import { matchesRequestFilters, needsManualReview } from "@/lib/request-utils"
 import type { BulkMatchResult, InProgFilter, RequestDateFilter, RequestPriority, RequestStatus, RequestTypeFilter, TransportRequest } from "@/types/request"
 
@@ -47,8 +48,9 @@ export function useRequests() {
   const [fType, setFTypeState] = useState<RequestTypeFilter>("")
   const [sel, setSel] = useState<Record<string, boolean>>({})
   const [page, setPage] = useState(1)
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null)
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null)
+  const [requestDetail, setRequestDetail] = useState<ApiRequestDetail | null>(null)
+  const [detailLoading, setDetailLoading] = useState(false)
 
   const [bulkModalOpen, setBulkModalOpen] = useState(false)
   const [bulkStage, setBulkStage] = useState<BulkStage>("run")
@@ -57,6 +59,31 @@ export function useRequests() {
 
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
+
+  // The row-click detail panel shows the full record (contact, cargo, delivery, budget, etc.) —
+  // richer than the list row's TransportRequest shape — so it's fetched on demand per open.
+  useEffect(() => {
+    if (!selectedRequestId) {
+      setRequestDetail(null)
+      return
+    }
+    let alive = true
+    setDetailLoading(true)
+    getRequest(selectedRequestId)
+      .then((d) => {
+        if (!alive) return
+        setRequestDetail(d)
+        setDetailLoading(false)
+      })
+      .catch((err) => {
+        if (!alive) return
+        showToast(errorMessage(err))
+        setDetailLoading(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [selectedRequestId, showToast])
 
   const resetPage = () => setPage(1)
 
@@ -142,32 +169,53 @@ export function useRequests() {
   }, [visibleIds])
   const clearSelection = useCallback(() => setSel({}), [])
 
-  const toggleMenu = useCallback((id: string) => {
-    setOpenMenuId((cur) => (cur === id ? null : id))
-  }, [])
-  const closeMenu = useCallback(() => setOpenMenuId(null), [])
-
   const cancelRequest = useCallback(
-    (id: string) => {
-      setRequests((rs) => rs.map((r) => (r.id === id ? { ...r, status: "cancelled" } : r)))
-      setSel((s) => {
-        if (!s[id]) return s
-        const next = { ...s }
-        delete next[id]
-        return next
-      })
-      setOpenMenuId(null)
-      showToast(t("✖ {{id}} cancelled", { id }))
+    async (id: string) => {
+      const target = requests.find((r) => r.id === id)
+      if (!target || (target.status !== "draft" && target.status !== "pending")) {
+        showToast(t("⚠ Only draft or pending requests can be cancelled"))
+        return
+      }
+      try {
+        const updated = await updateRequest(id, { status: "cancelled" })
+        setRequests((rs) => rs.map((r) => (r.id === id ? mapDbRequestToRequest(updated) : r)))
+        setSel((s) => {
+          if (!s[id]) return s
+          const next = { ...s }
+          delete next[id]
+          return next
+        })
+        showToast(t("✖ {{id}} cancelled", { id }))
+      } catch (err) {
+        showToast(errorMessage(err))
+      }
     },
-    [showToast, t]
+    [requests, showToast, t]
   )
 
-  const bulkCancel = useCallback(() => {
+  const bulkCancel = useCallback(async () => {
     const ids = selectedIds
-    setRequests((rs) => rs.map((r) => (ids.includes(r.id) ? { ...r, status: "cancelled" } : r)))
-    showToast(t("✖ {{count}} requests cancelled", { count: ids.length }))
+    const eligible = ids.filter((id) => {
+      const r = requests.find((x) => x.id === id)
+      return r && (r.status === "draft" || r.status === "pending")
+    })
+    const skipped = ids.length - eligible.length
+    if (eligible.length === 0) {
+      showToast(t("⚠ Only draft or pending requests can be cancelled"))
+      return
+    }
+
+    const results = await Promise.allSettled(eligible.map((id) => updateRequest(id, { status: "cancelled" })))
+    const succeeded = results.filter((r) => r.status === "fulfilled").map((r) => (r as PromiseFulfilledResult<Awaited<ReturnType<typeof updateRequest>>>).value)
+    const byId = new Map(succeeded.map((r) => [r.id, r]))
+    setRequests((rs) => rs.map((r) => (byId.has(r.id) ? mapDbRequestToRequest(byId.get(r.id)!) : r)))
     setSel({})
-  }, [selectedIds, showToast, t])
+    showToast(
+      skipped > 0
+        ? t("✖ {{count}} requests cancelled — {{skipped}} skipped (not draft/pending)", { count: succeeded.length, skipped })
+        : t("✖ {{count}} requests cancelled", { count: succeeded.length })
+    )
+  }, [selectedIds, requests, showToast, t])
 
   const bulkExport = useCallback(() => {
     showToast(t("⬇ Exporting {{count}} requests…", { count: selectedCount }))
@@ -215,10 +263,6 @@ export function useRequests() {
   const nextPage = useCallback(() => setPage((p) => Math.min(totalPages, p + 1)), [totalPages])
   const goToPage = useCallback((p: number) => setPage(p), [])
 
-  const onView = useCallback((id: string) => {
-    setOpenMenuId(null)
-    setSelectedRequestId(id)
-  }, [])
   const onFindMatch = useCallback(
     (id: string) => {
       navigate(`/match/${id}`)
@@ -227,17 +271,45 @@ export function useRequests() {
   )
   const onEdit = useCallback(
     (id: string) => {
-      setOpenMenuId(null)
       navigate(`/requests/${id}/edit`)
     },
     [navigate]
   )
   const onDuplicate = useCallback(
-    (id: string) => {
-      setOpenMenuId(null)
-      showToast(t("⧉ Duplicated {{id}}", { id }))
+    async (id: string) => {
+      try {
+        const created = await duplicateRequest(id)
+        setRequests((rs) => [mapDbRequestToRequest(created), ...rs])
+        showToast(t("⧉ Duplicated as {{id}} (draft)", { id: created.id }))
+      } catch (err) {
+        showToast(errorMessage(err))
+      }
     },
     [showToast, t]
+  )
+  const onDelete = useCallback(
+    async (id: string) => {
+      const target = requests.find((r) => r.id === id)
+      if (!target || (target.status !== "draft" && target.status !== "pending")) {
+        showToast(t("⚠ Only draft or pending requests can be deleted"))
+        return
+      }
+      try {
+        await deleteRequest(id)
+        setRequests((rs) => rs.filter((r) => r.id !== id))
+        setSel((s) => {
+          if (!s[id]) return s
+          const next = { ...s }
+          delete next[id]
+          return next
+        })
+        setSelectedRequestId((cur) => (cur === id ? null : cur))
+        showToast(t("🗑 {{id}} deleted", { id }))
+      } catch (err) {
+        showToast(errorMessage(err))
+      }
+    },
+    [requests, showToast, t]
   )
   const onRowClick = useCallback((r: TransportRequest) => {
     setSelectedRequestId(r.id)
@@ -298,10 +370,6 @@ export function useRequests() {
     toggleSelectAll,
     clearSelection,
 
-    openMenuId,
-    toggleMenu,
-    closeMenu,
-
     cancelRequest,
     bulkCancel,
     bulkExport,
@@ -316,14 +384,16 @@ export function useRequests() {
     onBulkModalBackdrop,
     onReviewNeedsManual,
 
-    onView,
     onFindMatch,
     onEdit,
     onDuplicate,
+    onDelete,
     onRowClick,
     onVehicleClick,
 
     selectedRequest,
+    requestDetail,
+    detailLoading,
     closeRequestDetail,
   }
 }

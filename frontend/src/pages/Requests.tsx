@@ -55,11 +55,14 @@ export function Requests() {
           <div className="m-4 mb-6 sm:mx-6 sm:mb-7.5">
             <RequestDetail
               request={rq.selectedRequest}
+              detail={rq.requestDetail}
+              detailLoading={rq.detailLoading}
               onClose={rq.closeRequestDetail}
               onFindMatch={rq.onFindMatch}
               onEdit={rq.onEdit}
               onDuplicate={rq.onDuplicate}
               onCancel={rq.cancelRequest}
+              onDelete={rq.onDelete}
             />
           </div>
         ) : (
@@ -111,16 +114,9 @@ export function Requests() {
                         someSelected={rq.someSelected}
                         onToggleSelectAll={rq.toggleSelectAll}
                         onToggleSelect={rq.toggleSelect}
-                        openMenuId={rq.openMenuId}
-                        onToggleMenu={rq.toggleMenu}
-                        onCloseMenu={rq.closeMenu}
                         onRowClick={rq.onRowClick}
                         onVehicleClick={rq.onVehicleClick}
-                        onFindMatch={rq.onFindMatch}
-                        onView={rq.onView}
-                        onEdit={rq.onEdit}
-                        onDuplicate={rq.onDuplicate}
-                        onCancel={rq.cancelRequest}
+                        onDelete={rq.onDelete}
                       />
                       <div className="mt-3.5">
                         <Pagination

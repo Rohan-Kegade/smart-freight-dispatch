@@ -1,24 +1,35 @@
-import { ArrowLeft, ArrowRight, Repeat } from "lucide-react"
+import { ArrowLeft, ArrowRight, Repeat, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { ageText, cargoCategoryColor, requestPriorityMeta, requestStatusMeta, statusDotFor, statusLabelFor } from "@/lib/request-utils"
+import type { ApiRequestDetail } from "@/services/requestService"
 import type { TransportRequest } from "@/types/request"
 
 interface RequestDetailProps {
   request: TransportRequest
+  detail: ApiRequestDetail | null
+  detailLoading: boolean
   onClose: () => void
   onFindMatch: (id: string) => void
   onEdit: (id: string) => void
   onDuplicate: (id: string) => void
   onCancel: (id: string) => void
+  onDelete: (id: string) => void
 }
 
-export function RequestDetail({ request: r, onClose, onFindMatch, onEdit, onDuplicate, onCancel }: RequestDetailProps) {
+function formatDT(iso: string | null): string {
+  if (!iso) return "—"
+  return new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+}
+
+export function RequestDetail({ request: r, detail, detailLoading, onClose, onFindMatch, onEdit, onDuplicate, onCancel, onDelete }: RequestDetailProps) {
   const { t } = useTranslation("requests")
+  const { t: tc } = useTranslation("common")
   const cc = cargoCategoryColor(r.category)
   const pm = requestPriorityMeta[r.priority]
   const age = ageText(r.ageMin)
   const cancelled = r.status === "cancelled"
+  const editable = r.status === "draft" || r.status === "pending"
 
   const facts: [string, string][] = [
     [t("Client"), r.client],
@@ -26,6 +37,24 @@ export function RequestDetail({ request: r, onClose, onFindMatch, onEdit, onDupl
     [t("Rate"), r.rate],
     [t("Vehicle / Driver"), r.vehicle ? `${r.vehicle} · ${r.driver}` : "—"],
   ]
+
+  const detailFacts: [string, string][] = detail
+    ? [
+        [t("Contact person"), detail.contactPerson || "—"],
+        [tc("phone"), detail.phone || "—"],
+        [t("Cargo description"), detail.cargoDesc || "—"],
+        [t("Weight"), `${detail.weight} ${detail.weightUnit}`],
+        [t("Volume"), detail.volume != null ? `${detail.volume} ${detail.volumeUnit}` : "—"],
+        [t("Special handling notes"), detail.specialNotes || "—"],
+        [t("Delivery"), detail.deliveryMode === "fixed" ? formatDT(detail.deliveryDT) : detail.deliveryWindow || "—"],
+        [t("Budget"), detail.budget != null ? `₹${detail.budget.toLocaleString("en-IN")}` : "—"],
+        [t("Preferred vehicle type"), detail.prefVehicleType || "—"],
+        [t("Preferred / excluded driver"), detail.prefDriverName || "—"],
+        [t("Recurring"), detail.recurring ? `${tc("yes")} · ${detail.frequency ?? "—"}` : tc("no")],
+        [t("Created"), formatDT(detail.createdAt)],
+        [t("Last Updated"), formatDT(detail.updatedAt)],
+      ]
+    : []
 
   return (
     <div className="flex flex-col rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)]">
@@ -59,7 +88,7 @@ export function RequestDetail({ request: r, onClose, onFindMatch, onEdit, onDupl
             </div>
           </div>
         </div>
-        <div className="flex flex-shrink-0 gap-[9px]">
+        <div className="flex flex-shrink-0 flex-wrap gap-[9px]">
           {r.status === "pending" && (
             <button
               onClick={() => onFindMatch(r.id)}
@@ -68,7 +97,7 @@ export function RequestDetail({ request: r, onClose, onFindMatch, onEdit, onDupl
               {t("Find match")}
             </button>
           )}
-          {(r.status === "draft" || r.status === "pending") && (
+          {editable && (
             <button
               onClick={() => onEdit(r.id)}
               className="rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
@@ -82,7 +111,7 @@ export function RequestDetail({ request: r, onClose, onFindMatch, onEdit, onDupl
           >
             {t("Duplicate")}
           </button>
-          {!cancelled && (
+          {editable && (
             <button
               onClick={() => onCancel(r.id)}
               className="rounded-[10px] border border-[var(--status-red-bg)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--status-red-fg)] hover:bg-[var(--status-red-bg)]"
@@ -90,6 +119,15 @@ export function RequestDetail({ request: r, onClose, onFindMatch, onEdit, onDupl
               {t("Cancel request")}
             </button>
           )}
+          <button
+            onClick={() => onDelete(r.id)}
+            disabled={!editable}
+            title={editable ? undefined : t("Can't delete — only draft or pending requests can be deleted")}
+            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--status-red-bg)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--status-red-fg)] hover:bg-[var(--status-red-bg)] disabled:pointer-events-none disabled:opacity-30"
+          >
+            <Trash2 className="size-[15px]" strokeWidth={2} />
+            {tc("delete")}
+          </button>
         </div>
       </div>
 
@@ -120,6 +158,19 @@ export function RequestDetail({ request: r, onClose, onFindMatch, onEdit, onDupl
             </div>
           ))}
         </div>
+
+        {detailLoading && !detail ? (
+          <div className="mt-6 border-t border-[var(--border-subtle)] pt-5 text-[13px] text-[var(--text-subtle)]">{t("Loading more details…")}</div>
+        ) : detail ? (
+          <div className="mt-6 grid grid-cols-1 gap-x-3.5 gap-y-[18px] border-t border-[var(--border-subtle)] pt-5 sm:grid-cols-2">
+            {detailFacts.map(([label, value]) => (
+              <div key={label}>
+                <div className="text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{label}</div>
+                <div className="mt-0.5 text-[13.5px] font-semibold break-words text-[var(--text-body)]">{value}</div>
+              </div>
+            ))}
+          </div>
+        ) : null}
       </div>
     </div>
   )
