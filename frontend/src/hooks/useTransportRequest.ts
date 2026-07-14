@@ -224,14 +224,20 @@ export function useTransportRequest() {
       if (parsed.pickup) {
         nextForm.pickup = parsed.pickup
         ai.pickup = true
+      } else {
+        verify.pickup = true
       }
       if (parsed.drop) {
         nextForm.drop = parsed.drop
         ai.drop = true
+      } else {
+        verify.drop = true
       }
       if (parsed.pickupDT) {
         nextForm.pickupDT = parsed.pickupDT
         ai.pickupDT = true
+      } else {
+        verify.pickupDT = true
       }
       if (parsed.deliveryDT) {
         nextForm.deliveryDT = parsed.deliveryDT

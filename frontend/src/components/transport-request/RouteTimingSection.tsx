@@ -29,38 +29,47 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
 
       <div className="mt-1 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <div>
-          <FieldLabel label={t("Pickup location")} aiFilled={!!ai.pickup} />
+          <FieldLabel label={t("Pickup location")} aiFilled={!!ai.pickup} needsVerify={!!verify.pickup} />
           <div className="relative">
             <MapPin className="pointer-events-none absolute top-1/2 left-[11px] size-[15px] -translate-y-1/2 text-[var(--status-green-dot)]" strokeWidth={2} />
             <input
               value={form.pickup}
               onChange={(e) => tr.setField("pickup", e.target.value)}
               placeholder={t("Address or hub…")}
-              className={cn("w-full rounded-[10px] border py-2.5 pr-3 pl-9 text-[13.5px] text-[var(--text-heading)] outline-none", fieldStateClass(ai.pickup ? "ai" : "normal"))}
+              className={cn(
+                "w-full rounded-[10px] border py-2.5 pr-3 pl-9 text-[13.5px] text-[var(--text-heading)] outline-none",
+                fieldStateClass(verify.pickup ? "verify" : ai.pickup ? "ai" : "normal")
+              )}
             />
           </div>
         </div>
 
         <div>
-          <FieldLabel label={t("Drop location")} aiFilled={!!ai.drop} />
+          <FieldLabel label={t("Drop location")} aiFilled={!!ai.drop} needsVerify={!!verify.drop} />
           <div className="relative">
             <MapPin className="pointer-events-none absolute top-1/2 left-[11px] size-[15px] -translate-y-1/2 text-[var(--status-red-dot)]" strokeWidth={2} />
             <input
               value={form.drop}
               onChange={(e) => tr.setField("drop", e.target.value)}
               placeholder={t("Address or hub…")}
-              className={cn("w-full rounded-[10px] border py-2.5 pr-3 pl-9 text-[13.5px] text-[var(--text-heading)] outline-none", fieldStateClass(ai.drop ? "ai" : "normal"))}
+              className={cn(
+                "w-full rounded-[10px] border py-2.5 pr-3 pl-9 text-[13.5px] text-[var(--text-heading)] outline-none",
+                fieldStateClass(verify.drop ? "verify" : ai.drop ? "ai" : "normal")
+              )}
             />
           </div>
         </div>
 
         <div>
-          <FieldLabel label={t("Requested pickup date & time")} aiFilled={!!ai.pickupDT} />
+          <FieldLabel label={t("Requested pickup date & time")} aiFilled={!!ai.pickupDT} needsVerify={!!verify.pickupDT} />
           <input
             type="datetime-local"
             value={form.pickupDT}
             onChange={(e) => tr.setField("pickupDT", e.target.value)}
-            className={cn("w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none", fieldStateClass(ai.pickupDT ? "ai" : "normal"))}
+            className={cn(
+              "w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none",
+              fieldStateClass(verify.pickupDT ? "verify" : ai.pickupDT ? "ai" : "normal")
+            )}
           />
         </div>
 
