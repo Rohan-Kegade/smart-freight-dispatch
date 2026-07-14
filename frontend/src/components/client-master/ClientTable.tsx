@@ -8,13 +8,14 @@ interface ClientTableProps {
   clients: Client[]
   statsById: Map<string, ClientStats>
   onRowClick: (c: Client) => void
+  onViewClick: (c: Client) => void
   onToggleActive: (c: Client) => void
 }
 
 const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] whitespace-nowrap text-[var(--text-subtle)] uppercase"
 const td = "px-3.5 py-[11px] align-middle"
 
-export function ClientTable({ clients, statsById, onRowClick, onToggleActive }: ClientTableProps) {
+export function ClientTable({ clients, statsById, onRowClick, onViewClick, onToggleActive }: ClientTableProps) {
   const { t } = useTranslation("clients")
   const { t: tCommon } = useTranslation("common")
   if (clients.length === 0) {
@@ -69,7 +70,7 @@ export function ClientTable({ clients, statsById, onRowClick, onToggleActive }: 
                   <td className={`${td} text-right`} onClick={(e) => e.stopPropagation()}>
                     <div className="inline-flex gap-[3px]">
                       <button
-                        onClick={() => onRowClick(c)}
+                        onClick={() => onViewClick(c)}
                         title={tCommon("view")}
                         className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
                       >

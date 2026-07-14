@@ -10,6 +10,7 @@ import { VehicleTable } from "@/components/vehicle-master/VehicleTable"
 import { VehicleGrid } from "@/components/vehicle-master/VehicleGrid"
 import { Pagination } from "@/components/vehicle-master/Pagination"
 import { VehicleDrawer } from "@/components/vehicle-master/VehicleDrawer"
+import { VehicleViewModal } from "@/components/vehicle-master/VehicleViewModal"
 import { useMobileNav } from "@/hooks/useMobileNav"
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useVehicleMaster } from "@/hooks/useVehicleMaster"
@@ -99,6 +100,7 @@ export function VehicleMaster() {
                       onToggleSelectAll={vm.toggleSelectAll}
                       onToggleSelect={vm.toggleSelect}
                       onRowClick={vm.openVehicle}
+                      onViewClick={vm.openVehicleView}
                       onToggleActive={vm.toggleVehicleActive}
                       onDriverClick={vm.viewDriverProfile}
                     />
@@ -122,6 +124,7 @@ export function VehicleMaster() {
         </div>
       </main>
 
+      <VehicleViewModal vehicle={vm.viewVehicle} onClose={vm.closeVehicleView} />
       <Toast message={vm.toast} />
     </div>
   )

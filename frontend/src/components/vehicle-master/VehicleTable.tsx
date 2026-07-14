@@ -13,6 +13,7 @@ interface VehicleTableProps {
   onToggleSelectAll: () => void
   onToggleSelect: (id: string) => void
   onRowClick: (v: Vehicle) => void
+  onViewClick: (v: Vehicle) => void
   onToggleActive: (v: Vehicle) => void
   onDriverClick: (driverName: string) => void
 }
@@ -27,6 +28,7 @@ export function VehicleTable({
   onToggleSelectAll,
   onToggleSelect,
   onRowClick,
+  onViewClick,
   onToggleActive,
   onDriverClick,
 }: VehicleTableProps) {
@@ -165,8 +167,8 @@ export function VehicleTable({
                   <td className={`${td} text-right`} onClick={(e) => e.stopPropagation()}>
                     <div className="inline-flex gap-[3px]">
                       <button
-                        onClick={() => onRowClick(v)}
-                        title={t("View / Edit")}
+                        onClick={() => onViewClick(v)}
+                        title={tc("view")}
                         className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
                       >
                         <Eye className="size-4" strokeWidth={1.8} />

@@ -7,6 +7,7 @@ import { ClientTable } from "@/components/client-master/ClientTable"
 import { Pagination } from "@/components/vehicle-master/Pagination"
 import { ClientDrawer } from "@/components/client-master/ClientDrawer"
 import { AddClientModal } from "@/components/client-master/AddClientModal"
+import { ClientViewModal } from "@/components/client-master/ClientViewModal"
 import { useMobileNav } from "@/hooks/useMobileNav"
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useClientMaster } from "@/hooks/useClientMaster"
@@ -60,7 +61,7 @@ export function ClientMaster() {
                 <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{cm.error}</div>
               ) : (
                 <>
-                  <ClientTable clients={cm.pageItems} statsById={cm.statsById} onRowClick={cm.openClient} onToggleActive={cm.toggleActive} />
+                  <ClientTable clients={cm.pageItems} statsById={cm.statsById} onRowClick={cm.openClient} onViewClick={cm.openClientView} onToggleActive={cm.toggleActive} />
 
                   <Pagination
                     currentPage={cm.currentPage}
@@ -79,6 +80,7 @@ export function ClientMaster() {
       </main>
 
       <AddClientModal open={cm.addModalOpen} onClose={cm.closeAddModal} onCreated={cm.onClientCreated} />
+      <ClientViewModal client={cm.viewClient} stats={cm.viewClient ? cm.statsById.get(cm.viewClient.id) : undefined} onClose={cm.closeClientView} />
       <Toast message={cm.toast} />
     </div>
   )

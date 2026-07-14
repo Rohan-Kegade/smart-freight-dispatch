@@ -89,19 +89,23 @@ export function useFleetYard() {
         }
       })
 
+      // Inactive drivers (e.g. terminated/suspended) have no place in the yard at all — not on
+      // the road, not resting, not home — so they're dropped before any bay math runs.
+      const yardDrivers = apiDrivers.filter((d) => d.status !== "inactive")
+
       // idle → rest room bay; on-leave → home bay; everyone else off the road (e.g. onduty with
       // no active trip) defaults to the rest room too, since there's nowhere else sensible to put them.
-      const restCount = apiDrivers.filter((d) => {
+      const restCount = yardDrivers.filter((d) => {
         if (d.status === "onleave") return false
         const linkedVehicle = nextVehicles.find((v) => v.driverName === d.name)
         return !(d.status === "onduty" && linkedVehicle?.zone === "road")
       }).length
-      const homeCount = apiDrivers.filter((d) => d.status === "onleave").length
+      const homeCount = yardDrivers.filter((d) => d.status === "onleave").length
       const restSlots = gridSlots(restCount, REST_GRID).slots
       const homeSlots = gridSlots(homeCount, HOME_GRID).slots
       let restIdx = 0
       let homeIdx = 0
-      const nextDrivers: YardDriver[] = apiDrivers.map((d) => {
+      const nextDrivers: YardDriver[] = yardDrivers.map((d) => {
         const linkedVehicle = nextVehicles.find((v) => v.driverName === d.name)
         const onRoad = d.status === "onduty" && linkedVehicle?.zone === "road"
         const pos = onRoad ? roadPath.at(linkedVehicle!.progress / 100) : d.status === "onleave" ? homeSlots[homeIdx++] : restSlots[restIdx++]
