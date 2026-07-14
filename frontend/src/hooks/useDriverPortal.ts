@@ -74,20 +74,32 @@ export function useDriverPortal() {
   const [tab, setTab] = useState<PortalTab>("home")
   const [loginId, setLoginId] = useState("")
   const [loginPw, setLoginPw] = useState("")
+  const [loginError, setLoginError] = useState("")
+  const [loginSubmitting, setLoginSubmitting] = useState(false)
+  const [loginShowPassword, setLoginShowPassword] = useState(false)
+  const toggleLoginShowPassword = useCallback(() => setLoginShowPassword((v) => !v), [])
 
   const onLogin = useCallback(async () => {
+    if (!loginId.trim() || !loginPw) {
+      setLoginError("Enter your phone/email and password")
+      return
+    }
+    setLoginError("")
+    setLoginSubmitting(true)
     try {
       const result = await loginRequest(loginId, loginPw)
       if (!result.user.driverId) {
-        showToast("⚠ This account isn't a driver account")
+        setLoginError("This account isn't a driver account")
         return
       }
       setSession(result)
       setLoginPw("")
     } catch (err) {
-      showToast(errorMessage(err))
+      setLoginError(errorMessage(err))
+    } finally {
+      setLoginSubmitting(false)
     }
-  }, [loginId, loginPw, setSession, showToast])
+  }, [loginId, loginPw, setSession])
 
   const onForgot = useCallback(async () => {
     if (!loginId.trim()) {
@@ -430,6 +442,10 @@ export function useDriverPortal() {
     setLoginId,
     loginPw,
     setLoginPw,
+    loginError,
+    loginSubmitting,
+    loginShowPassword,
+    toggleLoginShowPassword,
     onLogin,
     onForgot,
     onLogout,

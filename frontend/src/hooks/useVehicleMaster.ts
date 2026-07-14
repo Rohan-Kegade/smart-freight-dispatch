@@ -126,10 +126,18 @@ export interface FormErrors {
   maxWeight?: string
   maxVolume?: string
   insExpiry?: string
+  rcExpiry?: string
+  fitnessExpiry?: string
+  permitExpiry?: string
+  pucExpiry?: string
 }
 
+// The matching engine hard-blocks a vehicle from every future match the moment ANY of these five
+// documents is missing or expired (see backend documentExpiredForRun) — required only when adding
+// so existing vehicles already missing one aren't suddenly unsaveable over an unrelated edit.
 function validateForm(f: VehicleForm, t: (key: string) => string): FormErrors {
   const e: FormErrors = {}
+  const isAdd = !f.id
   if (!f.regNo.trim()) e.regNo = t("Registration number is required")
   if (!f.type) e.type = t("Select a type")
   if (f.year === "" || isNaN(+f.year) || +f.year < 1990 || +f.year > 2027) e.year = t("Enter a year 1990–2027")
@@ -137,6 +145,12 @@ function validateForm(f: VehicleForm, t: (key: string) => string): FormErrors {
   if (f.maxWeight === "" || isNaN(+f.maxWeight) || +f.maxWeight <= 0) e.maxWeight = t("Enter capacity in tons (> 0)")
   if (f.maxVolume !== "" && (isNaN(+f.maxVolume) || +f.maxVolume < 0)) e.maxVolume = t("Invalid volume")
   if (!f.insExpiry) e.insExpiry = t("Insurance expiry is required")
+  if (isAdd) {
+    if (!f.rcExpiry) e.rcExpiry = t("RC expiry is required")
+    if (!f.fitnessExpiry) e.fitnessExpiry = t("Fitness certificate expiry is required")
+    if (!f.permitExpiry) e.permitExpiry = t("Permit expiry is required")
+    if (!f.pucExpiry) e.pucExpiry = t("PUC expiry is required")
+  }
   return e
 }
 
