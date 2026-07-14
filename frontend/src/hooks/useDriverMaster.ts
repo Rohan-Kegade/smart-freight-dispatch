@@ -114,6 +114,7 @@ export function useDriverMaster() {
   const [drawerMode, setDrawerMode] = useState<DriverDrawerMode>("edit")
   const [activeTab, setActiveTab] = useState<DriverDrawerTab>("basic")
   const [form, setForm] = useState<DriverForm>(blankForm)
+  const [viewDriver, setViewDriver] = useState<Driver | null>(null)
 
   const setFormField = useCallback(<K extends keyof DriverForm>(key: K, value: DriverForm[K]) => {
     setForm((f) => ({ ...f, [key]: value }))
@@ -233,6 +234,9 @@ export function useDriverMaster() {
     setDrawerOpen(true)
   }, [])
   const closeDrawer = useCallback(() => setDrawerOpen(false), [])
+
+  const openDriverView = useCallback((d: Driver) => setViewDriver(d), [])
+  const closeDriverView = useCallback(() => setViewDriver(null), [])
 
   const toggleClass = useCallback((tag: LicenseClass) => {
     setForm((f) => {
@@ -405,6 +409,10 @@ export function useDriverMaster() {
     closeDrawer,
     toggleDriverActive,
     viewAssignment,
+
+    viewDriver,
+    openDriverView,
+    closeDriverView,
 
     portalInviteOpen,
     portalInviteEmail,

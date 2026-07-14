@@ -10,6 +10,7 @@ import { DriverTable } from "@/components/driver-master/DriverTable"
 import { DriverGrid } from "@/components/driver-master/DriverGrid"
 import { Pagination } from "@/components/vehicle-master/Pagination"
 import { DriverDrawer } from "@/components/driver-master/DriverDrawer"
+import { DriverViewModal } from "@/components/driver-master/DriverViewModal"
 import { useMobileNav } from "@/hooks/useMobileNav"
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useDriverMaster } from "@/hooks/useDriverMaster"
@@ -102,6 +103,7 @@ export function DriverMaster() {
                       onToggleSelectAll={dm.toggleSelectAll}
                       onToggleSelect={dm.toggleSelect}
                       onRowClick={dm.openDriver}
+                      onViewClick={dm.openDriverView}
                       onToggleActive={dm.toggleDriverActive}
                       onAssignClick={dm.viewAssignment}
                     />
@@ -125,6 +127,7 @@ export function DriverMaster() {
         </div>
       </main>
 
+      <DriverViewModal driver={dm.viewDriver} onClose={dm.closeDriverView} />
       <Toast message={dm.toast} />
     </div>
   )

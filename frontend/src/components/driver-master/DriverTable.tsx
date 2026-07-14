@@ -15,6 +15,7 @@ interface DriverTableProps {
   onToggleSelectAll: () => void
   onToggleSelect: (id: string) => void
   onRowClick: (d: Driver) => void
+  onViewClick: (d: Driver) => void
   onToggleActive: (d: Driver) => void
   onAssignClick: (d: Driver) => void
 }
@@ -29,6 +30,7 @@ export function DriverTable({
   onToggleSelectAll,
   onToggleSelect,
   onRowClick,
+  onViewClick,
   onToggleActive,
   onAssignClick,
 }: DriverTableProps) {
@@ -155,8 +157,8 @@ export function DriverTable({
                   <td className={`${td} text-right`} onClick={(e) => e.stopPropagation()}>
                     <div className="inline-flex gap-[3px]">
                       <button
-                        onClick={() => onRowClick(d)}
-                        title={t("View / Edit")}
+                        onClick={() => onViewClick(d)}
+                        title={tc("view")}
                         className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
                       >
                         <Eye className="size-4" strokeWidth={1.8} />

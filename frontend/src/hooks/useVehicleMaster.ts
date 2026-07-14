@@ -152,6 +152,7 @@ export function useVehicleMaster() {
   const [drawerMode, setDrawerMode] = useState<DrawerMode>("edit")
   const [activeTab, setActiveTab] = useState<DrawerTab>("basic")
   const [form, setForm] = useState<VehicleForm>(blankForm)
+  const [viewVehicle, setViewVehicle] = useState<Vehicle | null>(null)
 
   const setFormField = useCallback(<K extends keyof VehicleForm>(key: K, value: VehicleForm[K]) => {
     setForm((f) => ({ ...f, [key]: value }))
@@ -271,6 +272,9 @@ export function useVehicleMaster() {
     setDrawerOpen(true)
   }, [])
   const closeDrawer = useCallback(() => setDrawerOpen(false), [])
+
+  const openVehicleView = useCallback((v: Vehicle) => setViewVehicle(v), [])
+  const closeVehicleView = useCallback(() => setViewVehicle(null), [])
 
   const toggleCargo = useCallback((tag: string) => {
     setForm((f) => {
@@ -409,6 +413,10 @@ export function useVehicleMaster() {
     closeDrawer,
     toggleVehicleActive,
     viewDriverProfile,
+
+    viewVehicle,
+    openVehicleView,
+    closeVehicleView,
   }
 }
 

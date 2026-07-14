@@ -45,6 +45,7 @@ export function useClientMaster() {
   const [activeTab, setActiveTab] = useState<ClientDrawerTab>("basic")
   const [selectedClient, setSelectedClient] = useState<Client | null>(null)
   const [addModalOpen, setAddModalOpen] = useState(false)
+  const [viewClient, setViewClient] = useState<Client | null>(null)
 
   const cf = useClientForm(selectedClient ?? undefined)
 
@@ -109,6 +110,9 @@ export function useClientMaster() {
     [cf]
   )
   const closeDrawer = useCallback(() => setDrawerOpen(false), [])
+
+  const openClientView = useCallback((c: Client) => setViewClient(c), [])
+  const closeClientView = useCallback(() => setViewClient(null), [])
 
   const saveDrawer = useCallback(async () => {
     try {
@@ -198,6 +202,10 @@ export function useClientMaster() {
     openAddModal,
     closeAddModal,
     onClientCreated,
+
+    viewClient,
+    openClientView,
+    closeClientView,
 
     exportAll,
   }

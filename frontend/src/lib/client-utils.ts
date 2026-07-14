@@ -27,6 +27,11 @@ export const vehicleTypeLabels: Record<VehicleType, string> = {
   van: "Van",
 }
 
+export function formatDate(iso: string): string {
+  if (!iso) return "—"
+  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+}
+
 // TransportRequest models the client as a plain company-name string rather than a
 // foreign key, so history is matched by name until the backend adds a real clientId.
 export function requestsForClient(client: Client, requests: TransportRequest[]): TransportRequest[] {
