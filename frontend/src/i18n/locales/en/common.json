@@ -38,5 +38,8 @@
   "all": "All",
   "clearFilters": "Clear filters",
   "saving": "Saving…",
-  "saved": "Saved"
+  "saved": "Saved",
+  "today": "Today",
+  "set": "Set",
+  "selectDateTime": "Select date & time"
 }

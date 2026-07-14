@@ -2,33 +2,26 @@ import { SearchCheck } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 interface ActionBarProps {
-  savedCount: number
   saving?: boolean
-  onViewAll: () => void
+  onCancel: () => void
   onSaveDraft: () => void
   onSaveLater: () => void
   onSaveMatch: () => void
 }
 
-export function ActionBar({ savedCount, saving, onViewAll, onSaveDraft, onSaveLater, onSaveMatch }: ActionBarProps) {
+export function ActionBar({ saving, onCancel, onSaveDraft, onSaveLater, onSaveMatch }: ActionBarProps) {
   const { t } = useTranslation("requests")
+  const { t: tc } = useTranslation("common")
   return (
-    <div className="sticky bottom-0 z-40 flex flex-wrap items-center justify-between gap-3.5 border-t border-[var(--border-subtle)] bg-[var(--surface-card)]/[.94] px-4 py-3 shadow-[0_-4px_20px_rgba(16,24,40,.05)] backdrop-blur-md sm:px-6">
-      <div className="hidden items-center gap-2 min-[620px]:inline-flex">
-        <span className="font-mono text-[15px] font-bold text-[var(--status-blue-dot)]">{savedCount}</span>
-        <span className="text-[12.5px] font-semibold text-[var(--text-muted)]">{t("saved this session")}</span>
-        <a
-          href="#"
-          onClick={(e) => {
-            e.preventDefault()
-            onViewAll()
-          }}
-          className="text-[12.5px] font-bold"
-        >
-          {t("View all")}
-        </a>
-      </div>
+    <div className="sticky bottom-0 z-40 flex flex-wrap items-center justify-end gap-3.5 border-t border-[var(--border-subtle)] bg-[var(--surface-card)]/[.94] px-4 py-3 shadow-[0_-4px_20px_rgba(16,24,40,.05)] backdrop-blur-md sm:px-6">
       <div className="flex flex-wrap items-center justify-end gap-[9px]">
+        <button
+          onClick={onCancel}
+          disabled={saving}
+          className="rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-[15px] py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)] disabled:opacity-60"
+        >
+          {tc("cancel")}
+        </button>
         <button
           onClick={onSaveDraft}
           disabled={saving}
