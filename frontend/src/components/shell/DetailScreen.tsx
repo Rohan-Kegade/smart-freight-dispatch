@@ -32,7 +32,7 @@ export function DetailScreen({ eyebrow, title, badge, onBack, actions, children 
             </div>
           </div>
         </div>
-        {actions && <div className="flex flex-shrink-0 flex-wrap gap-[9px]">{actions}</div>}
+        {actions && <div className="flex flex-shrink-0 flex-wrap items-center gap-[9px]">{actions}</div>}
       </div>
 
       <div className="flex flex-col gap-5 px-[22px] py-5">{children}</div>
