@@ -1,5 +1,6 @@
+import { Pencil, Power } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { ViewOverlay } from "@/components/shell/ViewOverlay"
+import { DetailScreen } from "@/components/shell/DetailScreen"
 import { ViewField, ViewSection } from "@/components/shell/ViewField"
 import { StatusBadge } from "@/components/driver-master/StatusBadge"
 import { ClassPill } from "@/components/driver-master/ClassPill"
@@ -7,29 +8,47 @@ import { RatingChip } from "@/components/driver-master/RatingChip"
 import { dateCellMeta, driverStatusMeta, formatDate } from "@/lib/driver-utils"
 import type { Driver } from "@/types/driver"
 
-interface DriverViewModalProps {
-  driver: Driver | null
-  onClose: () => void
+interface DriverDetailViewProps {
+  driver: Driver
+  onBack: () => void
   onEdit: () => void
+  onToggleActive: (d: Driver) => void
 }
 
-export function DriverViewModal({ driver, onClose, onEdit }: DriverViewModalProps) {
+export function DriverDetailView({ driver, onBack, onEdit, onToggleActive }: DriverDetailViewProps) {
   const { t } = useTranslation("drivers")
   const { t: tc } = useTranslation("common")
-
-  if (!driver) return null
-
+  const inactive = driver.status === "inactive"
   const lic = dateCellMeta(driver.licenseExpiry)
 
   return (
-    <ViewOverlay
-      open={!!driver}
-      onClose={onClose}
-      onEdit={onEdit}
-      editLabel={tc("edit")}
+    <DetailScreen
       eyebrow={t("Driver Detail")}
       title={driver.name}
       badge={<StatusBadge status={driver.status} />}
+      onBack={onBack}
+      actions={
+        <>
+          <button
+            onClick={onEdit}
+            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
+          >
+            <Pencil className="size-[14px]" strokeWidth={2} />
+            {tc("edit")}
+          </button>
+          <button
+            onClick={() => onToggleActive(driver)}
+            className={
+              inactive
+                ? "inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--status-green-bg)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--status-green-fg)] hover:bg-[var(--status-green-bg)]"
+                : "inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--status-red-bg)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--status-red-fg)] hover:bg-[var(--status-red-bg)]"
+            }
+          >
+            <Power className="size-[14px]" strokeWidth={2} />
+            {inactive ? t("Reactivate") : t("Deactivate")}
+          </button>
+        </>
+      }
     >
       <ViewSection title={t("Overview")}>
         <ViewField label={t("Employee ID")} value={driver.empId} />
@@ -122,6 +141,6 @@ export function DriverViewModal({ driver, onClose, onEdit }: DriverViewModalProp
           <ViewField label={t("Account Status")} value={driver.portalAccount.status} />
         </ViewSection>
       )}
-    </ViewOverlay>
+    </DetailScreen>
   )
 }

@@ -1,32 +1,52 @@
+import { Pencil, Power } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { ViewOverlay } from "@/components/shell/ViewOverlay"
+import { DetailScreen } from "@/components/shell/DetailScreen"
 import { ViewField, ViewSection } from "@/components/shell/ViewField"
 import { StatusBadge } from "@/components/vehicle-master/StatusBadge"
 import { CargoPill } from "@/components/vehicle-master/CargoPill"
 import { formatDate, statusMeta, typeLabels } from "@/lib/vehicle-utils"
 import type { Vehicle } from "@/types/vehicle"
 
-interface VehicleViewModalProps {
-  vehicle: Vehicle | null
-  onClose: () => void
+interface VehicleDetailViewProps {
+  vehicle: Vehicle
+  onBack: () => void
   onEdit: () => void
+  onToggleActive: (v: Vehicle) => void
 }
 
-export function VehicleViewModal({ vehicle, onClose, onEdit }: VehicleViewModalProps) {
+export function VehicleDetailView({ vehicle, onBack, onEdit, onToggleActive }: VehicleDetailViewProps) {
   const { t } = useTranslation("fleet")
   const { t: tc } = useTranslation("common")
-
-  if (!vehicle) return null
+  const inactive = vehicle.status === "inactive"
 
   return (
-    <ViewOverlay
-      open={!!vehicle}
-      onClose={onClose}
-      onEdit={onEdit}
-      editLabel={tc("edit")}
+    <DetailScreen
       eyebrow={t("Vehicle Detail")}
       title={vehicle.regNo}
       badge={<StatusBadge status={vehicle.status} />}
+      onBack={onBack}
+      actions={
+        <>
+          <button
+            onClick={onEdit}
+            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
+          >
+            <Pencil className="size-[14px]" strokeWidth={2} />
+            {tc("edit")}
+          </button>
+          <button
+            onClick={() => onToggleActive(vehicle)}
+            className={
+              inactive
+                ? "inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--status-green-bg)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--status-green-fg)] hover:bg-[var(--status-green-bg)]"
+                : "inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--status-red-bg)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--status-red-fg)] hover:bg-[var(--status-red-bg)]"
+            }
+          >
+            <Power className="size-[14px]" strokeWidth={2} />
+            {inactive ? t("Reactivate") : t("Deactivate")}
+          </button>
+        </>
+      }
     >
       <ViewSection title={t("Overview")}>
         <ViewField label={t("Type")} value={t(typeLabels[vehicle.type])} />
@@ -115,6 +135,6 @@ export function VehicleViewModal({ vehicle, onClose, onEdit }: VehicleViewModalP
           </div>
         )}
       </ViewSection>
-    </ViewOverlay>
+    </DetailScreen>
   )
 }

@@ -10,7 +10,7 @@ import { VehicleTable } from "@/components/vehicle-master/VehicleTable"
 import { VehicleGrid } from "@/components/vehicle-master/VehicleGrid"
 import { Pagination } from "@/components/vehicle-master/Pagination"
 import { VehicleDrawer } from "@/components/vehicle-master/VehicleDrawer"
-import { VehicleViewModal } from "@/components/vehicle-master/VehicleViewModal"
+import { VehicleDetailView } from "@/components/vehicle-master/VehicleDetailView"
 import { useMobileNav } from "@/hooks/useMobileNav"
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useVehicleMaster } from "@/hooks/useVehicleMaster"
@@ -56,7 +56,18 @@ export function VehicleMaster() {
         />
 
         <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-[26px]">
-          {vm.drawerOpen ? (
+          {vm.viewVehicle ? (
+            <VehicleDetailView
+              vehicle={vm.viewVehicle}
+              onBack={vm.closeVehicleView}
+              onEdit={() => {
+                if (!vm.viewVehicle) return
+                vm.closeVehicleView()
+                vm.openVehicle(vm.viewVehicle)
+              }}
+              onToggleActive={vm.toggleVehicleActive}
+            />
+          ) : vm.drawerOpen ? (
             <VehicleDrawer vm={vm} />
           ) : (
             <>
@@ -124,15 +135,6 @@ export function VehicleMaster() {
         </div>
       </main>
 
-      <VehicleViewModal
-        vehicle={vm.viewVehicle}
-        onClose={vm.closeVehicleView}
-        onEdit={() => {
-          if (!vm.viewVehicle) return
-          vm.closeVehicleView()
-          vm.openVehicle(vm.viewVehicle)
-        }}
-      />
       <Toast message={vm.toast} />
     </div>
   )

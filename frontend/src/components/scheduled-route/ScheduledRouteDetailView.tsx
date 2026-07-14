@@ -1,5 +1,6 @@
+import { Pause, Pencil, Play, Square } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { ViewOverlay } from "@/components/shell/ViewOverlay"
+import { DetailScreen } from "@/components/shell/DetailScreen"
 import { ViewField, ViewSection } from "@/components/shell/ViewField"
 import { StatusBadge } from "@/components/scheduled-route/StatusBadge"
 import { RecurrenceSummary } from "@/components/scheduled-route/RecurrenceSummary"
@@ -9,31 +10,78 @@ import type { Driver } from "@/types/driver"
 import type { ScheduledRoute } from "@/types/scheduled-route"
 import type { Vehicle } from "@/types/vehicle"
 
-interface ScheduledRouteViewModalProps {
-  route: ScheduledRoute | null
+interface ScheduledRouteDetailViewProps {
+  route: ScheduledRoute
   client: Client | undefined
   vehicle: Vehicle | undefined
   driver: Driver | undefined
   nextOccurrence: string | null
-  onClose: () => void
+  onBack: () => void
   onEdit: () => void
+  onPause: (r: ScheduledRoute) => void
+  onEnd: (r: ScheduledRoute) => void
+  onReactivate: (r: ScheduledRoute) => void
 }
 
-export function ScheduledRouteViewModal({ route, client, vehicle, driver, nextOccurrence, onClose, onEdit }: ScheduledRouteViewModalProps) {
+export function ScheduledRouteDetailView({
+  route,
+  client,
+  vehicle,
+  driver,
+  nextOccurrence,
+  onBack,
+  onEdit,
+  onPause,
+  onEnd,
+  onReactivate,
+}: ScheduledRouteDetailViewProps) {
   const { t } = useTranslation("contracts")
   const { t: tc } = useTranslation("common")
 
-  if (!route) return null
-
   return (
-    <ViewOverlay
-      open={!!route}
-      onClose={onClose}
-      onEdit={onEdit}
-      editLabel={tc("edit")}
+    <DetailScreen
       eyebrow={t("Scheduled Route")}
       title={route.routeName}
       badge={<StatusBadge status={route.status} />}
+      onBack={onBack}
+      actions={
+        <>
+          <button
+            onClick={onEdit}
+            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
+          >
+            <Pencil className="size-[14px]" strokeWidth={2} />
+            {tc("edit")}
+          </button>
+          {route.status === "active" && (
+            <button
+              onClick={() => onPause(route)}
+              className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--status-amber-bg)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--status-amber-fg)] hover:bg-[var(--status-amber-bg)]"
+            >
+              <Pause className="size-[14px]" strokeWidth={2} />
+              {t("Pause Route")}
+            </button>
+          )}
+          {route.status === "paused" && (
+            <button
+              onClick={() => onReactivate(route)}
+              className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--status-green-bg)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--status-green-fg)] hover:bg-[var(--status-green-bg)]"
+            >
+              <Play className="size-[14px]" strokeWidth={2} />
+              {t("Reactivate")}
+            </button>
+          )}
+          {route.status !== "ended" && (
+            <button
+              onClick={() => onEnd(route)}
+              className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
+            >
+              <Square className="size-[14px]" strokeWidth={2} />
+              {t("End Route")}
+            </button>
+          )}
+        </>
+      }
     >
       <ViewSection title={t("Route")}>
         <ViewField label={t("Client")} value={client?.companyName ?? null} />
@@ -74,6 +122,6 @@ export function ScheduledRouteViewModal({ route, client, vehicle, driver, nextOc
         <ViewField label={t("Created")} value={formatDate(route.createdAt)} />
         <ViewField label={t("Last Updated")} value={formatDate(route.updatedAt)} />
       </ViewSection>
-    </ViewOverlay>
+    </DetailScreen>
   )
 }

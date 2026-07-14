@@ -7,7 +7,7 @@ import { ClientTable } from "@/components/client-master/ClientTable"
 import { Pagination } from "@/components/vehicle-master/Pagination"
 import { ClientDrawer } from "@/components/client-master/ClientDrawer"
 import { AddClientModal } from "@/components/client-master/AddClientModal"
-import { ClientViewModal } from "@/components/client-master/ClientViewModal"
+import { ClientDetailView } from "@/components/client-master/ClientDetailView"
 import { useMobileNav } from "@/hooks/useMobileNav"
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useClientMaster } from "@/hooks/useClientMaster"
@@ -40,7 +40,19 @@ export function ClientMaster() {
         />
 
         <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-[26px]">
-          {cm.drawerOpen ? (
+          {cm.viewClient ? (
+            <ClientDetailView
+              client={cm.viewClient}
+              stats={cm.statsById.get(cm.viewClient.id)}
+              onBack={cm.closeClientView}
+              onEdit={() => {
+                if (!cm.viewClient) return
+                cm.closeClientView()
+                cm.openClient(cm.viewClient)
+              }}
+              onToggleActive={cm.toggleActive}
+            />
+          ) : cm.drawerOpen ? (
             <ClientDrawer cm={cm} />
           ) : (
             <>
@@ -80,16 +92,6 @@ export function ClientMaster() {
       </main>
 
       <AddClientModal open={cm.addModalOpen} onClose={cm.closeAddModal} onCreated={cm.onClientCreated} />
-      <ClientViewModal
-        client={cm.viewClient}
-        stats={cm.viewClient ? cm.statsById.get(cm.viewClient.id) : undefined}
-        onClose={cm.closeClientView}
-        onEdit={() => {
-          if (!cm.viewClient) return
-          cm.closeClientView()
-          cm.openClient(cm.viewClient)
-        }}
-      />
       <Toast message={cm.toast} />
     </div>
   )

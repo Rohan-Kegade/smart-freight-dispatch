@@ -1,33 +1,53 @@
+import { Pencil, Power } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { ViewOverlay } from "@/components/shell/ViewOverlay"
+import { DetailScreen } from "@/components/shell/DetailScreen"
 import { ViewField, ViewSection } from "@/components/shell/ViewField"
 import { TypeBadge } from "@/components/client-master/TypeBadge"
 import { StatusBadge } from "@/components/client-master/StatusBadge"
 import { formatDate, formatInr, vehicleTypeLabels } from "@/lib/client-utils"
 import type { Client, ClientStats } from "@/types/client"
 
-interface ClientViewModalProps {
-  client: Client | null
+interface ClientDetailViewProps {
+  client: Client
   stats: ClientStats | undefined
-  onClose: () => void
+  onBack: () => void
   onEdit: () => void
+  onToggleActive: (c: Client) => void
 }
 
-export function ClientViewModal({ client, stats, onClose, onEdit }: ClientViewModalProps) {
+export function ClientDetailView({ client, stats, onBack, onEdit, onToggleActive }: ClientDetailViewProps) {
   const { t } = useTranslation("clients")
   const { t: tc } = useTranslation("common")
-
-  if (!client) return null
+  const inactive = client.status === "inactive"
 
   return (
-    <ViewOverlay
-      open={!!client}
-      onClose={onClose}
-      onEdit={onEdit}
-      editLabel={tc("edit")}
+    <DetailScreen
       eyebrow={t("Client Detail")}
       title={client.companyName}
       badge={<StatusBadge status={client.status} />}
+      onBack={onBack}
+      actions={
+        <>
+          <button
+            onClick={onEdit}
+            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
+          >
+            <Pencil className="size-[14px]" strokeWidth={2} />
+            {tc("edit")}
+          </button>
+          <button
+            onClick={() => onToggleActive(client)}
+            className={
+              inactive
+                ? "inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--status-green-bg)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--status-green-fg)] hover:bg-[var(--status-green-bg)]"
+                : "inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--status-red-bg)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--status-red-fg)] hover:bg-[var(--status-red-bg)]"
+            }
+          >
+            <Power className="size-[14px]" strokeWidth={2} />
+            {inactive ? t("Reactivate") : t("Deactivate")}
+          </button>
+        </>
+      }
     >
       <ViewSection title={t("Overview")}>
         <ViewField label={t("Type")} value={<TypeBadge type={client.clientType} />} />
@@ -104,6 +124,6 @@ export function ClientViewModal({ client, stats, onClose, onEdit }: ClientViewMo
         <ViewField label={t("Created")} value={formatDate(client.createdAt)} />
         <ViewField label={t("Last Updated")} value={formatDate(client.updatedAt)} />
       </ViewSection>
-    </ViewOverlay>
+    </DetailScreen>
   )
 }

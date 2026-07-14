@@ -10,7 +10,7 @@ import { DriverTable } from "@/components/driver-master/DriverTable"
 import { DriverGrid } from "@/components/driver-master/DriverGrid"
 import { Pagination } from "@/components/vehicle-master/Pagination"
 import { DriverDrawer } from "@/components/driver-master/DriverDrawer"
-import { DriverViewModal } from "@/components/driver-master/DriverViewModal"
+import { DriverDetailView } from "@/components/driver-master/DriverDetailView"
 import { useMobileNav } from "@/hooks/useMobileNav"
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useDriverMaster } from "@/hooks/useDriverMaster"
@@ -59,7 +59,18 @@ export function DriverMaster() {
         />
 
         <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-[26px]">
-          {dm.drawerOpen ? (
+          {dm.viewDriver ? (
+            <DriverDetailView
+              driver={dm.viewDriver}
+              onBack={dm.closeDriverView}
+              onEdit={() => {
+                if (!dm.viewDriver) return
+                dm.closeDriverView()
+                dm.openDriver(dm.viewDriver)
+              }}
+              onToggleActive={dm.toggleDriverActive}
+            />
+          ) : dm.drawerOpen ? (
             <DriverDrawer vm={dm} />
           ) : (
             <>
@@ -127,15 +138,6 @@ export function DriverMaster() {
         </div>
       </main>
 
-      <DriverViewModal
-        driver={dm.viewDriver}
-        onClose={dm.closeDriverView}
-        onEdit={() => {
-          if (!dm.viewDriver) return
-          dm.closeDriverView()
-          dm.openDriver(dm.viewDriver)
-        }}
-      />
       <Toast message={dm.toast} />
     </div>
   )
