@@ -7,6 +7,7 @@ import { ScheduledRouteTable } from "@/components/scheduled-route/ScheduledRoute
 import { Pagination } from "@/components/vehicle-master/Pagination"
 import { ScheduledRouteDrawer } from "@/components/scheduled-route/ScheduledRouteDrawer"
 import { NewScheduledRouteModal } from "@/components/scheduled-route/NewScheduledRouteModal"
+import { ScheduledRouteViewModal } from "@/components/scheduled-route/ScheduledRouteViewModal"
 import { useMobileNav } from "@/hooks/useMobileNav"
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
 import { useScheduledRouteMaster } from "@/hooks/useScheduledRouteMaster"
@@ -72,6 +73,7 @@ export function ScheduledRouteMaster() {
                     driverById={sm.driverById}
                     nextOccurrenceById={sm.nextOccurrenceById}
                     onRowClick={sm.openRoute}
+                    onViewClick={sm.openRouteView}
                     onPause={sm.pause}
                     onEnd={sm.end}
                     onReactivate={sm.reactivate}
@@ -101,6 +103,14 @@ export function ScheduledRouteMaster() {
         existingRoutes={sm.routes}
         onClose={sm.closeAddModal}
         onCreated={sm.onRouteCreated}
+      />
+      <ScheduledRouteViewModal
+        route={sm.viewRoute}
+        client={sm.viewRoute ? sm.clientById.get(sm.viewRoute.clientId) : undefined}
+        vehicle={sm.viewRoute?.defaultAssignment.defaultVehicleId ? sm.vehicleById.get(sm.viewRoute.defaultAssignment.defaultVehicleId) : undefined}
+        driver={sm.viewRoute?.defaultAssignment.defaultDriverId ? sm.driverById.get(sm.viewRoute.defaultAssignment.defaultDriverId) : undefined}
+        nextOccurrence={sm.viewRoute ? (sm.nextOccurrenceById.get(sm.viewRoute.id) ?? null) : null}
+        onClose={sm.closeRouteView}
       />
       <Toast message={sm.toast} />
     </div>

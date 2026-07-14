@@ -1,4 +1,4 @@
-import { ArrowRight, Eye, Pause, Play, Square } from "lucide-react"
+import { ArrowRight, Eye, Pause, Pencil, Play, Square } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { StatusBadge } from "@/components/scheduled-route/StatusBadge"
 import { RecurrenceSummary } from "@/components/scheduled-route/RecurrenceSummary"
@@ -15,6 +15,7 @@ interface ScheduledRouteTableProps {
   driverById: Map<string, Driver>
   nextOccurrenceById: Map<string, string | null>
   onRowClick: (r: ScheduledRoute) => void
+  onViewClick: (r: ScheduledRoute) => void
   onPause: (r: ScheduledRoute) => void
   onEnd: (r: ScheduledRoute) => void
   onReactivate: (r: ScheduledRoute) => void
@@ -23,7 +24,7 @@ interface ScheduledRouteTableProps {
 const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] whitespace-nowrap text-[var(--text-subtle)] uppercase"
 const td = "px-3.5 py-[11px] align-middle"
 
-export function ScheduledRouteTable({ routes, clientById, vehicleById, driverById, nextOccurrenceById, onRowClick, onPause, onEnd, onReactivate }: ScheduledRouteTableProps) {
+export function ScheduledRouteTable({ routes, clientById, vehicleById, driverById, nextOccurrenceById, onRowClick, onViewClick, onPause, onEnd, onReactivate }: ScheduledRouteTableProps) {
   const { t } = useTranslation("contracts")
   const { t: tc } = useTranslation("common")
   if (routes.length === 0) {
@@ -59,7 +60,7 @@ export function ScheduledRouteTable({ routes, clientById, vehicleById, driverByI
               const next = nextOccurrenceById.get(r.id)
 
               return (
-                <tr key={r.id} onClick={() => onRowClick(r)} className="cursor-pointer border-b border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-sidebar)]">
+                <tr key={r.id} onClick={() => onViewClick(r)} className="cursor-pointer border-b border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-sidebar)]">
                   <td className={td}>
                     <div className="text-[13px] font-semibold text-[var(--text-heading)]">{r.routeName}</div>
                     <div className="mt-px font-mono text-[11px] text-[var(--text-subtle)]">{r.id}</div>
@@ -90,11 +91,18 @@ export function ScheduledRouteTable({ routes, clientById, vehicleById, driverByI
                   <td className={`${td} text-right`} onClick={(e) => e.stopPropagation()}>
                     <div className="inline-flex gap-[3px]">
                       <button
-                        onClick={() => onRowClick(r)}
-                        title={t("View / Edit")}
+                        onClick={() => onViewClick(r)}
+                        title={tc("view")}
                         className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
                       >
                         <Eye className="size-4" strokeWidth={1.8} />
+                      </button>
+                      <button
+                        onClick={() => onRowClick(r)}
+                        title={tc("edit")}
+                        className="flex size-[30px] items-center justify-center rounded-lg border border-transparent text-[var(--text-subtle)] hover:bg-[var(--border-subtle)] hover:text-[var(--text-body)]"
+                      >
+                        <Pencil className="size-4" strokeWidth={1.8} />
                       </button>
                       {r.status === "active" && (
                         <button

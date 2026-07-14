@@ -46,7 +46,7 @@ export function ClientTable({ clients, statsById, onRowClick, onViewClick, onTog
             {clients.map((c) => {
               const stats = statsById.get(c.id)
               return (
-                <tr key={c.id} onClick={() => onRowClick(c)} className="cursor-pointer border-b border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-sidebar)]">
+                <tr key={c.id} onClick={() => onViewClick(c)} className="cursor-pointer border-b border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-sidebar)]">
                   <td className={td}>
                     <div className="text-[13px] font-semibold text-[var(--text-heading)]">{c.companyName}</div>
                     <div className="mt-px text-[11px] text-[var(--text-subtle)]">{c.gstin || t("No GSTIN on file")}</div>

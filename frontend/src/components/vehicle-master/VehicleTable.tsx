@@ -82,7 +82,7 @@ export function VehicleTable({
               return (
                 <tr
                   key={v.id}
-                  onClick={() => onRowClick(v)}
+                  onClick={() => onViewClick(v)}
                   className="cursor-pointer border-b border-[var(--border-subtle)] hover:bg-[var(--surface-sidebar)]"
                   style={{ background: selected ? "var(--status-blue-bg)" : "var(--surface-card)" }}
                 >

@@ -63,6 +63,7 @@ export function useScheduledRouteMaster() {
   const [activeTab, setActiveTab] = useState<ScheduledRouteDrawerTab>("info")
   const [selectedRoute, setSelectedRoute] = useState<ScheduledRoute | null>(null)
   const [addModalOpen, setAddModalOpen] = useState(false)
+  const [viewRoute, setViewRoute] = useState<ScheduledRoute | null>(null)
 
   const rf = useScheduledRouteForm(selectedRoute ?? undefined)
 
@@ -141,6 +142,9 @@ export function useScheduledRouteMaster() {
     [rf]
   )
   const closeDrawer = useCallback(() => setDrawerOpen(false), [])
+
+  const openRouteView = useCallback((r: ScheduledRoute) => setViewRoute(r), [])
+  const closeRouteView = useCallback(() => setViewRoute(null), [])
 
   const conflictWarnings = useMemo(
     () => checkAssignmentConflicts(rf.form, routes, selectedRoute?.id ?? null),
@@ -326,6 +330,10 @@ export function useScheduledRouteMaster() {
     addRouteException,
     removeRouteException,
     upcomingInstances,
+
+    viewRoute,
+    openRouteView,
+    closeRouteView,
 
     addModalOpen,
     openAddModal,
