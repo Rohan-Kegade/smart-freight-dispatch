@@ -80,11 +80,12 @@ driversRouter.put(
     const exists = await prisma.driver.findFirst({ where: { id: req.params.id, organizationId: req.user!.organizationId }, select: { id: true } })
     if (!exists) throw new NotFoundError("Driver", req.params.id)
 
-    // Mirrors the vehicle-side guard — a driver mid-trip shouldn't be deactivated until
-    // the trip is delivered, or Trip Tracking and Driver Master would disagree.
-    if (req.body.status === "inactive") {
+    // A driver on an active trip has no legitimate manual "return to yard" escape hatch the way
+    // vehicles do in Fleet Yard, so any status change away from onduty here — not just to
+    // inactive, e.g. also On-Leave via the edit drawer's status dropdown — is blocked outright.
+    if (req.body.status && req.body.status !== "onduty") {
       const activeTrip = await prisma.trip.findFirst({ where: { driverId: req.params.id, milestone: { not: "delivered" } }, select: { id: true } })
-      if (activeTrip) throw new BadRequestError("This driver has an active trip — they can't be deactivated until the trip is delivered")
+      if (activeTrip) throw new BadRequestError("This driver has an active trip — their status can't be changed until the trip is delivered")
     }
 
     const driver = await prisma.driver.update({ where: { id: req.params.id }, data: req.body, include: driverInclude })

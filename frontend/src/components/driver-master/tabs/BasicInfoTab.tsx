@@ -33,13 +33,14 @@ export function BasicInfoTab({ form, errors, setFormField }: BasicInfoTabProps) 
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Employee ID")}</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Employee ID *")}</label>
         <input
           value={form.empId}
           onChange={(e) => setFormField("empId", e.target.value)}
           placeholder="DRV-1001"
-          className={inputClass(false)}
+          className={inputClass(!!errors.empId)}
         />
+        {errors.empId && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.empId}</div>}
       </div>
 
       <div>

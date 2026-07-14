@@ -134,6 +134,7 @@
   "No trip history yet.": "No trip history yet.",
 
   "✓ {{count}} drivers set to {{label}}": "✓ {{count}} drivers set to {{label}}",
+  "✓ {{ok}} set to {{label}} — {{failCount}} failed: {{reason}}": "✓ {{ok}} set to {{label}} — {{failCount}} failed: {{reason}}",
   "⬇ Exporting {{count}} drivers…": "⬇ Exporting {{count}} drivers…",
   "⬇ Exporting all {{count}} drivers…": "⬇ Exporting all {{count}} drivers…",
   "Marked On-Leave — removed from matching pool": "Marked On-Leave — removed from matching pool",

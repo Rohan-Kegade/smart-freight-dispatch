@@ -13,6 +13,7 @@
   "▸ Opening trip {{tripId}}": "▸ Opening trip {{tripId}}",
   "↦ Reassign — {{plate}} · drag support coming soon": "↦ Reassign — {{plate}} · drag support coming soon",
   "✓ {{count}} vehicles set to {{label}}": "✓ {{count}} vehicles set to {{label}}",
+  "✓ {{ok}} set to {{label}} — {{failCount}} failed: {{reason}}": "✓ {{ok}} set to {{label}} — {{failCount}} failed: {{reason}}",
   "✓ Vehicle {{regNo}} added": "✓ Vehicle {{regNo}} added",
   "✓ Vehicle {{regNo}} updated": "✓ Vehicle {{regNo}} updated",
   "⚠ Please fix the highlighted fields": "⚠ Please fix the highlighted fields",

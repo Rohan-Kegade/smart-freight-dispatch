@@ -232,17 +232,30 @@ export function useVehicleMaster() {
 
   const clearSelection = useCallback(() => setSel({}), [])
 
+  /** Uses allSettled rather than all — a guard rejecting one vehicle (e.g. an active trip) must
+   *  not hide the others' already-applied backend updates behind a single thrown error. Vehicles
+   *  that failed stay selected so the user can see which ones need attention. */
   const bulkSetStatus = useCallback(
     async (status: VehicleStatus, label: string) => {
       const ids = Object.keys(sel)
-      try {
-        const updated = await Promise.all(ids.map((id) => setVehicleStatus(id, status)))
-        const byId = new Map(updated.map((v) => [v.id, v]))
-        setVehicles((vs) => vs.map((v) => byId.get(v.id) ?? v))
-        showToast(t("✓ {{count}} vehicles set to {{label}}", { count: ids.length, label }))
-        setSel({})
-      } catch (err) {
-        showToast(errorMessage(err))
+      const results = await Promise.allSettled(ids.map((id) => setVehicleStatus(id, status)))
+      const succeeded = results.filter((r): r is PromiseFulfilledResult<Vehicle> => r.status === "fulfilled").map((r) => r.value)
+      const failed = results.filter((r): r is PromiseRejectedResult => r.status === "rejected")
+
+      const byId = new Map(succeeded.map((v) => [v.id, v]))
+      setVehicles((vs) => vs.map((v) => byId.get(v.id) ?? v))
+      setSel((s) => {
+        const next = { ...s }
+        for (const v of succeeded) delete next[v.id]
+        return next
+      })
+
+      if (failed.length === 0) {
+        showToast(t("✓ {{count}} vehicles set to {{label}}", { count: succeeded.length, label }))
+      } else if (succeeded.length === 0) {
+        showToast(errorMessage(failed[0].reason))
+      } else {
+        showToast(t("✓ {{ok}} set to {{label}} — {{failCount}} failed: {{reason}}", { ok: succeeded.length, label, failCount: failed.length, reason: errorMessage(failed[0].reason) }))
       }
     },
     [sel, showToast, t]
