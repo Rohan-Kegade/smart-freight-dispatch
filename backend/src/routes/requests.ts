@@ -19,6 +19,7 @@ import {
 import { computeMatches, recentTripWindowStart, type RateCardLookup } from "../lib/matchScoring.js"
 import { getMatchingConfig, getComplianceThresholds } from "../lib/orgSettings.js"
 import { parseTransportRequestText, transcribeAudio } from "../lib/aiParse.js"
+import { geocodeAddress } from "../lib/geocoding.js"
 
 export const requestsRouter = Router()
 
@@ -97,8 +98,17 @@ requestsRouter.post(
     const client = await prisma.client.findFirst({ where: { id: req.body.clientId, organizationId: req.user!.organizationId }, select: { id: true } })
     if (!client) throw new NotFoundError("Client", req.body.clientId)
 
+    const [originGeo, destGeo] = await Promise.all([geocodeAddress(req.body.origin), geocodeAddress(req.body.dest)])
+
     const request = await prisma.transportRequest.create({
-      data: { ...req.body, organizationId: req.user!.organizationId },
+      data: {
+        ...req.body,
+        organizationId: req.user!.organizationId,
+        originLat: originGeo?.lat ?? null,
+        originLng: originGeo?.lng ?? null,
+        destLat: destGeo?.lat ?? null,
+        destLng: destGeo?.lng ?? null,
+      },
       include: requestInclude,
     })
     res.status(201).json(request)
@@ -139,9 +149,23 @@ requestsRouter.put(
       throw new BadRequestError("Only draft or pending requests can be edited")
     }
 
+    const data: Prisma.TransportRequestUpdateInput = { ...req.body }
+    const [originGeo, destGeo] = await Promise.all([
+      typeof req.body.origin === "string" ? geocodeAddress(req.body.origin) : Promise.resolve(undefined),
+      typeof req.body.dest === "string" ? geocodeAddress(req.body.dest) : Promise.resolve(undefined),
+    ])
+    if (originGeo !== undefined) {
+      data.originLat = originGeo?.lat ?? null
+      data.originLng = originGeo?.lng ?? null
+    }
+    if (destGeo !== undefined) {
+      data.destLat = destGeo?.lat ?? null
+      data.destLng = destGeo?.lng ?? null
+    }
+
     const request = await prisma.transportRequest.update({
       where: { id },
-      data: req.body,
+      data,
       include: requestInclude,
     })
     res.json(request)

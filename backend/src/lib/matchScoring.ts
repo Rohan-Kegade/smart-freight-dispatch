@@ -1,9 +1,10 @@
 import type { CargoCategory, VehicleType, WeightUnit, VolumeUnit } from "@prisma/client"
+import { roadDistanceKm, type LatLng } from "./geocoding.js"
 
 // ---------------------------------------------------------------------------
-// No geocoding exists anywhere in this app (vehicles/requests only carry free-text
-// location strings). These constants stand in for a real distance/rate model — a
-// deliberate, documented simplification rather than an attempt at real routing.
+// Real distance is used when both ends of a leg are geocoded (see lib/geocoding.ts).
+// Vehicles/requests created before geocoding existed, or when GOOGLE_MAPS_API_KEY isn't
+// configured, carry null lat/lng — these constants are the fallback for that case only.
 // ---------------------------------------------------------------------------
 const ASSUMED_TRIP_DISTANCE_KM = 150
 const DEADHEAD_KM = 25
@@ -47,6 +48,11 @@ export interface RequestForMatching {
   volume: number | null
   volumeUnit: VolumeUnit
   origin: string
+  originLat: number | null
+  originLng: number | null
+  dest: string
+  destLat: number | null
+  destLng: number | null
   budget: number | null
   rate: number | null
   prefVehicleType: VehicleType | null
@@ -63,6 +69,8 @@ export interface VehicleForMatching {
   cargo: string[]
   tempRange: string | null
   location: string
+  locationLat: number | null
+  locationLng: number | null
   rcExpiry: Date | null
   insExpiry: Date | null
   fitnessExpiry: Date | null
@@ -127,7 +135,8 @@ function clamp(n: number, lo = 0, hi = 100): number {
   return Math.max(lo, Math.min(hi, Math.round(n)))
 }
 
-function locationScore(vehicleLocation: string, origin: string): number {
+// Text-similarity fallback for legacy/ungeocoded records (no lat/lng on one or both ends).
+function locationScoreFromText(vehicleLocation: string, origin: string): number {
   const a = vehicleLocation.trim().toLowerCase()
   const b = origin.trim().toLowerCase()
   if (!a || !b) return 30
@@ -137,6 +146,21 @@ function locationScore(vehicleLocation: string, origin: string): number {
   const bTokens = b.split(/[\s,]+/).filter(Boolean)
   if (bTokens.some((t) => aTokens.has(t))) return 60
   return 30
+}
+
+// Same 30–100 range as the text fallback, but driven by actual deadhead distance once both
+// ends are geocoded — a real 3km gap now reliably outscores a real 80km one.
+function locationScoreFromDistance(distanceKm: number): number {
+  if (distanceKm <= 2) return 100
+  if (distanceKm <= 10) return 90
+  if (distanceKm <= 25) return 75
+  if (distanceKm <= 50) return 60
+  if (distanceKm <= 100) return 45
+  return 30
+}
+
+function point(lat: number | null, lng: number | null): LatLng | null {
+  return lat != null && lng != null ? { lat, lng } : null
 }
 
 /** null category requirement means "no specific certification needed for this cargo". */
@@ -256,7 +280,16 @@ export function computeMatches(
 
   const scorePair = (vehicle: VehicleForMatching, driver: DriverForMatching) => {
     const sameLocation = vehicle.location.trim().toLowerCase() === request.origin.trim().toLowerCase()
-    const distanceKm = ASSUMED_TRIP_DISTANCE_KM + (sameLocation ? 0 : DEADHEAD_KM)
+    const vehiclePoint = point(vehicle.locationLat, vehicle.locationLng)
+    const originPoint = point(request.originLat, request.originLng)
+    const destPoint = point(request.destLat, request.destLng)
+
+    // Deadhead: vehicle's current base to the pickup point. Line-haul: the actual loaded trip,
+    // pickup to drop. Both fall back to the flat heuristic independently — a geocoded vehicle
+    // paired with an ungeocoded request (or vice versa) still gets a sane number either side.
+    const deadheadKm = vehiclePoint && originPoint ? roadDistanceKm(vehiclePoint, originPoint) : sameLocation ? 0 : DEADHEAD_KM
+    const lineHaulKm = originPoint && destPoint ? roadDistanceKm(originPoint, destPoint) : ASSUMED_TRIP_DISTANCE_KM
+    const distanceKm = deadheadKm + lineHaulKm
     const cost = estimateCost(vehicle, distanceKm, rateCardByVehicleType.get(vehicle.type))
 
     const compatibility = cargoCompatible(request.category, vehicle)
@@ -270,8 +303,11 @@ export function computeMatches(
       (request.prefVehicleType && request.prefVehicleType === vehicle.type ? 1 : 0) +
       (request.prefDriverName && request.prefDriverName.trim().toLowerCase() === driver.name.trim().toLowerCase() ? 1 : 0)
 
+    const proximityBase =
+      vehiclePoint && originPoint ? locationScoreFromDistance(deadheadKm) : locationScoreFromText(vehicle.location, request.origin)
+
     const factors: MatchingWeights = {
-      proximity: clamp(locationScore(vehicle.location, request.origin) + prefBonus * 5),
+      proximity: clamp(proximityBase + prefBonus * 5),
       capacityFit: clamp(100 - Math.abs(0.85 - utilization) * 120),
       cargoCompatibility: compatibility === "exact" ? 100 : compatibility === "generic" ? 70 : 20,
       certificationMatch: requiredCert ? (isExpired(driver[requiredCert], now) ? 30 : 100) : clamp(60 + driver.rating * 8),

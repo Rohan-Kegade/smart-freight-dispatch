@@ -5,10 +5,24 @@ import i18n from "@/i18n"
 import type { ExcludedCandidate, MatchFactorScores, MatchRecommendation, MatchWarning, RequestSummary } from "@/types/match-assign"
 import type { VehicleType } from "@/types/vehicle"
 
-// Mirrors backend/src/lib/matchScoring.ts's heuristic distance model — no geocoding exists
-// anywhere in this app, so this is only ever shown as an approximate, labeled estimate.
+// Mirrors backend/src/lib/matchScoring.ts's heuristic distance model — used only when a request's
+// origin/dest haven't been geocoded (see lib/geocoding.ts on the backend), so this stays an
+// approximate, clearly-labeled fallback rather than the primary source of truth.
 const ASSUMED_TRIP_DISTANCE_KM = 150
 const AVG_SPEED_KMPH = 32
+// Mirrors backend/src/lib/geocoding.ts's ROAD_DISTANCE_FACTOR — same straight-line-to-road
+// correction, kept in sync manually since this is a separate deploy target from the backend.
+const ROAD_DISTANCE_FACTOR = 1.3
+const EARTH_RADIUS_KM = 6371
+
+function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const dLat = ((b.lat - a.lat) * Math.PI) / 180
+  const dLng = ((b.lng - a.lng) * Math.PI) / 180
+  const lat1 = (a.lat * Math.PI) / 180
+  const lat2 = (b.lat * Math.PI) / 180
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2
+  return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(h))
+}
 
 interface ApiVehicle {
   id: string
@@ -168,7 +182,10 @@ export async function getRequestSummary(requestId: string): Promise<RequestSumma
     volume: r.volume != null ? `≈ ${r.volume} ${r.volumeUnit === "cbm" ? "m³" : "ft³"}` : "—",
     pickup: r.origin,
     drop: r.dest,
-    distance: `~${ASSUMED_TRIP_DISTANCE_KM} km (estimated)`,
+    distance:
+      r.originLat != null && r.originLng != null && r.destLat != null && r.destLng != null
+        ? `~${Math.round(haversineKm({ lat: r.originLat, lng: r.originLng }, { lat: r.destLat, lng: r.destLng }) * ROAD_DISTANCE_FACTOR)} km (estimated)`
+        : `~${ASSUMED_TRIP_DISTANCE_KM} km (estimated)`,
     pickupTime: formatPickup(r.pickup),
     deliverBy: r.deliveryDT ? formatPickup(r.deliveryDT) : (r.deliveryWindow ?? i18n.t("Flexible", { ns: "matchAssign" })),
     quoted: quoted != null ? `₹${quoted.toLocaleString("en-IN")}` : "—",

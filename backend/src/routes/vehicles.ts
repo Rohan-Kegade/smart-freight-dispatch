@@ -5,6 +5,7 @@ import { asyncHandler } from "../lib/asyncHandler.js"
 import { BadRequestError, NotFoundError } from "../middleware/errorHandler.js"
 import { validateBody } from "../middleware/validate.js"
 import { requirePermission } from "../middleware/auth.js"
+import { geocodeAddress } from "../lib/geocoding.js"
 import { createVehicleSchema, updateVehicleSchema, vehicleStatusSchema, vehicleTypeSchema } from "../schemas/vehicle.js"
 
 export const vehiclesRouter = Router()
@@ -65,7 +66,11 @@ vehiclesRouter.post(
   requirePermission("fleet", "create"),
   validateBody(createVehicleSchema),
   asyncHandler(async (req, res) => {
-    const vehicle = await prisma.vehicle.create({ data: { ...req.body, organizationId: req.user!.organizationId }, include: vehicleInclude })
+    const geo = await geocodeAddress(req.body.location)
+    const vehicle = await prisma.vehicle.create({
+      data: { ...req.body, organizationId: req.user!.organizationId, locationLat: geo?.lat ?? null, locationLng: geo?.lng ?? null },
+      include: vehicleInclude,
+    })
     res.status(201).json(vehicle)
   })
 )
@@ -85,7 +90,14 @@ vehiclesRouter.put(
       if (activeTrip) throw new BadRequestError("This vehicle has an active trip — it can't be deactivated until the trip is delivered")
     }
 
-    const vehicle = await prisma.vehicle.update({ where: { id: req.params.id }, data: req.body, include: vehicleInclude })
+    const data: Prisma.VehicleUpdateInput = { ...req.body }
+    if (typeof req.body.location === "string") {
+      const geo = await geocodeAddress(req.body.location)
+      data.locationLat = geo?.lat ?? null
+      data.locationLng = geo?.lng ?? null
+    }
+
+    const vehicle = await prisma.vehicle.update({ where: { id: req.params.id }, data, include: vehicleInclude })
     res.json(vehicle)
   })
 )

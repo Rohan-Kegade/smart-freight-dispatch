@@ -390,7 +390,9 @@ model Vehicle {
   gps       Boolean       @default(true)
   tempRange String?
 
-  location String
+  location    String
+  locationLat Float?
+  locationLng Float?
 
   driverId String?
   driver   Driver? @relation(fields: [driverId], references: [id])
@@ -609,9 +611,13 @@ model TransportRequest {
   volume     Float?
   volumeUnit VolumeUnit @default(cbm)
 
-  origin String
-  dest   String
-  pickup DateTime
+  origin    String
+  originLat Float?
+  originLng Float?
+  dest      String
+  destLat   Float?
+  destLng   Float?
+  pickup    DateTime
 
   deliveryMode   DeliveryMode
   deliveryWindow String?
@@ -915,4 +921,16 @@ model MatchDecision {
   @@index([organizationId])
   @@index([transportRequestId])
   @@index([decidedByUserId])
+}
+
+// ============================================================
+// Geocoding cache — keyed on a normalized (trimmed/lowercased) address string so
+// repeated depot names and pickup/drop addresses don't re-hit the Maps API.
+// ============================================================
+
+model GeocodeCache {
+  address   String   @id
+  lat       Float
+  lng       Float
+  createdAt DateTime @default(now())
 }

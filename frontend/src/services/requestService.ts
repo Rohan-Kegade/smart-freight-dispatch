@@ -86,6 +86,10 @@ export interface ApiRequestDetail extends ApiTransportRequest {
   weightUnit: "kg" | "tons"
   volume: number | null
   volumeUnit: "cbm" | "ft"
+  originLat: number | null
+  originLng: number | null
+  destLat: number | null
+  destLng: number | null
   deliveryMode: "fixed" | "flexible"
   deliveryWindow: string | null
   deliveryDT: string | null
