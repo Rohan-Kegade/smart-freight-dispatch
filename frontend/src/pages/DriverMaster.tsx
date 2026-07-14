@@ -90,6 +90,10 @@ export function DriverMaster() {
                 onClearFilters={dm.clearFilters}
                 view={dm.view}
                 onViewChange={dm.setView}
+                columns={dm.columns}
+                isColumnVisible={dm.isColumnVisible}
+                onToggleColumn={dm.toggleColumn}
+                onResetColumns={dm.resetColumns}
               />
 
               {dm.loading ? (
@@ -120,6 +124,7 @@ export function DriverMaster() {
                       onViewClick={dm.openDriverView}
                       onToggleActive={dm.toggleDriverActive}
                       onAssignClick={dm.viewAssignment}
+                      isColumnVisible={dm.isColumnVisible}
                     />
                   ) : (
                     <DriverGrid drivers={dm.pageItems} onCardClick={dm.openDriver} />

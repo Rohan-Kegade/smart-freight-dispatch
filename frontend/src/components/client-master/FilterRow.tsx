@@ -1,5 +1,7 @@
 import { ChevronDown, Search } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { ColumnPicker } from "@/components/shell/ColumnPicker"
+import type { ColumnDef } from "@/hooks/useColumnVisibility"
 import type { ClientStatus, ClientType } from "@/types/client"
 
 interface FilterRowProps {
@@ -11,6 +13,10 @@ interface FilterRowProps {
   onStatusFilterChange: (value: ClientStatus | "all") => void
   hasActiveFilters: boolean
   onClearFilters: () => void
+  columns: ColumnDef[]
+  isColumnVisible: (key: string) => boolean
+  onToggleColumn: (key: string) => void
+  onResetColumns: () => void
 }
 
 function FilterSelect<T extends string>({ value, onChange, options }: { value: T; onChange: (value: T) => void; options: { value: T; label: string }[] }) {
@@ -32,7 +38,20 @@ function FilterSelect<T extends string>({ value, onChange, options }: { value: T
   )
 }
 
-export function FilterRow({ search, onSearchChange, fType, onTypeFilterChange, fStatus, onStatusFilterChange, hasActiveFilters, onClearFilters }: FilterRowProps) {
+export function FilterRow({
+  search,
+  onSearchChange,
+  fType,
+  onTypeFilterChange,
+  fStatus,
+  onStatusFilterChange,
+  hasActiveFilters,
+  onClearFilters,
+  columns,
+  isColumnVisible,
+  onToggleColumn,
+  onResetColumns,
+}: FilterRowProps) {
   const { t } = useTranslation("clients")
   return (
     <div className="flex flex-wrap items-center gap-2.5">
@@ -70,6 +89,10 @@ export function FilterRow({ search, onSearchChange, fType, onTypeFilterChange, f
           {t("Clear")}
         </button>
       )}
+
+      <div className="flex-1" />
+
+      <ColumnPicker columns={columns} isVisible={isColumnVisible} onToggle={onToggleColumn} onReset={onResetColumns} />
     </div>
   )
 }

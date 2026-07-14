@@ -18,6 +18,7 @@ interface DriverTableProps {
   onViewClick: (d: Driver) => void
   onToggleActive: (d: Driver) => void
   onAssignClick: (d: Driver) => void
+  isColumnVisible: (key: string) => boolean
 }
 
 const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] whitespace-nowrap text-[var(--text-subtle)] uppercase"
@@ -33,6 +34,7 @@ export function DriverTable({
   onViewClick,
   onToggleActive,
   onAssignClick,
+  isColumnVisible,
 }: DriverTableProps) {
   const { t } = useTranslation("drivers")
   const { t: tc } = useTranslation("common")
@@ -60,14 +62,14 @@ export function DriverTable({
                 />
               </th>
               <th className={th}>{t("Driver")}</th>
-              <th className={th}>{tc("phone")}</th>
-              <th className={th}>{tc("status")}</th>
-              <th className={th}>{t("License Class")}</th>
-              <th className={th}>{t("License Expiry")}</th>
-              <th className={th}>{t("Duty Hours")}</th>
-              <th className={th}>{t("Current Assignment")}</th>
-              <th className={th}>{t("Base Depot")}</th>
-              <th className={th}>{t("Rating")}</th>
+              {isColumnVisible("phone") && <th className={th}>{tc("phone")}</th>}
+              {isColumnVisible("status") && <th className={th}>{tc("status")}</th>}
+              {isColumnVisible("licenseClass") && <th className={th}>{t("License Class")}</th>}
+              {isColumnVisible("licenseExpiry") && <th className={th}>{t("License Expiry")}</th>}
+              {isColumnVisible("dutyHours") && <th className={th}>{t("Duty Hours")}</th>}
+              {isColumnVisible("currentAssignment") && <th className={th}>{t("Current Assignment")}</th>}
+              {isColumnVisible("baseDepot") && <th className={th}>{t("Base Depot")}</th>}
+              {isColumnVisible("rating") && <th className={th}>{t("Rating")}</th>}
               <th className={`${th} text-right`}>{tc("actions")}</th>
             </tr>
           </thead>
@@ -104,56 +106,72 @@ export function DriverTable({
                       </div>
                     </div>
                   </td>
-                  <td className={td}>
-                    <span className="font-mono text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{d.phone}</span>
-                  </td>
-                  <td className={td}>
-                    <StatusBadge status={d.status} />
-                  </td>
-                  <td className={td}>
-                    <div className="flex max-w-[180px] flex-wrap gap-1">
-                      {pills.map((p) => (
-                        <ClassPill key={p} label={p} />
-                      ))}
-                      {more > 0 && <span className="self-center text-[11px] font-semibold text-[var(--text-subtle)]">+{more}</span>}
-                    </div>
-                  </td>
-                  <td className={td}>
-                    <div className="text-xs font-medium whitespace-nowrap" style={{ color: lic.color, fontWeight: lic.fontWeight }}>
-                      {lic.text}
-                    </div>
-                    <div className="font-mono text-[10.5px] text-[var(--text-subtle)]">{d.licenseNo}</div>
-                  </td>
-                  <td className={td}>
-                    <div className="flex min-w-[132px] flex-col gap-1.5">
-                      <DutyBar label={t("Today")} value={d.dutyToday} max={dutyDayLimit()} />
-                      <DutyBar label={t("Week")} value={d.dutyWeek} max={dutyWeekLimit()} />
-                    </div>
-                  </td>
-                  <td className={td}>
-                    {hasAssignment ? (
-                      <a
-                        href="#"
-                        onClick={(e) => {
-                          e.preventDefault()
-                          e.stopPropagation()
-                          onAssignClick(d)
-                        }}
-                        className="text-[12.5px] font-semibold whitespace-nowrap text-[var(--status-blue-dot)]"
-                      >
-                        {d.assignVehicle}
-                        <div className="text-[11px] font-normal text-[var(--text-subtle)]">{d.assignRoute}</div>
-                      </a>
-                    ) : (
-                      <span className="text-[12.5px] text-[var(--status-grey-light-dot)]">—</span>
-                    )}
-                  </td>
-                  <td className={td}>
-                    <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{d.depot}</span>
-                  </td>
-                  <td className={td}>
-                    <RatingChip rating={d.rating} />
-                  </td>
+                  {isColumnVisible("phone") && (
+                    <td className={td}>
+                      <span className="font-mono text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{d.phone}</span>
+                    </td>
+                  )}
+                  {isColumnVisible("status") && (
+                    <td className={td}>
+                      <StatusBadge status={d.status} />
+                    </td>
+                  )}
+                  {isColumnVisible("licenseClass") && (
+                    <td className={td}>
+                      <div className="flex max-w-[180px] flex-wrap gap-1">
+                        {pills.map((p) => (
+                          <ClassPill key={p} label={p} />
+                        ))}
+                        {more > 0 && <span className="self-center text-[11px] font-semibold text-[var(--text-subtle)]">+{more}</span>}
+                      </div>
+                    </td>
+                  )}
+                  {isColumnVisible("licenseExpiry") && (
+                    <td className={td}>
+                      <div className="text-xs font-medium whitespace-nowrap" style={{ color: lic.color, fontWeight: lic.fontWeight }}>
+                        {lic.text}
+                      </div>
+                      <div className="font-mono text-[10.5px] text-[var(--text-subtle)]">{d.licenseNo}</div>
+                    </td>
+                  )}
+                  {isColumnVisible("dutyHours") && (
+                    <td className={td}>
+                      <div className="flex min-w-[132px] flex-col gap-1.5">
+                        <DutyBar label={t("Today")} value={d.dutyToday} max={dutyDayLimit()} />
+                        <DutyBar label={t("Week")} value={d.dutyWeek} max={dutyWeekLimit()} />
+                      </div>
+                    </td>
+                  )}
+                  {isColumnVisible("currentAssignment") && (
+                    <td className={td}>
+                      {hasAssignment ? (
+                        <a
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            onAssignClick(d)
+                          }}
+                          className="text-[12.5px] font-semibold whitespace-nowrap text-[var(--status-blue-dot)]"
+                        >
+                          {d.assignVehicle}
+                          <div className="text-[11px] font-normal text-[var(--text-subtle)]">{d.assignRoute}</div>
+                        </a>
+                      ) : (
+                        <span className="text-[12.5px] text-[var(--status-grey-light-dot)]">—</span>
+                      )}
+                    </td>
+                  )}
+                  {isColumnVisible("baseDepot") && (
+                    <td className={td}>
+                      <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{d.depot}</span>
+                    </td>
+                  )}
+                  {isColumnVisible("rating") && (
+                    <td className={td}>
+                      <RatingChip rating={d.rating} />
+                    </td>
+                  )}
                   <td className={`${td} text-right`} onClick={(e) => e.stopPropagation()}>
                     <div className="inline-flex gap-[3px]">
                       <button

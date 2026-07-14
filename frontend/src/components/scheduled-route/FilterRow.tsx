@@ -1,6 +1,8 @@
 import { ChevronDown, Search } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { ColumnPicker } from "@/components/shell/ColumnPicker"
 import { typeOptions } from "@/lib/mock-data/vehicles"
+import type { ColumnDef } from "@/hooks/useColumnVisibility"
 import type { Client } from "@/types/client"
 import type { RecurrencePattern, ScheduledRouteStatus } from "@/types/scheduled-route"
 import type { VehicleType } from "@/types/vehicle"
@@ -19,6 +21,10 @@ interface FilterRowProps {
   clients: Client[]
   hasActiveFilters: boolean
   onClearFilters: () => void
+  columns: ColumnDef[]
+  isColumnVisible: (key: string) => boolean
+  onToggleColumn: (key: string) => void
+  onResetColumns: () => void
 }
 
 function FilterSelect<T extends string>({ value, onChange, options }: { value: T; onChange: (value: T) => void; options: { value: T; label: string }[] }) {
@@ -54,6 +60,10 @@ export function FilterRow({
   clients,
   hasActiveFilters,
   onClearFilters,
+  columns,
+  isColumnVisible,
+  onToggleColumn,
+  onResetColumns,
 }: FilterRowProps) {
   const { t } = useTranslation("contracts")
   return (
@@ -104,6 +114,10 @@ export function FilterRow({
           {t("Clear")}
         </button>
       )}
+
+      <div className="flex-1" />
+
+      <ColumnPicker columns={columns} isVisible={isColumnVisible} onToggle={onToggleColumn} onReset={onResetColumns} />
     </div>
   )
 }

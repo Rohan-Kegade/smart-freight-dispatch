@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { useClientForm } from "@/hooks/useClientForm"
+import { useColumnVisibility, type ColumnDef } from "@/hooks/useColumnVisibility"
 import { errorMessage } from "@/services/apiClient"
 import { deleteClient as deleteClientApi, getClients, setClientStatus } from "@/services/clientService"
 import { computeClientStats } from "@/lib/client-utils"
@@ -29,10 +30,24 @@ function clientToCsvRow(c: Client): CsvRow {
 }
 
 const PAGE_SIZE = 15
+const COLUMN_STORAGE_KEY = "clients:columns"
 
 export function useClientMaster() {
   const { t } = useTranslation("clients")
+  const { t: tc } = useTranslation("common")
   const { toast, showToast } = useToast()
+
+  const columns: ColumnDef[] = useMemo(
+    () => [
+      { key: "type", label: t("Type") },
+      { key: "primaryContact", label: t("Primary Contact") },
+      { key: "totalRequests", label: t("Total Requests") },
+      { key: "lastRequest", label: t("Last Request") },
+      { key: "status", label: tc("status") },
+    ],
+    [t, tc]
+  )
+  const { isVisible: isColumnVisible, toggleColumn, resetColumns } = useColumnVisibility(COLUMN_STORAGE_KEY)
 
   const [clients, setClients] = useState<Client[]>([])
   const [loading, setLoading] = useState(true)
@@ -251,6 +266,11 @@ export function useClientMaster() {
     closeClientView,
 
     exportAll,
+
+    columns,
+    isColumnVisible,
+    toggleColumn,
+    resetColumns,
   }
 }
 

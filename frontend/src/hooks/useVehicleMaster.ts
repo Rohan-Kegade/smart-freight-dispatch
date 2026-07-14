@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
+import { useColumnVisibility, type ColumnDef } from "@/hooks/useColumnVisibility"
 import { errorMessage } from "@/services/apiClient"
 import { createVehicle, deleteVehicle as deleteVehicleApi, getVehicles, setVehicleStatus, updateVehicle } from "@/services/vehicleService"
 import { vehicleCompliance } from "@/lib/vehicle-utils"
@@ -139,9 +140,28 @@ function validateForm(f: VehicleForm, t: (key: string) => string): FormErrors {
   return e
 }
 
+const COLUMN_STORAGE_KEY = "fleet:columns"
+
 export function useVehicleMaster() {
   const { toast, showToast } = useToast()
   const { t } = useTranslation("fleet")
+  const { t: tc } = useTranslation("common")
+
+  const columns: ColumnDef[] = useMemo(
+    () => [
+      { key: "type", label: t("Type") },
+      { key: "status", label: tc("status") },
+      { key: "capacity", label: t("Capacity") },
+      { key: "compatibility", label: t("Compatibility") },
+      { key: "location", label: t("Location") },
+      { key: "insurance", label: t("Insurance") },
+      { key: "fitnessPermit", label: t("Fitness / Permit") },
+      { key: "nextMaint", label: t("Next Maint.") },
+      { key: "driver", label: t("Driver") },
+    ],
+    [t, tc]
+  )
+  const { isVisible: isColumnVisible, toggleColumn, resetColumns } = useColumnVisibility(COLUMN_STORAGE_KEY)
 
   const [vehicles, setVehicles] = useState<Vehicle[]>([])
   const [loading, setLoading] = useState(true)
@@ -481,6 +501,11 @@ export function useVehicleMaster() {
     viewVehicle,
     openVehicleView,
     closeVehicleView,
+
+    columns,
+    isColumnVisible,
+    toggleColumn,
+    resetColumns,
   }
 }
 

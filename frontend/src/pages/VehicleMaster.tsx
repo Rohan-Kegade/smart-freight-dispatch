@@ -85,6 +85,10 @@ export function VehicleMaster() {
                 onClearFilters={vm.clearFilters}
                 view={vm.view}
                 onViewChange={vm.setView}
+                columns={vm.columns}
+                isColumnVisible={vm.isColumnVisible}
+                onToggleColumn={vm.toggleColumn}
+                onResetColumns={vm.resetColumns}
               />
 
               {vm.loading ? (
@@ -115,6 +119,7 @@ export function VehicleMaster() {
                       onViewClick={vm.openVehicleView}
                       onToggleActive={vm.toggleVehicleActive}
                       onDriverClick={vm.viewDriverProfile}
+                      isColumnVisible={vm.isColumnVisible}
                     />
                   ) : (
                     <VehicleGrid vehicles={vm.pageItems} onCardClick={vm.openVehicle} />

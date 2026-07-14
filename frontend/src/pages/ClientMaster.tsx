@@ -66,6 +66,10 @@ export function ClientMaster() {
                 onStatusFilterChange={cm.onStatusFilterChange}
                 hasActiveFilters={cm.hasActiveFilters}
                 onClearFilters={cm.clearFilters}
+                columns={cm.columns}
+                isColumnVisible={cm.isColumnVisible}
+                onToggleColumn={cm.toggleColumn}
+                onResetColumns={cm.resetColumns}
               />
 
               {cm.loading ? (
@@ -74,7 +78,14 @@ export function ClientMaster() {
                 <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{cm.error}</div>
               ) : (
                 <>
-                  <ClientTable clients={cm.pageItems} statsById={cm.statsById} onRowClick={cm.openClient} onViewClick={cm.openClientView} onToggleActive={cm.toggleActive} />
+                  <ClientTable
+                    clients={cm.pageItems}
+                    statsById={cm.statsById}
+                    onRowClick={cm.openClient}
+                    onViewClick={cm.openClientView}
+                    onToggleActive={cm.toggleActive}
+                    isColumnVisible={cm.isColumnVisible}
+                  />
 
                   <Pagination
                     currentPage={cm.currentPage}

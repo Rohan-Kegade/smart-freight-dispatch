@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { useScheduledRouteForm } from "@/hooks/useScheduledRouteForm"
+import { useColumnVisibility, type ColumnDef } from "@/hooks/useColumnVisibility"
 import { errorMessage } from "@/services/apiClient"
 import { addException, deleteRoute, endRoute, getRoutes, pauseRoute, removeException, updateRoute } from "@/services/scheduledRouteService"
 import { getClients } from "@/services/clientService"
@@ -48,9 +49,25 @@ function routeToCsvRow(
   }
 }
 
+const COLUMN_STORAGE_KEY = "contracts:columns"
+
 export function useScheduledRouteMaster() {
   const { t } = useTranslation("contracts")
+  const { t: tc } = useTranslation("common")
   const { toast, showToast } = useToast()
+
+  const columns: ColumnDef[] = useMemo(
+    () => [
+      { key: "client", label: t("Client") },
+      { key: "route", label: t("Route") },
+      { key: "recurrence", label: t("Recurrence") },
+      { key: "defaultAssignment", label: t("Default Vehicle / Driver") },
+      { key: "status", label: tc("status") },
+      { key: "nextOccurrence", label: t("Next Occurrence") },
+    ],
+    [t, tc]
+  )
+  const { isVisible: isColumnVisible, toggleColumn, resetColumns } = useColumnVisibility(COLUMN_STORAGE_KEY)
 
   const [routes, setRoutes] = useState<ScheduledRoute[]>([])
   const [clients, setClients] = useState<Client[]>([])
@@ -393,6 +410,11 @@ export function useScheduledRouteMaster() {
     onRouteCreated,
 
     exportAll,
+
+    columns,
+    isColumnVisible,
+    toggleColumn,
+    resetColumns,
   }
 }
 

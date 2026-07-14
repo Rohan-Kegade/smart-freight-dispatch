@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
+import { useColumnVisibility, type ColumnDef } from "@/hooks/useColumnVisibility"
 import { errorMessage } from "@/services/apiClient"
 import { createDriver, deleteDriver as deleteDriverApi, getDrivers, inviteDriverPortalAccess, setDriverStatus, updateDriver } from "@/services/driverService"
 import type { InviteUserResult } from "@/services/userService"
@@ -101,9 +102,27 @@ function validateForm(f: DriverForm, t: (key: string) => string): FormErrors {
   return e
 }
 
+const COLUMN_STORAGE_KEY = "drivers:columns"
+
 export function useDriverMaster() {
   const { t } = useTranslation("drivers")
+  const { t: tc } = useTranslation("common")
   const { toast, showToast } = useToast()
+
+  const columns: ColumnDef[] = useMemo(
+    () => [
+      { key: "phone", label: tc("phone") },
+      { key: "status", label: tc("status") },
+      { key: "licenseClass", label: t("License Class") },
+      { key: "licenseExpiry", label: t("License Expiry") },
+      { key: "dutyHours", label: t("Duty Hours") },
+      { key: "currentAssignment", label: t("Current Assignment") },
+      { key: "baseDepot", label: t("Base Depot") },
+      { key: "rating", label: t("Rating") },
+    ],
+    [t, tc]
+  )
+  const { isVisible: isColumnVisible, toggleColumn, resetColumns } = useColumnVisibility(COLUMN_STORAGE_KEY)
 
   const [drivers, setDrivers] = useState<Driver[]>([])
   const [loading, setLoading] = useState(true)
@@ -491,6 +510,11 @@ export function useDriverMaster() {
     openPortalInvite,
     closePortalInvite,
     submitPortalInvite,
+
+    columns,
+    isColumnVisible,
+    toggleColumn,
+    resetColumns,
   }
 }
 

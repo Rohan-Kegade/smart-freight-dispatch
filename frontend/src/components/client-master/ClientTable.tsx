@@ -10,12 +10,13 @@ interface ClientTableProps {
   onRowClick: (c: Client) => void
   onViewClick: (c: Client) => void
   onToggleActive: (c: Client) => void
+  isColumnVisible: (key: string) => boolean
 }
 
 const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] whitespace-nowrap text-[var(--text-subtle)] uppercase"
 const td = "px-3.5 py-[11px] align-middle"
 
-export function ClientTable({ clients, statsById, onRowClick, onViewClick, onToggleActive }: ClientTableProps) {
+export function ClientTable({ clients, statsById, onRowClick, onViewClick, onToggleActive, isColumnVisible }: ClientTableProps) {
   const { t } = useTranslation("clients")
   const { t: tCommon } = useTranslation("common")
   if (clients.length === 0) {
@@ -34,11 +35,11 @@ export function ClientTable({ clients, statsById, onRowClick, onViewClick, onTog
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
               <th className={th}>{t("Company")}</th>
-              <th className={th}>{t("Type")}</th>
-              <th className={th}>{t("Primary Contact")}</th>
-              <th className={th}>{t("Total Requests")}</th>
-              <th className={th}>{t("Last Request")}</th>
-              <th className={th}>{tCommon("status")}</th>
+              {isColumnVisible("type") && <th className={th}>{t("Type")}</th>}
+              {isColumnVisible("primaryContact") && <th className={th}>{t("Primary Contact")}</th>}
+              {isColumnVisible("totalRequests") && <th className={th}>{t("Total Requests")}</th>}
+              {isColumnVisible("lastRequest") && <th className={th}>{t("Last Request")}</th>}
+              {isColumnVisible("status") && <th className={th}>{tCommon("status")}</th>}
               <th className={`${th} text-right`}>{tCommon("actions")}</th>
             </tr>
           </thead>
@@ -51,22 +52,32 @@ export function ClientTable({ clients, statsById, onRowClick, onViewClick, onTog
                     <div className="text-[13px] font-semibold text-[var(--text-heading)]">{c.companyName}</div>
                     <div className="mt-px text-[11px] text-[var(--text-subtle)]">{c.gstin || t("No GSTIN on file")}</div>
                   </td>
-                  <td className={td}>
-                    <TypeBadge type={c.clientType} />
-                  </td>
-                  <td className={td}>
-                    <div className="text-[12.5px] font-semibold whitespace-nowrap text-[var(--text-body)]">{c.primaryContact.name}</div>
-                    <div className="font-mono text-[11px] text-[var(--text-subtle)]">{c.primaryContact.phone}</div>
-                  </td>
-                  <td className={td}>
-                    <span className="font-mono text-[13px] font-semibold text-[var(--text-body)]">{stats?.totalRequestsCount ?? 0}</span>
-                  </td>
-                  <td className={td}>
-                    <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{stats?.lastRequestDate ?? "—"}</span>
-                  </td>
-                  <td className={td}>
-                    <StatusBadge status={c.status} />
-                  </td>
+                  {isColumnVisible("type") && (
+                    <td className={td}>
+                      <TypeBadge type={c.clientType} />
+                    </td>
+                  )}
+                  {isColumnVisible("primaryContact") && (
+                    <td className={td}>
+                      <div className="text-[12.5px] font-semibold whitespace-nowrap text-[var(--text-body)]">{c.primaryContact.name}</div>
+                      <div className="font-mono text-[11px] text-[var(--text-subtle)]">{c.primaryContact.phone}</div>
+                    </td>
+                  )}
+                  {isColumnVisible("totalRequests") && (
+                    <td className={td}>
+                      <span className="font-mono text-[13px] font-semibold text-[var(--text-body)]">{stats?.totalRequestsCount ?? 0}</span>
+                    </td>
+                  )}
+                  {isColumnVisible("lastRequest") && (
+                    <td className={td}>
+                      <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{stats?.lastRequestDate ?? "—"}</span>
+                    </td>
+                  )}
+                  {isColumnVisible("status") && (
+                    <td className={td}>
+                      <StatusBadge status={c.status} />
+                    </td>
+                  )}
                   <td className={`${td} text-right`} onClick={(e) => e.stopPropagation()}>
                     <div className="inline-flex gap-[3px]">
                       <button

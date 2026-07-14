@@ -16,6 +16,7 @@ interface VehicleTableProps {
   onViewClick: (v: Vehicle) => void
   onToggleActive: (v: Vehicle) => void
   onDriverClick: (driverName: string) => void
+  isColumnVisible: (key: string) => boolean
 }
 
 const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] whitespace-nowrap text-[var(--text-subtle)] uppercase"
@@ -31,6 +32,7 @@ export function VehicleTable({
   onViewClick,
   onToggleActive,
   onDriverClick,
+  isColumnVisible,
 }: VehicleTableProps) {
   const { t } = useTranslation("fleet")
   const { t: tc } = useTranslation("common")
@@ -58,15 +60,15 @@ export function VehicleTable({
                 />
               </th>
               <th className={th}>{t("Vehicle No.")}</th>
-              <th className={th}>{t("Type")}</th>
-              <th className={th}>{tc("status")}</th>
-              <th className={th}>{t("Capacity")}</th>
-              <th className={th}>{t("Compatibility")}</th>
-              <th className={th}>{t("Location")}</th>
-              <th className={th}>{t("Insurance")}</th>
-              <th className={th}>{t("Fitness / Permit")}</th>
-              <th className={th}>{t("Next Maint.")}</th>
-              <th className={th}>{t("Driver")}</th>
+              {isColumnVisible("type") && <th className={th}>{t("Type")}</th>}
+              {isColumnVisible("status") && <th className={th}>{tc("status")}</th>}
+              {isColumnVisible("capacity") && <th className={th}>{t("Capacity")}</th>}
+              {isColumnVisible("compatibility") && <th className={th}>{t("Compatibility")}</th>}
+              {isColumnVisible("location") && <th className={th}>{t("Location")}</th>}
+              {isColumnVisible("insurance") && <th className={th}>{t("Insurance")}</th>}
+              {isColumnVisible("fitnessPermit") && <th className={th}>{t("Fitness / Permit")}</th>}
+              {isColumnVisible("nextMaint") && <th className={th}>{t("Next Maint.")}</th>}
+              {isColumnVisible("driver") && <th className={th}>{t("Driver")}</th>}
               <th className={`${th} text-right`}>{tc("actions")}</th>
             </tr>
           </thead>
@@ -100,70 +102,88 @@ export function VehicleTable({
                       {v.make} {v.model}
                     </div>
                   </td>
-                  <td className={td}>
-                    <div className="flex items-center gap-2">
-                      <span className="flex size-7 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--surface-page)] text-[var(--text-body)]">
-                        <VehicleTypeIcon type={v.type} />
-                      </span>
-                      <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{t(typeLabels[v.type])}</span>
-                    </div>
-                  </td>
-                  <td className={td}>
-                    <StatusBadge status={v.status} />
-                  </td>
-                  <td className={td}>
-                    <div className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{v.maxWeight} t</div>
-                    <div className="text-[11px] text-[var(--text-subtle)]">{v.maxVolume} cbm</div>
-                  </td>
-                  <td className={td}>
-                    <div className="flex max-w-[170px] flex-wrap gap-1">
-                      {pills.map((p) => (
-                        <CargoPill key={p} label={p} />
-                      ))}
-                      {more > 0 && <span className="self-center text-[11px] font-semibold text-[var(--text-subtle)]">+{more}</span>}
-                    </div>
-                  </td>
-                  <td className={td}>
-                    <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{v.location}</span>
-                  </td>
-                  <td className={td}>
-                    <div
-                      className="text-xs font-medium whitespace-nowrap"
-                      style={{ color: ins.color, fontWeight: ins.fontWeight }}
-                    >
-                      {ins.text}
-                    </div>
-                    <div className="text-[10.5px] text-[var(--text-subtle)]">{v.insPolicy}</div>
-                  </td>
-                  <td className={td}>
-                    <div className="mb-0.5 text-xs font-medium whitespace-nowrap" style={{ color: fit.color, fontWeight: fit.fontWeight }}>
-                      {t("Fit · {{text}}", { text: fit.text })}
-                    </div>
-                    <div className="text-xs font-medium whitespace-nowrap" style={{ color: prm.color, fontWeight: prm.fontWeight }}>
-                      {t("Prm · {{text}}", { text: prm.text })}
-                    </div>
-                  </td>
-                  <td className={td}>
-                    <div className="text-xs whitespace-nowrap text-[var(--text-body)]">{formatDate(v.nextServiceDate)}</div>
-                    <div className="text-[10.5px] text-[var(--text-subtle)]">{v.nextKm ? `${v.nextKm.toLocaleString()} km` : ""}</div>
-                  </td>
-                  <td className={td}>
-                    {v.driver ? (
-                      <a
-                        href="#"
-                        onClick={(e) => {
-                          e.preventDefault()
-                          e.stopPropagation()
-                          onDriverClick(v.driver!)
-                        }}
-                        className="text-[12.5px] font-semibold whitespace-nowrap text-[var(--status-blue-dot)]"
+                  {isColumnVisible("type") && (
+                    <td className={td}>
+                      <div className="flex items-center gap-2">
+                        <span className="flex size-7 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--surface-page)] text-[var(--text-body)]">
+                          <VehicleTypeIcon type={v.type} />
+                        </span>
+                        <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{t(typeLabels[v.type])}</span>
+                      </div>
+                    </td>
+                  )}
+                  {isColumnVisible("status") && (
+                    <td className={td}>
+                      <StatusBadge status={v.status} />
+                    </td>
+                  )}
+                  {isColumnVisible("capacity") && (
+                    <td className={td}>
+                      <div className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{v.maxWeight} t</div>
+                      <div className="text-[11px] text-[var(--text-subtle)]">{v.maxVolume} cbm</div>
+                    </td>
+                  )}
+                  {isColumnVisible("compatibility") && (
+                    <td className={td}>
+                      <div className="flex max-w-[170px] flex-wrap gap-1">
+                        {pills.map((p) => (
+                          <CargoPill key={p} label={p} />
+                        ))}
+                        {more > 0 && <span className="self-center text-[11px] font-semibold text-[var(--text-subtle)]">+{more}</span>}
+                      </div>
+                    </td>
+                  )}
+                  {isColumnVisible("location") && (
+                    <td className={td}>
+                      <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{v.location}</span>
+                    </td>
+                  )}
+                  {isColumnVisible("insurance") && (
+                    <td className={td}>
+                      <div
+                        className="text-xs font-medium whitespace-nowrap"
+                        style={{ color: ins.color, fontWeight: ins.fontWeight }}
                       >
-                        {v.driver}
-                      </a>
-                    ) : (
-                      <span className="text-[12.5px] text-[var(--status-grey-light-dot)]">—</span>
-                    )}
-                  </td>
+                        {ins.text}
+                      </div>
+                      <div className="text-[10.5px] text-[var(--text-subtle)]">{v.insPolicy}</div>
+                    </td>
+                  )}
+                  {isColumnVisible("fitnessPermit") && (
+                    <td className={td}>
+                      <div className="mb-0.5 text-xs font-medium whitespace-nowrap" style={{ color: fit.color, fontWeight: fit.fontWeight }}>
+                        {t("Fit · {{text}}", { text: fit.text })}
+                      </div>
+                      <div className="text-xs font-medium whitespace-nowrap" style={{ color: prm.color, fontWeight: prm.fontWeight }}>
+                        {t("Prm · {{text}}", { text: prm.text })}
+                      </div>
+                    </td>
+                  )}
+                  {isColumnVisible("nextMaint") && (
+                    <td className={td}>
+                      <div className="text-xs whitespace-nowrap text-[var(--text-body)]">{formatDate(v.nextServiceDate)}</div>
+                      <div className="text-[10.5px] text-[var(--text-subtle)]">{v.nextKm ? `${v.nextKm.toLocaleString()} km` : ""}</div>
+                    </td>
+                  )}
+                  {isColumnVisible("driver") && (
+                    <td className={td}>
+                      {v.driver ? (
+                        <a
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            onDriverClick(v.driver!)
+                          }}
+                          className="text-[12.5px] font-semibold whitespace-nowrap text-[var(--status-blue-dot)]"
+                        >
+                          {v.driver}
+                        </a>
+                      ) : (
+                        <span className="text-[12.5px] text-[var(--status-grey-light-dot)]">—</span>
+                      )}
+                    </td>
+                  )}
                   <td className={`${td} text-right`} onClick={(e) => e.stopPropagation()}>
                     <div className="inline-flex gap-[3px]">
                       <button

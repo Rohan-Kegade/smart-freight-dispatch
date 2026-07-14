@@ -19,12 +19,25 @@ interface ScheduledRouteTableProps {
   onPause: (r: ScheduledRoute) => void
   onEnd: (r: ScheduledRoute) => void
   onReactivate: (r: ScheduledRoute) => void
+  isColumnVisible: (key: string) => boolean
 }
 
 const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] whitespace-nowrap text-[var(--text-subtle)] uppercase"
 const td = "px-3.5 py-[11px] align-middle"
 
-export function ScheduledRouteTable({ routes, clientById, vehicleById, driverById, nextOccurrenceById, onRowClick, onViewClick, onPause, onEnd, onReactivate }: ScheduledRouteTableProps) {
+export function ScheduledRouteTable({
+  routes,
+  clientById,
+  vehicleById,
+  driverById,
+  nextOccurrenceById,
+  onRowClick,
+  onViewClick,
+  onPause,
+  onEnd,
+  onReactivate,
+  isColumnVisible,
+}: ScheduledRouteTableProps) {
   const { t } = useTranslation("contracts")
   const { t: tc } = useTranslation("common")
   if (routes.length === 0) {
@@ -43,12 +56,12 @@ export function ScheduledRouteTable({ routes, clientById, vehicleById, driverByI
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
               <th className={th}>{t("Route")}</th>
-              <th className={th}>{t("Client")}</th>
-              <th className={th}>{t("Route")}</th>
-              <th className={th}>{t("Recurrence")}</th>
-              <th className={th}>{t("Default Vehicle / Driver")}</th>
-              <th className={th}>{tc("status")}</th>
-              <th className={th}>{t("Next Occurrence")}</th>
+              {isColumnVisible("client") && <th className={th}>{t("Client")}</th>}
+              {isColumnVisible("route") && <th className={th}>{t("Route")}</th>}
+              {isColumnVisible("recurrence") && <th className={th}>{t("Recurrence")}</th>}
+              {isColumnVisible("defaultAssignment") && <th className={th}>{t("Default Vehicle / Driver")}</th>}
+              {isColumnVisible("status") && <th className={th}>{tc("status")}</th>}
+              {isColumnVisible("nextOccurrence") && <th className={th}>{t("Next Occurrence")}</th>}
               <th className={`${th} text-right`}>{tc("actions")}</th>
             </tr>
           </thead>
@@ -65,29 +78,41 @@ export function ScheduledRouteTable({ routes, clientById, vehicleById, driverByI
                     <div className="text-[13px] font-semibold text-[var(--text-heading)]">{r.routeName}</div>
                     <div className="mt-px font-mono text-[11px] text-[var(--text-subtle)]">{r.id}</div>
                   </td>
-                  <td className={td}>
-                    <span className="text-[12.5px] font-semibold whitespace-nowrap text-[var(--status-blue-dot)]">{client?.companyName ?? "—"}</span>
-                  </td>
-                  <td className={td}>
-                    <span className="inline-flex items-center gap-[5px] whitespace-nowrap" title={`${r.origin.address} → ${r.destination.address}`}>
-                      <span className="max-w-[110px] truncate text-[12.5px] font-semibold text-[var(--text-body)]">{r.origin.address.split(",")[0]}</span>
-                      <ArrowRight className="size-3 flex-shrink-0 text-[var(--status-grey-light-dot)]" strokeWidth={2.4} />
-                      <span className="max-w-[110px] truncate text-[12.5px] font-semibold text-[var(--text-body)]">{r.destination.address.split(",")[0]}</span>
-                    </span>
-                  </td>
-                  <td className={td}>
-                    <RecurrenceSummary recurrence={r.recurrence} />
-                  </td>
-                  <td className={td}>
-                    <div className="font-mono text-xs font-semibold whitespace-nowrap text-[var(--text-heading)]">{vehicle?.regNo ?? t("Unassigned")}</div>
-                    <div className="text-[11px] whitespace-nowrap text-[var(--text-subtle)]">{driver?.name ?? t("Unassigned")}</div>
-                  </td>
-                  <td className={td}>
-                    <StatusBadge status={r.status} />
-                  </td>
-                  <td className={td}>
-                    <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{next ? formatDate(next) : "—"}</span>
-                  </td>
+                  {isColumnVisible("client") && (
+                    <td className={td}>
+                      <span className="text-[12.5px] font-semibold whitespace-nowrap text-[var(--status-blue-dot)]">{client?.companyName ?? "—"}</span>
+                    </td>
+                  )}
+                  {isColumnVisible("route") && (
+                    <td className={td}>
+                      <span className="inline-flex items-center gap-[5px] whitespace-nowrap" title={`${r.origin.address} → ${r.destination.address}`}>
+                        <span className="max-w-[110px] truncate text-[12.5px] font-semibold text-[var(--text-body)]">{r.origin.address.split(",")[0]}</span>
+                        <ArrowRight className="size-3 flex-shrink-0 text-[var(--status-grey-light-dot)]" strokeWidth={2.4} />
+                        <span className="max-w-[110px] truncate text-[12.5px] font-semibold text-[var(--text-body)]">{r.destination.address.split(",")[0]}</span>
+                      </span>
+                    </td>
+                  )}
+                  {isColumnVisible("recurrence") && (
+                    <td className={td}>
+                      <RecurrenceSummary recurrence={r.recurrence} />
+                    </td>
+                  )}
+                  {isColumnVisible("defaultAssignment") && (
+                    <td className={td}>
+                      <div className="font-mono text-xs font-semibold whitespace-nowrap text-[var(--text-heading)]">{vehicle?.regNo ?? t("Unassigned")}</div>
+                      <div className="text-[11px] whitespace-nowrap text-[var(--text-subtle)]">{driver?.name ?? t("Unassigned")}</div>
+                    </td>
+                  )}
+                  {isColumnVisible("status") && (
+                    <td className={td}>
+                      <StatusBadge status={r.status} />
+                    </td>
+                  )}
+                  {isColumnVisible("nextOccurrence") && (
+                    <td className={td}>
+                      <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{next ? formatDate(next) : "—"}</span>
+                    </td>
+                  )}
                   <td className={`${td} text-right`} onClick={(e) => e.stopPropagation()}>
                     <div className="inline-flex gap-[3px]">
                       <button

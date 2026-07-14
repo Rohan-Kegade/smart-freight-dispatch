@@ -77,6 +77,10 @@ export function ScheduledRouteMaster() {
                 clients={sm.clients}
                 hasActiveFilters={sm.hasActiveFilters}
                 onClearFilters={sm.clearFilters}
+                columns={sm.columns}
+                isColumnVisible={sm.isColumnVisible}
+                onToggleColumn={sm.toggleColumn}
+                onResetColumns={sm.resetColumns}
               />
 
               {sm.loading ? (
@@ -96,6 +100,7 @@ export function ScheduledRouteMaster() {
                     onPause={sm.pause}
                     onEnd={sm.end}
                     onReactivate={sm.reactivate}
+                    isColumnVisible={sm.isColumnVisible}
                   />
 
                   <Pagination

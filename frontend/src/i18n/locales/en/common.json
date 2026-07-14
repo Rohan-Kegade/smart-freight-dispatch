@@ -41,5 +41,7 @@
   "saved": "Saved",
   "today": "Today",
   "set": "Set",
-  "selectDateTime": "Select date & time"
+  "selectDateTime": "Select date & time",
+  "columns": "Columns",
+  "reset": "Reset"
 }

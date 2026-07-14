@@ -1,7 +1,9 @@
 import { ChevronDown, LayoutGrid, List, Search } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
+import { ColumnPicker } from "@/components/shell/ColumnPicker"
 import { typeOptions } from "@/lib/mock-data/vehicles"
+import type { ColumnDef } from "@/hooks/useColumnVisibility"
 import type { ComplianceStatus, VehicleStatus, VehicleType, ViewMode } from "@/types/vehicle"
 
 interface FilterRowProps {
@@ -17,6 +19,10 @@ interface FilterRowProps {
   onClearFilters: () => void
   view: ViewMode
   onViewChange: (view: ViewMode) => void
+  columns: ColumnDef[]
+  isColumnVisible: (key: string) => boolean
+  onToggleColumn: (key: string) => void
+  onResetColumns: () => void
 }
 
 function FilterSelect<T extends string>({
@@ -62,6 +68,10 @@ export function FilterRow({
   onClearFilters,
   view,
   onViewChange,
+  columns,
+  isColumnVisible,
+  onToggleColumn,
+  onResetColumns,
 }: FilterRowProps) {
   const { t } = useTranslation("fleet")
   return (
@@ -113,6 +123,8 @@ export function FilterRow({
       )}
 
       <div className="flex-1" />
+
+      {view === "table" && <ColumnPicker columns={columns} isVisible={isColumnVisible} onToggle={onToggleColumn} onReset={onResetColumns} />}
 
       <div className="inline-flex gap-0.5 rounded-[9px] bg-[var(--border-subtle)] p-[3px]">
         <button
