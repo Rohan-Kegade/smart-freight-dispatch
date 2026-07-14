@@ -134,7 +134,7 @@ export function Sidebar({
                     <item.icon
                       className="size-[18px] flex-shrink-0"
                       strokeWidth={1.8}
-                      style={{ color: active ? item.iconColor : "currentColor" }}
+                      style={{ color: item.iconColor }}
                     />
                   );
 
@@ -215,6 +215,7 @@ export function Sidebar({
             <Settings
               className="size-[18px] flex-shrink-0"
               strokeWidth={1.8}
+              style={{ color: "var(--status-grey-dot)" }}
             />
             <span className={cn("truncate text-sm", labelClass)}>{t("settings")}</span>
           </Link>
@@ -229,7 +230,7 @@ export function Sidebar({
               railJustifyNav,
             )}
           >
-            <LogOut className="size-[18px] flex-shrink-0" strokeWidth={1.8} />
+            <LogOut className="size-[18px] flex-shrink-0" strokeWidth={1.8} style={{ color: "var(--status-red-dot)" }} />
             <span className={cn("truncate text-sm", labelClass)}>{t("logOut")}</span>
           </button>
         </div>

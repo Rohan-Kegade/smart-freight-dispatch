@@ -15,6 +15,7 @@ import { IntegrationsTab } from "@/components/settings/tabs/IntegrationsTab"
 import { PreferencesTab } from "@/components/settings/tabs/PreferencesTab"
 import { useMobileNav } from "@/hooks/useMobileNav"
 import { useSidebarCollapse } from "@/hooks/useSidebarCollapse"
+import { useSettingsNavCollapse } from "@/hooks/useSettingsNavCollapse"
 import { useMyProfileTab } from "@/hooks/useMyProfileTab"
 import { useCompanyProfileTab } from "@/hooks/useCompanyProfileTab"
 import { useUsersRolesTab } from "@/hooks/useUsersRolesTab"
@@ -33,6 +34,7 @@ export function Settings() {
   const { tab: tabParam } = useParams<{ tab: string }>()
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
+  const { collapsed: navCollapsed, toggleCollapsed: toggleNavCollapsed } = useSettingsNavCollapse()
   const { can } = usePermissions()
 
   const profile = useMyProfileTab()
@@ -89,7 +91,7 @@ export function Settings() {
         </header>
 
         <div className="flex w-full flex-1 flex-col gap-6 p-4 sm:p-6 sm:px-8 sm:pb-14 lg:flex-row lg:items-start">
-          <SettingsNav active={tab} canViewOrgSettings={canViewOrgSettings} />
+          <SettingsNav active={tab} canViewOrgSettings={canViewOrgSettings} collapsed={navCollapsed} onToggleCollapsed={toggleNavCollapsed} />
           <div className="min-w-0 flex-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 shadow-[0_1px_2px_rgba(15,23,42,.04)] sm:p-7">{panels[tab].node}</div>
         </div>
       </main>
