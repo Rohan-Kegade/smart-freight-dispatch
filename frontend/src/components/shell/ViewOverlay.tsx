@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useEffect, type ReactNode } from "react"
 import { X } from "lucide-react"
 
 interface ViewOverlayProps {
@@ -13,6 +13,15 @@ interface ViewOverlayProps {
 /** Read-only "quick info" overlay for a single Master-data entity — distinct from the
  *  editable drawer opened by the Edit action, so View never lets the data be changed. */
 export function ViewOverlay({ open, onClose, eyebrow, title, badge, children }: ViewOverlayProps) {
+  useEffect(() => {
+    if (!open) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = prevOverflow
+    }
+  }, [open])
+
   if (!open) return null
 
   return (
