@@ -1,10 +1,12 @@
 import { Sparkles } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { ExportMenu } from "@/components/shell/ExportMenu"
+import type { ExportFormat } from "@/types/common"
 
 interface BulkActionBarProps {
   selectedCount: number
   onClearSelection: () => void
-  onExport: () => void
+  onExport: (format: ExportFormat) => void
   onCancel: () => void
   onMatch: () => void
 }
@@ -20,12 +22,15 @@ export function BulkActionBar({ selectedCount, onClearSelection, onExport, onCan
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          onClick={onExport}
-          className="rounded-lg border border-white/20 bg-transparent px-[13px] py-2 text-[12.5px] font-bold text-[#e2e8f0]"
-        >
-          {t("Export selected")}
-        </button>
+        <ExportMenu
+          onExportCsv={() => onExport("csv")}
+          onExportXlsx={() => onExport("xlsx")}
+          renderTrigger={({ onClick }) => (
+            <button onClick={onClick} className="rounded-lg border border-white/20 bg-transparent px-[13px] py-2 text-[12.5px] font-bold text-[#e2e8f0]">
+              {t("Export selected")}
+            </button>
+          )}
+        />
         <button
           onClick={onCancel}
           className="rounded-lg border border-[#f87171]/40 bg-transparent px-[13px] py-2 text-[12.5px] font-bold text-[#fca5a5]"

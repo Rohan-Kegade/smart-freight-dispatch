@@ -6,11 +6,32 @@ import { errorMessage } from "@/services/apiClient"
 import { deleteRequest, duplicateRequest, getRequest, getRequests, mapDbRequestToRequest, updateRequest } from "@/services/requestService"
 import type { ApiRequestDetail } from "@/services/requestService"
 import { matchesRequestFilters, needsManualReview } from "@/lib/request-utils"
+import { exportRows } from "@/lib/export-utils"
+import type { CsvRow } from "@/lib/csv-export"
 import type { BulkMatchResult, InProgFilter, RequestDateFilter, RequestPriority, RequestStatus, RequestTypeFilter, TransportRequest } from "@/types/request"
+import type { ExportFormat } from "@/types/common"
 
 const PAGE_SIZE = 15
 
 type BulkStage = "run" | "done"
+
+function requestToCsvRow(r: TransportRequest): CsvRow {
+  return {
+    ID: r.id,
+    Client: r.client,
+    Category: r.category,
+    Origin: r.origin,
+    Destination: r.dest,
+    Pickup: r.pickup,
+    Priority: r.priority,
+    Status: r.status,
+    Vehicle: r.vehicle,
+    Driver: r.driver,
+    Rate: r.rate,
+    Recurring: r.recurring,
+    Delayed: r.delayed,
+  }
+}
 
 export function useRequests() {
   const navigate = useNavigate()
@@ -217,12 +238,21 @@ export function useRequests() {
     )
   }, [selectedIds, requests, showToast, t])
 
-  const bulkExport = useCallback(() => {
-    showToast(t("⬇ Exporting {{count}} requests…", { count: selectedCount }))
-  }, [selectedCount, showToast, t])
-  const onExport = useCallback(() => {
-    showToast(t("⬇ Exporting requests (CSV)…"))
-  }, [showToast, t])
+  const bulkExport = useCallback(
+    (format: ExportFormat) => {
+      const rows = requests.filter((r) => sel[r.id]).map(requestToCsvRow)
+      exportRows("requests", format, rows)
+      showToast(t("⬇ Exported {{count}} requests", { count: selectedCount }))
+    },
+    [requests, sel, selectedCount, showToast, t]
+  )
+  const onExport = useCallback(
+    (format: ExportFormat) => {
+      exportRows("requests", format, filtered.map(requestToCsvRow))
+      showToast(t("⬇ Exported {{count}} requests", { count: filteredTotal }))
+    },
+    [filtered, filteredTotal, showToast, t]
+  )
 
   const runBulkMatch = useCallback(() => {
     const ids = selectedIds
