@@ -5,7 +5,7 @@ import { errorMessage } from "@/services/apiClient"
 import { getVehicles, setVehicleStatus } from "@/services/vehicleService"
 import { getDrivers } from "@/services/driverService"
 import { getTrips } from "@/services/tripService"
-import { MAINT_GRID, PARK_GRID, REST_GRID, ROAD_POINTS, RoadPath, gridSlots, type Point } from "@/lib/fleetYardLayout"
+import { HOME_GRID, MAINT_GRID, PARK_GRID, REST_GRID, ROAD_POINTS, RoadPath, gridSlots, type Point } from "@/lib/fleetYardLayout"
 import type { YardDrag, YardDriver, YardPopover, YardVehicle, YardZone } from "@/types/fleet-yard"
 import type { VehicleStatus, VehicleType } from "@/types/vehicle"
 
@@ -89,12 +89,22 @@ export function useFleetYard() {
         }
       })
 
-      const restSlots = gridSlots(apiDrivers.length, REST_GRID).slots
+      // idle → rest room bay; on-leave → home bay; everyone else off the road (e.g. onduty with
+      // no active trip) defaults to the rest room too, since there's nowhere else sensible to put them.
+      const restCount = apiDrivers.filter((d) => {
+        if (d.status === "onleave") return false
+        const linkedVehicle = nextVehicles.find((v) => v.driverName === d.name)
+        return !(d.status === "onduty" && linkedVehicle?.zone === "road")
+      }).length
+      const homeCount = apiDrivers.filter((d) => d.status === "onleave").length
+      const restSlots = gridSlots(restCount, REST_GRID).slots
+      const homeSlots = gridSlots(homeCount, HOME_GRID).slots
       let restIdx = 0
+      let homeIdx = 0
       const nextDrivers: YardDriver[] = apiDrivers.map((d) => {
         const linkedVehicle = nextVehicles.find((v) => v.driverName === d.name)
         const onRoad = d.status === "onduty" && linkedVehicle?.zone === "road"
-        const pos = onRoad ? roadPath.at(linkedVehicle!.progress / 100) : restSlots[restIdx++]
+        const pos = onRoad ? roadPath.at(linkedVehicle!.progress / 100) : d.status === "onleave" ? homeSlots[homeIdx++] : restSlots[restIdx++]
         return {
           id: d.id,
           name: d.name,

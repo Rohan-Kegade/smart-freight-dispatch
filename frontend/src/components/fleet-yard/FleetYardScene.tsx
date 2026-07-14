@@ -2,6 +2,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactElement } f
 import { useTranslation } from "react-i18next"
 import {
   CAB_VISUAL,
+  HOME_GRID,
   ISO_UX,
   ISO_VX,
   MAINT_GRID,
@@ -63,6 +64,29 @@ function driverHoverLines(d: YardDriver, linkedVehicle: YardVehicle | null | und
     if (linkedVehicle.eta) lines.push((linkedVehicle.delayed ? "⚠ " : "") + linkedVehicle.eta)
   }
   return lines
+}
+
+/** A small flat "bed" glyph marking the rest-room bay where idle drivers wait between trips. */
+function RestRoomIcon({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x}, ${y})`} opacity={0.8}>
+      <rect x={0} y={6} width={30} height={13} rx={3} fill="var(--status-grey-bg)" stroke="var(--border-default)" strokeWidth={1} />
+      <rect x={2} y={2} width={10} height={8} rx={2.5} fill="var(--surface-card)" stroke="var(--border-default)" strokeWidth={1} />
+      <line x1={0} y1={19} x2={0} y2={23} stroke="var(--border-default)" strokeWidth={1.5} />
+      <line x1={30} y1={19} x2={30} y2={23} stroke="var(--border-default)" strokeWidth={1.5} />
+    </g>
+  )
+}
+
+/** A small flat house silhouette marking the bay where on-leave drivers are shown at home. */
+function HouseIcon({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x}, ${y})`} opacity={0.8}>
+      <polygon points="14,0 28,12 0,12" fill="var(--status-amber-dot)" stroke="var(--status-amber-fg)" strokeWidth={1} />
+      <rect x={2} y={12} width={24} height={17} fill="var(--surface-card)" stroke="var(--border-default)" strokeWidth={1} />
+      <rect x={12} y={19} width={6} height={10} fill="var(--border-default)" />
+    </g>
+  )
 }
 
 function BaySlots({ slots, tint }: { slots: Point[]; tint: string }) {
@@ -218,10 +242,20 @@ export function FleetYardScene({ fy }: FleetYardSceneProps) {
 
   const parkGrid = gridSlots(fy.vehicles.filter((v) => v.zone === "parked").length, PARK_GRID)
   const maintGrid = gridSlots(fy.vehicles.filter((v) => v.zone === "maintenance").length, MAINT_GRID)
-  const restGrid = gridSlots(fy.drivers.filter((d) => !d.vehicleId).length, REST_GRID)
+  // Mirrors useFleetYard's load() placement rule: on-leave drivers go home, everyone else off
+  // the road (idle, or onduty with no active trip) waits in the rest room.
+  const restCount = fy.drivers.filter((d) => {
+    if (d.status === "onleave") return false
+    const linkedVehicle = d.vehicleId ? fy.vehicles.find((v) => v.id === d.vehicleId) : null
+    return !(d.status === "onduty" && linkedVehicle?.zone === "road")
+  }).length
+  const homeCount = fy.drivers.filter((d) => d.status === "onleave").length
+  const restGrid = gridSlots(restCount, REST_GRID)
+  const homeGrid = gridSlots(homeCount, HOME_GRID)
   const parkPanel = gridPanelBounds(parkGrid)
   const maintPanel = gridPanelBounds(maintGrid)
   const restPanel = gridPanelBounds(restGrid)
+  const homePanel = gridPanelBounds(homeGrid)
   const roadPointsStr = pointsToStr(ROAD_POINTS)
 
   const items: { y: number; el: ReactElement }[] = []
@@ -369,8 +403,28 @@ export function FleetYardScene({ fy }: FleetYardSceneProps) {
             opacity={0.75}
           />
           <text x={restPanel.x + 20} y={restPanel.y + 24} fontFamily="monospace" fontSize={12} letterSpacing={2} fill="var(--text-subtle)">
-            {t("OFF DUTY")}
+            {t("REST ROOM")}
           </text>
+          <RestRoomIcon x={restPanel.x + restPanel.width - 46} y={restPanel.y + 6} />
+        </g>
+
+        <g>
+          <rect
+            x={homePanel.x}
+            y={homePanel.y}
+            width={homePanel.width}
+            height={homePanel.height}
+            rx={14}
+            fill="var(--status-amber-bg)"
+            stroke="var(--border-default)"
+            strokeWidth={1.5}
+            strokeDasharray="2 6"
+            opacity={0.5}
+          />
+          <text x={homePanel.x + 20} y={homePanel.y + 24} fontFamily="monospace" fontSize={12} letterSpacing={2} fill="var(--status-amber-fg)">
+            {t("HOME")}
+          </text>
+          <HouseIcon x={homePanel.x + homePanel.width - 42} y={homePanel.y + 4} />
         </g>
 
         <g>

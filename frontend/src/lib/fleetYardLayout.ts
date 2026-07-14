@@ -155,6 +155,8 @@ export const ROAD_POINTS: Point[] = [
 export const PARK_GRID = { x: 150, y: 150, cols: 4, colGap: 155, rowGap: 128 }
 export const MAINT_GRID = { x: 868, y: 168, cols: 3, colGap: 130, rowGap: 100 }
 export const REST_GRID = { x: 828, y: 456, cols: 6, colGap: 67, rowGap: 46 }
+/** Below the parking bays, mirroring REST_GRID on the other side of the scene — holds on-leave drivers. */
+export const HOME_GRID = { x: 150, y: 520, cols: 6, colGap: 67, rowGap: 46 }
 
 const SLOT_PAD = { x: 46, yTop: 62, yBottom: 34 }
 
