@@ -228,9 +228,9 @@ export function useRequests() {
   const onEdit = useCallback(
     (id: string) => {
       setOpenMenuId(null)
-      showToast(t("▸ Editing {{id}}…", { id }))
+      navigate(`/requests/${id}/edit`)
     },
-    [showToast, t]
+    [navigate]
   )
   const onDuplicate = useCallback(
     (id: string) => {

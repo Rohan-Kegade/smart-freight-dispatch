@@ -33,10 +33,16 @@ export function NewTransportRequest() {
       />
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <RequestTopBar savedCount={tr.savedCount} onToggleNav={toggleNav} onViewAll={tr.onViewAll} />
-        <ModeTabs mode={tr.mode} onModeChange={tr.setMode} />
+        <RequestTopBar savedCount={tr.savedCount} onToggleNav={toggleNav} onViewAll={tr.onViewAll} isEditing={tr.isEditing} />
+        {!tr.isEditing && <ModeTabs mode={tr.mode} onModeChange={tr.setMode} />}
 
         <div className="flex w-full max-w-[940px] flex-1 flex-col gap-4 self-center p-4 pb-6 sm:p-5 sm:px-6 sm:pb-[30px]">
+          {tr.initializing && (
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-8 text-center text-[13.5px] font-semibold text-[var(--text-muted)]">
+              {t("Loading request…")}
+            </div>
+          )}
+
           {tr.showAiCard && (
             <AiInputCard
               aiText={tr.aiText}
@@ -61,7 +67,7 @@ export function NewTransportRequest() {
             />
           )}
 
-          {tr.showForm && (
+          {tr.showForm && !tr.initializing && (
             <>
               <ClientContactSection tr={tr} />
               <CargoDetailsSection tr={tr} />
@@ -73,7 +79,7 @@ export function NewTransportRequest() {
 
         <ActionBar
           savedCount={tr.savedCount}
-          saving={tr.saving}
+          saving={tr.saving || tr.initializing}
           onViewAll={tr.onViewAll}
           onSaveDraft={tr.onSaveDraft}
           onSaveLater={tr.onSaveLater}

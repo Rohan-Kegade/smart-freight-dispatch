@@ -28,45 +28,6 @@ export function blankRequestForm(): RequestForm {
   }
 }
 
-export interface MockParseResult {
-  form: RequestForm
-  ai: Partial<Record<keyof RequestForm, boolean>>
-  verify: Partial<Record<keyof RequestForm, boolean>>
-}
-
-export function mockParse(): MockParseResult {
-  return {
-    form: {
-      ...blankRequestForm(),
-      clientName: "Reliance Retail",
-      contactPerson: "Anil Deshmukh",
-      phone: "+91 98200 12345",
-      cargoDesc: "20 pallets of packaged FMCG goods, shrink-wrapped",
-      categories: ["Standard Dry", "Fragile"],
-      weight: "8",
-      weightUnit: "tons",
-      pickup: "Bhiwandi Warehouse, Thane",
-      drop: "Pune Distribution Center, Wagholi",
-      pickupDT: "2026-07-08T09:00",
-      deliveryMode: "fixed",
-      priority: "urgent",
-    },
-    ai: {
-      clientName: true,
-      contactPerson: true,
-      phone: true,
-      cargoDesc: true,
-      categories: true,
-      weight: true,
-      pickup: true,
-      drop: true,
-      pickupDT: true,
-      priority: true,
-    },
-    verify: { volume: true, deliveryDT: true },
-  }
-}
-
 export const mockTranscript =
   "Hi, this is Anil from Reliance Retail. We need to move about 20 pallets of packaged FMCG goods — shrink-wrapped, some fragile — roughly 8 tons, from our Bhiwandi warehouse in Thane to the Pune distribution center at Wagholi. Pickup tomorrow morning around 9. It's a bit urgent. My number is 98200 12345."
 

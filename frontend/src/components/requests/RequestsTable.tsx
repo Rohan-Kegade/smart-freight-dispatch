@@ -231,12 +231,14 @@ export function RequestsTable({
                       </button>
                       {menuOpen && (
                         <div className="absolute top-full right-2 z-[100] mt-1 min-w-[150px] rounded-[11px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-[5px] shadow-[0_12px_32px_rgba(16,24,40,.16)]">
-                          <button
-                            onClick={() => onEdit(r.id)}
-                            className="block w-full rounded-[7px] px-[13px] py-[9px] text-left text-[13px] font-semibold whitespace-nowrap text-[var(--text-body)] hover:bg-[var(--surface-page)]"
-                          >
-                            {t("Edit request")}
-                          </button>
+                          {(r.status === "draft" || r.status === "pending") && (
+                            <button
+                              onClick={() => onEdit(r.id)}
+                              className="block w-full rounded-[7px] px-[13px] py-[9px] text-left text-[13px] font-semibold whitespace-nowrap text-[var(--text-body)] hover:bg-[var(--surface-page)]"
+                            >
+                              {t("Edit request")}
+                            </button>
+                          )}
                           <button
                             onClick={() => onDuplicate(r.id)}
                             className="block w-full rounded-[7px] px-[13px] py-[9px] text-left text-[13px] font-semibold whitespace-nowrap text-[var(--text-body)] hover:bg-[var(--surface-page)]"

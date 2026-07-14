@@ -43,6 +43,7 @@ function App() {
         <Route path="/schedule" element={<RequireModuleAccess module="fleet"><VehicleSchedule /></RequireModuleAccess>} />
         <Route path="/requests" element={<RequireModuleAccess module="requests"><Requests /></RequireModuleAccess>} />
         <Route path="/requests/new" element={<RequireModuleAccess module="requests" action="create"><NewTransportRequest /></RequireModuleAccess>} />
+        <Route path="/requests/:id/edit" element={<RequireModuleAccess module="requests" action="edit"><NewTransportRequest /></RequireModuleAccess>} />
         {/* The sidebar's "Match Engine" link has no request in hand yet — matching always starts from a
             specific request, so send it to the Requests list (pre-filtered to Pending Match) to pick one. */}
         <Route path="/match" element={<Navigate to="/requests" state={{ presetTab: "pending" }} replace />} />

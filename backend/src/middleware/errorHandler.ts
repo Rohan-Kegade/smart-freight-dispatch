@@ -23,6 +23,14 @@ function isPayloadTooLarge(err: unknown): boolean {
   return typeof err === "object" && err !== null && "type" in err && (err as { type?: unknown }).type === "entity.too.large"
 }
 
+// Postgres reports an ON DELETE/UPDATE RESTRICT violation as SQLSTATE 23001, which Prisma
+// doesn't map to a typed P-code (that's reserved for the CASCADE-adjacent 23503) — it surfaces
+// as PrismaClientUnknownRequestError instead, wrapping the raw driver message rather than
+// exposing a stable `code`. Detected by message rather than type/code for that reason.
+function isRestrictViolation(err: unknown): boolean {
+  return err instanceof Prisma.PrismaClientUnknownRequestError && /violates RESTRICT setting of foreign key constraint/i.test(err.message)
+}
+
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
   if (isPayloadTooLarge(err)) {
     res.status(413).json({ error: "payload_too_large", message: "That upload is too large. Please use a file under 5MB." })
@@ -39,6 +47,11 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return
   }
 
+  if (isRestrictViolation(err)) {
+    res.status(400).json({ error: "bad_request", message: "This record can't be changed because other records still depend on it" })
+    return
+  }
+
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === "P2002") {
       const target = Array.isArray(err.meta?.target) ? err.meta.target.join(", ") : String(err.meta?.target ?? "field")
@@ -47,6 +60,10 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     }
     if (err.code === "P2025") {
       res.status(404).json({ error: "not_found", message: "Record not found" })
+      return
+    }
+    if (err.code === "P2003") {
+      res.status(400).json({ error: "bad_request", message: "This record can't be changed because other records still depend on it" })
       return
     }
   }

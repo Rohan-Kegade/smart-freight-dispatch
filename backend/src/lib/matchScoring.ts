@@ -159,6 +159,8 @@ const categoryToCargoTag: Partial<Record<CargoCategory, string>> = {
   Hazmat: "Hazmat",
   ODC: "Oversized/ODC",
   StandardDry: "Standard Dry",
+  Liquid: "Liquid",
+  Livestock: "Livestock",
 }
 
 function cargoCompatible(category: CargoCategory, vehicle: VehicleForMatching): "exact" | "generic" | "none" {
@@ -166,8 +168,10 @@ function cargoCompatible(category: CargoCategory, vehicle: VehicleForMatching): 
   const tag = categoryToCargoTag[category]
   if (tag && vehicle.cargo.includes(tag)) return "exact"
   if (category === "Hazmat" || category === "ODC") return "none"
-  // Standard Dry / Liquid / Livestock ride fine on general-purpose vehicle types even without an exact tag match.
-  if (["flatbed", "container", "van", "mini"].includes(vehicle.type)) return "generic"
+  // Standard Dry / Liquid / Livestock ride fine on general-purpose vehicle types even without an
+  // exact tag match — reefer is included here too (chilled liquids/livestock are plausible loads
+  // for it), so it's no longer hard-excluded the way a non-cargo-tagged flatbed/container isn't.
+  if (["flatbed", "container", "van", "mini", "reefer"].includes(vehicle.type)) return "generic"
   return "none"
 }
 

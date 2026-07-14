@@ -68,12 +68,14 @@ export function RequestDetail({ request: r, onClose, onFindMatch, onEdit, onDupl
               {t("Find match")}
             </button>
           )}
-          <button
-            onClick={() => onEdit(r.id)}
-            className="rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
-          >
-            {t("Edit request")}
-          </button>
+          {(r.status === "draft" || r.status === "pending") && (
+            <button
+              onClick={() => onEdit(r.id)}
+              className="rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
+            >
+              {t("Edit request")}
+            </button>
+          )}
           <button
             onClick={() => onDuplicate(r.id)}
             className="rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--text-body)] hover:bg-[var(--surface-page)]"

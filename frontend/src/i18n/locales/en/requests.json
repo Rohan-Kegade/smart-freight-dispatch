@@ -98,6 +98,12 @@
 
   "New Transport Request": "New Transport Request",
   "Log an ad-hoc cargo request · West Zone dispatch": "Log an ad-hoc cargo request · West Zone dispatch",
+  "Edit Transport Request": "Edit Transport Request",
+  "Update this request · draft/pending only": "Update this request · draft/pending only",
+  "Loading request…": "Loading request…",
+  "⚠ Only draft or pending requests can be edited": "⚠ Only draft or pending requests can be edited",
+  "📝 Request {{id}} updated and kept as draft": "📝 Request {{id}} updated and kept as draft",
+  "Request {{id}} updated": "Request {{id}} updated",
   "saved this session": "saved this session",
   "View all": "View all",
 

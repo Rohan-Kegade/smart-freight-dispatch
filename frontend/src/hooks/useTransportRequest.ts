@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { blankRequestForm, mockParse, mockTranscript } from "@/lib/transport-request-utils"
-import { getClientRate, getClients } from "@/services/clientService"
+import { blankRequestForm, mockTranscript } from "@/lib/transport-request-utils"
+import { getClientById, getClientRate, getClients } from "@/services/clientService"
 import { clientTypeMeta } from "@/lib/client-utils"
-import { createRequest, deleteRequest, mapFormToRequestPayload, updateRequest } from "@/services/requestService"
+import { createRequest, deleteRequest, getRequest, mapFormToRequestPayload, mapRequestDetailToForm, parseRequestText, updateRequest } from "@/services/requestService"
 import { errorMessage } from "@/services/apiClient"
 import type { Client } from "@/types/client"
 import type { VehicleType } from "@/types/vehicle"
@@ -22,8 +22,11 @@ import type {
 
 export function useTransportRequest() {
   const navigate = useNavigate()
+  const { id: editId } = useParams<{ id: string }>()
+  const isEditing = !!editId
   const { t } = useTranslation("requests")
-  const [mode, setMode] = useState<RequestMode>("ai")
+  const [initializing, setInitializing] = useState(isEditing)
+  const [mode, setMode] = useState<RequestMode>(isEditing ? "manual" : "ai")
   const [aiText, setAiTextState] = useState("")
   const [mic, setMic] = useState<MicState>("idle")
   const [parsing, setParsing] = useState(false)
@@ -47,7 +50,8 @@ export function useTransportRequest() {
   const undoSnapshot = useRef<{ form: RequestForm; savedId: string } | null>(null)
   // Tracks the backend row for the request currently being edited on this page — first save
   // POSTs, subsequent saves on the same in-progress form PUT instead of creating duplicates.
-  const savedRequestId = useRef<string | null>(null)
+  // Pre-seeded from the route param on the Edit page, so every save there PUTs from the start.
+  const savedRequestId = useRef<string | null>(editId ?? null)
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -59,6 +63,40 @@ export function useTransportRequest() {
       alive = false
     }
   }, [])
+
+  // Edit mode: load the existing request and its client, then populate the form. Only
+  // draft/pending requests are editable (mirrors the backend's PUT guard) — anything else
+  // already has a live Trip against it, so bounce back to the list instead.
+  useEffect(() => {
+    if (!editId) return
+    let alive = true
+    ;(async () => {
+      try {
+        const detail = await getRequest(editId)
+        if (!alive) return
+        if (detail.status !== "draft" && detail.status !== "pending") {
+          showToast(t("⚠ Only draft or pending requests can be edited"))
+          navigate("/requests")
+          return
+        }
+        const client = await getClientById(detail.clientId)
+        if (!alive) return
+        setForm(mapRequestDetailToForm(detail))
+        setSelectedClient(client)
+        setParsed(true)
+      } catch (err) {
+        if (!alive) return
+        showToast(`⚠ ${errorMessage(err)}`)
+        navigate("/requests")
+      } finally {
+        if (alive) setInitializing(false)
+      }
+    })()
+    return () => {
+      alive = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editId])
 
   useEffect(() => {
     return () => {
@@ -126,23 +164,89 @@ export function useTransportRequest() {
     setSelectedClient(null)
   }, [])
 
-  const onParse = useCallback(() => {
+  const onParse = useCallback(async () => {
     if (!aiText.trim()) {
       showToast(t("⚠ Enter or dictate the request first"))
       return
     }
     setParsing(true)
-    const timer = setTimeout(() => {
-      const m = mockParse()
+    try {
+      const parsed = await parseRequestText(aiText)
+      const nextForm = blankRequestForm()
+      const ai: FieldFlags = {}
+      const verify: FieldFlags = {}
+
+      if (parsed.clientName) {
+        nextForm.clientName = parsed.clientName
+        ai.clientName = true
+      } else {
+        verify.clientName = true
+      }
+      if (parsed.contactPerson) {
+        nextForm.contactPerson = parsed.contactPerson
+        ai.contactPerson = true
+      }
+      if (parsed.phone) {
+        nextForm.phone = parsed.phone
+        ai.phone = true
+      }
+      if (parsed.cargoDesc) {
+        nextForm.cargoDesc = parsed.cargoDesc
+        ai.cargoDesc = true
+      }
+      if (parsed.categories?.length) {
+        nextForm.categories = parsed.categories
+        ai.categories = true
+      }
+      if (parsed.weight != null) {
+        nextForm.weight = String(parsed.weight)
+        ai.weight = true
+      }
+      if (parsed.weightUnit) nextForm.weightUnit = parsed.weightUnit
+      if (parsed.volume != null) {
+        nextForm.volume = String(parsed.volume)
+      } else {
+        verify.volume = true
+      }
+      if (parsed.volumeUnit) nextForm.volumeUnit = parsed.volumeUnit
+      if (parsed.specialNotes) nextForm.specialNotes = parsed.specialNotes
+      if (parsed.pickup) {
+        nextForm.pickup = parsed.pickup
+        ai.pickup = true
+      }
+      if (parsed.drop) {
+        nextForm.drop = parsed.drop
+        ai.drop = true
+      }
+      if (parsed.pickupDT) {
+        nextForm.pickupDT = parsed.pickupDT
+        ai.pickupDT = true
+      }
+      if (parsed.deliveryDT) {
+        nextForm.deliveryDT = parsed.deliveryDT
+      } else {
+        verify.deliveryDT = true
+      }
+      if (parsed.deliveryMode) nextForm.deliveryMode = parsed.deliveryMode
+      if (parsed.deliveryWindow) nextForm.deliveryWindow = parsed.deliveryWindow
+      if (parsed.priority) {
+        nextForm.priority = parsed.priority
+        ai.priority = true
+      }
+      if (parsed.prefVehicle) nextForm.prefVehicle = parsed.prefVehicle
+      if (parsed.budget != null) nextForm.budget = String(parsed.budget)
+
       setParsing(false)
       setParsed(true)
-      setForm(m.form)
-      setAi(m.ai)
-      setVerify(m.verify)
+      setForm(nextForm)
+      setAi(ai)
+      setVerify(verify)
       setShowOriginal(false)
       showToast(t("✨ Parsed — please review the highlighted fields"))
-    }, 1600)
-    timers.current.push(timer)
+    } catch (err) {
+      setParsing(false)
+      showToast(`⚠ ${errorMessage(err)}`)
+    }
   }, [aiText, showToast, t])
 
   const onMic = useCallback(() => {
@@ -265,19 +369,30 @@ export function useTransportRequest() {
     setSaving(true)
     try {
       const saved = await persistRequest("draft")
-      if (saved) showToast(t("📝 Draft saved — request {{id}} kept as draft", { id: shortId(saved.id) }))
+      if (!saved) return
+      if (isEditing) {
+        showToast(t("📝 Request {{id}} updated and kept as draft", { id: shortId(saved.id) }))
+        navigate("/requests")
+      } else {
+        showToast(t("📝 Draft saved — request {{id}} kept as draft", { id: shortId(saved.id) }))
+      }
     } catch (err) {
       showToast(`⚠ ${errorMessage(err)}`)
     } finally {
       setSaving(false)
     }
-  }, [persistRequest, showToast, t])
+  }, [persistRequest, isEditing, navigate, showToast, t])
 
   const onSaveLater = useCallback(async () => {
     setSaving(true)
     try {
       const saved = await persistRequest("pending")
       if (!saved) return
+      if (isEditing) {
+        showToast(t("Request {{id}} updated", { id: shortId(saved.id) }))
+        navigate("/requests")
+        return
+      }
       undoSnapshot.current = { form, savedId: saved.id }
       savedRequestId.current = null
       setSavedCount((c) => c + 1)
@@ -288,7 +403,7 @@ export function useTransportRequest() {
     } finally {
       setSaving(false)
     }
-  }, [persistRequest, form, clearForm, showToast, t])
+  }, [persistRequest, isEditing, navigate, form, clearForm, showToast, t])
 
   const onSaveMatch = useCallback(async () => {
     setSaving(true)
@@ -331,6 +446,8 @@ export function useTransportRequest() {
   const showForm = mode === "manual" || (mode === "ai" && parsed)
 
   return {
+    isEditing,
+    initializing,
     mode,
     setMode,
     aiText,

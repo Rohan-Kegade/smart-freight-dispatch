@@ -89,10 +89,22 @@ export interface ApiRequestDetail extends ApiTransportRequest {
   deliveryWindow: string | null
   deliveryDT: string | null
   budget: number | null
+  prefVehicleType: string | null
+  prefDriverName: string | null
 }
 
 export async function getRequest(id: string): Promise<ApiRequestDetail> {
   return apiGet<ApiRequestDetail>(`/api/requests/${id}`)
+}
+
+/** Inverse of `mapFormToRequestPayload`'s ISO-string handling — datetime-local inputs take an
+ *  unzoned "YYYY-MM-DDTHH:mm" in the browser's local time, so this must undo `new Date(iso)`
+ *  using local getters, not slice off the "Z" (which would silently shift the displayed time). */
+function toLocalDatetimeInput(iso: string | null): string {
+  if (!iso) return ""
+  const d = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
 // Frontend cargo-category tags (shown in the multi-select) don't map 1:1 onto the backend's
@@ -169,6 +181,46 @@ export function mapFormToRequestPayload(form: RequestForm, clientId: string, sta
   }
 }
 
+/** Inverse of `categoryTagToEnum` — the primary `category` enum only recovers one tag, so the
+ *  full `categories` array (kept verbatim on save) is preferred when present. */
+const enumToCategoryTag: Record<ApiCargoCategory, string> = {
+  Perishable: "Perishable / Refrigerated",
+  Fragile: "Fragile",
+  Hazmat: "Hazmat",
+  Liquid: "Liquid",
+  ODC: "Oversized / ODC",
+  StandardDry: "Standard Dry",
+  Livestock: "Livestock",
+}
+
+/** Maps a saved request back into the New Request form's shape, for the Edit flow. */
+export function mapRequestDetailToForm(detail: ApiRequestDetail): RequestForm {
+  return {
+    clientName: detail.clientName,
+    contactPerson: detail.contactPerson,
+    phone: detail.phone,
+    cargoDesc: detail.cargoDesc,
+    categories: detail.categories.length > 0 ? detail.categories : [enumToCategoryTag[detail.category]],
+    weight: String(detail.weight),
+    weightUnit: detail.weightUnit,
+    volume: detail.volume != null ? String(detail.volume) : "",
+    volumeUnit: detail.volumeUnit,
+    specialNotes: detail.specialNotes ?? "",
+    pickup: detail.origin,
+    drop: detail.dest,
+    pickupDT: toLocalDatetimeInput(detail.pickup),
+    deliveryDT: toLocalDatetimeInput(detail.deliveryDT),
+    deliveryMode: detail.deliveryMode,
+    deliveryWindow: detail.deliveryWindow ?? "",
+    priority: detail.priority,
+    prefVehicle: detail.prefVehicleType ?? "",
+    prefDriver: detail.prefDriverName ?? "",
+    budget: detail.budget != null ? String(detail.budget) : "",
+    recurring: detail.recurring,
+    frequency: "weekly",
+  }
+}
+
 export async function createRequest(payload: CreateRequestPayload): Promise<ApiRequestDetail> {
   return apiPost<ApiRequestDetail>("/api/requests", payload)
 }
@@ -179,4 +231,32 @@ export async function updateRequest(id: string, payload: Partial<CreateRequestPa
 
 export async function deleteRequest(id: string): Promise<void> {
   await apiDelete(`/api/requests/${id}`)
+}
+
+export interface ParsedRequestFields {
+  clientName?: string
+  contactPerson?: string
+  phone?: string
+  cargoDesc?: string
+  categories?: string[]
+  weight?: number
+  weightUnit?: "kg" | "tons"
+  volume?: number
+  volumeUnit?: "cbm" | "ft"
+  specialNotes?: string
+  pickup?: string
+  drop?: string
+  pickupDT?: string
+  deliveryDT?: string
+  deliveryMode?: "fixed" | "flexible"
+  deliveryWindow?: string
+  priority?: RequestPriority
+  prefVehicle?: string
+  budget?: number
+}
+
+/** AI-parses free text describing a transport request into structured form fields. */
+export async function parseRequestText(text: string): Promise<ParsedRequestFields> {
+  const res = await apiPost<{ fields: ParsedRequestFields }>("/api/requests/parse", { text })
+  return res.fields
 }

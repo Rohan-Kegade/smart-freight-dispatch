@@ -12,9 +12,11 @@ import {
   createRequestSchema,
   updateRequestSchema,
   confirmMatchSchema,
+  parseRequestTextSchema,
 } from "../schemas/request.js"
 import { computeMatches, recentTripWindowStart, type RateCardLookup } from "../lib/matchScoring.js"
 import { getMatchingConfig, getComplianceThresholds } from "../lib/orgSettings.js"
+import { parseTransportRequestText } from "../lib/aiParse.js"
 
 export const requestsRouter = Router()
 
@@ -101,14 +103,27 @@ requestsRouter.post(
   })
 )
 
+requestsRouter.post(
+  "/parse",
+  requirePermission("requests", "create"),
+  validateBody(parseRequestTextSchema),
+  asyncHandler(async (req, res) => {
+    const fields = await parseTransportRequestText(req.body.text)
+    res.json({ fields })
+  })
+)
+
 requestsRouter.put(
   "/:id",
   requirePermission("requests", "edit"),
   validateBody(updateRequestSchema),
   asyncHandler(async (req, res) => {
     const { id } = req.params
-    const exists = await prisma.transportRequest.findFirst({ where: { id, organizationId: req.user!.organizationId }, select: { id: true } })
+    const exists = await prisma.transportRequest.findFirst({ where: { id, organizationId: req.user!.organizationId }, select: { id: true, status: true } })
     if (!exists) throw new NotFoundError("TransportRequest", id)
+    if (exists.status !== "draft" && exists.status !== "pending") {
+      throw new BadRequestError("Only draft or pending requests can be edited")
+    }
 
     const request = await prisma.transportRequest.update({
       where: { id },
@@ -195,11 +210,32 @@ requestsRouter.post(
     if (!vehicle) throw new NotFoundError("Vehicle", vehicleId)
     const driver = await prisma.driver.findFirst({ where: { id: driverId, organizationId } })
     if (!driver) throw new NotFoundError("Driver", driverId)
-    if (!isOverride && (vehicle.status !== "idle" || driver.status !== "idle")) {
-      throw new BadRequestError("This vehicle or driver is no longer available")
-    }
 
     const trip = await prisma.$transaction(async (tx) => {
+      // Claim the request/vehicle/driver via conditional updateMany's — the where clause
+      // doubles as the availability check, so it's re-verified atomically inside the same
+      // transaction instead of on a stale findFirst read from before it started. This is what
+      // stops two concurrent confirms from both succeeding against the same resource, and
+      // isOverride never skips it — override only changes what gets *recommended*, not whether
+      // the vehicle/driver is actually free right now.
+      const requestClaim = await tx.transportRequest.updateMany({
+        where: { id, organizationId, status: { in: ["pending", "draft"] } },
+        data: { status: "scheduled", vehicleId, driverId, rate: cost },
+      })
+      if (requestClaim.count === 0) throw new BadRequestError("This request has already been matched")
+
+      const vehicleClaim = await tx.vehicle.updateMany({
+        where: { id: vehicleId, organizationId, status: "idle" },
+        data: { status: "ontrip" },
+      })
+      if (vehicleClaim.count === 0) throw new BadRequestError("This vehicle is no longer available")
+
+      const driverClaim = await tx.driver.updateMany({
+        where: { id: driverId, organizationId, status: "idle" },
+        data: { status: "onduty" },
+      })
+      if (driverClaim.count === 0) throw new BadRequestError("This driver is no longer available")
+
       await tx.matchDecision.create({
         data: {
           organizationId,
@@ -212,14 +248,6 @@ requestsRouter.post(
           decidedByUserId: req.user!.id,
         },
       })
-
-      await tx.transportRequest.update({
-        where: { id },
-        data: { status: "scheduled", vehicleId, driverId, rate: cost },
-      })
-
-      await tx.vehicle.update({ where: { id: vehicleId }, data: { status: "ontrip" } })
-      await tx.driver.update({ where: { id: driverId }, data: { status: "onduty" } })
 
       const created = await tx.trip.create({
         data: {
