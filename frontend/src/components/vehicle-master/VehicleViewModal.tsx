@@ -30,7 +30,7 @@ export function VehicleViewModal({ vehicle, onClose }: VehicleViewModalProps) {
 
       <ViewSection title={t("Capacity & Compatibility")}>
         <ViewField label={t("Capacity")} value={`${vehicle.maxWeight} t · ${vehicle.maxVolume} cbm`} />
-        <ViewField label={t("Dimensions (L × W × H)")} value={`${vehicle.l} × ${vehicle.w} × ${vehicle.h}`} />
+        <ViewField label={t("Dimensions (L × W × H)")} value={vehicle.l || vehicle.w || vehicle.h ? `${vehicle.l || "—"} × ${vehicle.w || "—"} × ${vehicle.h || "—"}` : null} />
         <ViewField label={t("Tail Lift")} value={vehicle.tailLift ? t("Yes") : t("No")} />
         <ViewField label={t("GPS")} value={vehicle.gps ? t("Yes") : t("No")} />
         {vehicle.tempRange && <ViewField label={t("Temperature Range")} value={vehicle.tempRange} />}

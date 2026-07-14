@@ -67,7 +67,7 @@ export function ClientViewModal({ client, stats, onClose }: ClientViewModalProps
                     <span className="ml-2 text-[var(--text-subtle)]">{r.zone}</span>
                   </div>
                   <div className="font-mono font-semibold text-[var(--text-body)]">
-                    {r.ratePerKm ? `₹${r.ratePerKm}/km` : ""} {r.flatRate ? `₹${r.flatRate} flat` : ""}
+                    {[r.ratePerKm ? `₹${r.ratePerKm}/km` : "", r.flatRate ? `₹${r.flatRate} flat` : ""].filter(Boolean).join(" · ") || "—"}
                   </div>
                 </div>
               ))}

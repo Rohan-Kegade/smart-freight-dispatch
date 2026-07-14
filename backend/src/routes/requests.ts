@@ -237,7 +237,7 @@ requestsRouter.post(
 
       const vehicleClaim = await tx.vehicle.updateMany({
         where: { id: vehicleId, organizationId, status: "idle" },
-        data: { status: "ontrip" },
+        data: { status: "ontrip", driverId },
       })
       if (vehicleClaim.count === 0) throw new BadRequestError("This vehicle is no longer available")
 
