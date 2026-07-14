@@ -5,6 +5,7 @@ import { prisma } from "../lib/prisma.js"
 import { asyncHandler } from "../lib/asyncHandler.js"
 import { validateBody } from "../middleware/validate.js"
 import { requireAuth } from "../middleware/auth.js"
+import { authLimiter } from "../middleware/rateLimit.js"
 import { comparePassword, hashPassword, signAuthToken, signPurposeToken, verifyToken, type PurposeTokenPayload } from "../lib/auth.js"
 import { fullPermissions, toJsonInput, SUPER_ADMIN_ROLE_NAME } from "../lib/permissions.js"
 import { resolvePermissions, serializeUser } from "../lib/serializeUser.js"
@@ -24,6 +25,7 @@ const ORG_SIZE_MAP: Record<string, OrgSize> = {
 
 authRouter.post(
   "/signup",
+  authLimiter,
   validateBody(signupSchema),
   asyncHandler(async (req, res) => {
     const body = req.body as z.infer<typeof signupSchema>
@@ -81,6 +83,7 @@ authRouter.post(
 
 authRouter.post(
   "/login",
+  authLimiter,
   validateBody(loginSchema),
   asyncHandler(async (req, res) => {
     const { email, password } = req.body as z.infer<typeof loginSchema>
@@ -175,6 +178,7 @@ authRouter.post(
 
 authRouter.post(
   "/forgot-password",
+  authLimiter,
   validateBody(forgotPasswordSchema),
   asyncHandler(async (req, res) => {
     const { email } = req.body as z.infer<typeof forgotPasswordSchema>
@@ -196,6 +200,7 @@ authRouter.post(
 
 authRouter.post(
   "/reset-password",
+  authLimiter,
   validateBody(resetPasswordSchema),
   asyncHandler(async (req, res) => {
     const { token, password } = req.body as z.infer<typeof resetPasswordSchema>

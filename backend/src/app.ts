@@ -2,6 +2,7 @@ import cors from "cors"
 import express from "express"
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js"
 import { requireAuth, requireDriver } from "./middleware/auth.js"
+import { apiLimiter } from "./middleware/rateLimit.js"
 import { authRouter } from "./routes/auth.js"
 import { rolesRouter } from "./routes/roles.js"
 import { vehiclesRouter } from "./routes/vehicles.js"
@@ -28,6 +29,11 @@ export function createApp() {
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok" })
   })
+
+  // Blanket baseline for everything below — health check stays exempt so uptime monitors
+  // never get throttled. Sensitive routes (login, AI parsing) layer a stricter limiter on
+  // top of this one; see middleware/rateLimit.ts.
+  app.use("/api", apiLimiter)
 
   // Public — individual routes inside decide what needs a session (e.g. GET /me does).
   app.use("/api/auth", authRouter)

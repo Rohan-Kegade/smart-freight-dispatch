@@ -3,6 +3,7 @@ import type { Prisma, VehicleType } from "@prisma/client"
 import { prisma } from "../lib/prisma.js"
 import { asyncHandler } from "../lib/asyncHandler.js"
 import { requirePermission } from "../middleware/auth.js"
+import { aiLimiter } from "../middleware/rateLimit.js"
 import { validateBody } from "../middleware/validate.js"
 import { NotFoundError, BadRequestError } from "../middleware/errorHandler.js"
 import {
@@ -107,6 +108,7 @@ requestsRouter.post(
 requestsRouter.post(
   "/parse",
   requirePermission("requests", "create"),
+  aiLimiter,
   validateBody(parseRequestTextSchema),
   asyncHandler(async (req, res) => {
     const fields = await parseTransportRequestText(req.body.text)
@@ -117,6 +119,7 @@ requestsRouter.post(
 requestsRouter.post(
   "/transcribe",
   requirePermission("requests", "create"),
+  aiLimiter,
   validateBody(transcribeAudioSchema),
   asyncHandler(async (req, res) => {
     const text = await transcribeAudio(req.body.audio, req.body.mimeType)
