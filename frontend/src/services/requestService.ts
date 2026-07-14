@@ -17,6 +17,7 @@ interface ApiTransportRequest {
   recurring: boolean
   delayed: boolean
   createdAt: string
+  updatedAt: string
   vehicle: { id: string; regNo: string } | null
   driver: { id: string; name: string } | null
 }
@@ -49,7 +50,7 @@ function formatRate(rate: number | null): string {
   return rate != null ? `₹${rate.toLocaleString("en-IN")}` : "—"
 }
 
-function mapDbRequestToRequest(r: ApiTransportRequest): TransportRequest {
+export function mapDbRequestToRequest(r: ApiTransportRequest): TransportRequest {
   return {
     id: r.id,
     client: r.clientName,
@@ -91,6 +92,7 @@ export interface ApiRequestDetail extends ApiTransportRequest {
   budget: number | null
   prefVehicleType: string | null
   prefDriverName: string | null
+  frequency: "daily" | "weekly" | "custom" | null
 }
 
 export async function getRequest(id: string): Promise<ApiRequestDetail> {
@@ -225,12 +227,53 @@ export async function createRequest(payload: CreateRequestPayload): Promise<ApiR
   return apiPost<ApiRequestDetail>("/api/requests", payload)
 }
 
-export async function updateRequest(id: string, payload: Partial<CreateRequestPayload>): Promise<ApiRequestDetail> {
+// `CreateRequestPayload.status` is narrowed to "draft" | "pending" for the create/edit form —
+// updates also need to express a cancellation, so this widens just the status field to the
+// full backend enum rather than loosening the form-facing payload type.
+export async function updateRequest(
+  id: string,
+  payload: Partial<Omit<CreateRequestPayload, "status">> & { status?: RequestStatus }
+): Promise<ApiRequestDetail> {
   return apiPut<ApiRequestDetail>(`/api/requests/${id}`, payload)
 }
 
 export async function deleteRequest(id: string): Promise<void> {
   await apiDelete(`/api/requests/${id}`)
+}
+
+/** Copies an existing request into a new draft — same client/cargo/route/timing, left as a
+ *  draft (rather than pending) so the duplicate goes through review/edit before it's eligible
+ *  for matching. */
+export async function duplicateRequest(id: string): Promise<ApiRequestDetail> {
+  const detail = await getRequest(id)
+  const payload: CreateRequestPayload = {
+    status: "draft",
+    priority: detail.priority,
+    clientId: detail.clientId,
+    clientName: detail.clientName,
+    contactPerson: detail.contactPerson,
+    phone: detail.phone,
+    category: detail.category,
+    categories: detail.categories,
+    cargoDesc: detail.cargoDesc,
+    specialNotes: detail.specialNotes,
+    weight: detail.weight,
+    weightUnit: detail.weightUnit,
+    volume: detail.volume,
+    volumeUnit: detail.volumeUnit,
+    origin: detail.origin,
+    dest: detail.dest,
+    pickup: detail.pickup,
+    deliveryMode: detail.deliveryMode,
+    deliveryWindow: detail.deliveryWindow,
+    deliveryDT: detail.deliveryDT,
+    prefVehicleType: detail.prefVehicleType,
+    prefDriverName: detail.prefDriverName,
+    budget: detail.budget,
+    recurring: detail.recurring,
+    frequency: detail.frequency,
+  }
+  return createRequest(payload)
 }
 
 export interface ParsedRequestFields {

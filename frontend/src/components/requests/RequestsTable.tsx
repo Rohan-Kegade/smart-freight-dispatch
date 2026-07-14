@@ -1,4 +1,4 @@
-import { ArrowRight, Eye, MoreVertical, Repeat } from "lucide-react"
+import { ArrowRight, Repeat, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { ageSeverity, ageText, cargoCategoryColor, requestPriorityMeta, requestStatusMeta, statusDotFor, statusLabelFor } from "@/lib/request-utils"
@@ -11,16 +11,9 @@ interface RequestsTableProps {
   someSelected: boolean
   onToggleSelectAll: () => void
   onToggleSelect: (id: string) => void
-  openMenuId: string | null
-  onToggleMenu: (id: string) => void
-  onCloseMenu: () => void
   onRowClick: (r: TransportRequest) => void
   onVehicleClick: (r: TransportRequest) => void
-  onFindMatch: (id: string) => void
-  onView: (id: string) => void
-  onEdit: (id: string) => void
-  onDuplicate: (id: string) => void
-  onCancel: (id: string) => void
+  onDelete: (id: string) => void
 }
 
 const th = "px-3.5 py-[11px] text-left text-[10.5px] font-bold tracking-[.05em] whitespace-nowrap text-[var(--text-subtle)] uppercase"
@@ -33,22 +26,14 @@ export function RequestsTable({
   someSelected,
   onToggleSelectAll,
   onToggleSelect,
-  openMenuId,
-  onToggleMenu,
-  onCloseMenu,
   onRowClick,
   onVehicleClick,
-  onFindMatch,
-  onView,
-  onEdit,
-  onDuplicate,
-  onCancel,
+  onDelete,
 }: RequestsTableProps) {
   const { t } = useTranslation("requests")
   const { t: tc } = useTranslation("common")
   return (
     <div className="overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)]">
-      {openMenuId && <div className="fixed inset-0 z-[90]" onClick={onCloseMenu} />}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1080px] border-collapse">
           <thead>
@@ -89,7 +74,7 @@ export function RequestsTable({
               const cancelled = r.status === "cancelled"
               const cc = cargoCategoryColor(r.category)
               const pm = requestPriorityMeta[r.priority]
-              const menuOpen = openMenuId === r.id
+              const deletable = r.status === "draft" || r.status === "pending"
               const age = ageText(r.ageMin)
               const severity = ageSeverity(r.ageMin)
 
@@ -207,52 +192,14 @@ export function RequestsTable({
                   </td>
                   <td className={`${td} relative text-right`} onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-end gap-1.5">
-                      {r.status === "pending" && (
-                        <button
-                          onClick={() => onFindMatch(r.id)}
-                          className="rounded-lg border border-[var(--status-blue-dot)] bg-[var(--status-blue-bg)] px-[11px] py-1.5 text-xs font-bold whitespace-nowrap text-[var(--status-blue-fg)]"
-                        >
-                          {t("Find match")}
-                        </button>
-                      )}
                       <button
-                        onClick={() => onView(r.id)}
-                        title={tc("view")}
-                        className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-muted)] hover:bg-[var(--surface-page)]"
+                        onClick={() => onDelete(r.id)}
+                        disabled={!deletable}
+                        title={deletable ? tc("delete") : t("Can't delete — only draft or pending requests can be deleted")}
+                        className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--status-red-fg)] hover:bg-[var(--status-red-bg)] disabled:pointer-events-none disabled:opacity-30"
                       >
-                        <Eye className="size-[15px]" strokeWidth={1.9} />
+                        <Trash2 className="size-[15px]" strokeWidth={1.9} />
                       </button>
-                      <button
-                        onClick={() => onToggleMenu(r.id)}
-                        title={t("More")}
-                        className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-muted)] hover:bg-[var(--surface-page)]"
-                      >
-                        <MoreVertical className="size-[15px]" strokeWidth={2.4} />
-                      </button>
-                      {menuOpen && (
-                        <div className="absolute top-full right-2 z-[100] mt-1 min-w-[150px] rounded-[11px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-[5px] shadow-[0_12px_32px_rgba(16,24,40,.16)]">
-                          {(r.status === "draft" || r.status === "pending") && (
-                            <button
-                              onClick={() => onEdit(r.id)}
-                              className="block w-full rounded-[7px] px-[13px] py-[9px] text-left text-[13px] font-semibold whitespace-nowrap text-[var(--text-body)] hover:bg-[var(--surface-page)]"
-                            >
-                              {t("Edit request")}
-                            </button>
-                          )}
-                          <button
-                            onClick={() => onDuplicate(r.id)}
-                            className="block w-full rounded-[7px] px-[13px] py-[9px] text-left text-[13px] font-semibold whitespace-nowrap text-[var(--text-body)] hover:bg-[var(--surface-page)]"
-                          >
-                            {t("Duplicate")}
-                          </button>
-                          <button
-                            onClick={() => onCancel(r.id)}
-                            className="block w-full rounded-[7px] px-[13px] py-[9px] text-left text-[13px] font-semibold whitespace-nowrap text-[var(--status-red-fg)] hover:bg-[var(--surface-page)]"
-                          >
-                            {t("Cancel request")}
-                          </button>
-                        </div>
-                      )}
                     </div>
                   </td>
                 </tr>

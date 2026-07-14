@@ -4,6 +4,7 @@ import { LoginScreen } from "@/components/driver-portal/LoginScreen"
 import { PortalSidebar, PortalTabBar } from "@/components/driver-portal/PortalNav"
 import { HomeView } from "@/components/driver-portal/HomeView"
 import { ScheduleView } from "@/components/driver-portal/ScheduleView"
+import { HistoryView } from "@/components/driver-portal/HistoryView"
 import { NotificationsView } from "@/components/driver-portal/NotificationsView"
 import { ProfileView } from "@/components/driver-portal/ProfileView"
 import { DeliverSheet } from "@/components/driver-portal/DeliverSheet"
@@ -42,6 +43,7 @@ export function DriverPortal() {
               <div className="animate-in fade-in mx-auto w-full max-w-[460px] px-4 py-4.5 duration-200 min-[900px]:max-w-[720px] min-[900px]:px-8 min-[900px]:py-7">
                 {dp.tab === "home" && <HomeView dp={dp} />}
                 {dp.tab === "schedule" && <ScheduleView dp={dp} />}
+                {dp.tab === "history" && <HistoryView dp={dp} />}
                 {dp.tab === "notif" && <NotificationsView dp={dp} />}
                 {dp.tab === "profile" && <ProfileView dp={dp} />}
               </div>

@@ -1,4 +1,4 @@
-import { CircleAlert } from "lucide-react"
+import { CircleAlert, CircleCheck } from "lucide-react"
 import { PortalSheet } from "@/components/driver-portal/PortalSheet"
 import type { UseDriverPortal } from "@/hooks/useDriverPortal"
 
@@ -13,8 +13,16 @@ export function TripDetailSheet({ dp }: TripDetailSheetProps) {
   return (
     <PortalSheet onClose={dp.closeDetail}>
       <div className="mb-1 flex items-center justify-between gap-2.5">
-        <div className="text-xl font-extrabold tracking-tight">Upcoming trip</div>
-        <span className="rounded-full bg-[#e6effd] px-2.75 py-1 text-[12.5px] font-bold text-[#1d4ed8]">{detail.when}</span>
+        <div className="text-xl font-extrabold tracking-tight">{detail.completed ? "Completed trip" : "Upcoming trip"}</div>
+        <span
+          className={
+            detail.completed
+              ? "rounded-full bg-[#dcf3e4] px-2.75 py-1 text-[12.5px] font-bold text-[#15803d]"
+              : "rounded-full bg-[#e6effd] px-2.75 py-1 text-[12.5px] font-bold text-[#1d4ed8]"
+          }
+        >
+          {detail.when}
+        </span>
       </div>
       <div className="text-[13px] text-[#98a2b3]">
         <span className="font-mono">{detail.id}</span>
@@ -33,7 +41,7 @@ export function TripDetailSheet({ dp }: TripDetailSheetProps) {
           <span className="mt-0.75 size-3.25 flex-shrink-0 rounded-full border-[3px] border-[#fbe0e0] bg-[#dc2626]" />
           <div>
             <div className="text-xl leading-tight font-extrabold tracking-tight">{detail.dest}</div>
-            <div className="mt-0.5 text-xs text-[#98a2b3]">Drop · est. {detail.dropTime}</div>
+            <div className="mt-0.5 text-xs text-[#98a2b3]">Drop · {detail.completed ? "" : "est. "}{detail.dropTime}</div>
           </div>
         </div>
       </div>
@@ -53,10 +61,17 @@ export function TripDetailSheet({ dp }: TripDetailSheetProps) {
         </div>
       </div>
 
-      <div className="mt-4.5 flex items-center gap-2.25 rounded-[11px] border border-[#eef1f4] bg-[#f8fafc] px-3.5 py-3 text-[12.5px] leading-relaxed text-[#667085]">
-        <CircleAlert className="size-3.75 flex-shrink-0 text-[#98a2b3]" strokeWidth={2} />
-        This trip hasn't started yet. Actions unlock at pickup time.
-      </div>
+      {detail.completed ? (
+        <div className="mt-4.5 flex items-center gap-2.25 rounded-[11px] border border-[#dcf3e4] bg-[#f0fdf4] px-3.5 py-3 text-[12.5px] leading-relaxed text-[#15803d]">
+          <CircleCheck className="size-3.75 flex-shrink-0 text-[#16a34a]" strokeWidth={2} />
+          Delivered — this trip is complete.
+        </div>
+      ) : (
+        <div className="mt-4.5 flex items-center gap-2.25 rounded-[11px] border border-[#eef1f4] bg-[#f8fafc] px-3.5 py-3 text-[12.5px] leading-relaxed text-[#667085]">
+          <CircleAlert className="size-3.75 flex-shrink-0 text-[#98a2b3]" strokeWidth={2} />
+          This trip hasn't started yet. Actions unlock at pickup time.
+        </div>
+      )}
 
       <button onClick={dp.closeDetail} className="mt-4.5 w-full rounded-xl border border-[#d5dae1] bg-white py-3.5 text-[15px] font-bold text-[#475467]">
         Close

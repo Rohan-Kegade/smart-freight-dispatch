@@ -158,6 +158,10 @@ export function useDriverPortal() {
   const nextDriverTrip = hasActiveTrip ? upcoming[1] : upcoming[0]
   const nextTrip = nextTripOf(nextDriverTrip)
   const scheduleGroups = groupTripsByDay(upcoming)
+  // Most-recently-delivered first — groupTripsByDay just buckets in array order, so the sort
+  // has to happen before grouping to get newest-day-group-first out the other end.
+  const past = [...trips].filter((t) => t.milestone === "delivered").sort((a, b) => b.plannedEtaIso.localeCompare(a.plannedEtaIso))
+  const historyGroups = groupTripsByDay(past)
   const unreadCount = notifications.filter((n) => n.unread).length
 
   const toggleAvail = useCallback(async () => {
@@ -437,6 +441,7 @@ export function useDriverPortal() {
     activeTrip,
     nextTrip,
     scheduleGroups,
+    historyGroups,
     notifications,
     driverProfile: profile?.display ?? { name: "", initials: "", phone: "", license: "", licenseClass: "", certs: [] },
     documents,

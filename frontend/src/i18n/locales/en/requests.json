@@ -56,6 +56,11 @@
   "Edit request": "Edit request",
   "Duplicate": "Duplicate",
   "Cancel request": "Cancel request",
+  "Can't delete — only draft or pending requests can be deleted": "Can't delete — only draft or pending requests can be deleted",
+  "Loading more details…": "Loading more details…",
+  "Delivery": "Delivery",
+  "Created": "Created",
+  "Last Updated": "Last Updated",
 
   "{{count}} selected": "{{count}} selected",
   "Clear selection": "Clear selection",
@@ -87,12 +92,16 @@
 
   "✖ {{id}} cancelled": "✖ {{id}} cancelled",
   "✖ {{count}} requests cancelled": "✖ {{count}} requests cancelled",
+  "✖ {{count}} requests cancelled — {{skipped}} skipped (not draft/pending)": "✖ {{count}} requests cancelled — {{skipped}} skipped (not draft/pending)",
+  "⚠ Only draft or pending requests can be cancelled": "⚠ Only draft or pending requests can be cancelled",
+  "🗑 {{id}} deleted": "🗑 {{id}} deleted",
+  "⚠ Only draft or pending requests can be deleted": "⚠ Only draft or pending requests can be deleted",
   "⬇ Exporting {{count}} requests…": "⬇ Exporting {{count}} requests…",
   "⬇ Exporting requests (CSV)…": "⬇ Exporting requests (CSV)…",
   "▸ Opening manual review queue…": "▸ Opening manual review queue…",
   "▸ Opening {{id}} detail…": "▸ Opening {{id}} detail…",
   "▸ Editing {{id}}…": "▸ Editing {{id}}…",
-  "⧉ Duplicated {{id}}": "⧉ Duplicated {{id}}",
+  "⧉ Duplicated as {{id}} (draft)": "⧉ Duplicated as {{id}} (draft)",
   "▸ Opening match recommendations for {{id}}…": "▸ Opening match recommendations for {{id}}…",
   "▸ Opening {{vehicle}} on Gantt…": "▸ Opening {{vehicle}} on Gantt…",
 
@@ -149,6 +158,8 @@
   "m³": "m³",
   "ft³": "ft³",
   "Special handling notes": "Special handling notes",
+  "Budget": "Budget",
+  "Recurring": "Recurring",
   "e.g. keep upright, temperature-sensitive, requires tail lift…": "e.g. keep upright, temperature-sensitive, requires tail lift…",
 
   "Route & Timing": "Route & Timing",
