@@ -2,7 +2,7 @@ import { Router } from "express"
 import type { Prisma } from "@prisma/client"
 import { prisma } from "../lib/prisma.js"
 import { asyncHandler } from "../lib/asyncHandler.js"
-import { NotFoundError } from "../middleware/errorHandler.js"
+import { BadRequestError, NotFoundError } from "../middleware/errorHandler.js"
 import { validateBody } from "../middleware/validate.js"
 import { requirePermission } from "../middleware/auth.js"
 import { createVehicleSchema, updateVehicleSchema, vehicleStatusSchema, vehicleTypeSchema } from "../schemas/vehicle.js"
@@ -77,6 +77,13 @@ vehiclesRouter.put(
   asyncHandler(async (req, res) => {
     const exists = await prisma.vehicle.findFirst({ where: { id: req.params.id, organizationId: req.user!.organizationId }, select: { id: true } })
     if (!exists) throw new NotFoundError("Vehicle", req.params.id)
+
+    // Deactivating a vehicle mid-trip would leave Trip Tracking showing it still en route
+    // while Fleet marks it out of service — block it until the trip is delivered.
+    if (req.body.status === "inactive") {
+      const activeTrip = await prisma.trip.findFirst({ where: { vehicleId: req.params.id, milestone: { not: "delivered" } }, select: { id: true } })
+      if (activeTrip) throw new BadRequestError("This vehicle has an active trip — it can't be deactivated until the trip is delivered")
+    }
 
     const vehicle = await prisma.vehicle.update({ where: { id: req.params.id }, data: req.body, include: vehicleInclude })
     res.json(vehicle)

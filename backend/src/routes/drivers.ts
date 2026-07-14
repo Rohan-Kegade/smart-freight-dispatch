@@ -2,7 +2,7 @@ import { Router } from "express"
 import type { Prisma } from "@prisma/client"
 import { prisma } from "../lib/prisma.js"
 import { asyncHandler } from "../lib/asyncHandler.js"
-import { NotFoundError } from "../middleware/errorHandler.js"
+import { BadRequestError, NotFoundError } from "../middleware/errorHandler.js"
 import { validateBody } from "../middleware/validate.js"
 import { requirePermission } from "../middleware/auth.js"
 import { createDriverSchema, driverStatusSchema, updateDriverSchema } from "../schemas/driver.js"
@@ -79,6 +79,13 @@ driversRouter.put(
   asyncHandler(async (req, res) => {
     const exists = await prisma.driver.findFirst({ where: { id: req.params.id, organizationId: req.user!.organizationId }, select: { id: true } })
     if (!exists) throw new NotFoundError("Driver", req.params.id)
+
+    // Mirrors the vehicle-side guard — a driver mid-trip shouldn't be deactivated until
+    // the trip is delivered, or Trip Tracking and Driver Master would disagree.
+    if (req.body.status === "inactive") {
+      const activeTrip = await prisma.trip.findFirst({ where: { driverId: req.params.id, milestone: { not: "delivered" } }, select: { id: true } })
+      if (activeTrip) throw new BadRequestError("This driver has an active trip — they can't be deactivated until the trip is delivered")
+    }
 
     const driver = await prisma.driver.update({ where: { id: req.params.id }, data: req.body, include: driverInclude })
     res.json(driver)
