@@ -1,5 +1,4 @@
-import { useState } from "react"
-import { ArrowLeft, Trash2 } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { StatusBadge } from "@/components/driver-master/StatusBadge"
@@ -8,16 +7,8 @@ import { BasicInfoTab } from "@/components/driver-master/tabs/BasicInfoTab"
 import { LicenseCertsTab } from "@/components/driver-master/tabs/LicenseCertsTab"
 import { AvailabilityDutyTab } from "@/components/driver-master/tabs/AvailabilityDutyTab"
 import { TripHistoryTab } from "@/components/driver-master/tabs/TripHistoryTab"
-import { InvitePortalModal } from "@/components/driver-master/InvitePortalModal"
-import { ConfirmDialog } from "@/components/shell/ConfirmDialog"
 import type { UseDriverMaster } from "@/hooks/useDriverMaster"
 import type { DriverDrawerTab } from "@/types/driver"
-
-const PORTAL_STATUS_STYLE: Record<string, string> = {
-  active: "bg-[var(--status-green-bg)] text-[var(--status-green-fg)]",
-  invited: "bg-[var(--status-amber-bg)] text-[var(--status-amber-fg)]",
-  inactive: "bg-[var(--surface-page)] text-[var(--text-subtle)]",
-}
 
 interface DriverDrawerProps {
   vm: UseDriverMaster
@@ -26,8 +17,6 @@ interface DriverDrawerProps {
 export function DriverDrawer({ vm }: DriverDrawerProps) {
   const { t } = useTranslation("drivers")
   const { t: tc } = useTranslation("common")
-  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
-  const [deleting, setDeleting] = useState(false)
 
   const TABS_ADD: { key: DriverDrawerTab; label: string }[] = [
     { key: "basic", label: t("Basic Info") },
@@ -69,31 +58,6 @@ export function DriverDrawer({ vm }: DriverDrawerProps) {
             </div>
           </div>
         </div>
-        {!isAdd && (
-          <div className="flex flex-shrink-0 items-center gap-2">
-            {vm.form.portalAccount ? (
-              <span className={cn("flex-shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-bold", PORTAL_STATUS_STYLE[vm.form.portalAccount.status])}>
-                {t("Portal: {{status}}", { status: t(vm.form.portalAccount.status) })}
-              </span>
-            ) : (
-              <button
-                onClick={vm.openPortalInvite}
-                className="flex-shrink-0 rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] px-3 py-2 text-[12.5px] font-bold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
-              >
-                {t("Invite to Driver Portal")}
-              </button>
-            )}
-            {vm.form.id && (
-              <button
-                onClick={() => setConfirmDeleteOpen(true)}
-                title={tc("delete")}
-                className="flex size-[34px] flex-shrink-0 items-center justify-center rounded-lg border border-[var(--status-red-bg)] bg-[var(--surface-card)] text-[var(--status-red-fg)] hover:bg-[var(--status-red-bg)]"
-              >
-                <Trash2 className="size-[16px]" strokeWidth={2} />
-              </button>
-            )}
-          </div>
-        )}
       </div>
 
       <div className="flex flex-shrink-0 gap-0.5 overflow-x-auto border-b border-[var(--border-subtle)] px-4">
@@ -159,25 +123,6 @@ export function DriverDrawer({ vm }: DriverDrawerProps) {
           </button>
         </div>
       </div>
-
-      <InvitePortalModal vm={vm} />
-
-      <ConfirmDialog
-        open={confirmDeleteOpen}
-        title={t("Delete driver?")}
-        message={t("This will permanently delete {{name}}. This action can't be undone.", { name: vm.form.name })}
-        confirmLabel={tc("delete")}
-        submitting={deleting}
-        onCancel={() => setConfirmDeleteOpen(false)}
-        onConfirm={async () => {
-          if (!vm.form.id) return
-          setDeleting(true)
-          const ok = await vm.deleteDriver(vm.form.id, vm.form.name)
-          setDeleting(false)
-          setConfirmDeleteOpen(false)
-          if (ok) vm.closeDrawer()
-        }}
-      />
     </div>
   )
 }

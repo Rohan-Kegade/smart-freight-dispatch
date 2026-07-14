@@ -51,6 +51,7 @@ export function ClientMaster() {
                 cm.openClient(cm.viewClient)
               }}
               onToggleActive={cm.toggleActive}
+              onDelete={cm.deleteClient}
             />
           ) : cm.drawerOpen ? (
             <ClientDrawer cm={cm} />

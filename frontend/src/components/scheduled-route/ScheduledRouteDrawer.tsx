@@ -1,5 +1,4 @@
-import { useState } from "react"
-import { ArrowLeft, Pause, Play, Square, Trash2 } from "lucide-react"
+import { ArrowLeft, Pause, Play, Square } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { StatusBadge } from "@/components/scheduled-route/StatusBadge"
@@ -8,7 +7,6 @@ import { RecurrenceAssignmentTab } from "@/components/scheduled-route/tabs/Recur
 import { RateTab } from "@/components/scheduled-route/tabs/RateTab"
 import { ExceptionsTab } from "@/components/scheduled-route/tabs/ExceptionsTab"
 import { UpcomingInstancesTab } from "@/components/scheduled-route/tabs/UpcomingInstancesTab"
-import { ConfirmDialog } from "@/components/shell/ConfirmDialog"
 import type { UseScheduledRouteMaster } from "@/hooks/useScheduledRouteMaster"
 import type { ScheduledRouteDrawerTab } from "@/types/scheduled-route"
 
@@ -19,12 +17,9 @@ interface ScheduledRouteDrawerProps {
 export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
   const { t } = useTranslation("contracts")
   const { t: tc } = useTranslation("common")
-  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
-  const [deleting, setDeleting] = useState(false)
   if (!sm.drawerOpen || !sm.selectedRoute) return null
 
   const { rf, selectedRoute } = sm
-  const canDelete = sm.upcomingInstances.every((i) => i.status === "scheduled" || i.status === "cancelled")
 
   const tabs: { key: ScheduledRouteDrawerTab; label: string }[] = [
     { key: "info", label: t("Route Info") },
@@ -56,14 +51,6 @@ export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
             </div>
           </div>
         </div>
-        <button
-          onClick={() => setConfirmDeleteOpen(true)}
-          disabled={!canDelete}
-          title={canDelete ? tc("delete") : t("Can't delete — this route already has in-transit or completed trips")}
-          className="flex size-[34px] flex-shrink-0 items-center justify-center rounded-lg border border-[var(--status-red-bg)] bg-[var(--surface-card)] text-[var(--status-red-fg)] hover:bg-[var(--status-red-bg)] disabled:pointer-events-none disabled:opacity-30"
-        >
-          <Trash2 className="size-[16px]" strokeWidth={2} />
-        </button>
       </div>
 
       <div className="flex flex-shrink-0 gap-0.5 overflow-x-auto border-b border-[var(--border-subtle)] px-4">
@@ -157,22 +144,6 @@ export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
           </div>
         )}
       </div>
-
-      <ConfirmDialog
-        open={confirmDeleteOpen}
-        title={t("Delete scheduled route?")}
-        message={t("This will permanently delete {{routeName}}. This action can't be undone.", { routeName: selectedRoute.routeName })}
-        confirmLabel={tc("delete")}
-        submitting={deleting}
-        onCancel={() => setConfirmDeleteOpen(false)}
-        onConfirm={async () => {
-          setDeleting(true)
-          const ok = await sm.remove(selectedRoute)
-          setDeleting(false)
-          setConfirmDeleteOpen(false)
-          if (ok) sm.closeDrawer()
-        }}
-      />
     </div>
   )
 }

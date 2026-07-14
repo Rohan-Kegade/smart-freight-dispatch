@@ -1,5 +1,4 @@
-import { useState } from "react"
-import { ArrowLeft, Trash2 } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { StatusBadge } from "@/components/client-master/StatusBadge"
@@ -8,7 +7,6 @@ import { ContactsTab } from "@/components/client-master/tabs/ContactsTab"
 import { ContractRatesTab } from "@/components/client-master/tabs/ContractRatesTab"
 import { RequestHistoryTab } from "@/components/client-master/tabs/RequestHistoryTab"
 import { StatsTab } from "@/components/client-master/tabs/StatsTab"
-import { ConfirmDialog } from "@/components/shell/ConfirmDialog"
 import { computeClientStats, requestsForClient } from "@/lib/client-utils"
 import { initialRequests } from "@/lib/mock-data/requests"
 import type { UseClientMaster } from "@/hooks/useClientMaster"
@@ -21,8 +19,6 @@ interface ClientDrawerProps {
 export function ClientDrawer({ cm }: ClientDrawerProps) {
   const { t } = useTranslation("clients")
   const { t: tCommon } = useTranslation("common")
-  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
-  const [deleting, setDeleting] = useState(false)
   if (!cm.drawerOpen || !cm.selectedClient) return null
 
   const { cf, selectedClient } = cm
@@ -58,13 +54,6 @@ export function ClientDrawer({ cm }: ClientDrawerProps) {
             </div>
           </div>
         </div>
-        <button
-          onClick={() => setConfirmDeleteOpen(true)}
-          title={tCommon("delete")}
-          className="flex size-[34px] flex-shrink-0 items-center justify-center rounded-lg border border-[var(--status-red-bg)] bg-[var(--surface-card)] text-[var(--status-red-fg)] hover:bg-[var(--status-red-bg)]"
-        >
-          <Trash2 className="size-[16px]" strokeWidth={2} />
-        </button>
       </div>
 
       <div className="flex flex-shrink-0 gap-0.5 overflow-x-auto border-b border-[var(--border-subtle)] px-4">
@@ -130,22 +119,6 @@ export function ClientDrawer({ cm }: ClientDrawerProps) {
           </button>
         </div>
       </div>
-
-      <ConfirmDialog
-        open={confirmDeleteOpen}
-        title={t("Delete client?")}
-        message={t("This will permanently delete {{name}}. This action can't be undone.", { name: selectedClient.companyName })}
-        confirmLabel={tCommon("delete")}
-        submitting={deleting}
-        onCancel={() => setConfirmDeleteOpen(false)}
-        onConfirm={async () => {
-          setDeleting(true)
-          const ok = await cm.deleteClient(selectedClient)
-          setDeleting(false)
-          setConfirmDeleteOpen(false)
-          if (ok) cm.closeDrawer()
-        }}
-      />
     </div>
   )
 }

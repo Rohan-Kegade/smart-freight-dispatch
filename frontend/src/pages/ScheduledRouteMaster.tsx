@@ -47,6 +47,7 @@ export function ScheduledRouteMaster() {
               vehicle={sm.viewRoute.defaultAssignment.defaultVehicleId ? sm.vehicleById.get(sm.viewRoute.defaultAssignment.defaultVehicleId) : undefined}
               driver={sm.viewRoute.defaultAssignment.defaultDriverId ? sm.driverById.get(sm.viewRoute.defaultAssignment.defaultDriverId) : undefined}
               nextOccurrence={sm.nextOccurrenceById.get(sm.viewRoute.id) ?? null}
+              upcomingInstances={sm.viewUpcomingInstances}
               onBack={sm.closeRouteView}
               onEdit={() => {
                 if (!sm.viewRoute) return
@@ -56,6 +57,7 @@ export function ScheduledRouteMaster() {
               onPause={sm.pause}
               onEnd={sm.end}
               onReactivate={sm.reactivate}
+              onDelete={sm.remove}
             />
           ) : sm.drawerOpen ? (
             <ScheduledRouteDrawer sm={sm} />
