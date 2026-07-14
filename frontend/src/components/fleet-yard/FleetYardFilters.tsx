@@ -5,7 +5,9 @@ import { VEHICLE_TYPE_VISUALS } from "@/lib/fleetYardLayout"
 import type { VehicleStatus, VehicleType } from "@/types/vehicle"
 
 const VEHICLE_TYPES: VehicleType[] = ["mini", "flatbed", "reefer", "container", "van"]
-const VEHICLE_STATUSES: VehicleStatus[] = ["idle", "ontrip", "maintenance", "inactive"]
+// Inactive vehicles never appear in the yard (useFleetYard filters them out at load), so there's
+// nothing for an "inactive" chip here to toggle.
+const VEHICLE_STATUSES: VehicleStatus[] = ["idle", "ontrip", "maintenance"]
 
 interface FleetYardFiltersProps {
   typeFilter: Record<VehicleType, boolean>
