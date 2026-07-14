@@ -54,7 +54,7 @@ export function RequestsTable({
                   {someSelected && !allSelected && <span className="h-0.5 w-[9px] rounded-sm bg-[var(--surface-card)]" />}
                 </span>
               </th>
-              <th className={th}>{t("Request")}</th>
+              <th className={cn(th, "w-[100px]")}>{t("Request")}</th>
               <th className={th}>{t("Client")}</th>
               <th className={th}>{t("Cargo")}</th>
               <th className={th}>{t("Route")}</th>
@@ -103,9 +103,9 @@ export function RequestsTable({
                       )}
                     </span>
                   </td>
-                  <td className={td}>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-[12.5px] font-semibold text-[var(--text-heading)]">{r.id}</span>
+                  <td className={cn(td, "w-[100px]")}>
+                    <div className="flex items-center gap-1.5" title={r.id}>
+                      <span className="truncate font-mono text-[12.5px] font-semibold text-[var(--text-heading)]">{r.id}</span>
                       {r.recurring && (
                         <span title={t("Recurring route")} className="inline-flex flex-shrink-0 text-[var(--status-violet-fg)]">
                           <Repeat className="size-[11px]" strokeWidth={2.6} />

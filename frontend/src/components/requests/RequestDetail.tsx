@@ -2,8 +2,11 @@ import { ArrowLeft, ArrowRight, Repeat, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { ageText, cargoCategoryColor, requestPriorityMeta, requestStatusMeta, statusDotFor, statusLabelFor } from "@/lib/request-utils"
+import { cargoCategoryColor as cargoTagColor } from "@/lib/transport-request-utils"
+import { vehicleTypeLabels } from "@/lib/client-utils"
 import type { ApiRequestDetail } from "@/services/requestService"
 import type { TransportRequest } from "@/types/request"
+import type { VehicleType } from "@/types/vehicle"
 
 interface RequestDetailProps {
   request: TransportRequest
@@ -48,7 +51,7 @@ export function RequestDetail({ request: r, detail, detailLoading, onClose, onFi
         [t("Special handling notes"), detail.specialNotes || "—"],
         [t("Delivery"), detail.deliveryMode === "fixed" ? formatDT(detail.deliveryDT) : detail.deliveryWindow || "—"],
         [t("Budget"), detail.budget != null ? `₹${detail.budget.toLocaleString("en-IN")}` : "—"],
-        [t("Preferred vehicle type"), detail.prefVehicleType || "—"],
+        [t("Preferred vehicle type"), detail.prefVehicleType ? t(vehicleTypeLabels[detail.prefVehicleType as VehicleType]) : "—"],
         [t("Preferred / excluded driver"), detail.prefDriverName || "—"],
         [t("Recurring"), detail.recurring ? `${tc("yes")} · ${detail.frequency ?? "—"}` : tc("no")],
         [t("Created"), formatDT(detail.createdAt)],
@@ -162,13 +165,34 @@ export function RequestDetail({ request: r, detail, detailLoading, onClose, onFi
         {detailLoading && !detail ? (
           <div className="mt-6 border-t border-[var(--border-subtle)] pt-5 text-[13px] text-[var(--text-subtle)]">{t("Loading more details…")}</div>
         ) : detail ? (
-          <div className="mt-6 grid grid-cols-1 gap-x-3.5 gap-y-[18px] border-t border-[var(--border-subtle)] pt-5 sm:grid-cols-2">
-            {detailFacts.map(([label, value]) => (
-              <div key={label}>
-                <div className="text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{label}</div>
-                <div className="mt-0.5 text-[13.5px] font-semibold break-words text-[var(--text-body)]">{value}</div>
+          <div className="mt-6 border-t border-[var(--border-subtle)] pt-5">
+            {detail.categories.length > 0 && (
+              <div className="mb-[18px]">
+                <div className="mb-1.5 text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{t("Cargo category")}</div>
+                <div className="flex flex-wrap gap-[7px]">
+                  {detail.categories.map((tag) => {
+                    const cct = cargoTagColor(tag)
+                    return (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center rounded-full px-[11px] py-[5px] text-[12px] font-bold"
+                        style={{ background: cct.bg, color: cct.color }}
+                      >
+                        {t(tag)}
+                      </span>
+                    )
+                  })}
+                </div>
               </div>
-            ))}
+            )}
+            <div className="grid grid-cols-1 gap-x-3.5 gap-y-[18px] sm:grid-cols-2">
+              {detailFacts.map(([label, value]) => (
+                <div key={label}>
+                  <div className="text-[10px] font-bold tracking-[.05em] text-[var(--text-subtle)] uppercase">{label}</div>
+                  <div className="mt-0.5 text-[13.5px] font-semibold break-words text-[var(--text-body)]">{value}</div>
+                </div>
+              ))}
+            </div>
           </div>
         ) : null}
       </div>
