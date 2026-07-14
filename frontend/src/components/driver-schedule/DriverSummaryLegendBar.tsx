@@ -39,7 +39,7 @@ export function DriverSummaryLegendBar({ summary }: DriverSummaryLegendBarProps)
   ]
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3">
+    <div className="flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3">
       <div className="flex flex-wrap items-center gap-3.5">
         <span className="text-[10.5px] font-bold tracking-[.06em] text-[var(--text-subtle)] uppercase">{t("Legend")}</span>
         {legend.map((l) => (
@@ -51,9 +51,9 @@ export function DriverSummaryLegendBar({ summary }: DriverSummaryLegendBarProps)
           </div>
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4 border-t border-[var(--border-subtle)] pt-3">
         {items.map((s, i) => (
-          <div key={s.label} className={`flex flex-col items-end gap-px ${i > 0 ? "border-l border-[var(--border-subtle)] pl-4" : ""}`}>
+          <div key={s.label} className={`flex flex-col items-start gap-px ${i > 0 ? "border-l border-[var(--border-subtle)] pl-4" : ""}`}>
             <span className="font-mono text-[19px] leading-none font-semibold" style={{ color: summaryColors[s.label] }}>
               {s.value}
             </span>
