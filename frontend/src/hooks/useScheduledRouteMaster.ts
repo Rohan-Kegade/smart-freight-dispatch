@@ -106,6 +106,7 @@ export function useScheduledRouteMaster() {
   const [fPattern, setFPattern] = useState<RecurrencePattern | "all">("all")
   const [fClientId, setFClientId] = useState("all")
   const [fVehicleType, setFVehicleType] = useState<VehicleType | "all">("all")
+  const [sel, setSel] = useState<Record<string, boolean>>({})
   const [page, setPage] = useState(1)
 
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -180,6 +181,35 @@ export function useScheduledRouteMaster() {
   const prevPage = useCallback(() => setPage((p) => Math.max(1, p - 1)), [])
   const nextPage = useCallback(() => setPage((p) => Math.min(totalPages, p + 1)), [totalPages])
   const goToPage = useCallback((p: number) => setPage(p), [])
+
+  const selCount = Object.keys(sel).length
+  const allSelected = filteredCount > 0 && filtered.every((r) => sel[r.id])
+
+  const toggleSelect = useCallback((id: string) => {
+    setSel((s) => {
+      const next = { ...s }
+      if (next[id]) delete next[id]
+      else next[id] = true
+      return next
+    })
+  }, [])
+
+  const toggleSelectAll = useCallback(() => {
+    setSel((s) => {
+      const allCurrentlySelected = filteredCount > 0 && filtered.every((r) => s[r.id])
+      const next = { ...s }
+      if (allCurrentlySelected) {
+        filtered.forEach((r) => delete next[r.id])
+      } else {
+        filtered.forEach((r) => {
+          next[r.id] = true
+        })
+      }
+      return next
+    })
+  }, [filtered, filteredCount])
+
+  const clearSelection = useCallback(() => setSel({}), [])
 
   const openRoute = useCallback(
     (r: ScheduledRoute) => {
@@ -275,6 +305,55 @@ export function useScheduledRouteMaster() {
       }
     },
     [showToast, t]
+  )
+
+  /** Uses allSettled rather than all — a guard rejecting one route must not hide the others'
+   *  already-applied backend updates behind a single thrown error. Routes that failed stay
+   *  selected so the user can see which ones need attention. */
+  const bulkApply = useCallback(
+    async (action: (id: string) => Promise<ScheduledRoute>, successMsg: (count: number) => string) => {
+      const ids = Object.keys(sel)
+      const results = await Promise.allSettled(ids.map((id) => action(id)))
+      const succeeded = results.filter((r): r is PromiseFulfilledResult<ScheduledRoute> => r.status === "fulfilled").map((r) => r.value)
+      const failed = results.filter((r): r is PromiseRejectedResult => r.status === "rejected")
+
+      const byId = new Map(succeeded.map((r) => [r.id, r]))
+      setRoutes((rs) => rs.map((r) => byId.get(r.id) ?? r))
+      setSel((s) => {
+        const next = { ...s }
+        for (const r of succeeded) delete next[r.id]
+        return next
+      })
+
+      if (failed.length === 0) {
+        showToast(successMsg(succeeded.length))
+      } else if (succeeded.length === 0) {
+        showToast(errorMessage(failed[0].reason))
+      } else {
+        showToast(t("✓ {{ok}} updated — {{failCount}} failed: {{reason}}", { ok: succeeded.length, failCount: failed.length, reason: errorMessage(failed[0].reason) }))
+      }
+    },
+    [sel, showToast, t]
+  )
+  const bulkPause = useCallback(
+    () => bulkApply(pauseRoute, (count) => t("⏸ {{count}} routes paused", { count })),
+    [bulkApply, t]
+  )
+  const bulkEnd = useCallback(
+    () => bulkApply(endRoute, (count) => t("■ {{count}} routes ended", { count })),
+    [bulkApply, t]
+  )
+  const bulkReactivate = useCallback(
+    () => bulkApply((id) => updateRoute(id, { status: "active" }), (count) => t("▸ {{count}} routes reactivated", { count })),
+    [bulkApply, t]
+  )
+  const bulkExport = useCallback(
+    (format: ExportFormat) => {
+      const rows = routes.filter((r) => sel[r.id]).map((r) => routeToCsvRow(r, clientById, vehicleById, driverById, nextOccurrenceById))
+      exportRows("scheduled-routes", format, rows)
+      showToast(t("⬇ Exported {{count}} scheduled routes", { count: selCount }))
+    },
+    [routes, sel, selCount, clientById, vehicleById, driverById, nextOccurrenceById, showToast, t]
   )
 
   const addRouteException = useCallback(
@@ -381,6 +460,17 @@ export function useScheduledRouteMaster() {
     nextPage,
     goToPage,
     nextOccurrenceById,
+
+    sel,
+    selCount,
+    allSelected,
+    toggleSelect,
+    toggleSelectAll,
+    clearSelection,
+    bulkPause,
+    bulkEnd,
+    bulkReactivate,
+    bulkExport,
 
     drawerOpen,
     activeTab,

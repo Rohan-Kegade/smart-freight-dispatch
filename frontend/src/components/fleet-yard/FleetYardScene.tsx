@@ -334,7 +334,10 @@ export function FleetYardScene({ fy }: FleetYardSceneProps) {
     <div className="relative h-full w-full">
       <svg
         ref={fy.svgRef}
-        viewBox={`0 0 ${SCENE_VIEWBOX.width} ${SCENE_VIEWBOX.height}`}
+        // Crops the blank ground margin the full 0,0 origin would otherwise leave above/left of the
+        // maintenance bay (the topmost-leftmost drawn panel) — the position math in useFleetYard and
+        // the panel/grid constants below are untouched, only the visible window onto the canvas shrinks.
+        viewBox={`70 45 ${SCENE_VIEWBOX.width - 70} ${SCENE_VIEWBOX.height - 45}`}
         className="block h-full w-full touch-none select-none overflow-hidden rounded-[16px] border border-[var(--border-subtle)] bg-[var(--surface-page)] shadow-[inset_0_8px_22px_rgba(0,0,0,.08)]"
         preserveAspectRatio="xMidYMid meet"
         onPointerDown={() => fy.closePopover()}

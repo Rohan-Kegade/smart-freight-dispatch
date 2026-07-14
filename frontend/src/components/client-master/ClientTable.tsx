@@ -7,6 +7,10 @@ import type { Client, ClientStats } from "@/types/client"
 interface ClientTableProps {
   clients: Client[]
   statsById: Map<string, ClientStats>
+  sel: Record<string, boolean>
+  allSelected: boolean
+  onToggleSelectAll: () => void
+  onToggleSelect: (id: string) => void
   onRowClick: (c: Client) => void
   onViewClick: (c: Client) => void
   onToggleActive: (c: Client) => void
@@ -16,7 +20,18 @@ interface ClientTableProps {
 const th = "px-3.5 py-[11px] text-left text-[11px] font-bold tracking-[.04em] whitespace-nowrap text-[var(--text-subtle)] uppercase"
 const td = "px-3.5 py-[11px] align-middle"
 
-export function ClientTable({ clients, statsById, onRowClick, onViewClick, onToggleActive, isColumnVisible }: ClientTableProps) {
+export function ClientTable({
+  clients,
+  statsById,
+  sel,
+  allSelected,
+  onToggleSelectAll,
+  onToggleSelect,
+  onRowClick,
+  onViewClick,
+  onToggleActive,
+  isColumnVisible,
+}: ClientTableProps) {
   const { t } = useTranslation("clients")
   const { t: tCommon } = useTranslation("common")
   if (clients.length === 0) {
@@ -34,6 +49,14 @@ export function ClientTable({ clients, statsById, onRowClick, onViewClick, onTog
         <table className="w-full min-w-[1080px] border-collapse">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
+              <th className="w-5 py-[11px] pr-2 pl-4">
+                <input
+                  type="checkbox"
+                  checked={allSelected}
+                  onChange={onToggleSelectAll}
+                  className="size-[15px] cursor-pointer accent-[#2563eb]"
+                />
+              </th>
               <th className={th}>{t("Company")}</th>
               {isColumnVisible("type") && <th className={th}>{t("Type")}</th>}
               {isColumnVisible("primaryContact") && <th className={th}>{t("Primary Contact")}</th>}
@@ -46,8 +69,22 @@ export function ClientTable({ clients, statsById, onRowClick, onViewClick, onTog
           <tbody>
             {clients.map((c) => {
               const stats = statsById.get(c.id)
+              const selected = !!sel[c.id]
               return (
-                <tr key={c.id} onClick={() => onViewClick(c)} className="cursor-pointer border-b border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-sidebar)]">
+                <tr
+                  key={c.id}
+                  onClick={() => onViewClick(c)}
+                  className="cursor-pointer border-b border-[var(--border-subtle)] hover:bg-[var(--surface-sidebar)]"
+                  style={{ background: selected ? "var(--status-blue-bg)" : "var(--surface-card)" }}
+                >
+                  <td className={`${td} pr-2 pl-4`} onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      checked={selected}
+                      onChange={() => onToggleSelect(c.id)}
+                      className="size-[15px] cursor-pointer accent-[#2563eb]"
+                    />
+                  </td>
                   <td className={td}>
                     <div className="text-[13px] font-semibold text-[var(--text-heading)]">{c.companyName}</div>
                     <div className="mt-px text-[11px] text-[var(--text-subtle)]">{c.gstin || t("No GSTIN on file")}</div>

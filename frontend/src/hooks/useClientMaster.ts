@@ -74,6 +74,7 @@ export function useClientMaster() {
   const [search, setSearchState] = useState("")
   const [fType, setFType] = useState<ClientType | "all">("all")
   const [fStatus, setFStatus] = useState<ClientStatus | "all">("all")
+  const [sel, setSel] = useState<Record<string, boolean>>({})
   const [page, setPage] = useState(1)
 
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -135,6 +136,35 @@ export function useClientMaster() {
   const nextPage = useCallback(() => setPage((p) => Math.min(totalPages, p + 1)), [totalPages])
   const goToPage = useCallback((p: number) => setPage(p), [])
 
+  const selCount = Object.keys(sel).length
+  const allSelected = filteredCount > 0 && filtered.every((c) => sel[c.id])
+
+  const toggleSelect = useCallback((id: string) => {
+    setSel((s) => {
+      const next = { ...s }
+      if (next[id]) delete next[id]
+      else next[id] = true
+      return next
+    })
+  }, [])
+
+  const toggleSelectAll = useCallback(() => {
+    setSel((s) => {
+      const allCurrentlySelected = filteredCount > 0 && filtered.every((c) => s[c.id])
+      const next = { ...s }
+      if (allCurrentlySelected) {
+        filtered.forEach((c) => delete next[c.id])
+      } else {
+        filtered.forEach((c) => {
+          next[c.id] = true
+        })
+      }
+      return next
+    })
+  }, [filtered, filteredCount])
+
+  const clearSelection = useCallback(() => setSel({}), [])
+
   const openClient = useCallback(
     (c: Client) => {
       setSelectedClient(c)
@@ -195,6 +225,42 @@ export function useClientMaster() {
     [showToast, t]
   )
 
+  /** Uses allSettled rather than all — a guard rejecting one client must not hide the others'
+   *  already-applied backend updates behind a single thrown error. Clients that failed stay
+   *  selected so the user can see which ones need attention. */
+  const bulkSetStatus = useCallback(
+    async (status: ClientStatus, label: string) => {
+      const ids = Object.keys(sel)
+      const results = await Promise.allSettled(ids.map((id) => setClientStatus(id, status)))
+      const succeeded = results.filter((r): r is PromiseFulfilledResult<Client> => r.status === "fulfilled").map((r) => r.value)
+      const failed = results.filter((r): r is PromiseRejectedResult => r.status === "rejected")
+
+      const byId = new Map(succeeded.map((c) => [c.id, c]))
+      setClients((cs) => cs.map((c) => byId.get(c.id) ?? c))
+      setSel((s) => {
+        const next = { ...s }
+        for (const c of succeeded) delete next[c.id]
+        return next
+      })
+
+      if (failed.length === 0) {
+        showToast(t("✓ {{count}} clients set to {{label}}", { count: succeeded.length, label }))
+      } else if (succeeded.length === 0) {
+        showToast(errorMessage(failed[0].reason))
+      } else {
+        showToast(t("✓ {{ok}} set to {{label}} — {{failCount}} failed: {{reason}}", { ok: succeeded.length, label, failCount: failed.length, reason: errorMessage(failed[0].reason) }))
+      }
+    },
+    [sel, showToast, t]
+  )
+  const bulkExport = useCallback(
+    (format: ExportFormat) => {
+      exportRows("clients", format, clients.filter((c) => sel[c.id]).map(clientToCsvRow))
+      showToast(t("⬇ Exported {{count}} clients", { count: selCount }))
+    },
+    [clients, sel, selCount, showToast, t]
+  )
+
   const openAddModal = useCallback(() => setAddModalOpen(true), [])
   const closeAddModal = useCallback(() => setAddModalOpen(false), [])
   const onClientCreated = useCallback(
@@ -244,6 +310,15 @@ export function useClientMaster() {
     nextPage,
     goToPage,
     statsById,
+
+    sel,
+    selCount,
+    allSelected,
+    toggleSelect,
+    toggleSelectAll,
+    clearSelection,
+    bulkSetStatus,
+    bulkExport,
 
     drawerOpen,
     activeTab,

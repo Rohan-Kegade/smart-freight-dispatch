@@ -3,6 +3,7 @@ import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { ScheduledRouteTopBar } from "@/components/scheduled-route/ScheduledRouteTopBar"
 import { FilterRow } from "@/components/scheduled-route/FilterRow"
+import { BulkActionBar } from "@/components/scheduled-route/BulkActionBar"
 import { ScheduledRouteTable } from "@/components/scheduled-route/ScheduledRouteTable"
 import { Pagination } from "@/components/vehicle-master/Pagination"
 import { ScheduledRouteDrawer } from "@/components/scheduled-route/ScheduledRouteDrawer"
@@ -89,12 +90,27 @@ export function ScheduledRouteMaster() {
                 <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{sm.error}</div>
               ) : (
                 <>
+                  {sm.selCount > 0 && (
+                    <BulkActionBar
+                      selCount={sm.selCount}
+                      onPause={sm.bulkPause}
+                      onReactivate={sm.bulkReactivate}
+                      onEnd={sm.bulkEnd}
+                      onExport={sm.bulkExport}
+                      onClear={sm.clearSelection}
+                    />
+                  )}
+
                   <ScheduledRouteTable
                     routes={sm.pageItems}
                     clientById={sm.clientById}
                     vehicleById={sm.vehicleById}
                     driverById={sm.driverById}
                     nextOccurrenceById={sm.nextOccurrenceById}
+                    sel={sm.sel}
+                    allSelected={sm.allSelected}
+                    onToggleSelectAll={sm.toggleSelectAll}
+                    onToggleSelect={sm.toggleSelect}
                     onRowClick={sm.openRoute}
                     onViewClick={sm.openRouteView}
                     onPause={sm.pause}
