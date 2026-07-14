@@ -1,6 +1,7 @@
 import { MapPin } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
+import { DateTimePicker } from "@/components/shell/DateTimePicker"
 import { FieldLabel } from "@/components/transport-request/FieldLabel"
 import { fieldStateClass, priorityMeta } from "@/lib/transport-request-utils"
 import type { UseTransportRequest } from "@/hooks/useTransportRequest"
@@ -64,14 +65,10 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
 
         <div>
           <FieldLabel label={t("Requested pickup date & time")} required aiFilled={!!ai.pickupDT} needsVerify={!!verify.pickupDT} />
-          <input
-            type="datetime-local"
+          <DateTimePicker
             value={form.pickupDT}
-            onChange={(e) => tr.setField("pickupDT", e.target.value)}
-            className={cn(
-              "w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none",
-              fieldStateClass(attempted && errors.pickupDT ? "error" : verify.pickupDT ? "verify" : ai.pickupDT ? "ai" : "normal")
-            )}
+            onChange={(v) => tr.setField("pickupDT", v)}
+            className={fieldStateClass(attempted && errors.pickupDT ? "error" : verify.pickupDT ? "verify" : ai.pickupDT ? "ai" : "normal")}
           />
           {attempted && errors.pickupDT && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.pickupDT)}</div>}
         </div>
@@ -94,11 +91,10 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
               </button>
             </div>
             {delFixed ? (
-              <input
-                type="datetime-local"
+              <DateTimePicker
                 value={form.deliveryDT}
-                onChange={(e) => tr.setField("deliveryDT", e.target.value)}
-                className={cn("w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none", fieldStateClass(verify.deliveryDT ? "verify" : "normal"))}
+                onChange={(v) => tr.setField("deliveryDT", v)}
+                className={fieldStateClass(verify.deliveryDT ? "verify" : "normal")}
               />
             ) : (
               <input

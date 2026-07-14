@@ -6,7 +6,6 @@ import { getClientById, getClientRate, getClients } from "@/services/clientServi
 import { clientTypeMeta } from "@/lib/client-utils"
 import {
   createRequest,
-  deleteRequest,
   getRequest,
   mapFormToRequestPayload,
   mapRequestDetailToForm,
@@ -46,9 +45,7 @@ export function useTransportRequest() {
   const [verify, setVerify] = useState<FieldFlags>({})
   const [clientFocus, setClientFocus] = useState(false)
   const [advancedOpen, setAdvancedOpen] = useState(false)
-  const [savedCount, setSavedCount] = useState(0)
   const [toast, setToast] = useState("")
-  const [toastAction, setToastAction] = useState("")
 
   const [clients, setClients] = useState<Client[]>([])
   const [selectedClient, setSelectedClient] = useState<Client | null>(null)
@@ -59,7 +56,6 @@ export function useTransportRequest() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const audioChunksRef = useRef<Blob[]>([])
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const undoSnapshot = useRef<{ form: RequestForm; savedId: string } | null>(null)
   // Tracks the backend row for the request currently being edited on this page — first save
   // POSTs, subsequent saves on the same in-progress form PUT instead of creating duplicates.
   // Pre-seeded from the route param on the Edit page, so every save there PUTs from the start.
@@ -117,14 +113,10 @@ export function useTransportRequest() {
     }
   }, [])
 
-  const showToast = useCallback((message: string, action?: string) => {
+  const showToast = useCallback((message: string) => {
     if (toastTimer.current) clearTimeout(toastTimer.current)
     setToast(message)
-    setToastAction(action || "")
-    toastTimer.current = setTimeout(() => {
-      setToast("")
-      setToastAction("")
-    }, 4200)
+    toastTimer.current = setTimeout(() => setToast(""), 4200)
   }, [])
 
   const setField = useCallback(<K extends keyof RequestForm>(key: K, value: RequestForm[K]) => {
@@ -163,19 +155,6 @@ export function useTransportRequest() {
   const setFrequency = useCallback((f: RequestFrequency) => setField("frequency", f), [setField])
   const toggleAdvanced = useCallback(() => setAdvancedOpen((v) => !v), [])
   const toggleRecurring = useCallback(() => setForm((f) => ({ ...f, recurring: !f.recurring })), [])
-
-  const clearForm = useCallback(() => {
-    setForm(blankRequestForm())
-    setAi({})
-    setVerify({})
-    setParsed(false)
-    setParsing(false)
-    setAiTextState("")
-    setShowOriginal(false)
-    setAdvancedOpen(false)
-    setSelectedClient(null)
-    setAttempted(false)
-  }, [])
 
   const onParse = useCallback(async () => {
     if (!aiText.trim()) {
@@ -416,12 +395,12 @@ export function useTransportRequest() {
     try {
       const saved = await persistRequest("draft")
       if (!saved) return
-      if (isEditing) {
-        showToast(t("📝 Request {{id}} updated and kept as draft", { id: shortId(saved.id) }))
-        navigate("/requests")
-      } else {
-        showToast(t("📝 Draft saved — request {{id}} kept as draft", { id: shortId(saved.id) }))
-      }
+      showToast(
+        isEditing
+          ? t("📝 Request {{id}} updated and kept as draft", { id: shortId(saved.id) })
+          : t("📝 Draft saved — request {{id}} kept as draft", { id: shortId(saved.id) })
+      )
+      navigate("/requests")
     } catch (err) {
       showToast(`⚠ ${errorMessage(err)}`)
     } finally {
@@ -434,22 +413,14 @@ export function useTransportRequest() {
     try {
       const saved = await persistRequest("pending")
       if (!saved) return
-      if (isEditing) {
-        showToast(t("Request {{id}} updated", { id: shortId(saved.id) }))
-        navigate("/requests")
-        return
-      }
-      undoSnapshot.current = { form, savedId: saved.id }
-      savedRequestId.current = null
-      setSavedCount((c) => c + 1)
-      clearForm()
-      showToast(t("Request {{id}} saved as Pending Match. Ready for next request.", { id: shortId(saved.id) }), t("Undo"))
+      showToast(isEditing ? t("Request {{id}} updated", { id: shortId(saved.id) }) : t("Request {{id}} saved as Pending Match", { id: shortId(saved.id) }))
+      navigate("/requests")
     } catch (err) {
       showToast(`⚠ ${errorMessage(err)}`)
     } finally {
       setSaving(false)
     }
-  }, [persistRequest, isEditing, navigate, form, clearForm, showToast, t])
+  }, [persistRequest, isEditing, navigate, showToast, t])
 
   const onSaveMatch = useCallback(async () => {
     setSaving(true)
@@ -466,23 +437,6 @@ export function useTransportRequest() {
   }, [persistRequest, showToast, navigate, t])
 
   const onViewAll = useCallback(() => navigate("/requests"), [navigate])
-
-  const onToastAction = useCallback(() => {
-    if (toastAction === t("Undo") && undoSnapshot.current) {
-      const { form: restoredForm, savedId } = undoSnapshot.current
-      setForm(restoredForm)
-      setSavedCount((c) => Math.max(0, c - 1))
-      setMode("manual")
-      setToast("")
-      setToastAction("")
-      deleteRequest(savedId).catch(() => undefined)
-      showToast(t("↩ Request restored"))
-    } else if (toastAction === "Cancel") {
-      showToast(t("✖ Redirect cancelled"))
-    } else {
-      showToast(t("▸ Opening…"))
-    }
-  }, [toastAction, showToast, t])
 
   const filledCount = Object.keys(ai).length
   const verifyCount = Object.keys(verify).length
@@ -542,11 +496,8 @@ export function useTransportRequest() {
     closeQuickAdd,
     onQuickAddCreated,
 
-    savedCount,
     saving,
     toast,
-    toastAction,
-    onToastAction,
     showToast,
     onSaveDraft,
     onSaveLater,

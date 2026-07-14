@@ -33,7 +33,7 @@ export function NewTransportRequest() {
       />
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <RequestTopBar savedCount={tr.savedCount} onToggleNav={toggleNav} onViewAll={tr.onViewAll} isEditing={tr.isEditing} />
+        <RequestTopBar onToggleNav={toggleNav} isEditing={tr.isEditing} />
         {!tr.isEditing && <ModeTabs mode={tr.mode} onModeChange={tr.setMode} />}
 
         <div className="flex w-full max-w-[940px] flex-1 flex-col gap-4 self-center p-4 pb-6 sm:p-5 sm:px-6 sm:pb-[30px]">
@@ -78,9 +78,8 @@ export function NewTransportRequest() {
         </div>
 
         <ActionBar
-          savedCount={tr.savedCount}
           saving={tr.saving || tr.initializing}
-          onViewAll={tr.onViewAll}
+          onCancel={tr.onViewAll}
           onSaveDraft={tr.onSaveDraft}
           onSaveLater={tr.onSaveLater}
           onSaveMatch={tr.onSaveMatch}
@@ -88,7 +87,7 @@ export function NewTransportRequest() {
       </main>
 
       <AddClientModal open={tr.quickAddOpen} initialCompanyName={tr.form.clientName} onClose={tr.closeQuickAdd} onCreated={tr.onQuickAddCreated} />
-      <Toast message={tr.toast} actionLabel={tr.toastAction} onAction={tr.onToastAction} />
+      <Toast message={tr.toast} />
     </div>
   )
 }
