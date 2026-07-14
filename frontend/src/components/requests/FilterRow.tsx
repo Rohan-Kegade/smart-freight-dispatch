@@ -1,5 +1,7 @@
 import { ChevronDown, X } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { ColumnPicker } from "@/components/shell/ColumnPicker"
+import type { ColumnDef } from "@/hooks/useColumnVisibility"
 import type { CargoCategory, RequestDateFilter, RequestPriority, RequestTypeFilter } from "@/types/request"
 
 interface FilterRowProps {
@@ -13,6 +15,10 @@ interface FilterRowProps {
   onFType: (value: RequestTypeFilter) => void
   hasActiveFilters: boolean
   onClearFilters: () => void
+  columns: ColumnDef[]
+  isColumnVisible: (key: string) => boolean
+  onToggleColumn: (key: string) => void
+  onResetColumns: () => void
 }
 
 function FilterSelect<T extends string>({
@@ -54,6 +60,10 @@ export function FilterRow({
   onFType,
   hasActiveFilters,
   onClearFilters,
+  columns,
+  isColumnVisible,
+  onToggleColumn,
+  onResetColumns,
 }: FilterRowProps) {
   const { t: tc } = useTranslation("common")
   return (
@@ -106,6 +116,10 @@ export function FilterRow({
           {tc("clearFilters")}
         </button>
       )}
+
+      <div className="flex-1" />
+
+      <ColumnPicker columns={columns} isVisible={isColumnVisible} onToggle={onToggleColumn} onReset={onResetColumns} />
     </div>
   )
 }
