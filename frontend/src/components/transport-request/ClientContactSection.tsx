@@ -10,7 +10,7 @@ interface ClientContactSectionProps {
 }
 
 export function ClientContactSection({ tr }: ClientContactSectionProps) {
-  const { form, ai, verify } = tr
+  const { form, ai, verify, errors, attempted } = tr
   const { t } = useTranslation("requests")
 
   return (
@@ -25,7 +25,7 @@ export function ClientContactSection({ tr }: ClientContactSectionProps) {
 
       <div className="mt-1 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <div className="col-span-full">
-          <FieldLabel label={t("Client company name")} aiFilled={!!ai.clientName} />
+          <FieldLabel label={t("Client company name")} required aiFilled={!!ai.clientName} />
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-[11px] size-4 -translate-y-1/2 text-[var(--text-subtle)]" strokeWidth={2} />
             <input
@@ -36,7 +36,7 @@ export function ClientContactSection({ tr }: ClientContactSectionProps) {
               placeholder={t("Search Client Master…")}
               className={cn(
                 "w-full rounded-[10px] border py-2.5 pr-3 pl-9 text-[13.5px] text-[var(--text-heading)] outline-none",
-                fieldStateClass(verify.clientName ? "verify" : ai.clientName ? "ai" : "normal")
+                fieldStateClass(attempted && errors.clientName ? "error" : verify.clientName ? "verify" : ai.clientName ? "ai" : "normal")
               )}
             />
             {tr.showClientDrop && (
@@ -71,26 +71,35 @@ export function ClientContactSection({ tr }: ClientContactSectionProps) {
               </div>
             )}
           </div>
+          {attempted && errors.clientName && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.clientName)}</div>}
         </div>
 
         <div>
-          <FieldLabel label={t("Contact person")} aiFilled={!!ai.contactPerson} />
+          <FieldLabel label={t("Contact person")} required aiFilled={!!ai.contactPerson} />
           <input
             value={form.contactPerson}
             onChange={(e) => tr.setField("contactPerson", e.target.value)}
             placeholder={t("Full name")}
-            className={cn("w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none", fieldStateClass(ai.contactPerson ? "ai" : "normal"))}
+            className={cn(
+              "w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none",
+              fieldStateClass(attempted && errors.contactPerson ? "error" : ai.contactPerson ? "ai" : "normal")
+            )}
           />
+          {attempted && errors.contactPerson && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.contactPerson)}</div>}
         </div>
 
         <div>
-          <FieldLabel label={t("Phone number")} aiFilled={!!ai.phone} />
+          <FieldLabel label={t("Phone number")} required aiFilled={!!ai.phone} />
           <input
             value={form.phone}
             onChange={(e) => tr.setField("phone", e.target.value)}
             placeholder="+91 ‥‥‥"
-            className={cn("w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none", fieldStateClass(ai.phone ? "ai" : "normal"))}
+            className={cn(
+              "w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none",
+              fieldStateClass(attempted && errors.phone ? "error" : ai.phone ? "ai" : "normal")
+            )}
           />
+          {attempted && errors.phone && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.phone)}</div>}
         </div>
       </div>
     </div>

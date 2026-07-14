@@ -45,7 +45,7 @@ export function AddClientModal({ open, initialCompanyName, onClose, onCreated }:
     try {
       const created = await cf.submit()
       if (!created) {
-        setTab(cf.errors.companyName || cf.errors.primaryContactName || cf.errors.primaryContactPhone || cf.errors.primaryContactEmail ? "basic" : "contacts")
+        setTab(cf.errors.companyName || cf.errors.billingAddress || cf.errors.primaryContactName || cf.errors.primaryContactPhone || cf.errors.primaryContactEmail ? "basic" : "contacts")
         return
       }
       onCreated(created)

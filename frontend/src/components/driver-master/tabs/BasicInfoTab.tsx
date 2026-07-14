@@ -85,11 +85,11 @@ export function BasicInfoTab({ form, errors, setFormField }: BasicInfoTabProps) 
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Base Depot")}</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Base Depot *")}</label>
         <select
           value={form.depot}
           onChange={(e) => setFormField("depot", e.target.value)}
-          className={cn(inputClass(false), "appearance-none")}
+          className={cn(inputClass(!!errors.depot), "appearance-none")}
         >
           {depotOptions.map((o) => (
             <option key={o.v} value={o.v}>
@@ -97,6 +97,7 @@ export function BasicInfoTab({ form, errors, setFormField }: BasicInfoTabProps) 
             </option>
           ))}
         </select>
+        {errors.depot && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.depot}</div>}
       </div>
 
       <div>

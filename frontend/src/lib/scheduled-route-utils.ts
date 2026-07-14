@@ -321,6 +321,8 @@ export interface ScheduledRouteFormErrors {
   clientId?: string
   originAddress?: string
   destAddress?: string
+  cargoType?: string
+  weight?: string
   startDate?: string
   endDate?: string
   daysOfWeek?: string
@@ -334,6 +336,8 @@ export function validateScheduledRouteForm(f: ScheduledRouteForm): ScheduledRout
   if (!f.clientId) e.clientId = "Select a client"
   if (!f.originAddress.trim()) e.originAddress = "Origin is required"
   if (!f.destAddress.trim()) e.destAddress = "Destination is required"
+  if (!f.cargoType.trim()) e.cargoType = "Cargo type is required"
+  if (!f.weight || Number(f.weight) <= 0) e.weight = "Enter a weight greater than 0"
   if (!f.startDate) e.startDate = "Start date is required"
   if (f.hasEndDate && f.endDate && f.startDate && f.endDate < f.startDate) e.endDate = "End date must be after the start date"
   if (f.pattern !== "daily" && f.daysOfWeek.length === 0) e.daysOfWeek = "Select at least one day"

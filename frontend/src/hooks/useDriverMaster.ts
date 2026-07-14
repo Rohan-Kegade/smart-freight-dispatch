@@ -63,6 +63,7 @@ export interface FormErrors {
   name?: string
   empId?: string
   phone?: string
+  depot?: string
   licenseExpiry?: string
   classes?: string
 }
@@ -72,6 +73,7 @@ function validateForm(f: DriverForm, t: (key: string) => string): FormErrors {
   if (!f.name.trim()) e.name = t("Driver name is required")
   if (!f.empId.trim()) e.empId = t("Employee ID is required")
   if (!f.phone.trim()) e.phone = t("Phone number is required")
+  if (!f.depot.trim()) e.depot = t("Base depot is required")
   if (!f.licenseExpiry) e.licenseExpiry = t("License expiry is required")
   if (!f.classes.length) e.classes = t("Select at least one license class")
   return e
@@ -350,7 +352,7 @@ export function useDriverMaster() {
   const saveForm = useCallback(async () => {
     const errs = validateForm(form, t)
     if (Object.keys(errs).length > 0) {
-      setActiveTab(errs.name || errs.empId || errs.phone ? "basic" : "license")
+      setActiveTab(errs.name || errs.empId || errs.phone || errs.depot ? "basic" : "license")
       showToast(t("⚠ Please fix the highlighted fields"))
       return
     }

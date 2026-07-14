@@ -138,6 +138,7 @@ export interface ClientFormErrors {
   primaryContactName?: string
   primaryContactPhone?: string
   primaryContactEmail?: string
+  billingAddress?: string
   gstin?: string
   contractDates?: string
 }
@@ -149,6 +150,7 @@ export function validateClientForm(f: ClientForm): ClientFormErrors {
   if (!f.primaryContact.phone.trim()) e.primaryContactPhone = "Phone number is required"
   else if (!isValidPhone(f.primaryContact.phone)) e.primaryContactPhone = "Enter a valid phone number"
   if (f.primaryContact.email && !isValidEmail(f.primaryContact.email)) e.primaryContactEmail = "Enter a valid email address"
+  if (!f.billingAddress.trim()) e.billingAddress = "Billing address is required"
   if (f.gstin && !/^[0-9A-Z]{15}$/.test(f.gstin.trim())) e.gstin = "GSTIN should be 15 characters"
   if (f.clientType === "contracted" && f.hasContract && f.contractStartDate && f.contractEndDate && f.contractEndDate < f.contractStartDate) {
     e.contractDates = "Contract end date must be after the start date"

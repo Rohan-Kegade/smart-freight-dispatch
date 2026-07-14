@@ -42,4 +42,6 @@ export interface RequestForm {
 
 export type FieldFlags = Partial<Record<keyof RequestForm, boolean>>
 
-export type FieldState = "normal" | "ai" | "verify"
+export type RequestFormErrors = Partial<Record<keyof RequestForm, string>>
+
+export type FieldState = "normal" | "ai" | "verify" | "error"

@@ -16,7 +16,7 @@ const unitBtn = (active: boolean) =>
   )
 
 export function CargoDetailsSection({ tr }: CargoDetailsSectionProps) {
-  const { form, ai, verify } = tr
+  const { form, ai, verify, errors, attempted } = tr
   const { t } = useTranslation("requests")
 
   return (
@@ -31,13 +31,17 @@ export function CargoDetailsSection({ tr }: CargoDetailsSectionProps) {
 
       <div className="mt-1 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <div className="col-span-full">
-          <FieldLabel label={t("Cargo description")} aiFilled={!!ai.cargoDesc} />
+          <FieldLabel label={t("Cargo description")} required aiFilled={!!ai.cargoDesc} />
           <input
             value={form.cargoDesc}
             onChange={(e) => tr.setField("cargoDesc", e.target.value)}
             placeholder={t("e.g. 20 pallets of packaged FMCG goods")}
-            className={cn("w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none", fieldStateClass(ai.cargoDesc ? "ai" : "normal"))}
+            className={cn(
+              "w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none",
+              fieldStateClass(attempted && errors.cargoDesc ? "error" : ai.cargoDesc ? "ai" : "normal")
+            )}
           />
+          {attempted && errors.cargoDesc && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.cargoDesc)}</div>}
         </div>
 
         <div className="col-span-full">
@@ -66,14 +70,17 @@ export function CargoDetailsSection({ tr }: CargoDetailsSectionProps) {
         </div>
 
         <div>
-          <FieldLabel label={t("Weight")} aiFilled={!!ai.weight} />
+          <FieldLabel label={t("Weight")} required aiFilled={!!ai.weight} />
           <div className="flex gap-2">
             <input
               type="number"
               value={form.weight}
               onChange={(e) => tr.setField("weight", e.target.value)}
               placeholder="0"
-              className={cn("w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none", fieldStateClass(ai.weight ? "ai" : "normal"))}
+              className={cn(
+                "w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none",
+                fieldStateClass(attempted && errors.weight ? "error" : ai.weight ? "ai" : "normal")
+              )}
             />
             <div className="flex flex-shrink-0 gap-0.5 rounded-[9px] bg-[var(--border-subtle)] p-[3px]">
               <button onClick={() => tr.setWeightUnit("kg")} className={unitBtn(form.weightUnit === "kg")}>
@@ -84,6 +91,7 @@ export function CargoDetailsSection({ tr }: CargoDetailsSectionProps) {
               </button>
             </div>
           </div>
+          {attempted && errors.weight && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.weight)}</div>}
         </div>
 
         <div>

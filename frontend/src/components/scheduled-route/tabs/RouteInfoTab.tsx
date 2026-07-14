@@ -77,13 +77,15 @@ export function RouteInfoTab({ form, errors, setFormField, toggleCategory, clien
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Cargo Type")}</label>
-        <input value={form.cargoType} onChange={(e) => setFormField("cargoType", e.target.value)} placeholder={t("e.g. Packaged FMCG goods")} className={inputClass(false)} />
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Cargo Type *")}</label>
+        <input value={form.cargoType} onChange={(e) => setFormField("cargoType", e.target.value)} placeholder={t("e.g. Packaged FMCG goods")} className={inputClass(!!errors.cargoType)} />
+        {errors.cargoType && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.cargoType)}</div>}
       </div>
 
       <div>
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Weight (tons)")}</label>
-        <input type="number" value={form.weight} onChange={(e) => setFormField("weight", e.target.value)} placeholder="0" className={inputClass(false)} />
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Weight (tons) *")}</label>
+        <input type="number" value={form.weight} onChange={(e) => setFormField("weight", e.target.value)} placeholder="0" className={inputClass(!!errors.weight)} />
+        {errors.weight && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.weight)}</div>}
       </div>
 
       <div>

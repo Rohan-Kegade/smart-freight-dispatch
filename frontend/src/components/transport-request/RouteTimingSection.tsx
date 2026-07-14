@@ -13,7 +13,7 @@ interface RouteTimingSectionProps {
 const priorities: Priority[] = ["standard", "urgent", "critical"]
 
 export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
-  const { form, ai, verify } = tr
+  const { form, ai, verify, errors, attempted } = tr
   const { t } = useTranslation("requests")
   const delFixed = form.deliveryMode === "fixed"
 
@@ -29,7 +29,7 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
 
       <div className="mt-1 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <div>
-          <FieldLabel label={t("Pickup location")} aiFilled={!!ai.pickup} needsVerify={!!verify.pickup} />
+          <FieldLabel label={t("Pickup location")} required aiFilled={!!ai.pickup} needsVerify={!!verify.pickup} />
           <div className="relative">
             <MapPin className="pointer-events-none absolute top-1/2 left-[11px] size-[15px] -translate-y-1/2 text-[var(--status-green-dot)]" strokeWidth={2} />
             <input
@@ -38,14 +38,15 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
               placeholder={t("Address or hub…")}
               className={cn(
                 "w-full rounded-[10px] border py-2.5 pr-3 pl-9 text-[13.5px] text-[var(--text-heading)] outline-none",
-                fieldStateClass(verify.pickup ? "verify" : ai.pickup ? "ai" : "normal")
+                fieldStateClass(attempted && errors.pickup ? "error" : verify.pickup ? "verify" : ai.pickup ? "ai" : "normal")
               )}
             />
           </div>
+          {attempted && errors.pickup && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.pickup)}</div>}
         </div>
 
         <div>
-          <FieldLabel label={t("Drop location")} aiFilled={!!ai.drop} needsVerify={!!verify.drop} />
+          <FieldLabel label={t("Drop location")} required aiFilled={!!ai.drop} needsVerify={!!verify.drop} />
           <div className="relative">
             <MapPin className="pointer-events-none absolute top-1/2 left-[11px] size-[15px] -translate-y-1/2 text-[var(--status-red-dot)]" strokeWidth={2} />
             <input
@@ -54,23 +55,25 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
               placeholder={t("Address or hub…")}
               className={cn(
                 "w-full rounded-[10px] border py-2.5 pr-3 pl-9 text-[13.5px] text-[var(--text-heading)] outline-none",
-                fieldStateClass(verify.drop ? "verify" : ai.drop ? "ai" : "normal")
+                fieldStateClass(attempted && errors.drop ? "error" : verify.drop ? "verify" : ai.drop ? "ai" : "normal")
               )}
             />
           </div>
+          {attempted && errors.drop && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.drop)}</div>}
         </div>
 
         <div>
-          <FieldLabel label={t("Requested pickup date & time")} aiFilled={!!ai.pickupDT} needsVerify={!!verify.pickupDT} />
+          <FieldLabel label={t("Requested pickup date & time")} required aiFilled={!!ai.pickupDT} needsVerify={!!verify.pickupDT} />
           <input
             type="datetime-local"
             value={form.pickupDT}
             onChange={(e) => tr.setField("pickupDT", e.target.value)}
             className={cn(
               "w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none",
-              fieldStateClass(verify.pickupDT ? "verify" : ai.pickupDT ? "ai" : "normal")
+              fieldStateClass(attempted && errors.pickupDT ? "error" : verify.pickupDT ? "verify" : ai.pickupDT ? "ai" : "normal")
             )}
           />
+          {attempted && errors.pickupDT && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.pickupDT)}</div>}
         </div>
 
         <div>

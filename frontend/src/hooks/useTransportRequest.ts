@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { blankRequestForm } from "@/lib/transport-request-utils"
+import { blankRequestForm, validateRequestForm } from "@/lib/transport-request-utils"
 import { getClientById, getClientRate, getClients } from "@/services/clientService"
 import { clientTypeMeta } from "@/lib/client-utils"
 import {
@@ -53,6 +53,7 @@ export function useTransportRequest() {
   const [clients, setClients] = useState<Client[]>([])
   const [selectedClient, setSelectedClient] = useState<Client | null>(null)
   const [quickAddOpen, setQuickAddOpen] = useState(false)
+  const [attempted, setAttempted] = useState(false)
 
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
@@ -173,6 +174,7 @@ export function useTransportRequest() {
     setShowOriginal(false)
     setAdvancedOpen(false)
     setSelectedClient(null)
+    setAttempted(false)
   }, [])
 
   const onParse = useCallback(async () => {
@@ -388,12 +390,15 @@ export function useTransportRequest() {
 
   const shortId = (id: string) => `REQ-${id.slice(-6).toUpperCase()}`
 
+  const errors = useMemo(() => validateRequestForm(form), [form])
+
   /** POSTs on the first save for this in-progress form, PUTs on every save after that —
    *  avoids creating a duplicate row every time the user hits Save Draft again. */
   const persistRequest = useCallback(
     async (status: "draft" | "pending") => {
-      if (!selectedClient) {
-        showToast(t("⚠ Pick a client from the list (or add a new one) before saving"))
+      setAttempted(true)
+      if (!selectedClient || Object.keys(errors).length > 0) {
+        showToast(t("⚠ Please fix the highlighted fields"))
         return null
       }
       const payload = mapFormToRequestPayload(form, selectedClient.id, status)
@@ -403,7 +408,7 @@ export function useTransportRequest() {
       savedRequestId.current = saved.id
       return saved
     },
-    [form, selectedClient, showToast, t]
+    [form, errors, selectedClient, showToast, t]
   )
 
   const onSaveDraft = useCallback(async () => {
@@ -510,6 +515,8 @@ export function useTransportRequest() {
     form,
     ai,
     verify,
+    errors,
+    attempted,
     setField,
     toggleCategory,
     setWeightUnit,

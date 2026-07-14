@@ -52,13 +52,14 @@ export function BasicInfoTab({ form, errors, setFormField }: BasicInfoTabProps) 
       </div>
 
       <div className="col-span-full">
-        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Billing Address")}</label>
+        <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Billing Address *")}</label>
         <input
           value={form.billingAddress}
           onChange={(e) => setFormField("billingAddress", e.target.value)}
           placeholder={t("Registered / billing address")}
-          className={inputClass(false)}
+          className={inputClass(!!errors.billingAddress)}
         />
+        {errors.billingAddress && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.billingAddress}</div>}
       </div>
 
       <div>

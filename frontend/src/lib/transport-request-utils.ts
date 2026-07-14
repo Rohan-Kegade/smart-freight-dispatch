@@ -1,4 +1,4 @@
-import type { FieldState, Priority, RequestForm } from "@/types/transport-request"
+import type { FieldState, Priority, RequestForm, RequestFormErrors } from "@/types/transport-request"
 import type { TagColor } from "@/types/common"
 
 export function blankRequestForm(): RequestForm {
@@ -72,7 +72,24 @@ export const priorityMeta: Record<Priority, PriorityMeta> = {
 }
 
 export function fieldStateClass(state: FieldState): string {
+  if (state === "error") return "border-[var(--status-red-dot)] bg-[var(--status-red-bg)]"
   if (state === "ai") return "border-[var(--status-violet-fg)] bg-[var(--status-violet-bg)]"
   if (state === "verify") return "border-[var(--status-amber-dot)] bg-[var(--status-amber-bg)]"
   return "border-[var(--border-default)] bg-[var(--surface-card)]"
+}
+
+/** Mirrors the backend's createRequestSchema requiredness — kept in sync so a blocked save here
+ *  never surfaces as a raw 400 instead of a highlighted field. clientName is required indirectly:
+ *  the caller also needs a resolved Client (see selectedClient) before a save can proceed. */
+export function validateRequestForm(f: RequestForm): RequestFormErrors {
+  const e: RequestFormErrors = {}
+  if (!f.clientName.trim()) e.clientName = "Select a client (or add a new one)"
+  if (!f.contactPerson.trim()) e.contactPerson = "Contact person is required"
+  if (!f.phone.trim()) e.phone = "Phone number is required"
+  if (!f.cargoDesc.trim()) e.cargoDesc = "Cargo description is required"
+  if (!f.weight || Number(f.weight) <= 0) e.weight = "Enter a weight greater than 0"
+  if (!f.pickup.trim()) e.pickup = "Pickup location is required"
+  if (!f.drop.trim()) e.drop = "Drop location is required"
+  if (!f.pickupDT) e.pickupDT = "Requested pickup date & time is required"
+  return e
 }

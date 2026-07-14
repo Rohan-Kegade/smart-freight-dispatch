@@ -97,6 +97,7 @@ export interface FormErrors {
   regNo?: string
   type?: string
   year?: string
+  location?: string
   maxWeight?: string
   maxVolume?: string
   insExpiry?: string
@@ -106,7 +107,8 @@ function validateForm(f: VehicleForm, t: (key: string) => string): FormErrors {
   const e: FormErrors = {}
   if (!f.regNo.trim()) e.regNo = t("Registration number is required")
   if (!f.type) e.type = t("Select a type")
-  if (f.year !== "" && (isNaN(+f.year) || +f.year < 1990 || +f.year > 2027)) e.year = t("Enter a year 1990–2027")
+  if (f.year === "" || isNaN(+f.year) || +f.year < 1990 || +f.year > 2027) e.year = t("Enter a year 1990–2027")
+  if (!f.location.trim()) e.location = t("Base depot is required")
   if (f.maxWeight === "" || isNaN(+f.maxWeight) || +f.maxWeight <= 0) e.maxWeight = t("Enter capacity in tons (> 0)")
   if (f.maxVolume !== "" && (isNaN(+f.maxVolume) || +f.maxVolume < 0)) e.maxVolume = t("Invalid volume")
   if (!f.insExpiry) e.insExpiry = t("Insurance expiry is required")
@@ -360,7 +362,7 @@ export function useVehicleMaster() {
   const saveForm = useCallback(async () => {
     const errs = validateForm(form, t)
     if (Object.keys(errs).length > 0) {
-      setActiveTab(errs.regNo || errs.type || errs.year || errs.maxWeight || errs.maxVolume ? "basic" : "compliance")
+      setActiveTab(errs.regNo || errs.type || errs.year || errs.location || errs.maxWeight || errs.maxVolume ? "basic" : "compliance")
       showToast(t("⚠ Please fix the highlighted fields"))
       return
     }
