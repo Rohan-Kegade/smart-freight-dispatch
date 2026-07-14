@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
+import { useColumnVisibility, type ColumnDef } from "@/hooks/useColumnVisibility"
 import { errorMessage } from "@/services/apiClient"
 import { deleteRequest, duplicateRequest, getRequest, getRequests, mapDbRequestToRequest, updateRequest } from "@/services/requestService"
 import type { ApiRequestDetail } from "@/services/requestService"
@@ -33,10 +34,29 @@ function requestToCsvRow(r: TransportRequest): CsvRow {
   }
 }
 
+const COLUMN_STORAGE_KEY = "requests:columns"
+
 export function useRequests() {
   const navigate = useNavigate()
   const { toast, showToast } = useToast()
   const { t } = useTranslation("requests")
+  const { t: tc } = useTranslation("common")
+
+  const columns: ColumnDef[] = useMemo(
+    () => [
+      { key: "client", label: t("Client") },
+      { key: "cargo", label: t("Cargo") },
+      { key: "route", label: t("Route") },
+      { key: "pickup", label: t("Pickup") },
+      { key: "priority", label: t("Priority") },
+      { key: "status", label: tc("status") },
+      { key: "vehicleDriver", label: t("Vehicle / Driver") },
+      { key: "rate", label: t("Rate") },
+      { key: "age", label: t("Age") },
+    ],
+    [t, tc]
+  )
+  const { isVisible: isColumnVisible, toggleColumn, resetColumns } = useColumnVisibility(COLUMN_STORAGE_KEY)
 
   const [requests, setRequests] = useState<TransportRequest[]>([])
   const [loading, setLoading] = useState(true)
@@ -425,6 +445,11 @@ export function useRequests() {
     requestDetail,
     detailLoading,
     closeRequestDetail,
+
+    columns,
+    isColumnVisible,
+    toggleColumn,
+    resetColumns,
   }
 }
 

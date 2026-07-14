@@ -101,6 +101,10 @@ export function Requests() {
                     onFType={rq.onFType}
                     hasActiveFilters={rq.hasActiveFilters}
                     onClearFilters={rq.clearFilters}
+                    columns={rq.columns}
+                    isColumnVisible={rq.isColumnVisible}
+                    onToggleColumn={rq.toggleColumn}
+                    onResetColumns={rq.resetColumns}
                   />
                 )}
 
@@ -117,6 +121,7 @@ export function Requests() {
                         onRowClick={rq.onRowClick}
                         onVehicleClick={rq.onVehicleClick}
                         onDelete={rq.onDelete}
+                        isColumnVisible={rq.isColumnVisible}
                       />
                       <div className="mt-3.5">
                         <Pagination

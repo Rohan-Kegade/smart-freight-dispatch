@@ -14,6 +14,7 @@ interface RequestsTableProps {
   onRowClick: (r: TransportRequest) => void
   onVehicleClick: (r: TransportRequest) => void
   onDelete: (id: string) => void
+  isColumnVisible: (key: string) => boolean
 }
 
 const th = "px-3.5 py-[11px] text-left text-[10.5px] font-bold tracking-[.05em] whitespace-nowrap text-[var(--text-subtle)] uppercase"
@@ -29,6 +30,7 @@ export function RequestsTable({
   onRowClick,
   onVehicleClick,
   onDelete,
+  isColumnVisible,
 }: RequestsTableProps) {
   const { t } = useTranslation("requests")
   const { t: tc } = useTranslation("common")
@@ -55,15 +57,15 @@ export function RequestsTable({
                 </span>
               </th>
               <th className={cn(th, "w-[100px]")}>{t("Request")}</th>
-              <th className={th}>{t("Client")}</th>
-              <th className={th}>{t("Cargo")}</th>
-              <th className={th}>{t("Route")}</th>
-              <th className={th}>{t("Pickup")}</th>
-              <th className={th}>{t("Priority")}</th>
-              <th className={th}>{tc("status")}</th>
-              <th className={th}>{t("Vehicle / Driver")}</th>
-              <th className={`${th} text-right`}>{t("Rate")}</th>
-              <th className={th}>{t("Age")}</th>
+              {isColumnVisible("client") && <th className={th}>{t("Client")}</th>}
+              {isColumnVisible("cargo") && <th className={th}>{t("Cargo")}</th>}
+              {isColumnVisible("route") && <th className={th}>{t("Route")}</th>}
+              {isColumnVisible("pickup") && <th className={th}>{t("Pickup")}</th>}
+              {isColumnVisible("priority") && <th className={th}>{t("Priority")}</th>}
+              {isColumnVisible("status") && <th className={th}>{tc("status")}</th>}
+              {isColumnVisible("vehicleDriver") && <th className={th}>{t("Vehicle / Driver")}</th>}
+              {isColumnVisible("rate") && <th className={`${th} text-right`}>{t("Rate")}</th>}
+              {isColumnVisible("age") && <th className={th}>{t("Age")}</th>}
               <th className={cn(th, "w-[130px] text-right")}></th>
             </tr>
           </thead>
@@ -113,83 +115,101 @@ export function RequestsTable({
                       )}
                     </div>
                   </td>
-                  <td className={td}>
-                    <span className="text-[13px] font-semibold whitespace-nowrap text-[var(--text-heading)]">{r.client}</span>
-                  </td>
-                  <td className={td}>
-                    <span
-                      className="inline-block rounded-full px-2 py-[3px] text-[11px] font-bold whitespace-nowrap"
-                      style={{ background: cc.bg, color: cc.color }}
-                    >
-                      {t(r.category)}
-                    </span>
-                  </td>
-                  <td className={td}>
-                    <span className="inline-flex items-center gap-[5px] whitespace-nowrap" title={`${r.origin} → ${r.dest}`}>
-                      <span className="text-[12.5px] font-semibold text-[var(--text-body)]">{r.origin}</span>
-                      <ArrowRight className="size-[13px] text-[var(--status-grey-light-dot)]" strokeWidth={2.4} />
-                      <span className="text-[12.5px] font-semibold text-[var(--text-body)]">{r.dest}</span>
-                    </span>
-                  </td>
-                  <td className={td}>
-                    <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{r.pickup}</span>
-                  </td>
-                  <td className={td}>
-                    <span
-                      className="inline-flex items-center gap-[5px] rounded-full px-[9px] py-[3px] text-[11.5px] font-bold whitespace-nowrap"
-                      style={{ background: pm.bg, color: pm.color }}
-                    >
-                      <span className="size-1.5 flex-shrink-0 rounded-full" style={{ background: pm.dot }} />
-                      {t(pm.label)}
-                    </span>
-                  </td>
-                  <td className={td}>
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-[5px] rounded-full px-[9px] py-[3px] text-[11.5px] font-bold whitespace-nowrap",
-                        cancelled && "line-through"
-                      )}
-                      style={{ background: requestStatusMeta[r.status].bg, color: requestStatusMeta[r.status].color }}
-                    >
-                      <span className="size-1.5 flex-shrink-0 rounded-full" style={{ background: statusDotFor(r) }} />
-                      {t(statusLabelFor(r))}
-                    </span>
-                  </td>
-                  <td className={td}>
-                    {r.vehicle ? (
-                      <a
-                        href="#"
-                        onClick={(e) => {
-                          e.preventDefault()
-                          e.stopPropagation()
-                          onVehicleClick(r)
-                        }}
-                        className="flex flex-col leading-tight text-[var(--status-blue-dot)]"
+                  {isColumnVisible("client") && (
+                    <td className={td}>
+                      <span className="text-[13px] font-semibold whitespace-nowrap text-[var(--text-heading)]">{r.client}</span>
+                    </td>
+                  )}
+                  {isColumnVisible("cargo") && (
+                    <td className={td}>
+                      <span
+                        className="inline-block rounded-full px-2 py-[3px] text-[11px] font-bold whitespace-nowrap"
+                        style={{ background: cc.bg, color: cc.color }}
                       >
-                        <span className="font-mono text-xs font-semibold">{r.vehicle}</span>
-                        <span className="text-[11px] text-[var(--text-subtle)]">{r.driver}</span>
-                      </a>
-                    ) : (
-                      <span className="text-sm text-[var(--status-grey-light-dot)]">—</span>
-                    )}
-                  </td>
-                  <td className={`${td} text-right`}>
-                    <span className="font-mono text-[12.5px] font-semibold text-[var(--text-body)]">{r.rate}</span>
-                  </td>
-                  <td className={td}>
-                    {age && (
+                        {t(r.category)}
+                      </span>
+                    </td>
+                  )}
+                  {isColumnVisible("route") && (
+                    <td className={td}>
+                      <span className="inline-flex items-center gap-[5px] whitespace-nowrap" title={`${r.origin} → ${r.dest}`}>
+                        <span className="text-[12.5px] font-semibold text-[var(--text-body)]">{r.origin}</span>
+                        <ArrowRight className="size-[13px] text-[var(--status-grey-light-dot)]" strokeWidth={2.4} />
+                        <span className="text-[12.5px] font-semibold text-[var(--text-body)]">{r.dest}</span>
+                      </span>
+                    </td>
+                  )}
+                  {isColumnVisible("pickup") && (
+                    <td className={td}>
+                      <span className="text-[12.5px] whitespace-nowrap text-[var(--text-body)]">{r.pickup}</span>
+                    </td>
+                  )}
+                  {isColumnVisible("priority") && (
+                    <td className={td}>
+                      <span
+                        className="inline-flex items-center gap-[5px] rounded-full px-[9px] py-[3px] text-[11.5px] font-bold whitespace-nowrap"
+                        style={{ background: pm.bg, color: pm.color }}
+                      >
+                        <span className="size-1.5 flex-shrink-0 rounded-full" style={{ background: pm.dot }} />
+                        {t(pm.label)}
+                      </span>
+                    </td>
+                  )}
+                  {isColumnVisible("status") && (
+                    <td className={td}>
                       <span
                         className={cn(
-                          "text-xs font-semibold whitespace-nowrap",
-                          severity === "critical" && "rounded-full bg-[var(--status-red-bg)] px-[9px] py-[3px] font-bold text-[var(--status-red-fg)]",
-                          severity === "warn" && "rounded-full bg-[var(--status-amber-bg)] px-[9px] py-[3px] font-bold text-[var(--status-amber-fg)]",
-                          severity === "none" && "text-[var(--text-muted)]"
+                          "inline-flex items-center gap-[5px] rounded-full px-[9px] py-[3px] text-[11.5px] font-bold whitespace-nowrap",
+                          cancelled && "line-through"
                         )}
+                        style={{ background: requestStatusMeta[r.status].bg, color: requestStatusMeta[r.status].color }}
                       >
-                        {age}
+                        <span className="size-1.5 flex-shrink-0 rounded-full" style={{ background: statusDotFor(r) }} />
+                        {t(statusLabelFor(r))}
                       </span>
-                    )}
-                  </td>
+                    </td>
+                  )}
+                  {isColumnVisible("vehicleDriver") && (
+                    <td className={td}>
+                      {r.vehicle ? (
+                        <a
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            onVehicleClick(r)
+                          }}
+                          className="flex flex-col leading-tight text-[var(--status-blue-dot)]"
+                        >
+                          <span className="font-mono text-xs font-semibold">{r.vehicle}</span>
+                          <span className="text-[11px] text-[var(--text-subtle)]">{r.driver}</span>
+                        </a>
+                      ) : (
+                        <span className="text-sm text-[var(--status-grey-light-dot)]">—</span>
+                      )}
+                    </td>
+                  )}
+                  {isColumnVisible("rate") && (
+                    <td className={`${td} text-right`}>
+                      <span className="font-mono text-[12.5px] font-semibold text-[var(--text-body)]">{r.rate}</span>
+                    </td>
+                  )}
+                  {isColumnVisible("age") && (
+                    <td className={td}>
+                      {age && (
+                        <span
+                          className={cn(
+                            "text-xs font-semibold whitespace-nowrap",
+                            severity === "critical" && "rounded-full bg-[var(--status-red-bg)] px-[9px] py-[3px] font-bold text-[var(--status-red-fg)]",
+                            severity === "warn" && "rounded-full bg-[var(--status-amber-bg)] px-[9px] py-[3px] font-bold text-[var(--status-amber-fg)]",
+                            severity === "none" && "text-[var(--text-muted)]"
+                          )}
+                        >
+                          {age}
+                        </span>
+                      )}
+                    </td>
+                  )}
                   <td className={`${td} relative text-right`} onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-end gap-1.5">
                       <button
