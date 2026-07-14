@@ -54,17 +54,17 @@ export function NotificationsList({ items, isRead, onItemClick }: NotificationsL
                 <span className="flex-shrink-0 font-mono text-[10.5px] text-[var(--text-subtle)]">{item.time}</span>
               </div>
               <div className="mt-0.5 text-[12px] leading-snug text-[var(--text-subtle)]">{item.sub}</div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onItemClick(item)
-                }}
-                className="mt-2.5 rounded-lg border px-3 py-[5px] text-xs font-bold"
-                style={{ borderColor: sv.border, background: "var(--surface-card)", color: sv.c }}
-              >
-                {tDashboard(item.action)}
-              </button>
             </div>
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                onItemClick(item)
+              }}
+              className="flex-shrink-0 self-center rounded-lg border px-3 py-[5px] text-xs font-bold whitespace-nowrap"
+              style={{ borderColor: sv.border, background: "var(--surface-card)", color: sv.c }}
+            >
+              {tDashboard(item.action)}
+            </button>
             {!read && <span className="mt-1.5 size-2.25 flex-shrink-0 rounded-full bg-[var(--status-blue-dot)]" />}
           </div>
         )
