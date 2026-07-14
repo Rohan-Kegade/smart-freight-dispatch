@@ -165,6 +165,7 @@
   "Edit User": "Редактировать пользователя",
   "Name *": "Имя *",
   "No email is sent — you'll get a shareable invite link after creating this user. The account stays \"Invited\" until they use it.": "Письмо не отправляется — после создания пользователя вы получите ссылку-приглашение, которой можно поделиться. Учётная запись останется в статусе «Приглашён», пока пользователь ею не воспользуется.",
+  "Inviting a driver to the Driver Portal? Use Drivers → select the driver → \"Invite to Driver Portal\" instead — it links the account to their driver record.": "Хотите пригласить водителя в Портал водителя? Вместо этого используйте Водители → выберите водителя → «Пригласить в Портал водителя» — это свяжет учётную запись с записью водителя.",
   "Create Invite": "Создать приглашение",
   "Save Changes": "Сохранить изменения",
   "Hide": "Скрыть",

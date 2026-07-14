@@ -28,6 +28,12 @@ export type UserRoleName = string
 /** The one role nobody — not even another Super Admin — can strip permissions from. Enforced in settingsService and mirrored in the UI. */
 export const SUPER_ADMIN_ROLE_NAME: UserRoleName = "Super Admin"
 
+/** Auto-provisioned the first time a driver is invited to the Driver Portal (see POST /api/users/invite).
+ *  Picking it from the plain Add User form would create an account with this role name but no `driverId`
+ *  link — indistinguishable from a real driver account until login fails — so it's excluded from that
+ *  dropdown; driver accounts must be created via Driver Master's "Invite to Driver Portal" instead. */
+export const DRIVER_ROLE_NAME: UserRoleName = "Driver"
+
 export type UserAccountStatus = "active" | "inactive" | "invited"
 
 export interface UserAccount {

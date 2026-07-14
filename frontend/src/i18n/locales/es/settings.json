@@ -165,6 +165,7 @@
   "Edit User": "Editar Usuario",
   "Name *": "Nombre *",
   "No email is sent — you'll get a shareable invite link after creating this user. The account stays \"Invited\" until they use it.": "No se envía ningún correo — obtendrás un enlace de invitación para compartir después de crear este usuario. La cuenta permanece \"Invitado\" hasta que lo use.",
+  "Inviting a driver to the Driver Portal? Use Drivers → select the driver → \"Invite to Driver Portal\" instead — it links the account to their driver record.": "¿Quieres invitar a un conductor al Portal del Conductor? Usa Conductores → selecciona el conductor → \"Invitar al Portal del Conductor\" en su lugar — esto vincula la cuenta con su registro de conductor.",
   "Create Invite": "Crear Invitación",
   "Save Changes": "Guardar Cambios",
   "Hide": "Ocultar",

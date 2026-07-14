@@ -94,7 +94,7 @@ export function AddUserModal({ tab }: { tab: UseUsersRolesTab }) {
                 onChange={(e) => tab.setUserFormField("roleId", e.target.value)}
                 className={cn(inputClass(), "cursor-pointer appearance-none pr-9")}
               >
-                {tab.roles.map((r) => (
+                {tab.assignableRoles.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.name}
                   </option>
@@ -104,9 +104,14 @@ export function AddUserModal({ tab }: { tab: UseUsersRolesTab }) {
             </div>
           </div>
           {tab.modalMode === "add" && (
-            <p className="m-0 text-[12px] text-[var(--text-subtle)]">
-              {t("No email is sent — you'll get a shareable invite link after creating this user. The account stays \"Invited\" until they use it.")}
-            </p>
+            <>
+              <p className="m-0 text-[12px] text-[var(--text-subtle)]">
+                {t("No email is sent — you'll get a shareable invite link after creating this user. The account stays \"Invited\" until they use it.")}
+              </p>
+              <p className="m-0 text-[12px] text-[var(--text-subtle)]">
+                {t("Inviting a driver to the Driver Portal? Use Drivers → select the driver → \"Invite to Driver Portal\" instead — it links the account to their driver record.")}
+              </p>
+            </>
           )}
         </div>
 

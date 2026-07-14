@@ -42,7 +42,7 @@ export function useAcceptInviteForm() {
       try {
         const result = await acceptInvite(token, password)
         setSession(result)
-        navigate("/dashboard", { replace: true })
+        navigate(result.user.driverId ? "/driver-portal" : "/dashboard", { replace: true })
       } catch (err) {
         setFormError(errorMessage(err))
       } finally {
