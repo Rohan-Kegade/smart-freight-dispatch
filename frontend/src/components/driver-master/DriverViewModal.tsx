@@ -10,17 +10,27 @@ import type { Driver } from "@/types/driver"
 interface DriverViewModalProps {
   driver: Driver | null
   onClose: () => void
+  onEdit: () => void
 }
 
-export function DriverViewModal({ driver, onClose }: DriverViewModalProps) {
+export function DriverViewModal({ driver, onClose, onEdit }: DriverViewModalProps) {
   const { t } = useTranslation("drivers")
+  const { t: tc } = useTranslation("common")
 
   if (!driver) return null
 
   const lic = dateCellMeta(driver.licenseExpiry)
 
   return (
-    <ViewOverlay open={!!driver} onClose={onClose} eyebrow={t("Driver Detail")} title={driver.name} badge={<StatusBadge status={driver.status} />}>
+    <ViewOverlay
+      open={!!driver}
+      onClose={onClose}
+      onEdit={onEdit}
+      editLabel={tc("edit")}
+      eyebrow={t("Driver Detail")}
+      title={driver.name}
+      badge={<StatusBadge status={driver.status} />}
+    >
       <ViewSection title={t("Overview")}>
         <ViewField label={t("Employee ID")} value={driver.empId} />
         <ViewField label={t("Phone")} value={driver.phone} />

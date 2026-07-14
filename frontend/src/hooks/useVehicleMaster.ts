@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { errorMessage } from "@/services/apiClient"
-import { createVehicle, getVehicles, setVehicleStatus, updateVehicle } from "@/services/vehicleService"
+import { createVehicle, deleteVehicle as deleteVehicleApi, getVehicles, setVehicleStatus, updateVehicle } from "@/services/vehicleService"
 import { vehicleCompliance } from "@/lib/vehicle-utils"
 import type {
   ComplianceStatus,
@@ -333,6 +333,21 @@ export function useVehicleMaster() {
     [showToast, t]
   )
 
+  const deleteVehicle = useCallback(
+    async (id: string, regNo: string) => {
+      try {
+        await deleteVehicleApi(id)
+        setVehicles((vs) => vs.filter((x) => x.id !== id))
+        showToast(t("✖ {{regNo}} deleted", { regNo }))
+        return true
+      } catch (err) {
+        showToast(errorMessage(err))
+        return false
+      }
+    },
+    [showToast, t]
+  )
+
   const viewDriverProfile = useCallback(
     (driverName: string) => {
       showToast(t("▸ Driver profile — {{driverName}}", { driverName }))
@@ -425,6 +440,7 @@ export function useVehicleMaster() {
     openVehicle,
     closeDrawer,
     toggleVehicleActive,
+    deleteVehicle,
     viewDriverProfile,
 
     viewVehicle,

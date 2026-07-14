@@ -1,9 +1,11 @@
 import { useEffect, type ReactNode } from "react"
-import { X } from "lucide-react"
+import { Pencil, X } from "lucide-react"
 
 interface ViewOverlayProps {
   open: boolean
   onClose: () => void
+  onEdit?: () => void
+  editLabel?: string
   eyebrow: string
   title: ReactNode
   badge?: ReactNode
@@ -12,7 +14,7 @@ interface ViewOverlayProps {
 
 /** Read-only "quick info" overlay for a single Master-data entity — distinct from the
  *  editable drawer opened by the Edit action, so View never lets the data be changed. */
-export function ViewOverlay({ open, onClose, eyebrow, title, badge, children }: ViewOverlayProps) {
+export function ViewOverlay({ open, onClose, onEdit, editLabel = "Edit", eyebrow, title, badge, children }: ViewOverlayProps) {
   useEffect(() => {
     if (!open) return
     const prevOverflow = document.body.style.overflow
@@ -36,12 +38,23 @@ export function ViewOverlay({ open, onClose, eyebrow, title, badge, children }: 
               {badge}
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg border-none bg-[var(--surface-page)] text-[var(--text-muted)] hover:text-[var(--text-body)]"
-          >
-            <X className="size-[18px]" strokeWidth={2} />
-          </button>
+          <div className="flex flex-shrink-0 items-center gap-2">
+            {onEdit && (
+              <button
+                onClick={onEdit}
+                className="flex h-[30px] items-center gap-1.5 rounded-lg border-none bg-[var(--surface-page)] px-3 text-[12.5px] font-bold text-[var(--text-body)] hover:bg-[var(--border-subtle)]"
+              >
+                <Pencil className="size-[14px]" strokeWidth={2} />
+                {editLabel}
+              </button>
+            )}
+            <button
+              onClick={onClose}
+              className="flex size-[30px] flex-shrink-0 items-center justify-center rounded-lg border-none bg-[var(--surface-page)] text-[var(--text-muted)] hover:text-[var(--text-body)]"
+            >
+              <X className="size-[18px]" strokeWidth={2} />
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-col gap-5 overflow-y-auto px-[22px] py-5">{children}</div>

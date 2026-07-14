@@ -124,7 +124,15 @@ export function VehicleMaster() {
         </div>
       </main>
 
-      <VehicleViewModal vehicle={vm.viewVehicle} onClose={vm.closeVehicleView} />
+      <VehicleViewModal
+        vehicle={vm.viewVehicle}
+        onClose={vm.closeVehicleView}
+        onEdit={() => {
+          if (!vm.viewVehicle) return
+          vm.closeVehicleView()
+          vm.openVehicle(vm.viewVehicle)
+        }}
+      />
       <Toast message={vm.toast} />
     </div>
   )

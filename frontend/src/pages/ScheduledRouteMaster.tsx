@@ -111,6 +111,11 @@ export function ScheduledRouteMaster() {
         driver={sm.viewRoute?.defaultAssignment.defaultDriverId ? sm.driverById.get(sm.viewRoute.defaultAssignment.defaultDriverId) : undefined}
         nextOccurrence={sm.viewRoute ? (sm.nextOccurrenceById.get(sm.viewRoute.id) ?? null) : null}
         onClose={sm.closeRouteView}
+        onEdit={() => {
+          if (!sm.viewRoute) return
+          sm.closeRouteView()
+          sm.openRoute(sm.viewRoute)
+        }}
       />
       <Toast message={sm.toast} />
     </div>

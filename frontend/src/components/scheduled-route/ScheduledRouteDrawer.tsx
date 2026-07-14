@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { ArrowLeft, Pause, Play, Square, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
@@ -7,6 +8,7 @@ import { RecurrenceAssignmentTab } from "@/components/scheduled-route/tabs/Recur
 import { RateTab } from "@/components/scheduled-route/tabs/RateTab"
 import { ExceptionsTab } from "@/components/scheduled-route/tabs/ExceptionsTab"
 import { UpcomingInstancesTab } from "@/components/scheduled-route/tabs/UpcomingInstancesTab"
+import { ConfirmDialog } from "@/components/shell/ConfirmDialog"
 import type { UseScheduledRouteMaster } from "@/hooks/useScheduledRouteMaster"
 import type { ScheduledRouteDrawerTab } from "@/types/scheduled-route"
 
@@ -17,6 +19,8 @@ interface ScheduledRouteDrawerProps {
 export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
   const { t } = useTranslation("contracts")
   const { t: tc } = useTranslation("common")
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   if (!sm.drawerOpen || !sm.selectedRoute) return null
 
   const { rf, selectedRoute } = sm
@@ -52,6 +56,14 @@ export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
             </div>
           </div>
         </div>
+        <button
+          onClick={() => setConfirmDeleteOpen(true)}
+          disabled={!canDelete}
+          title={canDelete ? tc("delete") : t("Can't delete — this route already has in-transit or completed trips")}
+          className="flex size-[34px] flex-shrink-0 items-center justify-center rounded-lg border border-[var(--status-red-bg)] bg-[var(--surface-card)] text-[var(--status-red-fg)] hover:bg-[var(--status-red-bg)] disabled:pointer-events-none disabled:opacity-30"
+        >
+          <Trash2 className="size-[16px]" strokeWidth={2} />
+        </button>
       </div>
 
       <div className="flex flex-shrink-0 gap-0.5 overflow-x-auto border-b border-[var(--border-subtle)] px-4">
@@ -115,26 +127,26 @@ export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
             </button>
           </div>
         </div>
-        <div className="flex flex-wrap gap-[9px] border-t border-[var(--border-subtle)] pt-2.5">
-          {selectedRoute.status === "active" && (
-            <button
-              onClick={() => sm.pause(selectedRoute)}
-              className="inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--status-amber-bg)] bg-[var(--status-amber-bg)] px-3 py-2 text-[12.5px] font-bold text-[var(--status-amber-fg)]"
-            >
-              <Pause className="size-[14px]" strokeWidth={2} />
-              {t("Pause Route")}
-            </button>
-          )}
-          {selectedRoute.status === "paused" && (
-            <button
-              onClick={() => sm.reactivate(selectedRoute)}
-              className="inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--status-green-bg)] bg-[var(--status-green-bg)] px-3 py-2 text-[12.5px] font-bold text-[var(--status-green-fg)]"
-            >
-              <Play className="size-[14px]" strokeWidth={2} />
-              {t("Reactivate")}
-            </button>
-          )}
-          {selectedRoute.status !== "ended" && (
+        {selectedRoute.status !== "ended" && (
+          <div className="flex flex-wrap gap-[9px] border-t border-[var(--border-subtle)] pt-2.5">
+            {selectedRoute.status === "active" && (
+              <button
+                onClick={() => sm.pause(selectedRoute)}
+                className="inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--status-amber-bg)] bg-[var(--status-amber-bg)] px-3 py-2 text-[12.5px] font-bold text-[var(--status-amber-fg)]"
+              >
+                <Pause className="size-[14px]" strokeWidth={2} />
+                {t("Pause Route")}
+              </button>
+            )}
+            {selectedRoute.status === "paused" && (
+              <button
+                onClick={() => sm.reactivate(selectedRoute)}
+                className="inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--status-green-bg)] bg-[var(--status-green-bg)] px-3 py-2 text-[12.5px] font-bold text-[var(--status-green-fg)]"
+              >
+                <Play className="size-[14px]" strokeWidth={2} />
+                {t("Reactivate")}
+              </button>
+            )}
             <button
               onClick={() => sm.end(selectedRoute)}
               className="inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--border-default)] bg-[var(--surface-card)] px-3 py-2 text-[12.5px] font-bold text-[var(--text-body)]"
@@ -142,21 +154,25 @@ export function ScheduledRouteDrawer({ sm }: ScheduledRouteDrawerProps) {
               <Square className="size-[14px]" strokeWidth={2} />
               {t("End Route")}
             </button>
-          )}
-          <button
-            onClick={() => {
-              sm.remove(selectedRoute)
-              sm.closeDrawer()
-            }}
-            disabled={!canDelete}
-            title={canDelete ? t("Delete route") : t("Can't delete — this route already has in-transit or completed trips")}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--status-red-bg)] bg-[var(--surface-card)] px-3 py-2 text-[12.5px] font-bold text-[var(--status-red-fg)] disabled:pointer-events-none disabled:opacity-30"
-          >
-            <Trash2 className="size-[14px]" strokeWidth={2} />
-            {tc("delete")}
-          </button>
-        </div>
+          </div>
+        )}
       </div>
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        title={t("Delete scheduled route?")}
+        message={t("This will permanently delete {{routeName}}. This action can't be undone.", { routeName: selectedRoute.routeName })}
+        confirmLabel={tc("delete")}
+        submitting={deleting}
+        onCancel={() => setConfirmDeleteOpen(false)}
+        onConfirm={async () => {
+          setDeleting(true)
+          const ok = await sm.remove(selectedRoute)
+          setDeleting(false)
+          setConfirmDeleteOpen(false)
+          if (ok) sm.closeDrawer()
+        }}
+      />
     </div>
   )
 }

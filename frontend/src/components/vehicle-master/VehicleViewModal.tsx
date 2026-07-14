@@ -9,15 +9,25 @@ import type { Vehicle } from "@/types/vehicle"
 interface VehicleViewModalProps {
   vehicle: Vehicle | null
   onClose: () => void
+  onEdit: () => void
 }
 
-export function VehicleViewModal({ vehicle, onClose }: VehicleViewModalProps) {
+export function VehicleViewModal({ vehicle, onClose, onEdit }: VehicleViewModalProps) {
   const { t } = useTranslation("fleet")
+  const { t: tc } = useTranslation("common")
 
   if (!vehicle) return null
 
   return (
-    <ViewOverlay open={!!vehicle} onClose={onClose} eyebrow={t("Vehicle Detail")} title={vehicle.regNo} badge={<StatusBadge status={vehicle.status} />}>
+    <ViewOverlay
+      open={!!vehicle}
+      onClose={onClose}
+      onEdit={onEdit}
+      editLabel={tc("edit")}
+      eyebrow={t("Vehicle Detail")}
+      title={vehicle.regNo}
+      badge={<StatusBadge status={vehicle.status} />}
+    >
       <ViewSection title={t("Overview")}>
         <ViewField label={t("Type")} value={t(typeLabels[vehicle.type])} />
         <ViewField label={t("Status")} value={t(statusMeta[vehicle.status].label)} />

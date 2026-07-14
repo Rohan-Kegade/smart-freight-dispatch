@@ -80,7 +80,16 @@ export function ClientMaster() {
       </main>
 
       <AddClientModal open={cm.addModalOpen} onClose={cm.closeAddModal} onCreated={cm.onClientCreated} />
-      <ClientViewModal client={cm.viewClient} stats={cm.viewClient ? cm.statsById.get(cm.viewClient.id) : undefined} onClose={cm.closeClientView} />
+      <ClientViewModal
+        client={cm.viewClient}
+        stats={cm.viewClient ? cm.statsById.get(cm.viewClient.id) : undefined}
+        onClose={cm.closeClientView}
+        onEdit={() => {
+          if (!cm.viewClient) return
+          cm.closeClientView()
+          cm.openClient(cm.viewClient)
+        }}
+      />
       <Toast message={cm.toast} />
     </div>
   )

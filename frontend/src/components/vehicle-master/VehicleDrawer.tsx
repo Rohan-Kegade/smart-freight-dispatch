@@ -1,4 +1,5 @@
-import { ArrowLeft } from "lucide-react"
+import { useState } from "react"
+import { ArrowLeft, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { StatusBadge } from "@/components/vehicle-master/StatusBadge"
@@ -6,6 +7,7 @@ import { BasicInfoTab } from "@/components/vehicle-master/tabs/BasicInfoTab"
 import { ComplianceTab } from "@/components/vehicle-master/tabs/ComplianceTab"
 import { MaintenanceTab } from "@/components/vehicle-master/tabs/MaintenanceTab"
 import { AssignmentTab } from "@/components/vehicle-master/tabs/AssignmentTab"
+import { ConfirmDialog } from "@/components/shell/ConfirmDialog"
 import type { UseVehicleMaster } from "@/hooks/useVehicleMaster"
 import type { DrawerTab } from "@/types/vehicle"
 
@@ -28,6 +30,8 @@ const TABS_EDIT: { key: DrawerTab; label: string }[] = [
 export function VehicleDrawer({ vm }: VehicleDrawerProps) {
   const { t } = useTranslation("fleet")
   const { t: tc } = useTranslation("common")
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   if (!vm.drawerOpen) return null
 
   const isAdd = vm.drawerMode === "add"
@@ -56,6 +60,15 @@ export function VehicleDrawer({ vm }: VehicleDrawerProps) {
             </div>
           </div>
         </div>
+        {!isAdd && vm.form.id && (
+          <button
+            onClick={() => setConfirmDeleteOpen(true)}
+            title={tc("delete")}
+            className="flex size-[34px] flex-shrink-0 items-center justify-center rounded-lg border border-[var(--status-red-bg)] bg-[var(--surface-card)] text-[var(--status-red-fg)] hover:bg-[var(--status-red-bg)]"
+          >
+            <Trash2 className="size-[16px]" strokeWidth={2} />
+          </button>
+        )}
       </div>
 
       <div className="flex flex-shrink-0 gap-0.5 overflow-x-auto border-b border-[var(--border-subtle)] px-4">
@@ -124,6 +137,23 @@ export function VehicleDrawer({ vm }: VehicleDrawerProps) {
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        title={t("Delete vehicle?")}
+        message={t("This will permanently delete {{regNo}}. This action can't be undone.", { regNo: vm.form.regNo })}
+        confirmLabel={tc("delete")}
+        submitting={deleting}
+        onCancel={() => setConfirmDeleteOpen(false)}
+        onConfirm={async () => {
+          if (!vm.form.id) return
+          setDeleting(true)
+          const ok = await vm.deleteVehicle(vm.form.id, vm.form.regNo)
+          setDeleting(false)
+          setConfirmDeleteOpen(false)
+          if (ok) vm.closeDrawer()
+        }}
+      />
     </div>
   )
 }

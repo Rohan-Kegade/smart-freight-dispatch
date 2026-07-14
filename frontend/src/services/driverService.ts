@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut, toApiDate, toDateInputValue } from "@/services/apiClient"
+import { apiDelete, apiGet, apiPost, apiPut, toApiDate, toDateInputValue } from "@/services/apiClient"
 import { inviteDriverToPortal, type InviteUserResult } from "@/services/userService"
 import type { Driver, DriverForm, DriverStatus, EmploymentType, LicenseClass } from "@/types/driver"
 
@@ -138,6 +138,10 @@ export async function updateDriver(id: string, form: DriverForm): Promise<Driver
 export async function setDriverStatus(id: string, status: DriverStatus): Promise<Driver> {
   const updated = await apiPut<ApiDriver>(`/api/drivers/${id}`, { status })
   return mapDbDriverToDriver(updated)
+}
+
+export async function deleteDriver(id: string): Promise<void> {
+  await apiDelete(`/api/drivers/${id}`)
 }
 
 export async function inviteDriverPortalAccess(driver: Driver, email: string): Promise<InviteUserResult> {

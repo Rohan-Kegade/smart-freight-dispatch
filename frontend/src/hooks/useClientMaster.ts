@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { useClientForm } from "@/hooks/useClientForm"
 import { errorMessage } from "@/services/apiClient"
-import { getClients, setClientStatus } from "@/services/clientService"
+import { deleteClient as deleteClientApi, getClients, setClientStatus } from "@/services/clientService"
 import { computeClientStats } from "@/lib/client-utils"
 import { initialRequests } from "@/lib/mock-data/requests"
 import type { Client, ClientDrawerTab, ClientStatus, ClientType } from "@/types/client"
@@ -144,6 +144,21 @@ export function useClientMaster() {
     [showToast, t]
   )
 
+  const deleteClient = useCallback(
+    async (c: Client) => {
+      try {
+        await deleteClientApi(c.id)
+        setClients((cs) => cs.filter((x) => x.id !== c.id))
+        showToast(t("✖ {{name}} deleted", { name: c.companyName }))
+        return true
+      } catch (err) {
+        showToast(errorMessage(err))
+        return false
+      }
+    },
+    [showToast, t]
+  )
+
   const openAddModal = useCallback(() => setAddModalOpen(true), [])
   const closeAddModal = useCallback(() => setAddModalOpen(false), [])
   const onClientCreated = useCallback(
@@ -197,6 +212,7 @@ export function useClientMaster() {
     closeDrawer,
     saveDrawer,
     toggleActive,
+    deleteClient,
 
     addModalOpen,
     openAddModal,

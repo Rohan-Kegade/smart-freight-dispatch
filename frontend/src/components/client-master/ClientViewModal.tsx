@@ -10,15 +10,25 @@ interface ClientViewModalProps {
   client: Client | null
   stats: ClientStats | undefined
   onClose: () => void
+  onEdit: () => void
 }
 
-export function ClientViewModal({ client, stats, onClose }: ClientViewModalProps) {
+export function ClientViewModal({ client, stats, onClose, onEdit }: ClientViewModalProps) {
   const { t } = useTranslation("clients")
+  const { t: tc } = useTranslation("common")
 
   if (!client) return null
 
   return (
-    <ViewOverlay open={!!client} onClose={onClose} eyebrow={t("Client Detail")} title={client.companyName} badge={<StatusBadge status={client.status} />}>
+    <ViewOverlay
+      open={!!client}
+      onClose={onClose}
+      onEdit={onEdit}
+      editLabel={tc("edit")}
+      eyebrow={t("Client Detail")}
+      title={client.companyName}
+      badge={<StatusBadge status={client.status} />}
+    >
       <ViewSection title={t("Overview")}>
         <ViewField label={t("Type")} value={<TypeBadge type={client.clientType} />} />
         <ViewField label={t("GSTIN")} value={client.gstin || null} />

@@ -1,4 +1,4 @@
-import { ApiError, apiGet, apiPost, apiPut, toApiDate, toDateInputValue } from "@/services/apiClient"
+import { ApiError, apiDelete, apiGet, apiPost, apiPut, toApiDate, toDateInputValue } from "@/services/apiClient"
 import type { Client, ClientContact, ClientStatus, RateCardEntry } from "@/types/client"
 import type { VehicleType } from "@/types/vehicle"
 
@@ -184,6 +184,11 @@ export async function updateClient(id: string, patch: Partial<Omit<Client, "id" 
 
 export async function setClientStatus(id: string, status: ClientStatus): Promise<Client> {
   return updateClient(id, { status })
+}
+
+export async function deleteClient(id: string): Promise<void> {
+  await apiDelete(`/api/clients/${id}`)
+  cache = cache.filter((c) => c.id !== id)
 }
 
 /** Synchronous on purpose — the Matching engine calls this inline while scoring candidates. */

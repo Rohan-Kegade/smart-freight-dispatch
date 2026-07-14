@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/useToast"
 import { errorMessage } from "@/services/apiClient"
-import { createDriver, getDrivers, inviteDriverPortalAccess, setDriverStatus, updateDriver } from "@/services/driverService"
+import { createDriver, deleteDriver as deleteDriverApi, getDrivers, inviteDriverPortalAccess, setDriverStatus, updateDriver } from "@/services/driverService"
 import type { InviteUserResult } from "@/services/userService"
 import { driverCompliance, driverTags, dutyDayLimit, dutyWeekLimit } from "@/lib/driver-utils"
 import type {
@@ -294,6 +294,21 @@ export function useDriverMaster() {
     [showToast, t]
   )
 
+  const deleteDriver = useCallback(
+    async (id: string, name: string) => {
+      try {
+        await deleteDriverApi(id)
+        setDrivers((ds) => ds.filter((x) => x.id !== id))
+        showToast(t("✖ {{name}} deleted", { name }))
+        return true
+      } catch (err) {
+        showToast(errorMessage(err))
+        return false
+      }
+    },
+    [showToast, t]
+  )
+
   const [portalInviteOpen, setPortalInviteOpen] = useState(false)
   const [portalInviteEmail, setPortalInviteEmail] = useState("")
   const [portalInviteResult, setPortalInviteResult] = useState<InviteUserResult | null>(null)
@@ -423,6 +438,7 @@ export function useDriverMaster() {
     openDriver,
     closeDrawer,
     toggleDriverActive,
+    deleteDriver,
     viewAssignment,
 
     viewDriver,

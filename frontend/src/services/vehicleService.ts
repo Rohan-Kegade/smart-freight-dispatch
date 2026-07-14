@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut, toApiDate, toDateInputValue } from "@/services/apiClient"
+import { apiDelete, apiGet, apiPost, apiPut, toApiDate, toDateInputValue } from "@/services/apiClient"
 import type { Vehicle, VehicleForm, VehicleStatus } from "@/types/vehicle"
 
 interface ApiMaintenanceRecord {
@@ -159,4 +159,8 @@ export async function setVehicleStatus(id: string, status: VehicleStatus, driver
     driverId: status === "ontrip" ? driverId : null,
   })
   return mapDbVehicleToVehicle(updated)
+}
+
+export async function deleteVehicle(id: string): Promise<void> {
+  await apiDelete(`/api/vehicles/${id}`)
 }

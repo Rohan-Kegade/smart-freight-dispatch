@@ -16,15 +16,25 @@ interface ScheduledRouteViewModalProps {
   driver: Driver | undefined
   nextOccurrence: string | null
   onClose: () => void
+  onEdit: () => void
 }
 
-export function ScheduledRouteViewModal({ route, client, vehicle, driver, nextOccurrence, onClose }: ScheduledRouteViewModalProps) {
+export function ScheduledRouteViewModal({ route, client, vehicle, driver, nextOccurrence, onClose, onEdit }: ScheduledRouteViewModalProps) {
   const { t } = useTranslation("contracts")
+  const { t: tc } = useTranslation("common")
 
   if (!route) return null
 
   return (
-    <ViewOverlay open={!!route} onClose={onClose} eyebrow={t("Scheduled Route")} title={route.routeName} badge={<StatusBadge status={route.status} />}>
+    <ViewOverlay
+      open={!!route}
+      onClose={onClose}
+      onEdit={onEdit}
+      editLabel={tc("edit")}
+      eyebrow={t("Scheduled Route")}
+      title={route.routeName}
+      badge={<StatusBadge status={route.status} />}
+    >
       <ViewSection title={t("Route")}>
         <ViewField label={t("Client")} value={client?.companyName ?? null} />
         <ViewField label={t("Next Occurrence")} value={nextOccurrence ? formatDate(nextOccurrence) : null} />

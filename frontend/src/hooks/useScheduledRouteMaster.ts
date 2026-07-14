@@ -218,8 +218,10 @@ export function useScheduledRouteMaster() {
         await deleteRoute(r.id)
         setRoutes((rs) => rs.filter((x) => x.id !== r.id))
         showToast(t("✖ {{routeName}} deleted", { routeName: r.routeName }))
+        return true
       } catch (err) {
         showToast(errorMessage(err))
+        return false
       }
     },
     [showToast, t]

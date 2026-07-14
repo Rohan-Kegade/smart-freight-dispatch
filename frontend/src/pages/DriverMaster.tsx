@@ -127,7 +127,15 @@ export function DriverMaster() {
         </div>
       </main>
 
-      <DriverViewModal driver={dm.viewDriver} onClose={dm.closeDriverView} />
+      <DriverViewModal
+        driver={dm.viewDriver}
+        onClose={dm.closeDriverView}
+        onEdit={() => {
+          if (!dm.viewDriver) return
+          dm.closeDriverView()
+          dm.openDriver(dm.viewDriver)
+        }}
+      />
       <Toast message={dm.toast} />
     </div>
   )
