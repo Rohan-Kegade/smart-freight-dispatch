@@ -3,6 +3,7 @@ import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { ClientTopBar } from "@/components/client-master/ClientTopBar"
 import { FilterRow } from "@/components/client-master/FilterRow"
+import { BulkActionBar } from "@/components/client-master/BulkActionBar"
 import { ClientTable } from "@/components/client-master/ClientTable"
 import { Pagination } from "@/components/vehicle-master/Pagination"
 import { ClientDrawer } from "@/components/client-master/ClientDrawer"
@@ -78,9 +79,23 @@ export function ClientMaster() {
                 <div className="rounded-[14px] border border-[var(--status-red-bg)] bg-[var(--status-red-bg)] p-12 text-center text-[13px] text-[var(--status-red-fg)]">{cm.error}</div>
               ) : (
                 <>
+                  {cm.selCount > 0 && (
+                    <BulkActionBar
+                      selCount={cm.selCount}
+                      onSetActive={() => cm.bulkSetStatus("active", t("Active"))}
+                      onSetInactive={() => cm.bulkSetStatus("inactive", t("Inactive"))}
+                      onExport={cm.bulkExport}
+                      onClear={cm.clearSelection}
+                    />
+                  )}
+
                   <ClientTable
                     clients={cm.pageItems}
                     statsById={cm.statsById}
+                    sel={cm.sel}
+                    allSelected={cm.allSelected}
+                    onToggleSelectAll={cm.toggleSelectAll}
+                    onToggleSelect={cm.toggleSelect}
                     onRowClick={cm.openClient}
                     onViewClick={cm.openClientView}
                     onToggleActive={cm.toggleActive}

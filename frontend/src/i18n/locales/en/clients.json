@@ -16,6 +16,12 @@
   "Active": "Active",
   "Inactive": "Inactive",
   "Clear": "Clear",
+  "{{count}} selected": "{{count}} selected",
+  "Set status:": "Set status:",
+  "Export selected": "Export selected",
+  "✓ {{count}} clients set to {{label}}": "✓ {{count}} clients set to {{label}}",
+  "✓ {{ok}} set to {{label}} — {{failCount}} failed: {{reason}}": "✓ {{ok}} set to {{label}} — {{failCount}} failed: {{reason}}",
+  "⬇ Exported {{count}} clients": "⬇ Exported {{count}} clients",
 
   "No clients match your filters": "No clients match your filters",
   "Try clearing search or filters.": "Try clearing search or filters.",
@@ -99,5 +105,5 @@
   "{{name}} deactivated": "{{name}} deactivated",
   "{{name}} reactivated": "{{name}} reactivated",
   "✓ {{name}} added to Client Master": "✓ {{name}} added to Client Master",
-  "⬇ Exporting all {{count}} clients…": "⬇ Exporting all {{count}} clients…"
+  "⬇ Exported all {{count}} clients": "⬇ Exported all {{count}} clients"
 }

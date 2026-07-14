@@ -14,6 +14,10 @@ interface ScheduledRouteTableProps {
   vehicleById: Map<string, Vehicle>
   driverById: Map<string, Driver>
   nextOccurrenceById: Map<string, string | null>
+  sel: Record<string, boolean>
+  allSelected: boolean
+  onToggleSelectAll: () => void
+  onToggleSelect: (id: string) => void
   onRowClick: (r: ScheduledRoute) => void
   onViewClick: (r: ScheduledRoute) => void
   onPause: (r: ScheduledRoute) => void
@@ -31,6 +35,10 @@ export function ScheduledRouteTable({
   vehicleById,
   driverById,
   nextOccurrenceById,
+  sel,
+  allSelected,
+  onToggleSelectAll,
+  onToggleSelect,
   onRowClick,
   onViewClick,
   onPause,
@@ -55,6 +63,14 @@ export function ScheduledRouteTable({
         <table className="w-full min-w-[1240px] border-collapse">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)]">
+              <th className="w-5 py-[11px] pr-2 pl-4">
+                <input
+                  type="checkbox"
+                  checked={allSelected}
+                  onChange={onToggleSelectAll}
+                  className="size-[15px] cursor-pointer accent-[#2563eb]"
+                />
+              </th>
               <th className={th}>{t("Route")}</th>
               {isColumnVisible("client") && <th className={th}>{t("Client")}</th>}
               {isColumnVisible("route") && <th className={th}>{t("Route")}</th>}
@@ -71,9 +87,23 @@ export function ScheduledRouteTable({
               const vehicle = r.defaultAssignment.defaultVehicleId ? vehicleById.get(r.defaultAssignment.defaultVehicleId) : null
               const driver = r.defaultAssignment.defaultDriverId ? driverById.get(r.defaultAssignment.defaultDriverId) : null
               const next = nextOccurrenceById.get(r.id)
+              const selected = !!sel[r.id]
 
               return (
-                <tr key={r.id} onClick={() => onViewClick(r)} className="cursor-pointer border-b border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-sidebar)]">
+                <tr
+                  key={r.id}
+                  onClick={() => onViewClick(r)}
+                  className="cursor-pointer border-b border-[var(--border-subtle)] hover:bg-[var(--surface-sidebar)]"
+                  style={{ background: selected ? "var(--status-blue-bg)" : "var(--surface-card)" }}
+                >
+                  <td className={`${td} pr-2 pl-4`} onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      checked={selected}
+                      onChange={() => onToggleSelect(r.id)}
+                      className="size-[15px] cursor-pointer accent-[#2563eb]"
+                    />
+                  </td>
                   <td className={td}>
                     <div className="text-[13px] font-semibold text-[var(--text-heading)]">{r.routeName}</div>
                     <div className="mt-px font-mono text-[11px] text-[var(--text-subtle)]">{r.id}</div>
