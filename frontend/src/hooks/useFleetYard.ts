@@ -53,7 +53,9 @@ export function useFleetYard() {
     setLoading(true)
     setError(null)
     try {
-      const [apiVehicles, apiDrivers, apiTrips] = await Promise.all([getVehicles(), getDrivers(), getTrips()])
+      const [rawVehicles, apiDrivers, apiTrips] = await Promise.all([getVehicles(), getDrivers(), getTrips()])
+      // Inactive vehicles are out of service — the yard is for dispatching what's actually on the fleet.
+      const apiVehicles = rawVehicles.filter((v) => v.status !== "inactive")
 
       const activeTripByVehicle = new Map<string, (typeof apiTrips)[number]>()
       for (const trip of apiTrips) {
@@ -61,7 +63,7 @@ export function useFleetYard() {
         if (!activeTripByVehicle.has(trip.vehicle)) activeTripByVehicle.set(trip.vehicle, trip)
       }
 
-      const parkSlots = gridSlots(apiVehicles.filter((v) => v.status === "idle" || v.status === "inactive").length, PARK_GRID).slots
+      const parkSlots = gridSlots(apiVehicles.filter((v) => v.status === "idle").length, PARK_GRID).slots
       const maintSlots = gridSlots(apiVehicles.filter((v) => v.status === "maintenance").length, MAINT_GRID).slots
 
       let parkIdx = 0

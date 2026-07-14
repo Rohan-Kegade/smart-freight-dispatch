@@ -195,3 +195,41 @@ usersRouter.patch(
     res.json(serializeUser(updated, updated.role))
   })
 )
+
+usersRouter.delete(
+  "/:id",
+  requireAuth,
+  requirePermission("settings", "delete"),
+  asyncHandler(async (req, res) => {
+    const existing = await prisma.user.findFirst({ where: { id: req.params.id, organizationId: req.user!.organizationId }, include: { role: true } })
+    if (!existing) throw new NotFoundError("User", req.params.id)
+
+    if (existing.id === req.user!.id) {
+      res.status(400).json({ error: "self_delete", message: "You can't delete your own account." })
+      return
+    }
+
+    if (
+      existing.status === "active" &&
+      existing.role.name === SUPER_ADMIN_ROLE_NAME &&
+      (await countActiveSuperAdmins(req.user!.organizationId, existing.id)) === 0
+    ) {
+      res.status(400).json({ error: "last_super_admin", message: "Can't delete the last active Super Admin — promote another user first." })
+      return
+    }
+
+    // These relations require a User (decidedByUserId / createdByUserId have no cascade/set-null),
+    // so a hard delete would otherwise fail on the FK constraint — surface a clear reason instead.
+    const [routeCount, decisionCount] = await Promise.all([
+      prisma.scheduledRoute.count({ where: { createdByUserId: existing.id } }),
+      prisma.matchDecision.count({ where: { decidedByUserId: existing.id } }),
+    ])
+    if (routeCount > 0 || decisionCount > 0) {
+      res.status(400).json({ error: "user_has_activity", message: "This user has activity on record (routes created or match decisions made) — deactivate them instead of deleting." })
+      return
+    }
+
+    await prisma.user.delete({ where: { id: existing.id } })
+    res.status(204).end()
+  })
+)
