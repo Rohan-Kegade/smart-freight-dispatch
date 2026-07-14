@@ -13,10 +13,11 @@ import {
   updateRequestSchema,
   confirmMatchSchema,
   parseRequestTextSchema,
+  transcribeAudioSchema,
 } from "../schemas/request.js"
 import { computeMatches, recentTripWindowStart, type RateCardLookup } from "../lib/matchScoring.js"
 import { getMatchingConfig, getComplianceThresholds } from "../lib/orgSettings.js"
-import { parseTransportRequestText } from "../lib/aiParse.js"
+import { parseTransportRequestText, transcribeAudio } from "../lib/aiParse.js"
 
 export const requestsRouter = Router()
 
@@ -110,6 +111,16 @@ requestsRouter.post(
   asyncHandler(async (req, res) => {
     const fields = await parseTransportRequestText(req.body.text)
     res.json({ fields })
+  })
+)
+
+requestsRouter.post(
+  "/transcribe",
+  requirePermission("requests", "create"),
+  validateBody(transcribeAudioSchema),
+  asyncHandler(async (req, res) => {
+    const text = await transcribeAudio(req.body.audio, req.body.mimeType)
+    res.json({ text })
   })
 )
 

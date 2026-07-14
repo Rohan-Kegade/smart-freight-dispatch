@@ -60,6 +60,13 @@ export const parseRequestTextSchema = z.object({
 
 export type ParseRequestTextInput = z.infer<typeof parseRequestTextSchema>
 
+export const transcribeAudioSchema = z.object({
+  audio: z.string().trim().min(1, "No audio recorded"),
+  mimeType: z.string().trim().min(1),
+})
+
+export type TranscribeAudioInput = z.infer<typeof transcribeAudioSchema>
+
 export const confirmMatchSchema = z.object({
   vehicleId: z.string().trim().min(1),
   driverId: z.string().trim().min(1),

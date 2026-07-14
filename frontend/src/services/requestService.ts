@@ -260,3 +260,23 @@ export async function parseRequestText(text: string): Promise<ParsedRequestField
   const res = await apiPost<{ fields: ParsedRequestFields }>("/api/requests/parse", { text })
   return res.fields
 }
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      // reader.result is a "data:<mime>;base64,<data>" URI — only the payload after the comma goes to the API.
+      const dataUrl = reader.result as string
+      resolve(dataUrl.slice(dataUrl.indexOf(",") + 1))
+    }
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
+}
+
+/** Uploads a dictated audio clip for transcription via the backend's Gemini-backed endpoint. */
+export async function transcribeAudio(audio: Blob): Promise<string> {
+  const base64 = await blobToBase64(audio)
+  const res = await apiPost<{ text: string }>("/api/requests/transcribe", { audio: base64, mimeType: audio.type })
+  return res.text
+}

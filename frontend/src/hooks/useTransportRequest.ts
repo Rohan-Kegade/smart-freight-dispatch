@@ -1,10 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { blankRequestForm, mockTranscript } from "@/lib/transport-request-utils"
+import { blankRequestForm } from "@/lib/transport-request-utils"
 import { getClientById, getClientRate, getClients } from "@/services/clientService"
 import { clientTypeMeta } from "@/lib/client-utils"
-import { createRequest, deleteRequest, getRequest, mapFormToRequestPayload, mapRequestDetailToForm, parseRequestText, updateRequest } from "@/services/requestService"
+import {
+  createRequest,
+  deleteRequest,
+  getRequest,
+  mapFormToRequestPayload,
+  mapRequestDetailToForm,
+  parseRequestText,
+  transcribeAudio,
+  updateRequest,
+} from "@/services/requestService"
 import { errorMessage } from "@/services/apiClient"
 import type { Client } from "@/types/client"
 import type { VehicleType } from "@/types/vehicle"
@@ -46,6 +55,8 @@ export function useTransportRequest() {
   const [quickAddOpen, setQuickAddOpen] = useState(false)
 
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null)
+  const audioChunksRef = useRef<Blob[]>([])
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const undoSnapshot = useRef<{ form: RequestForm; savedId: string } | null>(null)
   // Tracks the backend row for the request currently being edited on this page — first save
@@ -250,27 +261,38 @@ export function useTransportRequest() {
   }, [aiText, showToast, t])
 
   const onMic = useCallback(() => {
-    const finish = () => {
-      const t2 = setTimeout(() => {
-        setMic("idle")
-        setAiTextState(mockTranscript)
-      }, 1100)
-      timers.current.push(t2)
-      setMic("transcribing")
+    if (mic === "recording") {
+      mediaRecorderRef.current?.stop()
+      return
     }
-    setMic((current) => {
-      if (current === "idle") {
-        const recTimer = setTimeout(finish, 2400)
-        timers.current.push(recTimer)
-        return "recording"
-      }
-      if (current === "recording") {
-        finish()
-        return current
-      }
-      return current
-    })
-  }, [])
+    if (mic !== "idle") return
+
+    navigator.mediaDevices
+      .getUserMedia({ audio: true })
+      .then((stream) => {
+        audioChunksRef.current = []
+        const recorder = new MediaRecorder(stream)
+        recorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunksRef.current.push(e.data)
+        }
+        recorder.onstop = () => {
+          stream.getTracks().forEach((track) => track.stop())
+          const clip = new Blob(audioChunksRef.current, { type: recorder.mimeType })
+          setMic("transcribing")
+          transcribeAudio(clip)
+            .then((text) => {
+              if (text) setAiTextState((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text))
+              else showToast(t("⚠ Couldn't make out any speech — try again"))
+            })
+            .catch((err) => showToast(`⚠ ${errorMessage(err)}`))
+            .finally(() => setMic("idle"))
+        }
+        mediaRecorderRef.current = recorder
+        recorder.start()
+        setMic("recording")
+      })
+      .catch(() => showToast(t("⚠ Microphone access denied")))
+  }, [mic, showToast, t])
 
   const toggleOriginal = useCallback(() => setShowOriginal((v) => !v), [])
 

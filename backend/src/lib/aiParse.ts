@@ -86,3 +86,16 @@ Current date & time (IST, UTC+5:30): ${istNow}`,
     return {}
   }
 }
+
+/** Transcribes a dictated transport-request audio clip via Gemini's audio understanding —
+ *  same client/model as text parsing, just fed an audio content block instead of a string. */
+export async function transcribeAudio(base64Audio: string, mimeType: string): Promise<string> {
+  const interaction = await getClient().interactions.create({
+    model: "gemini-3.5-flash",
+    system_instruction:
+      "Transcribe the following audio verbatim. Return only the spoken words as plain text — no formatting, no commentary, no timestamps.",
+    input: [{ type: "audio", data: base64Audio, mime_type: mimeType }],
+  })
+
+  return interaction.output_text?.trim() ?? ""
+}

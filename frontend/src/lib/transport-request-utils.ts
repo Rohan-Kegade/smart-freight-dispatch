@@ -28,9 +28,6 @@ export function blankRequestForm(): RequestForm {
   }
 }
 
-export const mockTranscript =
-  "Hi, this is Anil from Reliance Retail. We need to move about 20 pallets of packaged FMCG goods — shrink-wrapped, some fragile — roughly 8 tons, from our Bhiwandi warehouse in Thane to the Pune distribution center at Wagholi. Pickup tomorrow morning around 9. It's a bit urgent. My number is 98200 12345."
-
 export function clientInitials(name: string): string {
   return name
     .split(" ")
