@@ -7,7 +7,7 @@ import { errorMessage } from "@/services/apiClient"
 import { getRoles, createRole, deleteRole, updateRolePermissions } from "@/services/roleService"
 import { deleteUser, getUsers, inviteUser, setUserStatus, updateUser } from "@/services/userService"
 import { togglePermission, validateNewRole, validateNewUser, type NewRoleErrors, type NewUserErrors } from "@/lib/settings-utils"
-import { SUPER_ADMIN_ROLE_NAME } from "@/types/settings"
+import { DRIVER_ROLE_NAME, SUPER_ADMIN_ROLE_NAME } from "@/types/settings"
 import type { ModulePermissions, NewRoleInput, NewUserInput, PermissionModule, RoleDefinition, UserAccount } from "@/types/settings"
 
 type UserModalMode = "add" | "edit"
@@ -48,10 +48,16 @@ export function useUsersRolesTab() {
   // instead of actually emailed. Cleared whenever the modal is (re)opened.
   const [inviteResult, setInviteResult] = useState<{ email: string; inviteUrl: string } | null>(null)
 
+  // Driver accounts must be created via Driver Master's "Invite to Driver Portal" (which sets the
+  // driverId link) — picking "Driver" here would create a role-only account that looks legitimate
+  // but fails Driver Portal login. Editing an existing user still shows their real current role,
+  // Driver included, since renaming/updating them doesn't touch their driverId link.
+  const assignableRoles = useMemo(() => (modalMode === "add" ? roles.filter((r) => r.name !== DRIVER_ROLE_NAME) : roles), [roles, modalMode])
+
   const openAddModal = useCallback(() => {
     setModalMode("add")
     setEditingId(null)
-    setUserForm({ name: "", email: "", roleId: roles.find((r) => r.name !== SUPER_ADMIN_ROLE_NAME)?.id ?? roles[0]?.id ?? "" })
+    setUserForm({ name: "", email: "", roleId: roles.find((r) => r.name !== SUPER_ADMIN_ROLE_NAME && r.name !== DRIVER_ROLE_NAME)?.id ?? roles[0]?.id ?? "" })
     setAttempted(false)
     setInviteResult(null)
     setModalOpen(true)
@@ -260,6 +266,7 @@ export function useUsersRolesTab() {
     users,
     activeCount,
     roles,
+    assignableRoles,
     canManage,
     canEdit,
     canDelete,

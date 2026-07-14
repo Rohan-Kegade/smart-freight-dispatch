@@ -168,6 +168,7 @@
   "Name *": "Name *",
   "Email *": "Email *",
   "No email is sent — you'll get a shareable invite link after creating this user. The account stays \"Invited\" until they use it.": "No email is sent — you'll get a shareable invite link after creating this user. The account stays \"Invited\" until they use it.",
+  "Inviting a driver to the Driver Portal? Use Drivers → select the driver → \"Invite to Driver Portal\" instead — it links the account to their driver record.": "Inviting a driver to the Driver Portal? Use Drivers → select the driver → \"Invite to Driver Portal\" instead — it links the account to their driver record.",
   "Create Invite": "Create Invite",
   "Save Changes": "Save Changes",
   "Hide": "Hide",
