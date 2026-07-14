@@ -1,11 +1,13 @@
 import { useTranslation } from "react-i18next"
+import { ExportMenu } from "@/components/shell/ExportMenu"
+import type { ExportFormat } from "@/types/common"
 
 interface BulkActionBarProps {
   selCount: number
   onSetIdle: () => void
   onSetLeave: () => void
   onSetInactive: () => void
-  onExport: () => void
+  onExport: (format: ExportFormat) => void
   onClear: () => void
 }
 
@@ -29,9 +31,15 @@ export function BulkActionBar({ selCount, onSetIdle, onSetLeave, onSetInactive, 
         {t("Inactive")}
       </button>
       <span className="h-[18px] w-px bg-white/15" />
-      <button onClick={onExport} className={btnClass}>
-        {t("Export selected")}
-      </button>
+      <ExportMenu
+        onExportCsv={() => onExport("csv")}
+        onExportXlsx={() => onExport("xlsx")}
+        renderTrigger={({ onClick }) => (
+          <button onClick={onClick} className={btnClass}>
+            {t("Export selected")}
+          </button>
+        )}
+      />
       <div className="flex-1" />
       <button onClick={onClear} className="border-none bg-transparent text-[12.5px] font-semibold text-[#9aa6b8]">
         {t("Clear")}

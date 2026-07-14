@@ -1,6 +1,8 @@
 import { Menu, Plus, Search } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
+import { ExportMenu } from "@/components/shell/ExportMenu"
+import type { ExportFormat } from "@/types/common"
 
 interface ScheduledRouteTopBarProps {
   totalCount: number
@@ -8,7 +10,7 @@ interface ScheduledRouteTopBarProps {
   search: string
   onSearchChange: (value: string) => void
   onToggleNav: () => void
-  onExport: () => void
+  onExport: (format: ExportFormat) => void
   onAdd: () => void
 }
 
@@ -43,17 +45,23 @@ export function ScheduledRouteTopBar({ totalCount, activeCount, search, onSearch
             className="w-full border-none bg-transparent text-[13.5px] text-[var(--text-heading)] outline-none"
           />
         </div>
-        <button
-          onClick={onExport}
-          title={tc("export")}
-          className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)]"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 3v12" />
-            <path d="M8 11l4 4 4-4" />
-            <path d="M5 21h14" />
-          </svg>
-        </button>
+        <ExportMenu
+          onExportCsv={() => onExport("csv")}
+          onExportXlsx={() => onExport("xlsx")}
+          renderTrigger={({ onClick }) => (
+            <button
+              onClick={onClick}
+              title={tc("export")}
+              className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)]"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3v12" />
+                <path d="M8 11l4 4 4-4" />
+                <path d="M5 21h14" />
+              </svg>
+            </button>
+          )}
+        />
         <Button
           onClick={onAdd}
           className="gap-1.5 rounded-[10px] bg-[var(--status-blue-dot)] px-2.5 text-sm font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:bg-[var(--status-blue-dot)] hover:brightness-110 sm:px-4"

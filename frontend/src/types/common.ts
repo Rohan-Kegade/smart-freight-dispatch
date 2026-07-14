@@ -1,5 +1,7 @@
 export type ComplianceStatus = "valid" | "soon" | "expired"
 
+export type ExportFormat = "csv" | "xlsx"
+
 export type WeightUnit = "kg" | "tons"
 
 export interface TagColor {

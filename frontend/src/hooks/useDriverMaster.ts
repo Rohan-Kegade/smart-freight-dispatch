@@ -5,6 +5,9 @@ import { errorMessage } from "@/services/apiClient"
 import { createDriver, deleteDriver as deleteDriverApi, getDrivers, inviteDriverPortalAccess, setDriverStatus, updateDriver } from "@/services/driverService"
 import type { InviteUserResult } from "@/services/userService"
 import { driverCompliance, driverTags, dutyDayLimit, dutyWeekLimit } from "@/lib/driver-utils"
+import type { CsvRow } from "@/lib/csv-export"
+import { exportRows } from "@/lib/export-utils"
+import type { ExportFormat } from "@/types/common"
 import type {
   ComplianceStatus,
   Driver,
@@ -57,6 +60,25 @@ function blankForm(): DriverForm {
 
 function driverToForm(d: Driver): DriverForm {
   return { ...d, classes: [...d.classes], leave: [...d.leave], trips: [...d.trips], weekHrs: [...d.weekHrs] }
+}
+
+function driverToCsvRow(d: Driver): CsvRow {
+  return {
+    "Employee ID": d.empId,
+    Name: d.name,
+    Phone: d.phone,
+    Status: d.status,
+    "Employment Type": d.employmentType,
+    "Base Depot": d.depot,
+    "License Classes": d.classes.join("; "),
+    "License No.": d.licenseNo,
+    "License Expiry": d.licenseExpiry,
+    Rating: d.rating,
+    "Duty Today (hrs)": d.dutyToday,
+    "Duty This Week (hrs)": d.dutyWeek,
+    "Assigned Vehicle": d.assignVehicle,
+    "Assigned Route": d.assignRoute,
+  }
 }
 
 export interface FormErrors {
@@ -226,13 +248,21 @@ export function useDriverMaster() {
     },
     [sel, showToast, t]
   )
-  const bulkExport = useCallback(() => {
-    showToast(t("⬇ Exporting {{count}} drivers…", { count: selCount }))
-  }, [selCount, showToast, t])
+  const bulkExport = useCallback(
+    (format: ExportFormat) => {
+      exportRows("drivers", format, drivers.filter((d) => sel[d.id]).map(driverToCsvRow))
+      showToast(t("⬇ Exported {{count}} drivers", { count: selCount }))
+    },
+    [drivers, sel, selCount, showToast, t]
+  )
 
-  const exportAll = useCallback(() => {
-    showToast(t("⬇ Exporting all {{count}} drivers…", { count: filteredCount }))
-  }, [filteredCount, showToast, t])
+  const exportAll = useCallback(
+    (format: ExportFormat) => {
+      exportRows("drivers", format, filtered.map(driverToCsvRow))
+      showToast(t("⬇ Exported all {{count}} drivers", { count: filteredCount }))
+    },
+    [filtered, filteredCount, showToast, t]
+  )
 
   const prevPage = useCallback(() => setPage((p) => Math.max(1, p - 1)), [])
   const nextPage = useCallback(() => setPage((p) => Math.min(totalPages, p + 1)), [totalPages])

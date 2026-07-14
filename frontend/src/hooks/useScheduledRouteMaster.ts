@@ -8,13 +8,45 @@ import { getClients } from "@/services/clientService"
 import { getVehicles } from "@/services/vehicleService"
 import { getDrivers } from "@/services/driverService"
 import { checkAssignmentConflicts, expandRecurrence, nextOccurrenceDate } from "@/lib/scheduled-route-utils"
+import type { CsvRow } from "@/lib/csv-export"
+import { exportRows } from "@/lib/export-utils"
 import type { Client } from "@/types/client"
 import type { Vehicle } from "@/types/vehicle"
 import type { Driver } from "@/types/driver"
 import type { RecurrencePattern, RouteException, ScheduledRoute, ScheduledRouteDrawerTab, ScheduledRouteStatus } from "@/types/scheduled-route"
 import type { VehicleType } from "@/types/vehicle"
+import type { ExportFormat } from "@/types/common"
 
 const PAGE_SIZE = 15
+
+function routeToCsvRow(
+  r: ScheduledRoute,
+  clientById: Map<string, Client>,
+  vehicleById: Map<string, Vehicle>,
+  driverById: Map<string, Driver>,
+  nextOccurrenceById: Map<string, string | null>
+): CsvRow {
+  return {
+    "Route Name": r.routeName,
+    Client: clientById.get(r.clientId)?.companyName ?? "",
+    Status: r.status,
+    Origin: r.origin.address,
+    Destination: r.destination.address,
+    "Cargo Type": r.cargoDetails.cargoType,
+    "Weight (tons)": r.cargoDetails.weight,
+    "Recurrence Pattern": r.recurrence.pattern,
+    "Days of Week": r.recurrence.daysOfWeek.join("; "),
+    "Start Date": r.recurrence.startDate,
+    "End Date": r.recurrence.endDate ?? "",
+    "Departure Time": r.recurrence.departureTime,
+    "Duration (min)": r.recurrence.estimatedDurationMinutes,
+    "Next Occurrence": nextOccurrenceById.get(r.id) ?? "",
+    "Default Vehicle": r.defaultAssignment.defaultVehicleId ? (vehicleById.get(r.defaultAssignment.defaultVehicleId)?.regNo ?? "") : "",
+    "Default Driver": r.defaultAssignment.defaultDriverId ? (driverById.get(r.defaultAssignment.defaultDriverId)?.name ?? "") : "",
+    "Rate Basis": r.rateInfo.basis,
+    Rate: r.rateInfo.rate,
+  }
+}
 
 export function useScheduledRouteMaster() {
   const { t } = useTranslation("contracts")
@@ -282,7 +314,14 @@ export function useScheduledRouteMaster() {
     [showToast, t]
   )
 
-  const exportAll = useCallback(() => showToast(t("⬇ Exporting all {{count}} scheduled routes…", { count: filteredCount })), [filteredCount, showToast, t])
+  const exportAll = useCallback(
+    (format: ExportFormat) => {
+      const rows = filtered.map((r) => routeToCsvRow(r, clientById, vehicleById, driverById, nextOccurrenceById))
+      exportRows("scheduled-routes", format, rows)
+      showToast(t("⬇ Exported all {{count}} scheduled routes", { count: filteredCount }))
+    },
+    [filtered, clientById, vehicleById, driverById, nextOccurrenceById, filteredCount, showToast, t]
+  )
 
   const totalCount = routes.length
   const activeCount = useMemo(() => routes.filter((r) => r.status === "active").length, [routes])

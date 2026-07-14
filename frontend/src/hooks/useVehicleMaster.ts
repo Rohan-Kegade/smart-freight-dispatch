@@ -4,6 +4,8 @@ import { useToast } from "@/hooks/useToast"
 import { errorMessage } from "@/services/apiClient"
 import { createVehicle, deleteVehicle as deleteVehicleApi, getVehicles, setVehicleStatus, updateVehicle } from "@/services/vehicleService"
 import { vehicleCompliance } from "@/lib/vehicle-utils"
+import type { CsvRow } from "@/lib/csv-export"
+import { exportRows } from "@/lib/export-utils"
 import type {
   ComplianceStatus,
   DrawerMode,
@@ -14,6 +16,7 @@ import type {
   VehicleType,
   ViewMode,
 } from "@/types/vehicle"
+import type { ExportFormat } from "@/types/common"
 
 const PAGE_SIZE = 15
 
@@ -90,6 +93,27 @@ function vehicleToForm(v: Vehicle): VehicleForm {
     maintHistory: v.maintHistory,
     trips: v.trips,
     util: v.util,
+  }
+}
+
+function vehicleToCsvRow(v: Vehicle): CsvRow {
+  return {
+    "Registration No.": v.regNo,
+    Type: v.type,
+    Status: v.status,
+    Make: v.make,
+    Model: v.model,
+    Year: v.year,
+    Ownership: v.ownership,
+    "Max Weight (t)": v.maxWeight,
+    "Max Volume (cbm)": v.maxVolume,
+    "Base Depot": v.location,
+    Driver: v.driver,
+    "Insurance Expiry": v.insExpiry,
+    "Fitness Expiry": v.fitnessExpiry,
+    "Permit Type": v.permitType,
+    "Permit Expiry": v.permitExpiry,
+    "PUC Expiry": v.pucExpiry,
   }
 }
 
@@ -262,13 +286,21 @@ export function useVehicleMaster() {
     },
     [sel, showToast, t]
   )
-  const bulkExport = useCallback(() => {
-    showToast(t("⬇ Exporting {{count}} vehicles…", { count: selCount }))
-  }, [selCount, showToast, t])
+  const bulkExport = useCallback(
+    (format: ExportFormat) => {
+      exportRows("vehicles", format, vehicles.filter((v) => sel[v.id]).map(vehicleToCsvRow))
+      showToast(t("⬇ Exported {{count}} vehicles", { count: selCount }))
+    },
+    [vehicles, sel, selCount, showToast, t]
+  )
 
-  const exportAll = useCallback(() => {
-    showToast(t("⬇ Exporting all {{count}} vehicles…", { count: filteredCount }))
-  }, [filteredCount, showToast, t])
+  const exportAll = useCallback(
+    (format: ExportFormat) => {
+      exportRows("vehicles", format, filtered.map(vehicleToCsvRow))
+      showToast(t("⬇ Exported all {{count}} vehicles", { count: filteredCount }))
+    },
+    [filtered, filteredCount, showToast, t]
+  )
 
   const prevPage = useCallback(() => setPage((p) => Math.max(1, p - 1)), [])
   const nextPage = useCallback(() => setPage((p) => Math.min(totalPages, p + 1)), [totalPages])

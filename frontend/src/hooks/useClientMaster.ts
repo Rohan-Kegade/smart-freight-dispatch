@@ -6,7 +6,27 @@ import { errorMessage } from "@/services/apiClient"
 import { deleteClient as deleteClientApi, getClients, setClientStatus } from "@/services/clientService"
 import { computeClientStats } from "@/lib/client-utils"
 import { initialRequests } from "@/lib/mock-data/requests"
+import type { CsvRow } from "@/lib/csv-export"
+import { exportRows } from "@/lib/export-utils"
 import type { Client, ClientDrawerTab, ClientStatus, ClientType } from "@/types/client"
+import type { ExportFormat } from "@/types/common"
+
+function clientToCsvRow(c: Client): CsvRow {
+  return {
+    "Company Name": c.companyName,
+    "Client Type": c.clientType,
+    Status: c.status,
+    "Primary Contact Name": c.primaryContact.name,
+    "Primary Contact Phone": c.primaryContact.phone,
+    "Primary Contact Email": c.primaryContact.email,
+    "Billing Address": c.billingAddress,
+    GSTIN: c.gstin,
+    "Has Contract": !!c.contract,
+    "Contract Start": c.contract?.contractStartDate ?? "",
+    "Contract End": c.contract?.contractEndDate ?? "",
+    Notes: c.notes,
+  }
+}
 
 const PAGE_SIZE = 15
 
@@ -171,7 +191,13 @@ export function useClientMaster() {
     [showToast, t]
   )
 
-  const exportAll = useCallback(() => showToast(t("⬇ Exporting all {{count}} clients…", { count: filteredCount })), [filteredCount, showToast, t])
+  const exportAll = useCallback(
+    (format: ExportFormat) => {
+      exportRows("clients", format, filtered.map(clientToCsvRow))
+      showToast(t("⬇ Exported all {{count}} clients", { count: filteredCount }))
+    },
+    [filtered, filteredCount, showToast, t]
+  )
 
   const totalCount = clients.length
   const activeCount = useMemo(() => clients.filter((c) => c.status === "active").length, [clients])
