@@ -37,6 +37,8 @@ interface ApiVehicle {
   rcExpiry: string | null
   lastOdo: number | null
   gps: boolean
+  locationLat: number | null
+  locationLng: number | null
 }
 
 interface ApiDriver {
@@ -165,6 +167,9 @@ function mapCandidate(c: ApiCandidate, quoted: number, pickupIso: string, rank: 
       : i18n.t("Strong on all criteria", { ns: "matchAssign" }),
     slotNote: `Estimated ${c.distanceKm} km trip at ~${AVG_SPEED_KMPH} km/h average speed (heuristic — no live telemetry).`,
     specs: specsFor(c.vehicle),
+    lat: c.vehicle.locationLat,
+    lng: c.vehicle.locationLng,
+    distanceKm: c.distanceKm,
   }
 }
 
@@ -191,6 +196,10 @@ export async function getRequestSummary(requestId: string): Promise<RequestSumma
     quoted: quoted != null ? `₹${quoted.toLocaleString("en-IN")}` : "—",
     notes: r.specialNotes || "—",
     categories: r.categories,
+    originLat: r.originLat,
+    originLng: r.originLng,
+    destLat: r.destLat,
+    destLng: r.destLng,
   }
 }
 

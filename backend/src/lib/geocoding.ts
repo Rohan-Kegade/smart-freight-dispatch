@@ -116,3 +116,23 @@ export async function resolvePoint(address: string, lat?: number | null, lng?: n
   if (typeof lat === "number" && typeof lng === "number") return { lat, lng }
   return geocodeAddress(address)
 }
+
+interface NominatimReverseResult {
+  display_name: string
+}
+
+/** Resolves a lat/lng back to a human-readable address via Nominatim's reverse endpoint — backs
+ *  the interactive map's "drag the pin / click the map to set the exact location" flow. Never
+ *  throws: like searchAddresses, a failure just means the address text field is left as-is while
+ *  the coordinates (already known-good, coming straight from the map) still apply. */
+export async function reverseGeocodeAddress(lat: number, lng: number): Promise<string | null> {
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
+    const res = await fetch(url, { headers: { "User-Agent": NOMINATIM_USER_AGENT } })
+    if (!res.ok) return null
+    const data = (await res.json()) as NominatimReverseResult
+    return data.display_name ?? null
+  } catch {
+    return null
+  }
+}

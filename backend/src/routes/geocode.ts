@@ -1,7 +1,7 @@
 import { Router } from "express"
 import { asyncHandler } from "../lib/asyncHandler.js"
 import { geocodeSearchLimiter } from "../middleware/rateLimit.js"
-import { searchAddresses } from "../lib/geocoding.js"
+import { reverseGeocodeAddress, searchAddresses } from "../lib/geocoding.js"
 
 export const geocodeRouter = Router()
 
@@ -16,5 +16,22 @@ geocodeRouter.get(
     const q = typeof req.query.q === "string" ? req.query.q : ""
     const results = await searchAddresses(q)
     res.json({ results })
+  })
+)
+
+// Backs the interactive map preview's "drag the pin / click the map" flow — shares
+// geocodeSearchLimiter's global bucket since it hits the same rate-limited Nominatim server.
+geocodeRouter.get(
+  "/reverse",
+  geocodeSearchLimiter,
+  asyncHandler(async (req, res) => {
+    const lat = Number(req.query.lat)
+    const lng = Number(req.query.lng)
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      res.json({ label: null })
+      return
+    }
+    const label = await reverseGeocodeAddress(lat, lng)
+    res.json({ label })
   })
 )

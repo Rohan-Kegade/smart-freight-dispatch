@@ -80,7 +80,7 @@ export function MatchAssign() {
                   </div>
 
                   <div className="min-w-0 min-[1080px]:sticky min-[1080px]:top-[78px]">
-                    <ContextPanel tab={ma.tab} onTabChange={ma.setTab} excluded={ma.excluded} />
+                    <ContextPanel tab={ma.tab} onTabChange={ma.setTab} excluded={ma.excluded} summary={ma.summary} recs={ma.recs} />
                   </div>
                 </div>
               </>

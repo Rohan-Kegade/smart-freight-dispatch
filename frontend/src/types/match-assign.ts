@@ -33,6 +33,9 @@ export interface MatchRecommendation {
   confidenceNote: string
   slotNote: string
   specs: [string, string][]
+  lat: number | null
+  lng: number | null
+  distanceKm: number
 }
 
 export interface ExcludedCandidate {
@@ -57,6 +60,10 @@ export interface RequestSummary {
   quoted: string
   notes: string
   categories: string[]
+  originLat: number | null
+  originLng: number | null
+  destLat: number | null
+  destLng: number | null
 }
 
 export type SortKey = "best" | "price" | "margin" | "soonest"
