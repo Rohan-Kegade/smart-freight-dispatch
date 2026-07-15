@@ -5,12 +5,13 @@ import { useClientForm } from "@/hooks/useClientForm"
 import { useColumnVisibility, type ColumnDef } from "@/hooks/useColumnVisibility"
 import { errorMessage } from "@/services/apiClient"
 import { deleteClient as deleteClientApi, getClients, setClientStatus } from "@/services/clientService"
+import { getRequests } from "@/services/requestService"
 import { computeClientStats } from "@/lib/client-utils"
-import { initialRequests } from "@/lib/mock-data/requests"
 import type { CsvRow } from "@/lib/csv-export"
 import { exportRows } from "@/lib/export-utils"
 import type { Client, ClientDrawerTab, ClientStatus, ClientType } from "@/types/client"
 import type { ExportFormat } from "@/types/common"
+import type { TransportRequest } from "@/types/request"
 
 function clientToCsvRow(c: Client): CsvRow {
   return {
@@ -50,6 +51,7 @@ export function useClientMaster() {
   const { isVisible: isColumnVisible, toggleColumn, resetColumns } = useColumnVisibility(COLUMN_STORAGE_KEY)
 
   const [clients, setClients] = useState<Client[]>([])
+  const [requests, setRequests] = useState<TransportRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -62,8 +64,20 @@ export function useClientMaster() {
       .finally(() => setLoading(false))
   }, [])
 
+  // Best-effort — request stats are a nice-to-have on this page, so a failure here
+  // shouldn't surface as a page-level error or block the client list from loading.
+  const loadRequests = useCallback(() => {
+    return getRequests()
+      .then((rs) => setRequests(rs))
+      .catch(() => {})
+  }, [])
+
+  const reload = useCallback(() => {
+    return Promise.all([loadClients(), loadRequests()])
+  }, [loadClients, loadRequests])
+
   useEffect(() => {
-    void loadClients()
+    void reload()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -83,9 +97,9 @@ export function useClientMaster() {
 
   const statsById = useMemo(() => {
     const map = new Map<string, ReturnType<typeof computeClientStats>>()
-    clients.forEach((c) => map.set(c.id, computeClientStats(c, initialRequests)))
+    clients.forEach((c) => map.set(c.id, computeClientStats(c, requests)))
     return map
-  }, [clients])
+  }, [clients, requests])
 
   const filtered = useMemo(() => {
     return clients.filter((c) => {
@@ -284,8 +298,9 @@ export function useClientMaster() {
     showToast,
     loading,
     error,
-    reload: loadClients,
+    reload,
 
+    requests,
     totalCount,
     activeCount,
 
