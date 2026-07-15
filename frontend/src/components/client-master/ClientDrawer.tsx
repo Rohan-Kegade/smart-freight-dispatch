@@ -8,7 +8,6 @@ import { ContractRatesTab } from "@/components/client-master/tabs/ContractRatesT
 import { RequestHistoryTab } from "@/components/client-master/tabs/RequestHistoryTab"
 import { StatsTab } from "@/components/client-master/tabs/StatsTab"
 import { computeClientStats, requestsForClient } from "@/lib/client-utils"
-import { initialRequests } from "@/lib/mock-data/requests"
 import type { UseClientMaster } from "@/hooks/useClientMaster"
 import type { ClientDrawerTab } from "@/types/client"
 
@@ -32,8 +31,8 @@ export function ClientDrawer({ cm }: ClientDrawerProps) {
     { key: "stats", label: t("Stats") },
   ]
 
-  const clientRequests = requestsForClient(selectedClient, initialRequests)
-  const stats = computeClientStats(selectedClient, initialRequests)
+  const clientRequests = requestsForClient(selectedClient, cm.requests)
+  const stats = computeClientStats(selectedClient, cm.requests)
   const hasErrors = Object.keys(cf.errors).length > 0
 
   return (

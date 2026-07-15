@@ -27,7 +27,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           </p>
         </div>
 
-        <p className="relative m-0 text-[12.5px] text-white/60">© {new Date().getFullYear()} Fleetline Logistics. Internal use only.</p>
+        <p className="relative m-0 text-[12.5px] text-white/60">© {new Date().getFullYear()} Fleetline. Internal use only.</p>
       </div>
 
       <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8">

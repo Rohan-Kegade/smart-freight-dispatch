@@ -59,7 +59,7 @@ export const defaultUsers: UserAccount[] = [
 
 export const defaultSettings: AppSettings = {
   company: {
-    companyName: "Fleetline Logistics Pvt. Ltd.",
+    companyName: "Fleetline",
     logoUrl: "",
     registeredAddress: "Plot 14, MIDC Industrial Area, Bhosari, Pune, Maharashtra 411026",
     gstin: "27AABCF1234M1Z5",

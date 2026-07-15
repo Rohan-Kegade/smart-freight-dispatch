@@ -861,12 +861,12 @@ async function main() {
     timezone: "Asia/Kolkata",
     defaultCurrency: "INR",
   }
-  const existingOrganization = await prisma.organization.findFirst({ where: { companyName: "Fleetline Demo" } })
+  const existingOrganization = await prisma.organization.findFirst({ where: { companyName: "Fleetline" } })
   const organization = existingOrganization
     ? await prisma.organization.update({ where: { id: existingOrganization.id }, data: companyProfile })
     : await prisma.organization.create({
         data: {
-          companyName: "Fleetline Demo",
+          companyName: "Fleetline",
           industry: "Logistics",
           size: "SIZE_11_50",
           country: "India",

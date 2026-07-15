@@ -88,7 +88,7 @@ export function LoginScreen({ dp }: LoginScreenProps) {
           Forgot password?
         </a>
       </div>
-      <div className="mt-6 text-xs text-white/50">Fleetline Technologies · West Zone</div>
+      <div className="mt-6 text-xs text-white/50">Fleetline</div>
       <Link to="/login" className="mt-3 text-[13px] font-semibold text-white/70 hover:text-white">
         Go to Main Portal →
       </Link>
