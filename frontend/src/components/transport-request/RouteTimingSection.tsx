@@ -15,7 +15,7 @@ interface RouteTimingSectionProps {
 const priorities: Priority[] = ["standard", "urgent", "critical"]
 
 export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
-  const { form, ai, verify, errors, attempted } = tr
+  const { form, errors, attempted } = tr
   const { t } = useTranslation("requests")
   const delFixed = form.deliveryMode === "fixed"
 
@@ -31,7 +31,7 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
 
       <div className="mt-1 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <div>
-          <FieldLabel label={t("Pickup location")} required aiFilled={!!ai.pickup} needsVerify={!!verify.pickup} />
+          <FieldLabel label={t("Pickup location")} required />
           <AddressAutocomplete
             value={form.pickup}
             onChange={(v) => tr.setField("pickup", v)}
@@ -43,13 +43,13 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
             }}
             placeholder={t("Address or hub…")}
             icon={<MapPin className="pointer-events-none absolute top-1/2 left-[11px] size-[15px] -translate-y-1/2 text-[var(--status-green-dot)]" strokeWidth={2} />}
-            className={fieldStateClass(attempted && errors.pickup ? "error" : verify.pickup ? "verify" : ai.pickup ? "ai" : "normal")}
+            className={fieldStateClass(attempted && errors.pickup ? "error" : "normal")}
           />
           {attempted && errors.pickup && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.pickup)}</div>}
         </div>
 
         <div>
-          <FieldLabel label={t("Drop location")} required aiFilled={!!ai.drop} needsVerify={!!verify.drop} />
+          <FieldLabel label={t("Drop location")} required />
           <AddressAutocomplete
             value={form.drop}
             onChange={(v) => tr.setField("drop", v)}
@@ -61,23 +61,23 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
             }}
             placeholder={t("Address or hub…")}
             icon={<MapPin className="pointer-events-none absolute top-1/2 left-[11px] size-[15px] -translate-y-1/2 text-[var(--status-red-dot)]" strokeWidth={2} />}
-            className={fieldStateClass(attempted && errors.drop ? "error" : verify.drop ? "verify" : ai.drop ? "ai" : "normal")}
+            className={fieldStateClass(attempted && errors.drop ? "error" : "normal")}
           />
           {attempted && errors.drop && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.drop)}</div>}
         </div>
 
         <div>
-          <FieldLabel label={t("Requested pickup date & time")} required aiFilled={!!ai.pickupDT} needsVerify={!!verify.pickupDT} />
+          <FieldLabel label={t("Requested pickup date & time")} required />
           <DateTimePicker
             value={form.pickupDT}
             onChange={(v) => tr.setField("pickupDT", v)}
-            className={fieldStateClass(attempted && errors.pickupDT ? "error" : verify.pickupDT ? "verify" : ai.pickupDT ? "ai" : "normal")}
+            className={fieldStateClass(attempted && errors.pickupDT ? "error" : "normal")}
           />
           {attempted && errors.pickupDT && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.pickupDT)}</div>}
         </div>
 
         <div>
-          <FieldLabel label={delFixed ? t("Delivery date & time") : t("Delivery window")} needsVerify={!!verify.deliveryDT} />
+          <FieldLabel label={delFixed ? t("Delivery date & time") : t("Delivery window")} />
           <div className="flex items-center gap-2">
             <div className="flex flex-shrink-0 gap-0.5 rounded-[9px] bg-[var(--border-subtle)] p-[3px]">
               <button
@@ -97,14 +97,14 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
               <DateTimePicker
                 value={form.deliveryDT}
                 onChange={(v) => tr.setField("deliveryDT", v)}
-                className={fieldStateClass(verify.deliveryDT ? "verify" : "normal")}
+                className={fieldStateClass("normal")}
               />
             ) : (
               <input
                 value={form.deliveryWindow}
                 onChange={(e) => tr.setField("deliveryWindow", e.target.value)}
                 placeholder={t("e.g. Tue 8 Jul, before noon")}
-                className={cn("w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none", fieldStateClass(verify.deliveryDT ? "verify" : "normal"))}
+                className={cn("w-full rounded-[10px] border px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none", fieldStateClass("normal"))}
               />
             )}
           </div>

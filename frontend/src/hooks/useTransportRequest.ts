@@ -4,29 +4,11 @@ import { useTranslation } from "react-i18next"
 import { blankRequestForm, validateRequestForm } from "@/lib/transport-request-utils"
 import { getClientById, getClientRate, getClients } from "@/services/clientService"
 import { clientTypeMeta } from "@/lib/client-utils"
-import {
-  createRequest,
-  getRequest,
-  mapFormToRequestPayload,
-  mapRequestDetailToForm,
-  parseRequestText,
-  transcribeAudio,
-  updateRequest,
-} from "@/services/requestService"
+import { createRequest, getRequest, mapFormToRequestPayload, mapRequestDetailToForm, updateRequest } from "@/services/requestService"
 import { errorMessage } from "@/services/apiClient"
 import type { Client } from "@/types/client"
 import type { VehicleType } from "@/types/vehicle"
-import type {
-  DeliveryMode,
-  FieldFlags,
-  MicState,
-  Priority,
-  RequestForm,
-  RequestFrequency,
-  RequestMode,
-  VolumeUnit,
-  WeightUnit,
-} from "@/types/transport-request"
+import type { DeliveryMode, Priority, RequestForm, RequestFrequency, VolumeUnit, WeightUnit } from "@/types/transport-request"
 
 export function useTransportRequest() {
   const navigate = useNavigate()
@@ -34,15 +16,7 @@ export function useTransportRequest() {
   const isEditing = !!editId
   const { t } = useTranslation("requests")
   const [initializing, setInitializing] = useState(isEditing)
-  const [mode, setMode] = useState<RequestMode>(isEditing ? "manual" : "ai")
-  const [aiText, setAiTextState] = useState("")
-  const [mic, setMic] = useState<MicState>("idle")
-  const [parsing, setParsing] = useState(false)
-  const [parsed, setParsed] = useState(false)
-  const [showOriginal, setShowOriginal] = useState(false)
   const [form, setForm] = useState<RequestForm>(blankRequestForm)
-  const [ai, setAi] = useState<FieldFlags>({})
-  const [verify, setVerify] = useState<FieldFlags>({})
   const [clientFocus, setClientFocus] = useState(false)
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const [toast, setToast] = useState("")
@@ -53,8 +27,6 @@ export function useTransportRequest() {
   const [attempted, setAttempted] = useState(false)
 
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null)
-  const audioChunksRef = useRef<Blob[]>([])
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   // Tracks the backend row for the request currently being edited on this page — first save
   // POSTs, subsequent saves on the same in-progress form PUT instead of creating duplicates.
@@ -91,7 +63,6 @@ export function useTransportRequest() {
         if (!alive) return
         setForm(mapRequestDetailToForm(detail))
         setSelectedClient(client)
-        setParsed(true)
       } catch (err) {
         if (!alive) return
         showToast(`⚠ ${errorMessage(err)}`)
@@ -121,30 +92,12 @@ export function useTransportRequest() {
 
   const setField = useCallback(<K extends keyof RequestForm>(key: K, value: RequestForm[K]) => {
     setForm((f) => ({ ...f, [key]: value }))
-    setAi((a) => {
-      if (!a[key]) return a
-      const next = { ...a }
-      delete next[key]
-      return next
-    })
-    setVerify((v) => {
-      if (!v[key]) return v
-      const next = { ...v }
-      delete next[key]
-      return next
-    })
   }, [])
 
   const toggleCategory = useCallback((tag: string) => {
     setForm((f) => {
       const has = f.categories.includes(tag)
       return { ...f, categories: has ? f.categories.filter((c) => c !== tag) : [...f.categories, tag] }
-    })
-    setAi((a) => {
-      if (!a.categories) return a
-      const next = { ...a }
-      delete next.categories
-      return next
     })
   }, [])
 
@@ -155,146 +108,6 @@ export function useTransportRequest() {
   const setFrequency = useCallback((f: RequestFrequency) => setField("frequency", f), [setField])
   const toggleAdvanced = useCallback(() => setAdvancedOpen((v) => !v), [])
   const toggleRecurring = useCallback(() => setForm((f) => ({ ...f, recurring: !f.recurring })), [])
-
-  const onParse = useCallback(async () => {
-    if (!aiText.trim()) {
-      showToast(t("⚠ Enter or dictate the request first"))
-      return
-    }
-    setParsing(true)
-    try {
-      const parsed = await parseRequestText(aiText)
-      const nextForm = blankRequestForm()
-      const ai: FieldFlags = {}
-      const verify: FieldFlags = {}
-
-      if (parsed.clientName) {
-        nextForm.clientName = parsed.clientName
-        ai.clientName = true
-      } else {
-        verify.clientName = true
-      }
-      if (parsed.contactPerson) {
-        nextForm.contactPerson = parsed.contactPerson
-        ai.contactPerson = true
-      }
-      if (parsed.phone) {
-        nextForm.phone = parsed.phone
-        ai.phone = true
-      }
-      if (parsed.cargoDesc) {
-        nextForm.cargoDesc = parsed.cargoDesc
-        ai.cargoDesc = true
-      }
-      if (parsed.categories?.length) {
-        nextForm.categories = parsed.categories
-        ai.categories = true
-      }
-      if (parsed.weight != null) {
-        nextForm.weight = String(parsed.weight)
-        ai.weight = true
-      }
-      if (parsed.weightUnit) nextForm.weightUnit = parsed.weightUnit
-      if (parsed.volume != null) {
-        nextForm.volume = String(parsed.volume)
-      } else {
-        verify.volume = true
-      }
-      if (parsed.volumeUnit) nextForm.volumeUnit = parsed.volumeUnit
-      if (parsed.specialNotes) nextForm.specialNotes = parsed.specialNotes
-      if (parsed.pickup) {
-        nextForm.pickup = parsed.pickup
-        ai.pickup = true
-      } else {
-        verify.pickup = true
-      }
-      if (parsed.drop) {
-        nextForm.drop = parsed.drop
-        ai.drop = true
-      } else {
-        verify.drop = true
-      }
-      if (parsed.pickupDT) {
-        nextForm.pickupDT = parsed.pickupDT
-        ai.pickupDT = true
-      } else {
-        verify.pickupDT = true
-      }
-      if (parsed.deliveryDT) {
-        nextForm.deliveryDT = parsed.deliveryDT
-      } else {
-        verify.deliveryDT = true
-      }
-      if (parsed.deliveryMode) nextForm.deliveryMode = parsed.deliveryMode
-      if (parsed.deliveryWindow) nextForm.deliveryWindow = parsed.deliveryWindow
-      if (parsed.priority) {
-        nextForm.priority = parsed.priority
-        ai.priority = true
-      }
-      if (parsed.prefVehicle) {
-        nextForm.prefVehicle = parsed.prefVehicle
-        ai.prefVehicle = true
-      }
-      if (parsed.prefDriver) {
-        nextForm.prefDriver = parsed.prefDriver
-        ai.prefDriver = true
-      }
-      if (parsed.budget != null) {
-        nextForm.budget = String(parsed.budget)
-        ai.budget = true
-      }
-
-      setParsing(false)
-      setParsed(true)
-      setForm(nextForm)
-      setAi(ai)
-      setVerify(verify)
-      setShowOriginal(false)
-      // These three fields live behind the collapsed "Preferences & Constraints" section — without
-      // this, an AI-filled value there is invisible until the user thinks to expand it themselves.
-      if (parsed.prefVehicle || parsed.prefDriver || parsed.budget != null) setAdvancedOpen(true)
-      showToast(t("✨ Parsed — please review the highlighted fields"))
-    } catch (err) {
-      setParsing(false)
-      showToast(`⚠ ${errorMessage(err)}`)
-    }
-  }, [aiText, showToast, t])
-
-  const onMic = useCallback(() => {
-    if (mic === "recording") {
-      mediaRecorderRef.current?.stop()
-      return
-    }
-    if (mic !== "idle") return
-
-    navigator.mediaDevices
-      .getUserMedia({ audio: true })
-      .then((stream) => {
-        audioChunksRef.current = []
-        const recorder = new MediaRecorder(stream)
-        recorder.ondataavailable = (e) => {
-          if (e.data.size > 0) audioChunksRef.current.push(e.data)
-        }
-        recorder.onstop = () => {
-          stream.getTracks().forEach((track) => track.stop())
-          const clip = new Blob(audioChunksRef.current, { type: recorder.mimeType })
-          setMic("transcribing")
-          transcribeAudio(clip)
-            .then((text) => {
-              if (text) setAiTextState((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text))
-              else showToast(t("⚠ Couldn't make out any speech — try again"))
-            })
-            .catch((err) => showToast(`⚠ ${errorMessage(err)}`))
-            .finally(() => setMic("idle"))
-        }
-        mediaRecorderRef.current = recorder
-        recorder.start()
-        setMic("recording")
-      })
-      .catch(() => showToast(t("⚠ Microphone access denied")))
-  }, [mic, showToast, t])
-
-  const toggleOriginal = useCallback(() => setShowOriginal((v) => !v), [])
 
   const onClientFocus = useCallback(() => setClientFocus(true), [])
   const onClientBlur = useCallback(() => {
@@ -438,37 +251,11 @@ export function useTransportRequest() {
 
   const onViewAll = useCallback(() => navigate("/requests"), [navigate])
 
-  const filledCount = Object.keys(ai).length
-  const verifyCount = Object.keys(verify).length
-  const showAiCard = mode === "ai"
-  const showShimmer = mode === "ai" && parsing
-  const showParsedBanner = mode === "ai" && parsed
-  const showForm = mode === "manual" || (mode === "ai" && parsed)
-
   return {
     isEditing,
     initializing,
-    mode,
-    setMode,
-    aiText,
-    setAiText: setAiTextState,
-    mic,
-    onMic,
-    parsing,
-    parsed,
-    onParse,
-    showOriginal,
-    toggleOriginal,
-    showAiCard,
-    showShimmer,
-    showParsedBanner,
-    showForm,
-    filledCount,
-    verifyCount,
 
     form,
-    ai,
-    verify,
     errors,
     attempted,
     setField,

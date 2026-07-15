@@ -63,8 +63,6 @@
   "Connected": "Conectado",
   "Not Connected": "Não Conectado",
   "Error": "Erro",
-  "AI / Voice Parsing": "Interpretação de IA / Voz",
-  "Powers the New Request screen's AI-assisted voice/text input parsing.": "Alimenta a interpretação assistida por IA de entrada por voz/texto na tela de Nova Solicitação.",
   "Maps / Geocoding": "Mapas / Geocodificação",
   "Used for address geocoding, distance calculation and live map views.": "Usado para geocodificação de endereços, cálculo de distância e visualizações de mapa ao vivo.",
   "SMS / WhatsApp Gateway": "Gateway de SMS / WhatsApp",

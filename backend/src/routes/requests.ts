@@ -3,7 +3,6 @@ import type { Prisma, VehicleType } from "@prisma/client"
 import { prisma } from "../lib/prisma.js"
 import { asyncHandler } from "../lib/asyncHandler.js"
 import { requirePermission } from "../middleware/auth.js"
-import { aiLimiter } from "../middleware/rateLimit.js"
 import { validateBody } from "../middleware/validate.js"
 import { NotFoundError, BadRequestError } from "../middleware/errorHandler.js"
 import {
@@ -13,12 +12,9 @@ import {
   createRequestSchema,
   updateRequestSchema,
   confirmMatchSchema,
-  parseRequestTextSchema,
-  transcribeAudioSchema,
 } from "../schemas/request.js"
 import { computeMatches, recentTripWindowStart, type RateCardLookup } from "../lib/matchScoring.js"
 import { getMatchingConfig, getComplianceThresholds } from "../lib/orgSettings.js"
-import { parseTransportRequestText, transcribeAudio } from "../lib/aiParse.js"
 import { resolvePoint } from "../lib/geocoding.js"
 
 export const requestsRouter = Router()
@@ -115,28 +111,6 @@ requestsRouter.post(
       include: requestInclude,
     })
     res.status(201).json(request)
-  })
-)
-
-requestsRouter.post(
-  "/parse",
-  requirePermission("requests", "create"),
-  aiLimiter,
-  validateBody(parseRequestTextSchema),
-  asyncHandler(async (req, res) => {
-    const fields = await parseTransportRequestText(req.body.text)
-    res.json({ fields })
-  })
-)
-
-requestsRouter.post(
-  "/transcribe",
-  requirePermission("requests", "create"),
-  aiLimiter,
-  validateBody(transcribeAudioSchema),
-  asyncHandler(async (req, res) => {
-    const text = await transcribeAudio(req.body.audio, req.body.mimeType)
-    res.json({ text })
   })
 )
 

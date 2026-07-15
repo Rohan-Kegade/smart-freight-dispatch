@@ -21,7 +21,7 @@
   "Specific driver": "ドライバーを指定",
   "Select a driver…": "ドライバーを選択…",
   "Reason for manual override": "手動割当の理由",
-  "logged for AI accuracy analysis": "AI精度分析のために記録されます",
+  "logged for matching accuracy analysis": "マッチング精度分析のために記録されます",
   "Select a reason…": "理由を選択…",
   "Confirm manual assignment": "手動割当を確定",
   "Requests": "依頼",

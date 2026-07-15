@@ -101,25 +101,6 @@
   "saved this session": "salvas nesta sessão",
   "View all": "Ver tudo",
 
-  "AI Assisted": "Assistido por IA",
-  "Voice / Text": "Voz / Texto",
-  "Manual Form": "Formulário Manual",
-
-  "Describe the request": "Descreva a solicitação",
-  "Type, paste, or dictate what the client said — we'll extract the fields.": "Digite, cole ou dite o que o cliente disse — nós extraímos os campos.",
-  "Type or paste the request as the client described it…  e.g. \"Need to move 8 tons of packaged goods from Bhiwandi to Pune, pickup tomorrow morning, a bit urgent.\"": "Digite ou cole a solicitação como o cliente a descreveu…  ex.: \"Preciso transportar 8 toneladas de mercadorias embaladas de Bhiwandi para Pune, coleta amanhã de manhã, um pouco urgente.\"",
-  "Dictate": "Ditar",
-  "Listening…": "Ouvindo…",
-  "Stop": "Parar",
-  "Transcribing…": "Transcrevendo…",
-  "Parsing…": "Interpretando…",
-  "Parse Request": "Interpretar Solicitação",
-  "or switch to": "ou mudar para",
-
-  "Extracted {{count}} fields.": "{{count}} campos extraídos.",
-  "{{count}} need your review.": "{{count}} precisam da sua revisão.",
-  "Original input": "Entrada original",
-
   "Client & Contact": "Cliente e Contato",
   "Who is requesting the transport": "Quem está solicitando o transporte",
   "Client company name": "Nome da empresa do cliente",
@@ -186,8 +167,6 @@
   "Save for Later": "Salvar para Depois",
   "Save & Find Match Now": "Salvar e Buscar Correspondência Agora",
 
-  "⚠ Enter or dictate the request first": "⚠ Digite ou dite a solicitação primeiro",
-  "✨ Parsed — please review the highlighted fields": "✨ Interpretada — revise os campos destacados",
   "＋ New client \"{{name}}\" added to Client Master": "＋ Novo cliente \"{{name}}\" adicionado ao Cadastro de Clientes",
   "💰 Rate auto-filled from {{name}}'s contract": "💰 Tarifa preenchida automaticamente a partir do contrato de {{name}}",
   "⚠ Pick a client from the list (or add a new one) before saving": "⚠ Selecione um cliente da lista (ou adicione um novo) antes de salvar",

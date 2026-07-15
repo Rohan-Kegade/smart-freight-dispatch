@@ -58,19 +58,6 @@ export const updateRequestSchema = createRequestSchema.partial()
 export type CreateRequestInput = z.infer<typeof createRequestSchema>
 export type UpdateRequestInput = z.infer<typeof updateRequestSchema>
 
-export const parseRequestTextSchema = z.object({
-  text: z.string().trim().min(1, "Enter or dictate the request first").max(4000, "Request text is too long"),
-})
-
-export type ParseRequestTextInput = z.infer<typeof parseRequestTextSchema>
-
-export const transcribeAudioSchema = z.object({
-  audio: z.string().trim().min(1, "No audio recorded"),
-  mimeType: z.string().trim().min(1),
-})
-
-export type TranscribeAudioInput = z.infer<typeof transcribeAudioSchema>
-
 export const confirmMatchSchema = z.object({
   vehicleId: z.string().trim().min(1),
   driverId: z.string().trim().min(1),

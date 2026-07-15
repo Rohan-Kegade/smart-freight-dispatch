@@ -101,25 +101,6 @@
   "saved this session": "guardadas en esta sesión",
   "View all": "Ver todo",
 
-  "AI Assisted": "Asistido por IA",
-  "Voice / Text": "Voz / Texto",
-  "Manual Form": "Formulario Manual",
-
-  "Describe the request": "Describe la solicitud",
-  "Type, paste, or dictate what the client said — we'll extract the fields.": "Escribe, pega o dicta lo que dijo el cliente — extraeremos los campos.",
-  "Type or paste the request as the client described it…  e.g. \"Need to move 8 tons of packaged goods from Bhiwandi to Pune, pickup tomorrow morning, a bit urgent.\"": "Escribe o pega la solicitud tal como la describió el cliente…  p. ej. \"Necesito mover 8 toneladas de mercancía empaquetada de Bhiwandi a Pune, recogida mañana por la mañana, algo urgente.\"",
-  "Dictate": "Dictar",
-  "Listening…": "Escuchando…",
-  "Stop": "Detener",
-  "Transcribing…": "Transcribiendo…",
-  "Parsing…": "Analizando…",
-  "Parse Request": "Analizar Solicitud",
-  "or switch to": "o cambiar a",
-
-  "Extracted {{count}} fields.": "Se extrajeron {{count}} campos.",
-  "{{count}} need your review.": "{{count}} requieren tu revisión.",
-  "Original input": "Entrada original",
-
   "Client & Contact": "Cliente y Contacto",
   "Who is requesting the transport": "Quién solicita el transporte",
   "Client company name": "Nombre de la empresa cliente",
@@ -186,8 +167,6 @@
   "Save for Later": "Guardar para Después",
   "Save & Find Match Now": "Guardar y Buscar Coincidencia Ahora",
 
-  "⚠ Enter or dictate the request first": "⚠ Ingresa o dicta la solicitud primero",
-  "✨ Parsed — please review the highlighted fields": "✨ Analizado — revisa los campos resaltados",
   "＋ New client \"{{name}}\" added to Client Master": "＋ Nuevo cliente \"{{name}}\" añadido al Maestro de Clientes",
   "💰 Rate auto-filled from {{name}}'s contract": "💰 Tarifa completada automáticamente desde el contrato de {{name}}",
   "⚠ Pick a client from the list (or add a new one) before saving": "⚠ Selecciona un cliente de la lista (o añade uno nuevo) antes de guardar",

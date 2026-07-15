@@ -28,7 +28,7 @@ export function HeroSection({ onScrollTo }: HeroSectionProps) {
         <div className="min-w-0">
           <Reveal className="mb-5 inline-flex items-center gap-1.5 rounded-[20px] bg-[#e6effd] px-3.5 py-1.5 text-[12.5px] font-bold text-[#1d4ed8]">
             <span className="size-1.5 rounded-full bg-[#16a34a]" />
-            AI-assisted dispatch for freight fleets
+            Deterministic dispatch for freight fleets
           </Reveal>
           <Reveal delay={90}>
             <h1 className="m-0 text-[34px] leading-[1.06] font-extrabold tracking-[-.03em] text-balance text-[#0d1420] sm:text-[42px] lg:text-[50px]">

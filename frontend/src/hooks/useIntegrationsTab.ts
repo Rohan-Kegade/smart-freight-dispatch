@@ -13,7 +13,7 @@ export function useIntegrationsTab() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [testing, setTesting] = useState<IntegrationKey | null>(null)
-  const [revealed, setRevealed] = useState<Record<IntegrationKey, boolean>>({ aiVoice: false, maps: false, smsGateway: false })
+  const [revealed, setRevealed] = useState<Record<IntegrationKey, boolean>>({ maps: false, smsGateway: false })
 
   useEffect(() => {
     let alive = true

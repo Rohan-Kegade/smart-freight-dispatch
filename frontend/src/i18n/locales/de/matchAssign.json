@@ -21,7 +21,7 @@
   "Specific driver": "Bestimmter Fahrer",
   "Select a driver…": "Fahrer auswählen…",
   "Reason for manual override": "Grund für manuelle Überschreibung",
-  "logged for AI accuracy analysis": "wird für die KI-Genauigkeitsanalyse protokolliert",
+  "logged for matching accuracy analysis": "wird für die Matching-Genauigkeitsanalyse protokolliert",
   "Select a reason…": "Grund auswählen…",
   "Confirm manual assignment": "Manuelle Zuweisung bestätigen",
   "Requests": "Anfragen",

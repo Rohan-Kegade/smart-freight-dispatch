@@ -101,25 +101,6 @@
   "saved this session": "in dieser Sitzung gespeichert",
   "View all": "Alle anzeigen",
 
-  "AI Assisted": "KI-unterstützt",
-  "Voice / Text": "Sprache / Text",
-  "Manual Form": "Manuelles Formular",
-
-  "Describe the request": "Anfrage beschreiben",
-  "Type, paste, or dictate what the client said — we'll extract the fields.": "Geben Sie ein, fügen Sie ein oder diktieren Sie, was der Kunde gesagt hat — wir extrahieren die Felder.",
-  "Type or paste the request as the client described it…  e.g. \"Need to move 8 tons of packaged goods from Bhiwandi to Pune, pickup tomorrow morning, a bit urgent.\"": "Geben Sie die Anfrage so ein oder fügen Sie sie ein, wie der Kunde sie beschrieben hat… z. B. „Muss 8 Tonnen verpackte Waren von Bhiwandi nach Pune transportieren, Abholung morgen früh, etwas dringend.“",
-  "Dictate": "Diktieren",
-  "Listening…": "Wird aufgenommen…",
-  "Stop": "Stopp",
-  "Transcribing…": "Wird transkribiert…",
-  "Parsing…": "Wird analysiert…",
-  "Parse Request": "Anfrage analysieren",
-  "or switch to": "oder wechseln zu",
-
-  "Extracted {{count}} fields.": "{{count}} Felder extrahiert.",
-  "{{count}} need your review.": "{{count}} benötigen Ihre Überprüfung.",
-  "Original input": "Ursprüngliche Eingabe",
-
   "Client & Contact": "Kunde & Kontakt",
   "Who is requesting the transport": "Wer fordert den Transport an",
   "Client company name": "Firmenname des Kunden",
@@ -186,8 +167,6 @@
   "Save for Later": "Für später speichern",
   "Save & Find Match Now": "Speichern & jetzt Zuordnung finden",
 
-  "⚠ Enter or dictate the request first": "⚠ Geben Sie die Anfrage zuerst ein oder diktieren Sie sie",
-  "✨ Parsed — please review the highlighted fields": "✨ Analysiert — bitte überprüfen Sie die hervorgehobenen Felder",
   "＋ New client \"{{name}}\" added to Client Master": "＋ Neuer Kunde „{{name}}“ zum Kundenstamm hinzugefügt",
   "💰 Rate auto-filled from {{name}}'s contract": "💰 Tarif automatisch aus dem Vertrag von {{name}} übernommen",
   "⚠ Pick a client from the list (or add a new one) before saving": "⚠ Wählen Sie vor dem Speichern einen Kunden aus der Liste aus (oder fügen Sie einen neuen hinzu)",

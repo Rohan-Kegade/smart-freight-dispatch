@@ -32,7 +32,7 @@ export function LandingFooter({ onScrollTo, onPlaceholder }: LandingFooterProps)
             <span className="text-[17px] font-extrabold text-white">Fleetline</span>
           </div>
           <p className="m-0 mt-3.5 max-w-[260px] text-[13px] leading-relaxed text-[#8b96a5]">
-            AI-assisted dispatch and fleet management for modern freight transport companies.
+            Deterministic dispatch and fleet management for modern freight transport companies.
           </p>
           <div className="mt-4.5 flex gap-2.5">
             {SOCIALS.map((s) => (

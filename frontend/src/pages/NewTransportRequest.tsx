@@ -2,10 +2,6 @@ import { useTranslation } from "react-i18next"
 import { Sidebar } from "@/components/shell/Sidebar"
 import { Toast } from "@/components/shell/Toast"
 import { RequestTopBar } from "@/components/transport-request/RequestTopBar"
-import { ModeTabs } from "@/components/transport-request/ModeTabs"
-import { AiInputCard } from "@/components/transport-request/AiInputCard"
-import { ShimmerCard } from "@/components/transport-request/ShimmerCard"
-import { ParsedBanner } from "@/components/transport-request/ParsedBanner"
 import { ClientContactSection } from "@/components/transport-request/ClientContactSection"
 import { CargoDetailsSection } from "@/components/transport-request/CargoDetailsSection"
 import { RouteTimingSection } from "@/components/transport-request/RouteTimingSection"
@@ -34,7 +30,6 @@ export function NewTransportRequest() {
 
       <main className="flex min-w-0 flex-1 flex-col">
         <RequestTopBar onToggleNav={toggleNav} isEditing={tr.isEditing} />
-        {!tr.isEditing && <ModeTabs mode={tr.mode} onModeChange={tr.setMode} />}
 
         <div className="flex w-full max-w-[940px] flex-1 flex-col gap-4 self-center p-4 pb-6 sm:p-5 sm:px-6 sm:pb-[30px]">
           {tr.initializing && (
@@ -43,31 +38,7 @@ export function NewTransportRequest() {
             </div>
           )}
 
-          {tr.showAiCard && (
-            <AiInputCard
-              aiText={tr.aiText}
-              onAiTextChange={tr.setAiText}
-              mic={tr.mic}
-              onMic={tr.onMic}
-              parsing={tr.parsing}
-              onParse={tr.onParse}
-              onSwitchManual={() => tr.setMode("manual")}
-            />
-          )}
-
-          {tr.showShimmer && <ShimmerCard />}
-
-          {tr.showParsedBanner && (
-            <ParsedBanner
-              filledCount={tr.filledCount}
-              verifyCount={tr.verifyCount}
-              showOriginal={tr.showOriginal}
-              onToggleOriginal={tr.toggleOriginal}
-              originalText={tr.aiText}
-            />
-          )}
-
-          {tr.showForm && !tr.initializing && (
+          {!tr.initializing && (
             <>
               <ClientContactSection tr={tr} />
               <CargoDetailsSection tr={tr} />

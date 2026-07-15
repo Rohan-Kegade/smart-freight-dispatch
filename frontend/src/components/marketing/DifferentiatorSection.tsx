@@ -10,12 +10,11 @@ export function DifferentiatorSection() {
           <Reveal className="min-w-0">
             <span className="text-xs font-extrabold tracking-[.1em] text-[#2563eb] uppercase">Why Fleetline</span>
             <h2 className="m-0 mt-3.5 text-[27px] leading-[1.12] font-extrabold tracking-[-.025em] text-balance text-white sm:text-[36px]">
-              Deterministic engine. AI where it earns trust.
+              Deterministic by design.
             </h2>
             <p className="mt-4 max-w-[560px] text-base leading-relaxed text-[#94a3b8]">
               Your matches come from a transparent, rule-based engine — capacity, proximity, compliance, cost — so every
-              recommendation is explainable and repeatable. AI is layered on only to understand incoming requests and
-              explain decisions in plain language. No black box deciding who hauls your freight.
+              recommendation is explainable and repeatable. No black box deciding who hauls your freight.
             </p>
             <div className="mt-5.5 flex flex-col gap-2.75">
               {diffPoints.map((d) => (
@@ -31,7 +30,7 @@ export function DifferentiatorSection() {
 
           <Reveal className="grid grid-cols-2 overflow-hidden rounded-[18px] border border-[#223047] bg-[#141d2e]">
             <div className="border-r border-[#223047] p-5.5">
-              <div className="mb-4 text-[12.5px] font-extrabold tracking-[.05em] text-[#8b96a5] uppercase">Black-box AI apps</div>
+              <div className="mb-4 text-[12.5px] font-extrabold tracking-[.05em] text-[#8b96a5] uppercase">Black-box algorithms</div>
               {contrastBad.map((c) => (
                 <div key={c} className="mb-3.25 flex gap-2">
                   <X className="mt-0.5 size-3.75 flex-shrink-0 text-[#c0261c]" strokeWidth={2.4} />

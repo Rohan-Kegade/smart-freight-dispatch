@@ -17,7 +17,7 @@ function clone(s: AppSettings): AppSettings {
     matching: { weights: { ...s.matching.weights }, hardConstraints: { ...s.matching.hardConstraints }, recommendationCount: s.matching.recommendationCount },
     notifications: { events: s.notifications.events.map((e) => ({ ...e, channels: [...e.channels], placeholders: [...e.placeholders] })), documentExpiryLeadDays: s.notifications.documentExpiryLeadDays, dutyHourWarningLeadHours: s.notifications.dutyHourWarningLeadHours },
     compliance: { ...s.compliance },
-    integrations: { aiVoice: { ...s.integrations.aiVoice }, maps: { ...s.integrations.maps }, smsGateway: { ...s.integrations.smsGateway } },
+    integrations: { maps: { ...s.integrations.maps }, smsGateway: { ...s.integrations.smsGateway } },
     preferences: { ...s.preferences },
     updatedAt: s.updatedAt,
   }
@@ -76,12 +76,11 @@ export async function updateComplianceThresholds(patch: Partial<ComplianceThresh
 
 export async function updateIntegrationConfig(patch: Partial<IntegrationConfig>): Promise<IntegrationConfig> {
   store.integrations = {
-    aiVoice: { ...store.integrations.aiVoice, ...(patch.aiVoice ?? {}) },
     maps: { ...store.integrations.maps, ...(patch.maps ?? {}) },
     smsGateway: { ...store.integrations.smsGateway, ...(patch.smsGateway ?? {}) },
   }
   touch()
-  return settle({ aiVoice: { ...store.integrations.aiVoice }, maps: { ...store.integrations.maps }, smsGateway: { ...store.integrations.smsGateway } })
+  return settle({ maps: { ...store.integrations.maps }, smsGateway: { ...store.integrations.smsGateway } })
 }
 
 export async function updateUserPreferences(patch: Partial<AppSettings["preferences"]>): Promise<AppSettings["preferences"]> {
@@ -101,7 +100,7 @@ export async function testIntegrationConnection(key: keyof IntegrationConfig): P
 }
 
 export interface IntegrationConnectionResult {
-  status: IntegrationConfig["aiVoice"]["status"]
+  status: IntegrationConfig["maps"]["status"]
   message: string
 }
 

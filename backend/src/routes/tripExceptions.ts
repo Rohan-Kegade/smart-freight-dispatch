@@ -9,8 +9,8 @@ import { createTripExceptionSchema, resolveTripExceptionSchema, type CreateTripE
 
 export const tripExceptionsRouter = Router()
 
-// Same canned copy the old mock's createException() used — there's no real AI behind
-// "suggestion" yet, just a placeholder string until that becomes an actual feature.
+// Same canned copy the old mock's createException() used — just a placeholder string
+// until "suggestion" becomes an actual feature.
 const SUGGESTION_PLACEHOLDER = "Review the flagged issue and choose whether to notify the client or reassign a vehicle."
 
 const tripExceptionInclude = {

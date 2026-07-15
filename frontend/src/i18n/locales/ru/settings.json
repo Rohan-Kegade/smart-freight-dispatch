@@ -63,8 +63,6 @@
   "Connected": "Подключено",
   "Not Connected": "Не подключено",
   "Error": "Ошибка",
-  "AI / Voice Parsing": "ИИ / Распознавание голоса",
-  "Powers the New Request screen's AI-assisted voice/text input parsing.": "Обеспечивает работу распознавания голосового/текстового ввода с помощью ИИ на экране новой заявки.",
   "Maps / Geocoding": "Карты / Геокодирование",
   "Used for address geocoding, distance calculation and live map views.": "Используется для геокодирования адресов, расчёта расстояний и отображения карты в реальном времени.",
   "SMS / WhatsApp Gateway": "Шлюз SMS / WhatsApp",

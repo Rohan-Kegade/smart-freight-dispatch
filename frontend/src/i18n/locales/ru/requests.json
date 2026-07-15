@@ -101,25 +101,6 @@
   "saved this session": "сохранено за сессию",
   "View all": "Показать все",
 
-  "AI Assisted": "С помощью ИИ",
-  "Voice / Text": "Голос / Текст",
-  "Manual Form": "Форма вручную",
-
-  "Describe the request": "Опишите заявку",
-  "Type, paste, or dictate what the client said — we'll extract the fields.": "Введите, вставьте или продиктуйте, что сказал клиент — мы извлечём нужные поля.",
-  "Type or paste the request as the client described it…  e.g. \"Need to move 8 tons of packaged goods from Bhiwandi to Pune, pickup tomorrow morning, a bit urgent.\"": "Введите или вставьте заявку так, как её описал клиент…  например: «Нужно перевезти 8 тонн упакованного груза из Бхивانди в Пуну, погрузка завтра утром, довольно срочно».",
-  "Dictate": "Диктовка",
-  "Listening…": "Слушаю…",
-  "Stop": "Стоп",
-  "Transcribing…": "Расшифровка…",
-  "Parsing…": "Разбор…",
-  "Parse Request": "Разобрать заявку",
-  "or switch to": "или переключиться на",
-
-  "Extracted {{count}} fields.": "Извлечено полей: {{count}}.",
-  "{{count}} need your review.": "{{count}} требуют проверки.",
-  "Original input": "Исходный текст",
-
   "Client & Contact": "Клиент и контакт",
   "Who is requesting the transport": "Кто заказывает перевозку",
   "Client company name": "Название компании клиента",
@@ -186,8 +167,6 @@
   "Save for Later": "Сохранить на потом",
   "Save & Find Match Now": "Сохранить и подобрать сейчас",
 
-  "⚠ Enter or dictate the request first": "⚠ Сначала введите или продиктуйте заявку",
-  "✨ Parsed — please review the highlighted fields": "✨ Разобрано — проверьте выделенные поля",
   "＋ New client \"{{name}}\" added to Client Master": "＋ Новый клиент «{{name}}» добавлен в справочник клиентов",
   "💰 Rate auto-filled from {{name}}'s contract": "💰 Ставка автоматически заполнена из контракта клиента {{name}}",
   "⚠ Pick a client from the list (or add a new one) before saving": "⚠ Перед сохранением выберите клиента из списка (или добавьте нового)",

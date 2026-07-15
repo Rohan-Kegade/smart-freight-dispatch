@@ -21,7 +21,7 @@
   "Specific driver": "Конкретный водитель",
   "Select a driver…": "Выберите водителя…",
   "Reason for manual override": "Причина ручного переопределения",
-  "logged for AI accuracy analysis": "записывается для анализа точности ИИ",
+  "logged for matching accuracy analysis": "записывается для анализа точности подбора",
   "Select a reason…": "Выберите причину…",
   "Confirm manual assignment": "Подтвердить ручное назначение",
   "Requests": "Заявки",
