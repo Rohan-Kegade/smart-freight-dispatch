@@ -59,3 +59,16 @@ export const geocodeSearchLimiter = rateLimit({
   keyGenerator: () => "global",
   handler,
 })
+
+// /api/geocode/route proxies OSRM's public demo routing server — a separate service from
+// Nominatim with its own "be a good citizen" usage expectations, so this gets its own global
+// bucket rather than sharing geocodeSearchLimiter's. The RouteCache lookup in geocoding.ts means
+// this limit only bites on first-time (cache-miss) origin/dest pairs.
+export const routeLimiter = rateLimit({
+  windowMs: 1000,
+  limit: 1,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: () => "global",
+  handler,
+})

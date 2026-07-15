@@ -136,3 +136,61 @@ export async function reverseGeocodeAddress(lat: number, lng: number): Promise<s
     return null
   }
 }
+
+export interface RouteResult {
+  distanceKm: number
+  durationMin: number
+  // [lat, lng] pairs along the actual road path, in travel order — ready for a Leaflet Polyline.
+  geometry: [number, number][]
+}
+
+interface OsrmResponse {
+  code: string
+  routes?: {
+    distance: number
+    duration: number
+    geometry: { coordinates: [number, number][] }
+  }[]
+}
+
+// Rounded to ~1m precision — enough for cache hits on repeated lookups of the same pickup/drop
+// pair without coordinate jitter (e.g. two geocodes of the same address that differ in the 7th
+// decimal place) causing spurious cache misses.
+function routeCacheKey(origin: LatLng, dest: LatLng): string {
+  const r = (n: number) => n.toFixed(5)
+  return `${r(origin.lat)},${r(origin.lng)}|${r(dest.lat)},${r(dest.lng)}`
+}
+
+/** Resolves the real driving route between two points via OSRM's public routing server (the
+ *  routing counterpart to Nominatim in the same OpenStreetMap ecosystem — also free, no API key,
+ *  same "be a good citizen about request volume" deal). Cached by rounded origin/dest pair so a
+ *  request's route isn't re-fetched on every page load. Never throws: routing is a nice-to-have
+ *  on top of the haversine-based estimate every caller already falls back to, so any failure
+ *  (network error, no route found, OSRM demo server overloaded) just yields null. */
+export async function getRoute(origin: LatLng, dest: LatLng): Promise<RouteResult | null> {
+  const key = routeCacheKey(origin, dest)
+  const cached = await prisma.routeCache.findUnique({ where: { key } })
+  if (cached) return { distanceKm: cached.distanceKm, durationMin: cached.durationMin, geometry: cached.geometry as [number, number][] }
+
+  try {
+    const url = `https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson`
+    const res = await fetch(url, { headers: { "User-Agent": NOMINATIM_USER_AGENT } })
+    if (!res.ok) return null
+    const data = (await res.json()) as OsrmResponse
+    const route = data.routes?.[0]
+    if (data.code !== "Ok" || !route) return null
+
+    const distanceKm = route.distance / 1000
+    const durationMin = route.duration / 60
+    const geometry: [number, number][] = route.geometry.coordinates.map(([lng, lat]) => [lat, lng])
+
+    await prisma.routeCache.upsert({
+      where: { key },
+      create: { key, distanceKm, durationMin, geometry },
+      update: { distanceKm, durationMin, geometry },
+    })
+    return { distanceKm, durationMin, geometry }
+  } catch {
+    return null
+  }
+}

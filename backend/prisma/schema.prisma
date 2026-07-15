@@ -934,3 +934,13 @@ model GeocodeCache {
   lng       Float
   createdAt DateTime @default(now())
 }
+
+// Keyed on the rounded origin/dest coordinate pair (see routeCacheKey in geocoding.ts) so
+// repeated requests along the same pickup↔drop pair don't re-hit the routing API.
+model RouteCache {
+  key         String   @id
+  distanceKm  Float
+  durationMin Float
+  geometry    Json
+  createdAt   DateTime @default(now())
+}

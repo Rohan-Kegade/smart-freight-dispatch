@@ -50,7 +50,7 @@ export function ContextPanel({ tab, onTabChange, excluded, summary, recs }: Cont
 
       {tab === "map" ? (
         <div className="p-3.5">
-          <MatchMap pickup={pickup} drop={drop} vehicles={vehiclesWithCoords} height={MAP_HEIGHT_PX} />
+          <MatchMap pickup={pickup} drop={drop} vehicles={vehiclesWithCoords} routeGeometry={summary.routeGeometry} height={MAP_HEIGHT_PX} />
           <div className="mt-3 flex items-center justify-between gap-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2.5">
             <span className="text-[11px] font-semibold text-[var(--text-muted)]">{t("Total route distance")}</span>
             <span className="text-[13px] font-bold text-[var(--text-heading)]">{summary.distance}</span>
@@ -71,7 +71,7 @@ export function ContextPanel({ tab, onTabChange, excluded, summary, recs }: Cont
           </div>
           {top && (
             <div className="mt-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-sidebar)] px-3 py-2.5 text-xs leading-relaxed text-[var(--text-muted)]">
-              {t("Top match")} <strong>{top.plate}</strong> {t("sits closest to pickup —")} <strong>{top.distanceKm} km</strong>,{" "}
+              {t("Top match")} <strong>{top.plate}</strong> {t("sits closest to pickup —")} <strong>{Math.round(top.distanceKm)} km</strong>,{" "}
               {t("~{{min}} min deadhead.", { min: Math.round((top.distanceKm / AVG_SPEED_KMPH) * 60) })}
             </div>
           )}

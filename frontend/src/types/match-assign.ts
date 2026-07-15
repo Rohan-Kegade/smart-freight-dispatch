@@ -64,6 +64,7 @@ export interface RequestSummary {
   originLng: number | null
   destLat: number | null
   destLng: number | null
+  routeGeometry: [number, number][] | null
 }
 
 export type SortKey = "best" | "price" | "margin" | "soonest"

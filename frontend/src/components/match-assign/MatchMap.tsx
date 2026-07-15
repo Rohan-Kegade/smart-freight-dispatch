@@ -13,6 +13,7 @@ interface MatchMapProps {
   pickup: LatLngPoint | null
   drop: LatLngPoint | null
   vehicles: (MatchRecommendation & { lat: number; lng: number })[]
+  routeGeometry: [number, number][] | null
   height: number
 }
 
@@ -49,9 +50,12 @@ function FitBounds({ points }: { points: LatLngPoint[] }) {
 /** Real Leaflet map for the Match & Assign context panel — plots the request's actual
  *  geocoded pickup/drop points and every candidate vehicle's actual last-known location,
  *  all sourced from the backend (see matchService.ts's getRequestSummary/getCandidates). */
-export function MatchMap({ pickup, drop, vehicles, height }: MatchMapProps) {
+export function MatchMap({ pickup, drop, vehicles, routeGeometry, height }: MatchMapProps) {
   const { t } = useTranslation("matchAssign")
   const points: LatLngPoint[] = [...(pickup ? [pickup] : []), ...(drop ? [drop] : []), ...vehicles.map((v) => ({ lat: v.lat, lng: v.lng }))]
+  // The real route can bulge outside the pickup/drop/vehicle bounding box (a river crossing, a
+  // hill detour) — fold its points in just for the fit, so the whole path stays on-screen.
+  const boundsPoints: LatLngPoint[] = routeGeometry?.length ? [...points, ...routeGeometry.map(([lat, lng]) => ({ lat, lng }))] : points
 
   if (points.length === 0) {
     return (
@@ -76,9 +80,14 @@ export function MatchMap({ pickup, drop, vehicles, height }: MatchMapProps) {
         style={{ height: "100%", width: "100%" }}
       >
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
-        <FitBounds points={points} />
-        {pickup && drop && (
-          <Polyline positions={[[pickup.lat, pickup.lng], [drop.lat, drop.lng]]} pathOptions={{ color: "#2563eb", weight: 3, opacity: 0.75, dashArray: "7 9" }} />
+        <FitBounds points={boundsPoints} />
+        {routeGeometry?.length ? (
+          <Polyline positions={routeGeometry} pathOptions={{ color: "#2563eb", weight: 4, opacity: 0.8 }} />
+        ) : (
+          pickup &&
+          drop && (
+            <Polyline positions={[[pickup.lat, pickup.lng], [drop.lat, drop.lng]]} pathOptions={{ color: "#2563eb", weight: 3, opacity: 0.75, dashArray: "7 9" }} />
+          )
         )}
         {pickup && <Marker position={[pickup.lat, pickup.lng]} icon={diamondIcon("var(--status-green-dot)", "P", false)} />}
         {drop && <Marker position={[drop.lat, drop.lng]} icon={diamondIcon("var(--status-red-dot)", "D", false)} />}

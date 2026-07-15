@@ -1,7 +1,7 @@
 import { Router } from "express"
 import { asyncHandler } from "../lib/asyncHandler.js"
-import { geocodeSearchLimiter } from "../middleware/rateLimit.js"
-import { reverseGeocodeAddress, searchAddresses } from "../lib/geocoding.js"
+import { geocodeSearchLimiter, routeLimiter } from "../middleware/rateLimit.js"
+import { getRoute, reverseGeocodeAddress, searchAddresses } from "../lib/geocoding.js"
 
 export const geocodeRouter = Router()
 
@@ -33,5 +33,24 @@ geocodeRouter.get(
     }
     const label = await reverseGeocodeAddress(lat, lng)
     res.json({ label })
+  })
+)
+
+// Backs the Match & Assign map's real route line + "Total route distance" figure — real driving
+// distance/duration/path via OSRM, replacing the haversine-based estimate wherever it resolves.
+geocodeRouter.get(
+  "/route",
+  routeLimiter,
+  asyncHandler(async (req, res) => {
+    const originLat = Number(req.query.originLat)
+    const originLng = Number(req.query.originLng)
+    const destLat = Number(req.query.destLat)
+    const destLng = Number(req.query.destLng)
+    if (![originLat, originLng, destLat, destLng].every(Number.isFinite)) {
+      res.json({ route: null })
+      return
+    }
+    const route = await getRoute({ lat: originLat, lng: originLng }, { lat: destLat, lng: destLng })
+    res.json({ route })
   })
 )

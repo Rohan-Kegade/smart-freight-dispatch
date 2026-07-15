@@ -51,31 +51,49 @@ export function useMatchAssign() {
   const [scoreVersion, setScoreVersion] = useState(0)
   const selectedCandidate = useRef<MatchRecommendation | null>(null)
 
-  const load = useCallback(async () => {
-    if (!requestId) return
-    setError("")
-    try {
-      const [summaryRes, candidatesRes, vehicles, drivers] = await Promise.all([
-        getRequestSummary(requestId),
-        getCandidates(requestId),
-        getVehicles(),
-        getDrivers(),
-        loadMatchingConfig(),
-      ])
-      setSummary(summaryRes)
-      setCandidates(candidatesRes)
-      setVehicleOptions(
-        vehicles
-          .filter((v) => v.status === "idle")
-          .map((v) => ({ id: v.id, label: `${v.regNo} · ${typeLabels[v.type]}`, type: v.type }))
-      )
-      setDriverOptions(drivers.filter((d) => d.status === "idle").map((d) => ({ id: d.id, label: d.name })))
-      setScoreVersion((v) => v + 1)
-    } catch (err) {
-      setError(errorMessage(err))
-    } finally {
-      setLoading(false)
-    }
+  // Dedupes concurrent calls onto the same in-flight promise — without this, React StrictMode's
+  // dev-mode double-invoke of the mount effect below fires two independent loads back-to-back,
+  // and getRequestSummary's route lookup is rate-limited (1 req/sec, shared globally across the
+  // whole app), so the second call reliably 429s and its fallback estimate can clobber the
+  // first call's real result. Reusing one in-flight promise means only one real fetch ever goes
+  // out per logical "load", so a second overlapping request (StrictMode remount, or two
+  // dispatchers opening the same/different request within the same second) never has anything
+  // to race against.
+  const inFlight = useRef<Promise<void> | null>(null)
+
+  const load = useCallback((): Promise<void> => {
+    if (!requestId) return Promise.resolve()
+    if (inFlight.current) return inFlight.current
+
+    const run = (async () => {
+      setError("")
+      try {
+        const [summaryRes, candidatesRes, vehicles, drivers] = await Promise.all([
+          getRequestSummary(requestId),
+          getCandidates(requestId),
+          getVehicles(),
+          getDrivers(),
+          loadMatchingConfig(),
+        ])
+        setSummary(summaryRes)
+        setCandidates(candidatesRes)
+        setVehicleOptions(
+          vehicles
+            .filter((v) => v.status === "idle")
+            .map((v) => ({ id: v.id, label: `${v.regNo} · ${typeLabels[v.type]}`, type: v.type }))
+        )
+        setDriverOptions(drivers.filter((d) => d.status === "idle").map((d) => ({ id: d.id, label: d.name })))
+        setScoreVersion((v) => v + 1)
+      } catch (err) {
+        setError(errorMessage(err))
+      } finally {
+        setLoading(false)
+        inFlight.current = null
+      }
+    })()
+
+    inFlight.current = run
+    return run
   }, [requestId])
 
   useEffect(() => {

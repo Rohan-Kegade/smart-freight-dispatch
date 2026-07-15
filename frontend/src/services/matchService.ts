@@ -1,5 +1,6 @@
 import { apiGet, apiPost } from "@/services/apiClient"
 import { getRequest, formatPickup } from "@/services/requestService"
+import { getRoute } from "@/services/geocodeService"
 import { typeLabels } from "@/lib/vehicle-utils"
 import i18n from "@/i18n"
 import type { ExcludedCandidate, MatchFactorScores, MatchRecommendation, MatchWarning, RequestSummary } from "@/types/match-assign"
@@ -176,6 +177,20 @@ function mapCandidate(c: ApiCandidate, quoted: number, pickupIso: string, rank: 
 export async function getRequestSummary(requestId: string): Promise<RequestSummary> {
   const r = await getRequest(requestId)
   const quoted = r.budget ?? r.rate
+  const hasCoords = r.originLat != null && r.originLng != null && r.destLat != null && r.destLng != null
+
+  // Real driving route (OSRM) when it resolves; falls back to the haversine × 1.3 heuristic
+  // estimate otherwise — never blocks the summary on a routing-service hiccup.
+  const route = hasCoords
+    ? await getRoute({ lat: r.originLat!, lng: r.originLng! }, { lat: r.destLat!, lng: r.destLng! }).catch(() => null)
+    : null
+
+  const distance = route
+    ? `${Math.round(route.distanceKm)} km`
+    : hasCoords
+      ? `~${Math.round(haversineKm({ lat: r.originLat!, lng: r.originLng! }, { lat: r.destLat!, lng: r.destLng! }) * ROAD_DISTANCE_FACTOR)} km (estimated)`
+      : `~${ASSUMED_TRIP_DISTANCE_KM} km (estimated)`
+
   return {
     reqId: `REQ-${r.id.slice(-6).toUpperCase()}`,
     client: r.clientName,
@@ -187,10 +202,7 @@ export async function getRequestSummary(requestId: string): Promise<RequestSumma
     volume: r.volume != null ? `≈ ${r.volume} ${r.volumeUnit === "cbm" ? "m³" : "ft³"}` : "—",
     pickup: r.origin,
     drop: r.dest,
-    distance:
-      r.originLat != null && r.originLng != null && r.destLat != null && r.destLng != null
-        ? `~${Math.round(haversineKm({ lat: r.originLat, lng: r.originLng }, { lat: r.destLat, lng: r.destLng }) * ROAD_DISTANCE_FACTOR)} km (estimated)`
-        : `~${ASSUMED_TRIP_DISTANCE_KM} km (estimated)`,
+    distance,
     pickupTime: formatPickup(r.pickup),
     deliverBy: r.deliveryDT ? formatPickup(r.deliveryDT) : (r.deliveryWindow ?? i18n.t("Flexible", { ns: "matchAssign" })),
     quoted: quoted != null ? `₹${quoted.toLocaleString("en-IN")}` : "—",
@@ -200,6 +212,7 @@ export async function getRequestSummary(requestId: string): Promise<RequestSumma
     originLng: r.originLng,
     destLat: r.destLat,
     destLng: r.destLng,
+    routeGeometry: route?.geometry ?? null,
   }
 }
 
