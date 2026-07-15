@@ -63,8 +63,6 @@
   "Connected": "接続済み",
   "Not Connected": "未接続",
   "Error": "エラー",
-  "AI / Voice Parsing": "AI／音声解析",
-  "Powers the New Request screen's AI-assisted voice/text input parsing.": "新規依頼画面のAI支援による音声／テキスト入力解析に使用されます。",
   "Maps / Geocoding": "地図／ジオコーディング",
   "Used for address geocoding, distance calculation and live map views.": "住所のジオコーディング、距離計算、ライブマップ表示に使用されます。",
   "SMS / WhatsApp Gateway": "SMS／WhatsAppゲートウェイ",

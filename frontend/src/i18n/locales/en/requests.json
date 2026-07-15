@@ -116,25 +116,6 @@
   "saved this session": "saved this session",
   "View all": "View all",
 
-  "AI Assisted": "AI Assisted",
-  "Voice / Text": "Voice / Text",
-  "Manual Form": "Manual Form",
-
-  "Describe the request": "Describe the request",
-  "Type, paste, or dictate what the client said — we'll extract the fields.": "Type, paste, or dictate what the client said — we'll extract the fields.",
-  "Type or paste the request as the client described it…  e.g. \"Need to move 8 tons of packaged goods from Bhiwandi to Pune, pickup tomorrow morning, a bit urgent.\"": "Type or paste the request as the client described it…  e.g. \"Need to move 8 tons of packaged goods from Bhiwandi to Pune, pickup tomorrow morning, a bit urgent.\"",
-  "Dictate": "Dictate",
-  "Listening…": "Listening…",
-  "Stop": "Stop",
-  "Transcribing…": "Transcribing…",
-  "Parsing…": "Parsing…",
-  "Parse Request": "Parse Request",
-  "or switch to": "or switch to",
-
-  "Extracted {{count}} fields.": "Extracted {{count}} fields.",
-  "{{count}} need your review.": "{{count}} need your review.",
-  "Original input": "Original input",
-
   "Client & Contact": "Client & Contact",
   "Who is requesting the transport": "Who is requesting the transport",
   "Client company name": "Client company name",
@@ -203,8 +184,6 @@
   "Save for Later": "Save for Later",
   "Save & Find Match Now": "Save & Find Match Now",
 
-  "⚠ Enter or dictate the request first": "⚠ Enter or dictate the request first",
-  "✨ Parsed — please review the highlighted fields": "✨ Parsed — please review the highlighted fields",
   "＋ New client \"{{name}}\" added to Client Master": "＋ New client \"{{name}}\" added to Client Master",
   "💰 Rate auto-filled from {{name}}'s contract": "💰 Rate auto-filled from {{name}}'s contract",
   "⚠ Pick a client from the list (or add a new one) before saving": "⚠ Pick a client from the list (or add a new one) before saving",

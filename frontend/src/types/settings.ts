@@ -180,7 +180,6 @@ export interface IntegrationEntry {
 }
 
 export interface IntegrationConfig {
-  aiVoice: IntegrationEntry
   maps: IntegrationEntry
   smsGateway: IntegrationEntry
 }

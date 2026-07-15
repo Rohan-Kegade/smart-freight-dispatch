@@ -21,7 +21,7 @@
   "Specific driver": "指定司机",
   "Select a driver…": "选择司机…",
   "Reason for manual override": "手动指定原因",
-  "logged for AI accuracy analysis": "将记录用于 AI 准确性分析",
+  "logged for matching accuracy analysis": "将记录用于匹配准确性分析",
   "Select a reason…": "选择原因…",
   "Confirm manual assignment": "确认手动分配",
   "Requests": "请求",

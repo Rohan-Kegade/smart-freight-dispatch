@@ -3,10 +3,6 @@ import type { WeightUnit } from "@/types/common"
 
 export type { WeightUnit } from "@/types/common"
 
-export type RequestMode = "ai" | "manual"
-
-export type MicState = "idle" | "recording" | "transcribing"
-
 export type VolumeUnit = "cbm" | "ft"
 
 export type DeliveryMode = "fixed" | "flexible"
@@ -40,8 +36,6 @@ export interface RequestForm {
   frequency: RequestFrequency
 }
 
-export type FieldFlags = Partial<Record<keyof RequestForm, boolean>>
-
 export type RequestFormErrors = Partial<Record<keyof RequestForm, string>>
 
-export type FieldState = "normal" | "ai" | "verify" | "error"
+export type FieldState = "normal" | "error"

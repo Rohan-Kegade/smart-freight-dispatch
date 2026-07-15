@@ -33,17 +33,3 @@ export const authLimiter = rateLimit({
   },
   handler,
 })
-
-// /api/requests/parse and /api/requests/transcribe both call the Gemini API, whose free tier caps
-// out around 20 req/min *total* — not per user. Keyed per-organization (falling back to IP for the
-// rare unauthenticated case) so one org's AI usage can't starve another, and capped comfortably
-// under the Gemini ceiling so a burst here fails fast with a clear message instead of surfacing a
-// confusing 429 from Gemini itself.
-export const aiLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  limit: 12,
-  standardHeaders: true,
-  legacyHeaders: false,
-  keyGenerator: (req) => req.user?.organizationId ?? ipKeyGenerator(req.ip ?? ""),
-  handler,
-})

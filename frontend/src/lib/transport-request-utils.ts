@@ -73,8 +73,6 @@ export const priorityMeta: Record<Priority, PriorityMeta> = {
 
 export function fieldStateClass(state: FieldState): string {
   if (state === "error") return "border-[var(--status-red-dot)] bg-[var(--status-red-bg)]"
-  if (state === "ai") return "border-[var(--status-violet-fg)] bg-[var(--status-violet-bg)]"
-  if (state === "verify") return "border-[var(--status-amber-dot)] bg-[var(--status-amber-bg)]"
   return "border-[var(--border-default)] bg-[var(--surface-card)]"
 }
 

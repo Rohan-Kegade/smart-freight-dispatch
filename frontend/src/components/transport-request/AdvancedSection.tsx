@@ -25,7 +25,7 @@ const frequencies: RequestFrequency[] = ["daily", "weekly", "custom"]
 const inputBase = "w-full rounded-[10px] border border-[var(--border-default)] bg-[var(--surface-card)] px-3 py-2.5 text-[13.5px] text-[var(--text-heading)] outline-none"
 
 export function AdvancedSection({ tr }: AdvancedSectionProps) {
-  const { form, ai, advancedOpen } = tr
+  const { form, advancedOpen } = tr
   const { t } = useTranslation("requests")
   const freqSummary =
     form.frequency === "daily" ? t("runs every day") : form.frequency === "weekly" ? t("runs weekly on the same day") : t("custom schedule")
@@ -47,7 +47,7 @@ export function AdvancedSection({ tr }: AdvancedSectionProps) {
         <div className="animate-in fade-in slide-in-from-bottom-1 mt-4">
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
-              <FieldLabel label={t("Preferred vehicle type")} optional aiFilled={!!ai.prefVehicle} />
+              <FieldLabel label={t("Preferred vehicle type")} optional />
               <div className="relative">
                 <select
                   value={form.prefVehicle}
@@ -65,17 +65,17 @@ export function AdvancedSection({ tr }: AdvancedSectionProps) {
             </div>
 
             <div>
-              <FieldLabel label={t("Preferred / excluded driver")} optional aiFilled={!!ai.prefDriver} />
+              <FieldLabel label={t("Preferred / excluded driver")} optional />
               <input
                 value={form.prefDriver}
                 onChange={(e) => tr.setField("prefDriver", e.target.value)}
                 placeholder={t("e.g. prefer Ramesh Kumar")}
-                className={cn(inputBase, fieldStateClass(ai.prefDriver ? "ai" : "normal"))}
+                className={cn(inputBase, fieldStateClass("normal"))}
               />
             </div>
 
             <div>
-              <FieldLabel label={t("Budget / rate expectation")} optional aiFilled={!!ai.budget} />
+              <FieldLabel label={t("Budget / rate expectation")} optional />
               <div className="relative">
                 <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm font-bold text-[var(--text-subtle)]">₹</span>
                 <input
@@ -83,7 +83,7 @@ export function AdvancedSection({ tr }: AdvancedSectionProps) {
                   value={form.budget}
                   onChange={(e) => tr.setField("budget", e.target.value)}
                   placeholder="0"
-                  className={cn(inputBase, "pl-8", fieldStateClass(ai.budget ? "ai" : "normal"))}
+                  className={cn(inputBase, "pl-8", fieldStateClass("normal"))}
                 />
               </div>
             </div>

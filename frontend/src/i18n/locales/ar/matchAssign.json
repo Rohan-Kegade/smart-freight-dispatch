@@ -21,7 +21,7 @@
   "Specific driver": "سائق محدد",
   "Select a driver…": "اختر سائقًا…",
   "Reason for manual override": "سبب التجاوز اليدوي",
-  "logged for AI accuracy analysis": "يُسجَّل لتحليل دقة الذكاء الاصطناعي",
+  "logged for matching accuracy analysis": "يُسجَّل لتحليل دقة المطابقة",
   "Select a reason…": "اختر سببًا…",
   "Confirm manual assignment": "تأكيد التعيين اليدوي",
   "Requests": "الطلبات",

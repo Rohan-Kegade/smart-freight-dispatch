@@ -31,8 +31,8 @@ export function createApp() {
   })
 
   // Blanket baseline for everything below — health check stays exempt so uptime monitors
-  // never get throttled. Sensitive routes (login, AI parsing) layer a stricter limiter on
-  // top of this one; see middleware/rateLimit.ts.
+  // never get throttled. Sensitive routes (login) layer a stricter limiter on top of this
+  // one; see middleware/rateLimit.ts.
   app.use("/api", apiLimiter)
 
   // Public — individual routes inside decide what needs a session (e.g. GET /me does).

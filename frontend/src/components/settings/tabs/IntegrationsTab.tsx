@@ -12,7 +12,6 @@ const statusMeta: Record<IntegrationConnectionStatus, { label: string; bg: strin
 }
 
 const cards: { key: keyof IntegrationConfig; title: string; description: string }[] = [
-  { key: "aiVoice", title: "AI / Voice Parsing", description: "Powers the New Request screen's AI-assisted voice/text input parsing." },
   { key: "maps", title: "Maps / Geocoding", description: "Used for address geocoding, distance calculation and live map views." },
   { key: "smsGateway", title: "SMS / WhatsApp Gateway", description: "Delivers driver and client notifications configured in Notifications & Templates." },
 ]

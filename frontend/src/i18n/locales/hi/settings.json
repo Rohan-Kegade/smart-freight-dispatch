@@ -63,8 +63,6 @@
   "Connected": "जुड़ा हुआ",
   "Not Connected": "जुड़ा नहीं है",
   "Error": "त्रुटि",
-  "AI / Voice Parsing": "AI / वॉइस पार्सिंग",
-  "Powers the New Request screen's AI-assisted voice/text input parsing.": "यह नई रिक्वेस्ट स्क्रीन की AI-सहायता प्राप्त आवाज़/टेक्स्ट इनपुट पार्सिंग को संचालित करता है।",
   "Maps / Geocoding": "मानचित्र / जियोकोडिंग",
   "Used for address geocoding, distance calculation and live map views.": "पता जियोकोडिंग, दूरी गणना और लाइव मानचित्र दृश्यों के लिए उपयोग किया जाता है।",
   "SMS / WhatsApp Gateway": "SMS / व्हाट्सएप गेटवे",

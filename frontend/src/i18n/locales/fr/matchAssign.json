@@ -21,7 +21,7 @@
   "Specific driver": "Chauffeur spécifique",
   "Select a driver…": "Sélectionner un chauffeur…",
   "Reason for manual override": "Motif de la substitution manuelle",
-  "logged for AI accuracy analysis": "enregistré pour l'analyse de précision de l'IA",
+  "logged for matching accuracy analysis": "enregistré pour l'analyse de précision de la correspondance",
   "Select a reason…": "Sélectionner un motif…",
   "Confirm manual assignment": "Confirmer l'affectation manuelle",
   "Requests": "Demandes",

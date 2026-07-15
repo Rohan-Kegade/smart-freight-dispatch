@@ -101,25 +101,6 @@
   "saved this session": "इस सेशन में सेव किए गए",
   "View all": "सभी देखें",
 
-  "AI Assisted": "AI सहायता प्राप्त",
-  "Voice / Text": "आवाज़ / टेक्स्ट",
-  "Manual Form": "मैनुअल फ़ॉर्म",
-
-  "Describe the request": "रिक्वेस्ट का विवरण दें",
-  "Type, paste, or dictate what the client said — we'll extract the fields.": "क्लाइंट ने जो कहा उसे टाइप, पेस्ट या डिक्टेट करें — हम फ़ील्ड निकाल लेंगे।",
-  "Type or paste the request as the client described it…  e.g. \"Need to move 8 tons of packaged goods from Bhiwandi to Pune, pickup tomorrow morning, a bit urgent.\"": "क्लाइंट ने जैसा बताया वैसे रिक्वेस्ट टाइप या पेस्ट करें… जैसे \"8 टन पैक किया हुआ सामान भिवंडी से पुणे भेजना है, पिकअप कल सुबह, थोड़ा अर्जेंट है।\"",
-  "Dictate": "डिक्टेट करें",
-  "Listening…": "सुना जा रहा है…",
-  "Stop": "रोकें",
-  "Transcribing…": "ट्रांसक्राइब हो रहा है…",
-  "Parsing…": "पार्स हो रहा है…",
-  "Parse Request": "रिक्वेस्ट पार्स करें",
-  "or switch to": "या इस पर स्विच करें",
-
-  "Extracted {{count}} fields.": "{{count}} फ़ील्ड निकाली गईं।",
-  "{{count}} need your review.": "{{count}} को आपकी समीक्षा चाहिए।",
-  "Original input": "मूल इनपुट",
-
   "Client & Contact": "क्लाइंट और संपर्क",
   "Who is requesting the transport": "ट्रांसपोर्ट कौन मांग रहा है",
   "Client company name": "क्लाइंट कंपनी का नाम",
@@ -186,8 +167,6 @@
   "Save for Later": "बाद के लिए सेव करें",
   "Save & Find Match Now": "सेव करें और अभी मैच खोजें",
 
-  "⚠ Enter or dictate the request first": "⚠ पहले रिक्वेस्ट टाइप या डिक्टेट करें",
-  "✨ Parsed — please review the highlighted fields": "✨ पार्स हो गया — हाइलाइट की गई फ़ील्ड की समीक्षा करें",
   "＋ New client \"{{name}}\" added to Client Master": "＋ नया क्लाइंट \"{{name}}\" क्लाइंट मास्टर में जोड़ा गया",
   "💰 Rate auto-filled from {{name}}'s contract": "💰 {{name}} के कॉन्ट्रैक्ट से दर अपने आप भर दी गई",
   "⚠ Pick a client from the list (or add a new one) before saving": "⚠ सेव करने से पहले सूची से क्लाइंट चुनें (या नया जोड़ें)",

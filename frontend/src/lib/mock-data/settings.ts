@@ -162,7 +162,6 @@ export const defaultSettings: AppSettings = {
   },
 
   integrations: {
-    aiVoice: { provider: "Deepgram Voice API", apiKey: "dg_live_8f3a1c9d7b2e4f60", status: "connected" },
     maps: { provider: "Google Maps Platform", apiKey: "AIzaSyD9x2Kq7mN4p1RtY8vLwE3zQaB6c", status: "connected" },
     smsGateway: { provider: "Twilio", apiKey: "", status: "not_connected" },
   },

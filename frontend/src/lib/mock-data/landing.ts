@@ -44,7 +44,7 @@ export const steps: StepItem[] = [
   {
     icon: "inbox",
     title: "Request comes in",
-    body: "Log it by phone, or paste/dictate what the client said — AI parses it into structured fields.",
+    body: "Log it by phone, or fill in a quick structured form — client, cargo, route and timing.",
   },
   {
     icon: "sparkles",
@@ -66,8 +66,8 @@ export const steps: StepItem[] = [
 export const features: FeatureItem[] = [
   {
     icon: "wand",
-    title: "AI-assisted request intake",
-    body: "Type, paste, or dictate a request — AI extracts client, cargo, route and timing into a clean form.",
+    title: "Streamlined request intake",
+    body: "A guided form captures client, cargo, route and timing in one clean pass — built for speed on a busy desk.",
   },
   {
     icon: "target",
@@ -98,7 +98,7 @@ export const features: FeatureItem[] = [
 
 export const diffPoints: string[] = [
   "Same inputs always produce the same match — auditable and repeatable.",
-  "AI never silently overrides a rule; it explains, it doesn't decide.",
+  "Every scoring weight is visible and configurable, never hidden.",
   "Every recommendation cites the exact reasons behind its score.",
 ]
 

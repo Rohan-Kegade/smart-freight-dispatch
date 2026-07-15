@@ -83,7 +83,7 @@ export function ManualOverrideCard({ open, onToggle, ov, onOvField, onConfirm, v
           <div className="mt-3.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-page)] p-3.5">
             <label className="mb-1.5 block text-xs font-semibold text-[var(--text-body)]">
               {t("Reason for manual override")} <span className="text-[var(--status-red-dot)]">*</span>{" "}
-              <span className="text-[11px] font-medium text-[var(--text-subtle)]">{t("logged for AI accuracy analysis")}</span>
+              <span className="text-[11px] font-medium text-[var(--text-subtle)]">{t("logged for matching accuracy analysis")}</span>
             </label>
             <div className="flex flex-wrap gap-2">
               <div className="relative min-w-[200px] flex-1">

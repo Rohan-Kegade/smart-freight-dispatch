@@ -63,8 +63,6 @@
   "Connected": "已连接",
   "Not Connected": "未连接",
   "Error": "错误",
-  "AI / Voice Parsing": "AI / 语音解析",
-  "Powers the New Request screen's AI-assisted voice/text input parsing.": "支撑新建请求页面的 AI 辅助语音/文字输入解析功能。",
   "Maps / Geocoding": "地图 / 地理编码",
   "Used for address geocoding, distance calculation and live map views.": "用于地址地理编码、距离计算及实时地图视图。",
   "SMS / WhatsApp Gateway": "短信 / WhatsApp 网关",
