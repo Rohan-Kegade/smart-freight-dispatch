@@ -48,6 +48,8 @@ export interface Vehicle {
   gps: boolean
   tempRange: string
   location: string
+  locationLat: number | null
+  locationLng: number | null
   driver: string | null
   rcExpiry: string
   insPolicy: string
@@ -83,6 +85,8 @@ export interface VehicleForm {
   gps: boolean
   tempRange: string
   location: string
+  locationLat: number | null
+  locationLng: number | null
   status: VehicleStatus
   driver: string | null
   rcExpiry: string

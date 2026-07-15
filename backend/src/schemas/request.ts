@@ -32,7 +32,11 @@ export const createRequestSchema = z.object({
   volumeUnit: volumeUnitSchema.default("cbm"),
 
   origin: z.string().trim().min(1, "Pickup location is required"),
+  originLat: z.number().nullish(),
+  originLng: z.number().nullish(),
   dest: z.string().trim().min(1, "Drop location is required"),
+  destLat: z.number().nullish(),
+  destLng: z.number().nullish(),
   pickup: isoDate,
 
   deliveryMode: deliveryModeSchema.default("fixed"),

@@ -47,3 +47,15 @@ export const aiLimiter = rateLimit({
   keyGenerator: (req) => req.user?.organizationId ?? ipKeyGenerator(req.ip ?? ""),
   handler,
 })
+
+// /api/geocode/search proxies Nominatim, whose usage policy caps the *whole app's* public-server
+// usage at 1 request/second — a shared-egress-IP constraint, not a per-org one like aiLimiter, so
+// this is keyed globally (every request maps to the same bucket) rather than per-organization.
+export const geocodeSearchLimiter = rateLimit({
+  windowMs: 1000,
+  limit: 1,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: () => "global",
+  handler,
+})

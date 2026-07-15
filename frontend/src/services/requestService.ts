@@ -141,7 +141,11 @@ export interface CreateRequestPayload {
   volume: number | null
   volumeUnit: "cbm" | "ft"
   origin: string
+  originLat: number | null
+  originLng: number | null
   dest: string
+  destLat: number | null
+  destLng: number | null
   pickup: string
   deliveryMode: "fixed" | "flexible"
   deliveryWindow: string | null
@@ -174,7 +178,11 @@ export function mapFormToRequestPayload(form: RequestForm, clientId: string, sta
     volume: form.volume ? Number(form.volume) : null,
     volumeUnit: form.volumeUnit,
     origin: form.pickup,
+    originLat: form.pickupLat,
+    originLng: form.pickupLng,
     dest: form.drop,
+    destLat: form.dropLat,
+    destLng: form.dropLng,
     pickup: form.pickupDT ? new Date(form.pickupDT).toISOString() : new Date().toISOString(),
     deliveryMode: form.deliveryMode,
     deliveryWindow: form.deliveryWindow || null,
@@ -213,7 +221,11 @@ export function mapRequestDetailToForm(detail: ApiRequestDetail): RequestForm {
     volumeUnit: detail.volumeUnit,
     specialNotes: detail.specialNotes ?? "",
     pickup: detail.origin,
+    pickupLat: detail.originLat,
+    pickupLng: detail.originLng,
     drop: detail.dest,
+    dropLat: detail.destLat,
+    dropLng: detail.destLng,
     pickupDT: toLocalDatetimeInput(detail.pickup),
     deliveryDT: toLocalDatetimeInput(detail.deliveryDT),
     deliveryMode: detail.deliveryMode,
@@ -266,7 +278,11 @@ export async function duplicateRequest(id: string): Promise<ApiRequestDetail> {
     volume: detail.volume,
     volumeUnit: detail.volumeUnit,
     origin: detail.origin,
+    originLat: detail.originLat,
+    originLng: detail.originLng,
     dest: detail.dest,
+    destLat: detail.destLat,
+    destLng: detail.destLng,
     pickup: detail.pickup,
     deliveryMode: detail.deliveryMode,
     deliveryWindow: detail.deliveryWindow,

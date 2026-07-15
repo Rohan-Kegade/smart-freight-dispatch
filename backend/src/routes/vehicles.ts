@@ -5,7 +5,7 @@ import { asyncHandler } from "../lib/asyncHandler.js"
 import { BadRequestError, NotFoundError } from "../middleware/errorHandler.js"
 import { validateBody } from "../middleware/validate.js"
 import { requirePermission } from "../middleware/auth.js"
-import { geocodeAddress } from "../lib/geocoding.js"
+import { resolvePoint } from "../lib/geocoding.js"
 import { createVehicleSchema, updateVehicleSchema, vehicleStatusSchema, vehicleTypeSchema } from "../schemas/vehicle.js"
 
 export const vehiclesRouter = Router()
@@ -66,9 +66,9 @@ vehiclesRouter.post(
   requirePermission("fleet", "create"),
   validateBody(createVehicleSchema),
   asyncHandler(async (req, res) => {
-    const geo = await geocodeAddress(req.body.location)
+    const geo = await resolvePoint(req.body.location, req.body.locationLat, req.body.locationLng)
     const vehicle = await prisma.vehicle.create({
-      data: { ...req.body, organizationId: req.user!.organizationId, locationLat: geo?.lat ?? null, locationLng: geo?.lng ?? null },
+      data: { ...req.body, organizationId: req.user!.organizationId, locationLat: geo.lat, locationLng: geo.lng },
       include: vehicleInclude,
     })
     res.status(201).json(vehicle)
@@ -92,9 +92,9 @@ vehiclesRouter.put(
 
     const data: Prisma.VehicleUpdateInput = { ...req.body }
     if (typeof req.body.location === "string") {
-      const geo = await geocodeAddress(req.body.location)
-      data.locationLat = geo?.lat ?? null
-      data.locationLng = geo?.lng ?? null
+      const geo = await resolvePoint(req.body.location, req.body.locationLat, req.body.locationLng)
+      data.locationLat = geo.lat
+      data.locationLng = geo.lng
     }
 
     const vehicle = await prisma.vehicle.update({ where: { id: req.params.id }, data, include: vehicleInclude })

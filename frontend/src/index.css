@@ -302,3 +302,10 @@
     background: transparent;
     }
 }
+
+/* Leaflet boxes a custom divIcon in a white square + border by default — AddressAutocomplete's
+   pin supplies its own shape, so this strips Leaflet's default icon chrome back out. */
+.leaflet-div-icon {
+  background: transparent;
+  border: none;
+}

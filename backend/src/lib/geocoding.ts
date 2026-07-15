@@ -30,40 +30,89 @@ function normalizeAddress(address: string): string {
   return address.trim().toLowerCase().replace(/\s+/g, " ")
 }
 
-interface GoogleGeocodeResponse {
-  status: string
-  results: { geometry: { location: { lat: number; lng: number } } }[]
+interface NominatimResult {
+  lat: string
+  lon: string
+  display_name: string
 }
 
-/** Resolves a free-text address to coordinates via Google's Geocoding API, cached by normalized
- *  address so repeated depot names / pickup addresses don't re-hit the API. Returns null (never
- *  throws) on a missing API key, a no-match, or any request failure — geocoding is an enrichment,
- *  not a requirement, so callers fall back to the flat-distance heuristic when it's unavailable. */
-export async function geocodeAddress(address: string): Promise<LatLng | null> {
+// Nominatim's usage policy requires a descriptive User-Agent identifying the app/contact,
+// and caps public-server usage at 1 request/second — the GeocodeCache lookup above means
+// that limit only applies to first-time (cache-miss) addresses.
+const NOMINATIM_USER_AGENT = "SmartFreightDispatch/1.0"
+
+/** Thrown when an address can't be resolved to coordinates, whether because Nominatim itself is
+ *  unreachable/erroring or because it found no match — geocoding is now a hard requirement for
+ *  vehicle/request locations, so callers let this propagate instead of falling back. */
+export class GeocodingError extends Error {
+  constructor(address: string, reason: string) {
+    super(`Could not determine coordinates for "${address}": ${reason}`)
+    this.name = "GeocodingError"
+  }
+}
+
+/** Resolves a free-text address to coordinates via OpenStreetMap's Nominatim API, cached by
+ *  normalized address so repeated depot names / pickup addresses don't re-hit the API. Throws
+ *  GeocodingError if the address is empty, the lookup fails, or nothing matches. */
+export async function geocodeAddress(address: string): Promise<LatLng> {
   const key = normalizeAddress(address)
-  if (!key) return null
+  if (!key) throw new GeocodingError(address, "address is empty")
 
   const cached = await prisma.geocodeCache.findUnique({ where: { address: key } })
   if (cached) return { lat: cached.lat, lng: cached.lng }
 
-  const apiKey = process.env.GOOGLE_MAPS_API_KEY
-  if (!apiKey) return null
+  let res: Response
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`
+    res = await fetch(url, { headers: { "User-Agent": NOMINATIM_USER_AGENT } })
+  } catch (err) {
+    throw new GeocodingError(address, `location service request failed (${err instanceof Error ? err.message : "network error"})`)
+  }
+  if (!res.ok) throw new GeocodingError(address, `location service returned ${res.status}`)
+
+  const data = (await res.json()) as NominatimResult[]
+  if (!data[0]) throw new GeocodingError(address, "no matching location found")
+
+  const lat = Number(data[0].lat)
+  const lng = Number(data[0].lon)
+  await prisma.geocodeCache.upsert({
+    where: { address: key },
+    create: { address: key, lat, lng },
+    update: { lat, lng },
+  })
+  return { lat, lng }
+}
+
+export interface AddressSuggestion {
+  label: string
+  lat: number
+  lng: number
+}
+
+/** Proxies Nominatim's search endpoint for search-as-you-type autocomplete (a handful of
+ *  candidates for a partial query) — distinct from geocodeAddress's single committed match.
+ *  Never throws: this only backs an advisory dropdown, so any failure (empty query, network
+ *  error, bad response) just yields no suggestions rather than interrupting the user's typing. */
+export async function searchAddresses(query: string): Promise<AddressSuggestion[]> {
+  const q = query.trim()
+  if (!q) return []
 
   try {
-    const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${apiKey}`
-    const res = await fetch(url)
-    if (!res.ok) return null
-    const data = (await res.json()) as GoogleGeocodeResponse
-    if (data.status !== "OK" || !data.results[0]) return null
-
-    const { lat, lng } = data.results[0].geometry.location
-    await prisma.geocodeCache.upsert({
-      where: { address: key },
-      create: { address: key, lat, lng },
-      update: { lat, lng },
-    })
-    return { lat, lng }
+    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(q)}`
+    const res = await fetch(url, { headers: { "User-Agent": NOMINATIM_USER_AGENT } })
+    if (!res.ok) return []
+    const data = (await res.json()) as NominatimResult[]
+    return data.map((d) => ({ label: d.display_name, lat: Number(d.lat), lng: Number(d.lon) }))
   } catch {
-    return null
+    return []
   }
+}
+
+/** Trusts client-supplied coordinates (the user picked a suggestion from the autocomplete
+ *  dropdown, so they're already known-good) with no network call; falls back to the hard-fail
+ *  geocodeAddress when the caller didn't supply both, preserving today's safety net for any
+ *  request that skips the dropdown (or a client that predates it). */
+export async function resolvePoint(address: string, lat?: number | null, lng?: number | null): Promise<LatLng> {
+  if (typeof lat === "number" && typeof lng === "number") return { lat, lng }
+  return geocodeAddress(address)
 }

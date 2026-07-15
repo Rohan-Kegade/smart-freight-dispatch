@@ -19,7 +19,7 @@ import {
 import { computeMatches, recentTripWindowStart, type RateCardLookup } from "../lib/matchScoring.js"
 import { getMatchingConfig, getComplianceThresholds } from "../lib/orgSettings.js"
 import { parseTransportRequestText, transcribeAudio } from "../lib/aiParse.js"
-import { geocodeAddress } from "../lib/geocoding.js"
+import { resolvePoint } from "../lib/geocoding.js"
 
 export const requestsRouter = Router()
 
@@ -98,16 +98,19 @@ requestsRouter.post(
     const client = await prisma.client.findFirst({ where: { id: req.body.clientId, organizationId: req.user!.organizationId }, select: { id: true } })
     if (!client) throw new NotFoundError("Client", req.body.clientId)
 
-    const [originGeo, destGeo] = await Promise.all([geocodeAddress(req.body.origin), geocodeAddress(req.body.dest)])
+    const [originGeo, destGeo] = await Promise.all([
+      resolvePoint(req.body.origin, req.body.originLat, req.body.originLng),
+      resolvePoint(req.body.dest, req.body.destLat, req.body.destLng),
+    ])
 
     const request = await prisma.transportRequest.create({
       data: {
         ...req.body,
         organizationId: req.user!.organizationId,
-        originLat: originGeo?.lat ?? null,
-        originLng: originGeo?.lng ?? null,
-        destLat: destGeo?.lat ?? null,
-        destLng: destGeo?.lng ?? null,
+        originLat: originGeo.lat,
+        originLng: originGeo.lng,
+        destLat: destGeo.lat,
+        destLng: destGeo.lng,
       },
       include: requestInclude,
     })
@@ -151,16 +154,16 @@ requestsRouter.put(
 
     const data: Prisma.TransportRequestUpdateInput = { ...req.body }
     const [originGeo, destGeo] = await Promise.all([
-      typeof req.body.origin === "string" ? geocodeAddress(req.body.origin) : Promise.resolve(undefined),
-      typeof req.body.dest === "string" ? geocodeAddress(req.body.dest) : Promise.resolve(undefined),
+      typeof req.body.origin === "string" ? resolvePoint(req.body.origin, req.body.originLat, req.body.originLng) : Promise.resolve(undefined),
+      typeof req.body.dest === "string" ? resolvePoint(req.body.dest, req.body.destLat, req.body.destLng) : Promise.resolve(undefined),
     ])
     if (originGeo !== undefined) {
-      data.originLat = originGeo?.lat ?? null
-      data.originLng = originGeo?.lng ?? null
+      data.originLat = originGeo.lat
+      data.originLng = originGeo.lng
     }
     if (destGeo !== undefined) {
-      data.destLat = destGeo?.lat ?? null
-      data.destLng = destGeo?.lng ?? null
+      data.destLat = destGeo.lat
+      data.destLng = destGeo.lng
     }
 
     const request = await prisma.transportRequest.update({

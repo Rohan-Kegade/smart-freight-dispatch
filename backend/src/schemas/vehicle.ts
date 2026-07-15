@@ -36,6 +36,8 @@ export const createVehicleSchema = z.object({
   tempRange: z.string().nullish(),
 
   location: z.string().trim().min(1, "Location is required"),
+  locationLat: z.number().nullish(),
+  locationLng: z.number().nullish(),
   driverId: z.string().nullish(),
 
   rcExpiry: requiredIsoDate("RC expiry is required"),

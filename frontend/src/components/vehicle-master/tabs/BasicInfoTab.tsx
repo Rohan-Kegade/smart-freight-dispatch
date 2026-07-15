@@ -1,10 +1,16 @@
 import { Check } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { ToggleSwitch } from "@/components/vehicle-master/ToggleSwitch"
+import { AddressAutocomplete } from "@/components/shared/AddressAutocomplete"
 import { cn } from "@/lib/utils"
-import { cargoOptionsAll, depotOptions, ownershipOptions, typeOptions } from "@/lib/mock-data/vehicles"
+import { cargoOptionsAll, ownershipOptions, typeOptions } from "@/lib/mock-data/vehicles"
 import type { FormErrors } from "@/hooks/useVehicleMaster"
 import type { VehicleForm } from "@/types/vehicle"
+
+// Same border/bg state colors as inputClass below, without its layout classes — AddressAutocomplete
+// owns its own layout (icon padding, rounded corners), so only the color state is passed through.
+const addressStateClass = (hasError: boolean) =>
+  hasError ? "border-[var(--status-red-dot)] bg-[var(--status-red-bg)]" : "border-[var(--border-default)] bg-[var(--surface-card)]"
 
 interface BasicInfoTabProps {
   form: VehicleForm
@@ -96,17 +102,18 @@ export function BasicInfoTab({ form, errors, setFormField, toggleCargo, toggleTa
 
         <div>
           <label className="mb-[5px] block text-xs font-semibold text-[var(--text-body)]">{t("Base Depot *")}</label>
-          <select
+          <AddressAutocomplete
             value={form.location}
-            onChange={(e) => setFormField("location", e.target.value)}
-            className={cn(inputClass(!!errors.location), "appearance-none")}
-          >
-            {depotOptions.map((o) => (
-              <option key={o.v} value={o.v}>
-                {o.l}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setFormField("location", v)}
+            lat={form.locationLat}
+            lng={form.locationLng}
+            onCoordsChange={(lat, lng) => {
+              setFormField("locationLat", lat)
+              setFormField("locationLng", lng)
+            }}
+            placeholder={t("Address or depot name…")}
+            className={addressStateClass(!!errors.location)}
+          />
           {errors.location && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{errors.location}</div>}
         </div>
 

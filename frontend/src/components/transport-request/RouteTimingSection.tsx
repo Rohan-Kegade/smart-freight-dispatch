@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { DateTimePicker } from "@/components/shell/DateTimePicker"
 import { FieldLabel } from "@/components/transport-request/FieldLabel"
+import { AddressAutocomplete } from "@/components/shared/AddressAutocomplete"
 import { fieldStateClass, priorityMeta } from "@/lib/transport-request-utils"
 import type { UseTransportRequest } from "@/hooks/useTransportRequest"
 import type { Priority } from "@/types/transport-request"
@@ -31,35 +32,37 @@ export function RouteTimingSection({ tr }: RouteTimingSectionProps) {
       <div className="mt-1 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <div>
           <FieldLabel label={t("Pickup location")} required aiFilled={!!ai.pickup} needsVerify={!!verify.pickup} />
-          <div className="relative">
-            <MapPin className="pointer-events-none absolute top-1/2 left-[11px] size-[15px] -translate-y-1/2 text-[var(--status-green-dot)]" strokeWidth={2} />
-            <input
-              value={form.pickup}
-              onChange={(e) => tr.setField("pickup", e.target.value)}
-              placeholder={t("Address or hub…")}
-              className={cn(
-                "w-full rounded-[10px] border py-2.5 pr-3 pl-9 text-[13.5px] text-[var(--text-heading)] outline-none",
-                fieldStateClass(attempted && errors.pickup ? "error" : verify.pickup ? "verify" : ai.pickup ? "ai" : "normal")
-              )}
-            />
-          </div>
+          <AddressAutocomplete
+            value={form.pickup}
+            onChange={(v) => tr.setField("pickup", v)}
+            lat={form.pickupLat}
+            lng={form.pickupLng}
+            onCoordsChange={(lat, lng) => {
+              tr.setField("pickupLat", lat)
+              tr.setField("pickupLng", lng)
+            }}
+            placeholder={t("Address or hub…")}
+            icon={<MapPin className="pointer-events-none absolute top-1/2 left-[11px] size-[15px] -translate-y-1/2 text-[var(--status-green-dot)]" strokeWidth={2} />}
+            className={fieldStateClass(attempted && errors.pickup ? "error" : verify.pickup ? "verify" : ai.pickup ? "ai" : "normal")}
+          />
           {attempted && errors.pickup && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.pickup)}</div>}
         </div>
 
         <div>
           <FieldLabel label={t("Drop location")} required aiFilled={!!ai.drop} needsVerify={!!verify.drop} />
-          <div className="relative">
-            <MapPin className="pointer-events-none absolute top-1/2 left-[11px] size-[15px] -translate-y-1/2 text-[var(--status-red-dot)]" strokeWidth={2} />
-            <input
-              value={form.drop}
-              onChange={(e) => tr.setField("drop", e.target.value)}
-              placeholder={t("Address or hub…")}
-              className={cn(
-                "w-full rounded-[10px] border py-2.5 pr-3 pl-9 text-[13.5px] text-[var(--text-heading)] outline-none",
-                fieldStateClass(attempted && errors.drop ? "error" : verify.drop ? "verify" : ai.drop ? "ai" : "normal")
-              )}
-            />
-          </div>
+          <AddressAutocomplete
+            value={form.drop}
+            onChange={(v) => tr.setField("drop", v)}
+            lat={form.dropLat}
+            lng={form.dropLng}
+            onCoordsChange={(lat, lng) => {
+              tr.setField("dropLat", lat)
+              tr.setField("dropLng", lng)
+            }}
+            placeholder={t("Address or hub…")}
+            icon={<MapPin className="pointer-events-none absolute top-1/2 left-[11px] size-[15px] -translate-y-1/2 text-[var(--status-red-dot)]" strokeWidth={2} />}
+            className={fieldStateClass(attempted && errors.drop ? "error" : verify.drop ? "verify" : ai.drop ? "ai" : "normal")}
+          />
           {attempted && errors.drop && <div className="mt-1 text-[11px] font-semibold text-[var(--status-red-fg)]">{t(errors.drop)}</div>}
         </div>
 

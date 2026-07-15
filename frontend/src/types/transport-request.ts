@@ -27,7 +27,11 @@ export interface RequestForm {
   volumeUnit: VolumeUnit
   specialNotes: string
   pickup: string
+  pickupLat: number | null
+  pickupLng: number | null
   drop: string
+  dropLat: number | null
+  dropLng: number | null
   pickupDT: string
   deliveryDT: string
   deliveryMode: DeliveryMode

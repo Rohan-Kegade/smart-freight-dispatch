@@ -17,6 +17,7 @@ import { tripExceptionsRouter } from "./routes/tripExceptions.js"
 import { notificationsRouter } from "./routes/notifications.js"
 import { organizationSettingsRouter } from "./routes/organizationSettings.js"
 import { driverPortalRouter } from "./routes/driverPortal.js"
+import { geocodeRouter } from "./routes/geocode.js"
 
 export function createApp() {
   const app = express()
@@ -52,6 +53,7 @@ export function createApp() {
   app.use("/api/notifications", requireAuth, notificationsRouter)
   app.use("/api/organization-settings", requireAuth, organizationSettingsRouter)
   app.use("/api/driver-portal", requireAuth, requireDriver, driverPortalRouter)
+  app.use("/api/geocode", requireAuth, geocodeRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

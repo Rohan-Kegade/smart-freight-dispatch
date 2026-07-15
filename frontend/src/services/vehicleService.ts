@@ -27,6 +27,8 @@ interface ApiVehicle {
   gps: boolean
   tempRange: string | null
   location: string
+  locationLat: number | null
+  locationLng: number | null
   driver: { id: string; name: string } | null
   rcExpiry: string | null
   insPolicy: string | null
@@ -78,6 +80,8 @@ function mapDbVehicleToVehicle(v: ApiVehicle): Vehicle {
     gps: v.gps,
     tempRange: v.tempRange ?? "",
     location: v.location,
+    locationLat: v.locationLat,
+    locationLng: v.locationLng,
     driver: v.driver?.name ?? null,
     rcExpiry: toDateInputValue(v.rcExpiry),
     insPolicy: v.insPolicy ?? "",
@@ -121,6 +125,8 @@ function mapFormToVehiclePayload(form: VehicleForm) {
     gps: form.gps,
     tempRange: form.tempRange || null,
     location: form.location,
+    locationLat: form.locationLat,
+    locationLng: form.locationLng,
     driverId: form.status === "ontrip" && form.driver ? (driverIdByVehicleId.get(form.id ?? "") ?? null) : null,
     rcExpiry: toApiDate(form.rcExpiry),
     insPolicy: form.insPolicy || null,

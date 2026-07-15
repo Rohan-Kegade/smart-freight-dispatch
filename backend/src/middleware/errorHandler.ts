@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client"
 import type { NextFunction, Request, Response } from "express"
+import { GeocodingError } from "../lib/geocoding.js"
 
 export class NotFoundError extends Error {
   constructor(resource: string, id: string) {
@@ -44,6 +45,14 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
 
   if (err instanceof BadRequestError) {
     res.status(400).json({ error: "bad_request", message: err.message })
+    return
+  }
+
+  if (err instanceof GeocodingError) {
+    res.status(502).json({
+      error: "geocoding_unavailable",
+      message: "We couldn't verify that location right now — the location lookup service isn't responding or the address couldn't be found. Please check the address and try again.",
+    })
     return
   }
 
