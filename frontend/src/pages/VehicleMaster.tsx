@@ -53,6 +53,8 @@ export function VehicleMaster() {
           onToggleNav={toggleNav}
           onExport={vm.exportAll}
           onAdd={vm.openAdd}
+          loading={vm.loading}
+          onRefresh={vm.reload}
         />
 
         <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-[26px]">

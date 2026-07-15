@@ -1,4 +1,4 @@
-import { Pencil, Plus, Power, Trash2 } from "lucide-react"
+import { Pencil, Plus, Power, RotateCw, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { AddUserModal } from "@/components/settings/AddUserModal"
@@ -30,15 +30,24 @@ export function UsersRolesTab({ tab }: { tab: UseUsersRolesTab }) {
               <span className="font-mono font-semibold text-[var(--text-body)]">{tab.users.length}</span> {t("users")} · <span className="font-semibold text-[var(--status-green-fg)]">{tab.activeCount}</span> {t("active")}
             </p>
           </div>
-          {tab.canManage && (
+          <div className="flex flex-shrink-0 items-center gap-2.5">
             <button
-              onClick={tab.openAddModal}
-              className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-[10px] bg-[var(--status-blue-dot)] px-3.5 py-2.5 text-[13px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
+              onClick={tab.reload}
+              title={tCommon("refresh")}
+              className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:bg-[var(--surface-page)]"
             >
-              <Plus className="size-[16px]" strokeWidth={2.4} />
-              {t("Add User")}
+              <RotateCw className="size-4" strokeWidth={2} />
             </button>
-          )}
+            {tab.canManage && (
+              <button
+                onClick={tab.openAddModal}
+                className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-[10px] bg-[var(--status-blue-dot)] px-3.5 py-2.5 text-[13px] font-bold text-white shadow-[0_2px_8px_rgba(37,99,235,.3)] hover:brightness-110"
+              >
+                <Plus className="size-[16px]" strokeWidth={2.4} />
+                {t("Add User")}
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)]">

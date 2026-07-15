@@ -16,6 +16,7 @@
   "filter": "Filter",
   "filters": "Filters",
   "export": "Export",
+  "refresh": "Refresh",
   "exportAsCsv": "Export as CSV",
   "exportAsExcel": "Export as Excel (.xlsx)",
   "loading": "Loading…",

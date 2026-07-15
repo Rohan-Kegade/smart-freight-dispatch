@@ -44,6 +44,11 @@ export function Dashboard() {
     else showToast(`✓ ${item.action} — ${item.title}`)
   }
 
+  function handleRefresh() {
+    void summary.reload()
+    void ntf.reload()
+  }
+
   return (
     <div className="relative flex min-h-screen bg-[var(--surface-page)]">
       <Sidebar
@@ -64,6 +69,8 @@ export function Dashboard() {
           onNotificationClick={handleNotificationClick}
           onMarkAllNotificationsRead={ntf.markAllRead}
           onViewAllNotifications={() => navigate("/notifications")}
+          loading={summary.loading}
+          onRefresh={handleRefresh}
         />
 
         <div className="flex w-full flex-col gap-3 p-4 sm:gap-3 sm:p-[18px] sm:px-[26px]">

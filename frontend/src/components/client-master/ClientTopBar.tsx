@@ -1,4 +1,4 @@
-import { Menu, Plus, Search } from "lucide-react"
+import { Menu, Plus, RotateCw, Search } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { ExportMenu } from "@/components/shell/ExportMenu"
@@ -12,9 +12,11 @@ interface ClientTopBarProps {
   onToggleNav: () => void
   onExport: (format: ExportFormat) => void
   onAdd: () => void
+  loading: boolean
+  onRefresh: () => void
 }
 
-export function ClientTopBar({ totalCount, activeCount, search, onSearchChange, onToggleNav, onExport, onAdd }: ClientTopBarProps) {
+export function ClientTopBar({ totalCount, activeCount, search, onSearchChange, onToggleNav, onExport, onAdd, loading, onRefresh }: ClientTopBarProps) {
   const { t } = useTranslation("clients")
   const { t: tCommon } = useTranslation("common")
   return (
@@ -45,6 +47,14 @@ export function ClientTopBar({ totalCount, activeCount, search, onSearchChange, 
             className="w-full border-none bg-transparent text-[13.5px] text-[var(--text-heading)] outline-none"
           />
         </div>
+        <button
+          onClick={onRefresh}
+          disabled={loading}
+          title={tCommon("refresh")}
+          className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)] disabled:opacity-60"
+        >
+          <RotateCw className={loading ? "size-4 animate-spin" : "size-4"} strokeWidth={2} />
+        </button>
         <ExportMenu
           onExportCsv={() => onExport("csv")}
           onExportXlsx={() => onExport("xlsx")}

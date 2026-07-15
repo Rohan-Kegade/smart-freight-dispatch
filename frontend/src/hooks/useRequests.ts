@@ -62,22 +62,18 @@ export function useRequests() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  const loadRequests = useCallback(() => {
+    setLoading(true)
+    setError(null)
+    return getRequests()
+      .then((rs) => setRequests(rs))
+      .catch((err) => setError(errorMessage(err)))
+      .finally(() => setLoading(false))
+  }, [])
+
   useEffect(() => {
-    let alive = true
-    getRequests()
-      .then((rs) => {
-        if (!alive) return
-        setRequests(rs)
-        setLoading(false)
-      })
-      .catch((err) => {
-        if (!alive) return
-        setError(errorMessage(err))
-        setLoading(false)
-      })
-    return () => {
-      alive = false
-    }
+    void loadRequests()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const [tab, setTabState] = useState<RequestStatus | "all">("all")
@@ -379,6 +375,7 @@ export function useRequests() {
     showToast,
     loading,
     error,
+    reload: loadRequests,
 
     total,
     pendingCount,

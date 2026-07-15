@@ -38,6 +38,8 @@ export function ScheduledRouteMaster() {
           onToggleNav={toggleNav}
           onExport={sm.exportAll}
           onAdd={sm.openAddModal}
+          loading={sm.loading}
+          onRefresh={sm.reload}
         />
 
         <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-[26px]">

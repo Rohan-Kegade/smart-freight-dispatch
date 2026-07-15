@@ -27,22 +27,18 @@ export function useNotifications() {
   const [fSeverity, setFSeverity] = useState<Severity | "">("")
   const [readFilter, setReadFilter] = useState<ReadFilter>("all")
 
+  const loadNotifications = useCallback(() => {
+    setLoading(true)
+    setError(null)
+    return getNotifications()
+      .then((res) => setItems(res))
+      .catch((err) => setError(errorMessage(err)))
+      .finally(() => setLoading(false))
+  }, [])
+
   useEffect(() => {
-    let alive = true
-    getNotifications()
-      .then((res) => {
-        if (!alive) return
-        setItems(res)
-        setLoading(false)
-      })
-      .catch((err) => {
-        if (!alive) return
-        setError(errorMessage(err))
-        setLoading(false)
-      })
-    return () => {
-      alive = false
-    }
+    void loadNotifications()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const persistReadIds = useCallback((next: Set<string>) => {
@@ -76,6 +72,7 @@ export function useNotifications() {
   return {
     loading,
     error,
+    reload: loadNotifications,
     items,
     visibleItems,
     unreadCount,

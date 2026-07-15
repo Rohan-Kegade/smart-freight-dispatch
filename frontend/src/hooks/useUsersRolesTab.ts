@@ -24,17 +24,18 @@ export function useUsersRolesTab() {
   const [roles, setRoles] = useState<RoleDefinition[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    let alive = true
-    Promise.all([getUsers(), getRoles()]).then(([u, r]) => {
-      if (!alive) return
+  const loadUsersRoles = useCallback(() => {
+    setLoading(true)
+    return Promise.all([getUsers(), getRoles()]).then(([u, r]) => {
       setUsers(u)
       setRoles(r)
       setLoading(false)
     })
-    return () => {
-      alive = false
-    }
+  }, [])
+
+  useEffect(() => {
+    void loadUsersRoles()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // --- Add / Edit user modal ---
@@ -263,6 +264,7 @@ export function useUsersRolesTab() {
   return {
     toast,
     loading,
+    reload: loadUsersRoles,
     users,
     activeCount,
     roles,

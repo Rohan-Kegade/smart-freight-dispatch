@@ -49,6 +49,8 @@ export function Requests() {
           onSearchChange={rq.onSearchChange}
           onToggleNav={toggleNav}
           onExport={rq.onExport}
+          loading={rq.loading}
+          onRefresh={rq.reload}
         />
 
         {rq.selectedRequest ? (

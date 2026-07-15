@@ -53,22 +53,18 @@ export function useClientMaster() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  const loadClients = useCallback(() => {
+    setLoading(true)
+    setError(null)
+    return getClients()
+      .then((cs) => setClients(cs))
+      .catch((err) => setError(errorMessage(err)))
+      .finally(() => setLoading(false))
+  }, [])
+
   useEffect(() => {
-    let alive = true
-    getClients()
-      .then((cs) => {
-        if (!alive) return
-        setClients(cs)
-        setLoading(false)
-      })
-      .catch((err) => {
-        if (!alive) return
-        setError(errorMessage(err))
-        setLoading(false)
-      })
-    return () => {
-      alive = false
-    }
+    void loadClients()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const [search, setSearchState] = useState("")
@@ -288,6 +284,7 @@ export function useClientMaster() {
     showToast,
     loading,
     error,
+    reload: loadClients,
 
     totalCount,
     activeCount,

@@ -38,6 +38,8 @@ export function ClientMaster() {
           onToggleNav={toggleNav}
           onExport={cm.exportAll}
           onAdd={cm.openAddModal}
+          loading={cm.loading}
+          onRefresh={cm.reload}
         />
 
         <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-[26px]">

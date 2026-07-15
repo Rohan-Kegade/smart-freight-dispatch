@@ -186,22 +186,18 @@ export function useVehicleMaster() {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
+  const loadVehicles = useCallback(() => {
+    setLoading(true)
+    setError(null)
+    return getVehicles()
+      .then((vs) => setVehicles(vs))
+      .catch((err) => setError(errorMessage(err)))
+      .finally(() => setLoading(false))
+  }, [])
+
   useEffect(() => {
-    let alive = true
-    getVehicles()
-      .then((vs) => {
-        if (!alive) return
-        setVehicles(vs)
-        setLoading(false)
-      })
-      .catch((err) => {
-        if (!alive) return
-        setError(errorMessage(err))
-        setLoading(false)
-      })
-    return () => {
-      alive = false
-    }
+    void loadVehicles()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const [search, setSearchState] = useState("")
@@ -459,6 +455,7 @@ export function useVehicleMaster() {
     vehicles,
     loading,
     error,
+    reload: loadVehicles,
     submitting,
     totalCount,
     complianceRiskCount,

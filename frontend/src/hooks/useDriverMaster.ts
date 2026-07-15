@@ -129,22 +129,18 @@ export function useDriverMaster() {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
+  const loadDrivers = useCallback(() => {
+    setLoading(true)
+    setError(null)
+    return getDrivers()
+      .then((ds) => setDrivers(ds))
+      .catch((err) => setError(errorMessage(err)))
+      .finally(() => setLoading(false))
+  }, [])
+
   useEffect(() => {
-    let alive = true
-    getDrivers()
-      .then((ds) => {
-        if (!alive) return
-        setDrivers(ds)
-        setLoading(false)
-      })
-      .catch((err) => {
-        if (!alive) return
-        setError(errorMessage(err))
-        setLoading(false)
-      })
-    return () => {
-      alive = false
-    }
+    void loadDrivers()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const [search, setSearchState] = useState("")
@@ -439,6 +435,7 @@ export function useDriverMaster() {
     drivers,
     loading,
     error,
+    reload: loadDrivers,
     submitting,
     totalCount,
     complianceRiskCount,

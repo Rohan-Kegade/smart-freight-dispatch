@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Activity, CheckCircle2, Gauge, List, Truck, Users } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { errorMessage } from "@/services/apiClient"
@@ -350,11 +350,11 @@ export function useDashboardSummary() {
   const [feedItemsTotal, setFeedItemsTotal] = useState(0)
   const [kpis, setKpis] = useState<KpiItem[]>([])
 
-  useEffect(() => {
-    let alive = true
-    Promise.all([getVehicles(), getDrivers(), getRequests(), getTrips()])
+  const load = useCallback(() => {
+    setLoading(true)
+    setError(null)
+    return Promise.all([getVehicles(), getDrivers(), getRequests(), getTrips()])
       .then(([vehicles, drivers, requests, trips]) => {
-        if (!alive) return
         setVehicleSummary(buildVehicleSummary(t, vehicles))
         setDriverSummary(buildDriverSummary(t, drivers))
         const result = buildRequestSummary(t, requests)
@@ -369,21 +369,20 @@ export function useDashboardSummary() {
         setFeedItems(feed.slice(0, NEEDS_ATTENTION_MAX_ROWS))
         setFeedItemsTotal(feed.length)
         setKpis(buildKpis(t, vehicles, trips))
-        setLoading(false)
       })
-      .catch((err) => {
-        if (!alive) return
-        setError(errorMessage(err))
-        setLoading(false)
-      })
-    return () => {
-      alive = false
-    }
-  }, [t])
+      .catch((err) => setError(errorMessage(err)))
+      .finally(() => setLoading(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
 
   return {
     loading,
     error,
+    reload: load,
     vehicleSummary,
     driverSummary,
     requestSummary,

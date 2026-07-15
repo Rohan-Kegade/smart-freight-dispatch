@@ -1,4 +1,4 @@
-import { Menu } from "lucide-react"
+import { Menu, RotateCw } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { Sidebar } from "@/components/shell/Sidebar"
@@ -15,6 +15,7 @@ import type { NotificationItem } from "@/types/dashboard"
 export function Notifications() {
   const { t } = useTranslation("notificationsPage")
   const { t: tDashboard } = useTranslation("dashboard")
+  const { t: tc } = useTranslation("common")
   const { navOpen, toggleNav, closeNav } = useMobileNav()
   const { collapsed, toggleCollapsed } = useSidebarCollapse()
   const { toast, showToast } = useToast()
@@ -52,12 +53,22 @@ export function Notifications() {
               <div className="mt-[3px] text-[12.5px] font-medium text-[var(--text-subtle)]">{t("{{count}} unread", { count: ntf.unreadCount })}</div>
             </div>
           </div>
-          <button
-            onClick={ntf.markAllRead}
-            className="flex-shrink-0 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 py-2 text-[13px] font-bold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
-          >
-            {t("Mark all read")}
-          </button>
+          <div className="flex flex-shrink-0 items-center gap-2.5">
+            <button
+              onClick={ntf.reload}
+              disabled={ntf.loading}
+              title={tc("refresh")}
+              className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)] disabled:opacity-60"
+            >
+              <RotateCw className={ntf.loading ? "size-4 animate-spin" : "size-4"} strokeWidth={2} />
+            </button>
+            <button
+              onClick={ntf.markAllRead}
+              className="flex-shrink-0 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 py-2 text-[13px] font-bold text-[var(--text-body)] hover:bg-[var(--surface-page)]"
+            >
+              {t("Mark all read")}
+            </button>
+          </div>
         </header>
 
         <div className="flex w-full flex-col gap-4 p-3.5 pb-[30px] sm:px-6 sm:py-[18px] sm:pb-9">

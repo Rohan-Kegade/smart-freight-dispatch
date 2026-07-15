@@ -57,6 +57,8 @@ export function DriverMaster() {
           onToggleNav={toggleNav}
           onExport={dm.exportAll}
           onAdd={dm.openAdd}
+          loading={dm.loading}
+          onRefresh={dm.reload}
         />
 
         <div className="flex w-full flex-col gap-3.5 p-3.5 sm:p-[18px] sm:px-[26px]">

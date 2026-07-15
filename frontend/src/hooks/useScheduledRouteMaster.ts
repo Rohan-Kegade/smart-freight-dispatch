@@ -76,25 +76,23 @@ export function useScheduledRouteMaster() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    let alive = true
-    Promise.all([getRoutes(), getClients(), getVehicles(), getDrivers()])
+  const loadAll = useCallback(() => {
+    setLoading(true)
+    setError(null)
+    return Promise.all([getRoutes(), getClients(), getVehicles(), getDrivers()])
       .then(([r, c, v, d]) => {
-        if (!alive) return
         setRoutes(r)
         setClients(c)
         setVehicles(v)
         setDrivers(d)
-        setLoading(false)
       })
-      .catch((err) => {
-        if (!alive) return
-        setError(errorMessage(err))
-        setLoading(false)
-      })
-    return () => {
-      alive = false
-    }
+      .catch((err) => setError(errorMessage(err)))
+      .finally(() => setLoading(false))
+  }, [])
+
+  useEffect(() => {
+    void loadAll()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const clientById = useMemo(() => new Map(clients.map((c) => [c.id, c])), [clients])
@@ -427,6 +425,7 @@ export function useScheduledRouteMaster() {
     showToast,
     loading,
     error,
+    reload: loadAll,
 
     routes,
     totalCount,

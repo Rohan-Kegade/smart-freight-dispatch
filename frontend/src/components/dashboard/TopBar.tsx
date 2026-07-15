@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Bell, Menu, Plus } from "lucide-react"
+import { Bell, Menu, Plus, RotateCw } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { NotificationsDropdown } from "@/components/dashboard/NotificationsDropdown"
@@ -14,6 +14,8 @@ interface TopBarProps {
   onNotificationClick: (item: NotificationItem) => void
   onMarkAllNotificationsRead: () => void
   onViewAllNotifications: () => void
+  loading: boolean
+  onRefresh: () => void
 }
 
 export function TopBar({
@@ -25,8 +27,11 @@ export function TopBar({
   onNotificationClick,
   onMarkAllNotificationsRead,
   onViewAllNotifications,
+  loading,
+  onRefresh,
 }: TopBarProps) {
   const { t } = useTranslation("dashboard")
+  const { t: tc } = useTranslation("common")
   const [now, setNow] = useState(() => new Date())
   const [notifOpen, setNotifOpen] = useState(false)
 
@@ -63,6 +68,14 @@ export function TopBar({
       </div>
 
       <div className="flex flex-shrink-0 items-center gap-2.5">
+        <button
+          onClick={onRefresh}
+          disabled={loading}
+          title={tc("refresh")}
+          className="flex size-10 flex-shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-body)] hover:border-[var(--border-default)] hover:bg-[var(--surface-page)] disabled:opacity-60"
+        >
+          <RotateCw className={loading ? "size-4 animate-spin" : "size-4"} strokeWidth={2} />
+        </button>
         <div className="relative">
           <button
             onClick={() => setNotifOpen((v) => !v)}
